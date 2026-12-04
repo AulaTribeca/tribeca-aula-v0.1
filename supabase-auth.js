@@ -3670,6 +3670,7 @@ function studentAssignedClasses(studentId=State.profile?.id){
       caseSensitive:!!q.caseSensitive,
       minWords:Number(q.minWords || q.min_words || 0),
       listeningText:String(q.listeningText||''),
+      listeningAudio:String(q.listeningAudio||'').trim(),
       manualWriting:q.manualWriting===true,
       feedback:String(q.feedback || q.rationale || q.explanation || q.explicacion || '').trim()
     };
@@ -3852,7 +3853,7 @@ function studentAssignedClasses(studentId=State.profile?.id){
     const previous=examAttemptFor(materialId);
     const total=exam.questions.length;
     const perQuestion=total ? 10/total : 0;
-    const englishPaper=exam.questions.some(q=>q.manualWriting&&q.id.startsWith('fb-options2-'));
+    const englishPaper=exam.questions.some(q=>q.manualWriting&&(/^(fb-options2-|pq5-safari-)/.test(q.id)));
     const weight=q=>englishPaper?Number(q.points||0):perQuestion;
     const manualMax=englishPaper?exam.questions.filter(q=>q.manualWriting).reduce((a,q)=>a+weight(q),0):0;
     const optionsForPairs=q=>q.pairs.map(p=>p.right).slice().sort((a,b)=>String(a).localeCompare(String(b),'es',{numeric:true}));
@@ -3920,13 +3921,15 @@ body.is-dark .wb-exam{--wb-border:#46566a;--wb-muted:#c1ccd7;--wb-surface:#17233
       const n=Number(group.name.match(/^\d+/)?.[0]||0), cat=n<=2?'READING':n<=4?'VOCABULARY':n<=7?'GRAMMAR':n<=9?'LISTENING':'WRITING';
       const passage=group.items.find(x=>x.q.passage)?.q.passage, audio=group.items.find(x=>x.q.listeningText);
       const points=group.items.reduce((v,x)=>v+weight(x.q),0);
-      const player=audio?`<div class="wb-bank"><button type="button" class="secondary-btn" data-eng-play="${audio.idx}">▶ Play</button><button type="button" class="secondary-btn" data-eng-pause>Ⅱ Pause / Resume</button><button type="button" class="secondary-btn" data-eng-stop>■ Stop</button><span data-eng-status role="status">Ready</span><details data-eng-transcript hidden><summary>Transcript</summary><p>${safe(audio.q.listeningText)}</p></details></div>`:'';
+      const visual=group.items.find(x=>x.q.image)?.q;
+      const image=visual?`<figure style="margin:12px 0"><img src="${safe(visual.image)}" alt="${safe(visual.imageAlt||'Illustrated exercise')}" style="display:block;width:100%;max-width:680px;height:auto;margin:auto;border-radius:8px"></figure>`:'';
+      const player=audio?.q.listeningAudio?`<div class="wb-bank" style="display:block"><audio controls preload="metadata" playsinline aria-label="Listening recording" style="width:100%;max-width:100%" src="${safe(audio.q.listeningAudio)}"></audio><details data-eng-transcript hidden><summary>Transcript</summary><p>${safe(audio.q.listeningText)}</p></details></div>`:audio?`<div class="wb-bank"><button type="button" class="secondary-btn" data-eng-play="${audio.idx}">▶ Play</button><button type="button" class="secondary-btn" data-eng-pause>Ⅱ Pause / Resume</button><button type="button" class="secondary-btn" data-eng-stop>■ Stop</button><span data-eng-status role="status">Ready</span><details data-eng-transcript hidden><summary>Transcript</summary><p>${safe(audio.q.listeningText)}</p></details></div>`:'';
       const rows=group.items.map(({q,idx},j)=>{
         if(q.manualWriting)return `<div class="exam-question wb-row" data-exam-q="${idx}" data-type="writing"><div class="wb-task"><p>${safe(q.prompt)}</p><textarea name="q${idx}" rows="9" aria-label="Writing"></textarea><p><output data-eng-count>0</output> words · Teacher assessment</p>${workbookFeedback(idx)}</div></div>`;
         if(q.type==='true_false')return `<div class="exam-question wb-row" data-exam-q="${idx}" data-type="true_false"><span class="wb-n">${j+1}.</span><div class="wb-task"><p>${safe(q.prompt)}</p><div class="exam-options">${q.options.map((o,k)=>`<label><input type="radio" name="q${idx}" value="${k}"> ${safe(o.text)}</label>`).join('')}</div>${workbookFeedback(idx)}</div></div>`;
         return workbookQuestion(q,idx,j,false);
       }).join('');
-      return `<section class="exam-paper-section wb-section" data-wb-category="${cat}"><header class="wb-section-head"><span class="wb-section-number">${n}</span><div><small>${cat}</small><h5>${safe(group.name.replace(/^\d+\.\s*/,''))}</h5></div><span class="wb-points">${points.toFixed(1)} point${points===1?'':'s'}${n<10?' · '+weight(group.items[0].q).toFixed(1)+' each':''}</span></header>${passage?workbookPassage(passage):''}${player}<div class="wb-items">${rows}</div></section>`;
+      return `<section class="exam-paper-section wb-section" data-wb-category="${cat}"><header class="wb-section-head"><span class="wb-section-number">${n}</span><div><small>${cat}</small><h5>${safe(group.name.replace(/^\d+\.\s*/,''))}</h5></div><span class="wb-points">${points.toFixed(1)} point${points===1?'':'s'}${n<10?' · '+weight(group.items[0].q).toFixed(1)+' each':''}</span></header>${passage?workbookPassage(passage):''}${image}${player}<div class="wb-items">${rows}</div></section>`;
     };
     const sectionsHtml=englishPaper?grouped.map(englishSection).join(''):workbookUnit2?grouped.map(workbookSection).join(''):grouped.map(group=>{
       const pts=group.items.length*perQuestion;
