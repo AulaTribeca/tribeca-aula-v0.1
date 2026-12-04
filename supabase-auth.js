@@ -3669,6 +3669,8 @@ function studentAssignedClasses(studentId=State.profile?.id){
       items,
       caseSensitive:!!q.caseSensitive,
       minWords:Number(q.minWords || q.min_words || 0),
+      listeningText:String(q.listeningText||''),
+      manualWriting:q.manualWriting===true,
       feedback:String(q.feedback || q.rationale || q.explanation || q.explicacion || '').trim()
     };
   }
@@ -3766,7 +3768,7 @@ function studentAssignedClasses(studentId=State.profile?.id){
     const rows=attempts.map((a,i)=>{
       const when=a.completed_at ? new Date(a.completed_at).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) : 'sin fecha';
       const teacherNote=(a.teacher_feedback||a.teacher_comment)?`<p class="attempt-teacher-note-v163"><strong>Comentario de la profesora:</strong> ${safe(a.teacher_feedback||a.teacher_comment)}</p>`:'';
-      return `<li><span>Intento ${count-i}</span><strong>${Number(a.score||0).toFixed(2)}/10</strong><small>${safe(when)}</small>${teacherNote}${attemptPrintButton(a,'Descargar PDF')}</li>`;
+      return `<li><span>Intento ${count-i}</span><strong>${Number(a.score||0).toFixed(2)}/${a.correction?.manual_pending?9:10}${a.correction?.manual_pending?" · Writing pendiente":""}</strong><small>${safe(when)}</small>${teacherNote}${attemptPrintButton(a,'Descargar PDF')}</li>`;
     }).join('');
     return `<details class="exam-attempt-history exam-attempt-history-v148"><summary>Intentos realizados${count?` (${count})`:''}</summary>${count?`<ol>${rows}</ol>`:'<p>Todavía no hay intentos guardados.</p>'}</details>`;
   }
@@ -3795,7 +3797,7 @@ function studentAssignedClasses(studentId=State.profile?.id){
     const arr=Array.isArray(a.answers) ? a.answers : (Array.isArray(a.correction?.answers) ? a.correction.answers : []);
     return arr.map((ans,i)=>{
       const fraction=Number(ans.fraction ?? ans.score ?? 0);
-      const status=fraction>=1?'Correcta':(fraction>0?'Parcial':'Incorrecta');
+      const status=ans.manual_pending?'Pendiente de valoración docente':fraction>=1?'Correcta':(fraction>0?'Parcial':'Incorrecta');
       return `<tr><td>${i+1}</td><td>${safe(ans.question || ans.prompt || ans.section || `Pregunta ${i+1}`)}</td><td>${safe(formatAttemptValue(ans.value))}</td><td>${safe(formatAttemptValue(ans.correct))}</td><td>${safe(status)}</td><td>${safe(ans.feedback||'')}</td></tr>`;
     }).join('') || '<tr><td colspan="6">Este intento antiguo no conserva el detalle de respuestas.</td></tr>';
   }
@@ -3850,6 +3852,9 @@ function studentAssignedClasses(studentId=State.profile?.id){
     const previous=examAttemptFor(materialId);
     const total=exam.questions.length;
     const perQuestion=total ? 10/total : 0;
+    const englishPaper=exam.questions.some(q=>q.manualWriting&&q.id.startsWith('fb-options2-'));
+    const weight=q=>englishPaper?Number(q.points||0):perQuestion;
+    const manualMax=englishPaper?exam.questions.filter(q=>q.manualWriting).reduce((a,q)=>a+weight(q),0):0;
     const optionsForPairs=q=>q.pairs.map(p=>p.right).slice().sort((a,b)=>String(a).localeCompare(String(b),'es',{numeric:true}));
     const questionTypeLabel=q=>({single_choice:'Elige la respuesta correcta',multiple_choice:'Selecciona todas las correctas',true_false:'Verdadero o falso',short_text:'Completa',writing:'Writing',matching:'Relaciona',ordering:'Ordena'})[q.type] || 'Ejercicio';
     const sectionLabel=q=>String(q.section||'Simulacro').trim() || 'Simulacro';
@@ -3861,7 +3866,7 @@ function studentAssignedClasses(studentId=State.profile?.id){
       group.items.push({q,idx});
     });
     // Workbook layout is opt-in for the Unit 2 English exams; retain the existing grading contract.
-    const workbookUnit2=tribecaWorkbookUnit2Ids.has(String(materialId)) || (exam.questions.length>0 && exam.questions.every(q=>/^u2-[123]-\d+$/.test(q.id)));
+    const workbookUnit2=!englishPaper&&(tribecaWorkbookUnit2Ids.has(String(materialId)) || (exam.questions.length>0 && exam.questions.every(q=>/^u2-[123]-\d+$/.test(q.id))));
     const workbookInput=(q,idx,cls='')=>`<input type="text" name="q${idx}" class="wb-answer ${cls}" aria-label="${safe(q.prompt)}" autocomplete="off" autocapitalize="off" spellcheck="false">`;
     const workbookFeedback=idx=>`<div class="exam-question-feedback wb-feedback" data-exam-feedback="${idx}" hidden></div>`;
     const workbookPassage=p=>{const [heading,...lines]=String(p).split(/\r?\n/);return `<article class="wb-reading"><h6>${safe(heading)}</h6><p>${safe(lines.join(' ')||heading)}</p></article>`;};
@@ -3911,12 +3916,40 @@ body.is-dark .wb-exam{--wb-border:#46566a;--wb-muted:#c1ccd7;--wb-surface:#17233
       const type=multiple?'checkbox':'radio';
       return `<fieldset class="exam-question" data-exam-q="${idx}" data-type="${safe(q.type)}">${head}${title}${legend}${passage}${imageHtml}<div class="exam-options">${q.options.map((o,i)=>`<label><input type="${type}" name="q${idx}${multiple?'[]':''}" value="${i}"><span>${safe(o.text)}</span></label>`).join('')}</div>${feedback}</fieldset>`;
     };
-    const sectionsHtml=workbookUnit2?grouped.map(workbookSection).join(''):grouped.map(group=>{
+    const englishSection=group=>{
+      const n=Number(group.name.match(/^\d+/)?.[0]||0), cat=n<=2?'READING':n<=4?'VOCABULARY':n<=7?'GRAMMAR':n<=9?'LISTENING':'WRITING';
+      const passage=group.items.find(x=>x.q.passage)?.q.passage, audio=group.items.find(x=>x.q.listeningText);
+      const points=group.items.reduce((v,x)=>v+weight(x.q),0);
+      const player=audio?`<div class="wb-bank"><button type="button" class="secondary-btn" data-eng-play="${audio.idx}">▶ Play</button><button type="button" class="secondary-btn" data-eng-pause>Ⅱ Pause / Resume</button><button type="button" class="secondary-btn" data-eng-stop>■ Stop</button><span data-eng-status role="status">Ready</span><details data-eng-transcript hidden><summary>Transcript</summary><p>${safe(audio.q.listeningText)}</p></details></div>`:'';
+      const rows=group.items.map(({q,idx},j)=>{
+        if(q.manualWriting)return `<div class="exam-question wb-row" data-exam-q="${idx}" data-type="writing"><div class="wb-task"><p>${safe(q.prompt)}</p><textarea name="q${idx}" rows="9" aria-label="Writing"></textarea><p><output data-eng-count>0</output> words · Teacher assessment</p>${workbookFeedback(idx)}</div></div>`;
+        if(q.type==='true_false')return `<div class="exam-question wb-row" data-exam-q="${idx}" data-type="true_false"><span class="wb-n">${j+1}.</span><div class="wb-task"><p>${safe(q.prompt)}</p><div class="exam-options">${q.options.map((o,k)=>`<label><input type="radio" name="q${idx}" value="${k}"> ${safe(o.text)}</label>`).join('')}</div>${workbookFeedback(idx)}</div></div>`;
+        return workbookQuestion(q,idx,j,false);
+      }).join('');
+      return `<section class="exam-paper-section wb-section" data-wb-category="${cat}"><header class="wb-section-head"><span class="wb-section-number">${n}</span><div><small>${cat}</small><h5>${safe(group.name.replace(/^\d+\.\s*/,''))}</h5></div><span class="wb-points">${points.toFixed(1)} point${points===1?'':'s'}${n<10?' · '+weight(group.items[0].q).toFixed(1)+' each':''}</span></header>${passage?workbookPassage(passage):''}${player}<div class="wb-items">${rows}</div></section>`;
+    };
+    const sectionsHtml=englishPaper?grouped.map(englishSection).join(''):workbookUnit2?grouped.map(workbookSection).join(''):grouped.map(group=>{
       const pts=group.items.length*perQuestion;
       return `<section class="exam-paper-section"><header><h5>${safe(group.name)}</h5><span>${pts.toFixed(2)} / 10</span></header>${group.items.map(({q,idx},localIdx)=>questionHtml(q,idx,localIdx)).join('')}</section>`;
     }).join('');
-    container.innerHTML=`${workbookUnit2?workbookStyle:''}<form class="native-exam-form exam-paper-form${workbookUnit2?' wb-exam':''}"><header class="native-exam-header exam-paper-header"><div class="exam-paper-topline"><span>Nombre: .....................................................</span><span>Resultado: ............ / 10</span></div><h4>${safe(exam.title)}</h4><p>${safe(exam.instructions)}</p><div data-exam-attempt-history-slot>${examAttemptHistoryMarkup(materialId)}</div></header><div class="native-exam-questions exam-paper-body">${sectionsHtml}</div><footer class="native-exam-footer exam-paper-footer"><button type="button" class="primary-btn" data-t129-grade-exam>Finalizar y corregir</button><span>${total} pregunta${total===1?'':'s'} · corrección automática sobre 10</span></footer></form><div class="native-exam-result" hidden></div>`;
+    container.innerHTML=`${workbookUnit2||englishPaper?workbookStyle:''}<form class="native-exam-form exam-paper-form${workbookUnit2||englishPaper?' wb-exam':''}"><header class="native-exam-header exam-paper-header"><div class="exam-paper-topline"><span>Nombre: .....................................................</span><span>Resultado: ............ / 10</span></div><h4>${safe(exam.title)}</h4><p>${safe(exam.instructions)}</p><div data-exam-attempt-history-slot>${examAttemptHistoryMarkup(materialId)}</div></header><div class="native-exam-questions exam-paper-body">${sectionsHtml}</div><footer class="native-exam-footer exam-paper-footer"><button type="button" class="primary-btn" data-t129-grade-exam>Finalizar y corregir</button><span>${englishPaper?'10 ejercicios · 9 puntos objetivos + 1 de writing':total+' preguntas · corrección automática sobre 10'}</span>${englishPaper?'<button type="button" class="secondary-btn" data-eng-print>Imprimir / Guardar PDF</button>':''}</footer></form><div class="native-exam-result" hidden></div>`;
     const form=container.querySelector('form');
+    if(englishPaper){
+      let active=null;
+      form.addEventListener('click',ev=>{
+        const el=ev.target.closest('button');if(!el)return;
+        if(el.hasAttribute('data-eng-print')){
+          const w=window.open('','_blank');if(!w)return toast('Permite ventanas emergentes para imprimir.');
+          const c=form.cloneNode(true);c.querySelectorAll('footer,[data-exam-attempt-history-slot],button,[data-eng-status],details,[data-exam-feedback]').forEach(x=>x.remove());c.querySelectorAll('input[type=text],textarea').forEach(x=>{let span=document.createElement('span');span.textContent=x.tagName==='TEXTAREA'?'':'________________';if(x.tagName==='TEXTAREA'){span.style.cssText='display:block;height:180px;background:repeating-linear-gradient(white 0px,white 23px,#999 24px)'}x.replaceWith(span)});w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Exam</title><style>body{font:12pt Arial;color:#222;margin:15mm}section{margin:18px 0;break-inside:avoid}header h5{font-size:12pt;margin:5px 0}.wb-row{display:flex;gap:8px;margin:9px 0}.wb-task{flex:1}.wb-section-head{border-bottom:1px solid #555;display:flex;gap:10px;align-items:center}.wb-reading{border:1px solid #aaa;padding:8px}.wb-points{margin-left:auto}input{margin:4px}small{font-size:10pt}</style></head><body>'+c.outerHTML+'<p>Listening: reproduce el audio de este examen en Tribeca Aula.</p></body></html>');w.document.close();w.focus();w.print();return;
+        }
+        const player=el.closest('.wb-bank');if(!player||!el.matches('[data-eng-play],[data-eng-pause],[data-eng-stop]'))return;
+        const status=player.querySelector('[data-eng-status]');if(!('speechSynthesis' in window)){status.textContent='Audio no disponible';return}const synth=window.speechSynthesis;
+        if(el.hasAttribute('data-eng-play')){synth.cancel();let u=new SpeechSynthesisUtterance(exam.questions[Number(el.dataset.engPlay)].listeningText);active=u;u.lang='en-GB';u.rate=.9;let voices=synth.getVoices();let voice=voices.find(v=>v.lang==='en-GB'&&/natural|neural|premium|enhanced/i.test(v.name))||voices.find(v=>v.lang==='en-GB')||voices.find(v=>v.lang.startsWith('en'));if(voice)u.voice=voice;u.onstart=()=>{if(active===u)status.textContent='Playing…'};u.onend=()=>{if(active===u)status.textContent='Finished'};u.onerror=()=>{if(active===u)status.textContent='Audio unavailable'};synth.speak(u)}
+        else if(el.hasAttribute('data-eng-pause')){if(synth.paused){synth.resume();status.textContent='Playing…'}else if(synth.speaking){synth.pause();status.textContent='Paused'}}
+        else{active=null;synth.cancel();status.textContent='Stopped'}
+      });
+      form.addEventListener('input',ev=>{if(ev.target.tagName==='TEXTAREA'){const out=form.querySelector('[data-eng-count]');if(out)out.textContent=ev.target.value.trim().split(/\s+/).filter(Boolean).length}});
+    }
     const joinList=arr=>(arr||[]).map(x=>safe(x)).join(', ');
     const optionText=(q,i)=> q.options?.[i]?.text || '';
     const optionRationale=(q,i)=> q.options?.[i]?.rationale || '';
@@ -3988,11 +4021,11 @@ body.is-dark .wb-exam{--wb-border:#46566a;--wb-muted:#c1ccd7;--wb-surface:#17233
           htmlParts=addGeneralFeedback(q, htmlParts);
         } else if(q.type==='writing'){
           value=form.elements[`q${idx}`]?.value || '';
-          fraction=scoreWriting(value, q); correct=q.acceptedAnswers?.length?q.acceptedAnswers:q.keywords;
+          fraction=q.manualWriting?0:scoreWriting(value,q); correct=q.manualWriting?null:q.acceptedAnswers?.length?q.acceptedAnswers:q.keywords;
           const words=String(value||'').trim().split(/\s+/).filter(Boolean);
           const missing=(q.keywords||[]).filter(k=>!textNorm(value,false).includes(textNorm(k,false)));
-          const textarea=form.elements[`q${idx}`]; textarea?.classList.add(fraction===1?'is-correct':fraction>0?'is-partial':'is-wrong');
-          htmlParts.push(`<p><strong>${statusTitle(fraction)}.</strong> Corrección objetiva por criterios configurados.</p>`);
+          const textarea=form.elements[`q${idx}`]; if(!q.manualWriting)textarea?.classList.add(fraction===1?'is-correct':fraction>0?'is-partial':'is-wrong');
+          htmlParts.push(q.manualWriting?`<p><strong>Pendiente de valoración docente.</strong> La redacción se conserva completa.</p>`:`<p><strong>${statusTitle(fraction)}.</strong> Corrección objetiva por criterios configurados.</p>`);
           if(q.minWords) htmlParts.push(`<p><strong>Extensión:</strong> ${words.length}/${q.minWords} palabras mínimas${words.length<q.minWords?' (insuficiente)':' (correcto)'}.</p>`);
           if(q.acceptedAnswers?.length) htmlParts.push(`<p><strong>Respuesta aceptada:</strong> ${joinList(q.acceptedAnswers)}.</p>`);
           if(q.keywords?.length) htmlParts.push(`<p><strong>Palabras clave esperadas:</strong> ${joinList(q.keywords)}.${missing.length?` <strong>Faltan:</strong> ${joinList(missing)}.`:' Se han incluido todas.'}</p>`);
@@ -4014,16 +4047,18 @@ body.is-dark .wb-exam{--wb-border:#46566a;--wb-muted:#c1ccd7;--wb-surface:#17233
           if(expected>=0 && optionRationale(q,expected) && expected!==value) htmlParts.push(`<p>${safe(optionRationale(q,expected))}</p>`);
           htmlParts=addGeneralFeedback(q, htmlParts);
         }
-        rawScore += fraction*perQuestion;
+        rawScore += fraction*weight(q);
+        if(q.manualWriting){const box=form.querySelector(`[data-exam-feedback="${idx}"]`);if(box){box.hidden=false;box.innerHTML=htmlParts.join('');}answers.push({question:q.prompt,type:q.type,value,correct:null,fraction:0,manual_pending:true,points:weight(q),feedback:'Pendiente de valoración docente'});return;}
         const feedbackHtml=`<div class="exam-feedback-card ${fraction===1?'is-correct':fraction>0?'is-partial':'is-wrong'}">${htmlParts.join('')}</div>`;
         markQuestion(idx,fraction,feedbackHtml);
         answers.push({question:q.prompt,type:q.type,value,correct,fraction,feedback:htmlParts.map(x=>x.replace(/<[^>]+>/g,' ')).join(' ').replace(/\s+/g,' ').trim()});
       });
       const score=Math.max(0, Math.min(10, Number(rawScore.toFixed(2))));
-      const result={score, max_score:10, answers, completed_at:new Date().toISOString()};
+      const result={score, max_score:10, answers, completed_at:new Date().toISOString(),...(manualMax?{manual_pending:true,manual_max:manualMax,objective_score:score}:{})};
       const resultBox=container.querySelector('.native-exam-result');
       resultBox.hidden=false;
-      resultBox.innerHTML=`<div class="exam-score-card"><strong>${score.toFixed(2)}/10</strong><span>Ejercicio corregido</span><p>${answers.filter(a=>a.fraction===1).length}/${answers.length} preguntas completamente correctas. Revisa debajo de cada pregunta el feedback en verde, rojo o dorado.</p><button type="button" class="secondary-btn" data-t111-retake-exam>Rehacer ejercicio</button></div>`;
+      resultBox.innerHTML=`<div class="exam-score-card"><strong>${score.toFixed(2)}/${manualMax?10-manualMax:10}</strong><span>${manualMax?"Nota provisional · writing pendiente":"Ejercicio corregido"}</span><p>${answers.filter(a=>a.fraction===1).length}/${answers.length} preguntas completamente correctas. Revisa debajo de cada pregunta el feedback en verde, rojo o dorado.</p><button type="button" class="secondary-btn" data-t111-retake-exam>Rehacer ejercicio</button></div>`;
+      if(englishPaper){if('speechSynthesis' in window)window.speechSynthesis.cancel();form.querySelectorAll('[data-eng-transcript]').forEach(x=>x.hidden=false);}
       form.dataset.t103Finished='1';
       form.querySelectorAll('input,textarea,select,button').forEach(el=>el.disabled=true);
       resultBox.querySelector('[data-t111-retake-exam]')?.addEventListener('click',()=>{
@@ -4032,7 +4067,7 @@ body.is-dark .wb-exam{--wb-border:#46566a;--wb-muted:#c1ccd7;--wb-surface:#17233
         container.scrollIntoView?.({behavior:'smooth', block:'start'});
       });
       let savedAttempt;
-      if(workbookUnit2){
+      if(workbookUnit2||englishPaper){
         try{savedAttempt=await saveExamAttempt(materialId, exam, result);}catch(saveError){
           const card=resultBox.querySelector('.exam-score-card');
           const status=document.createElement('p');status.textContent='Nota calculada, pero no se ha guardado. Reintenta el envío.';
@@ -4094,7 +4129,7 @@ body.is-dark .wb-exam{--wb-border:#46566a;--wb-muted:#c1ccd7;--wb-surface:#17233
       completed_at:result.completed_at || new Date().toISOString()
     };
     let inserted;
-    if(tribecaWorkbookUnit2Ids.has(String(materialId))){
+    if(tribecaWorkbookUnit2Ids.has(String(materialId))||result.manual_pending){
       const response=await table('exam_attempts').insert(row).select('*').single();
       if(response.error || !response.data) throw new Error(response.error?.message || 'No se pudo guardar el intento.');
       inserted=response.data;
@@ -4102,7 +4137,7 @@ body.is-dark .wb-exam{--wb-border:#46566a;--wb-muted:#c1ccd7;--wb-surface:#17233
     await maybe(table('material_completions').upsert({user_id:State.profile.id, material_id:materialId, subject:row.subject||null, completed:true, completed_at:row.completed_at, updated_at:new Date().toISOString()},{onConflict:'user_id,material_id'}));
     await window.TribecaProgress?.markCompleted?.(materialId);
     const savedAttempt = inserted || row;
-    if(Number(row.score||0) <= 5){
+    if(!result.manual_pending && Number(row.score||0) <= 5){
       await tribecaDispatchPushNotification('activity', {
         preferenceKey:'',
         title:`Actividad con nota baja: ${displayName(State.profile)}`,
@@ -6452,7 +6487,7 @@ render();
   }
   function activityStudentAttemptsTable(rows=[]){
     if(!rows.length) return '<div class="empty-state">Este alumno no tiene intentos visibles con los filtros actuales.</div>';
-    return `<div class="activity-table-wrap-v145"><table class="premium-table activity-attempt-table activity-attempt-table-v148 activity-attempt-table-v163 activity-attempt-table-v181"><thead><tr><th>Fecha</th><th>Materia</th><th>Unidad</th><th>Actividad</th><th>Nota</th><th>Intento</th><th>PDF</th><th>Retroalimentación docente</th><th>Gestión</th></tr></thead><tbody>${rows.map((a,idx)=>{ const mat=materialById(a.material_id); const same=rows.filter(x=>String(x.material_id||x.title)===String(a.material_id||a.title)); const attemptNo=same.slice().reverse().findIndex(x=>String(x.id||x.completed_at)===String(a.id||a.completed_at))+1 || (same.length-idx); const score=Number(a.score||0); const title=a.title||mat.title||'Actividad'; const ref=safe(a.id||''); const feedback=safe(a.teacher_feedback||''); const comment=safe(a.teacher_comment||''); return `<tr class="${score<=5?'is-low-score':''}"><td>${safe(fmtDT(a.completed_at||a.created_at||''))}</td><td>${attemptSubjectButton(a,mat)}</td><td>${attemptUnitButton(a,mat)}</td><td>${mat.id?`<button type="button" class="linklike activity-nav-link" data-t33-open-mat="${safe(mat.id)}">${safe(title)}</button>`:safe(title)}</td><td><strong>${score.toFixed(2)}/10</strong></td><td>${attemptNo}</td><td>${attemptPrintButton(a,'PDF')}</td><td>${ref?`<form class="attempt-feedback-form-v163" data-attempt-feedback-form="${ref}"><label>Retroalimentación<textarea name="teacherFeedback" rows="2" maxlength="1200" placeholder="Orientaciones para mejorar este intento">${feedback}</textarea></label><label>Comentario<textarea name="teacherComment" rows="2" maxlength="1200" placeholder="Comentario adicional">${comment}</textarea></label><button type="button" class="secondary-btn" data-t163-save-attempt-feedback="${ref}">Guardar</button></form>`:'Intento sin identificador'}</td><td>${ref?`<div class="attempt-manage-actions-v181"><button type="button" class="secondary-btn compact-btn" data-t181-hide-attempt="${ref}">Ocultar</button><button type="button" class="danger-btn compact-btn" data-t181-delete-attempt="${ref}">Eliminar</button></div>`:'–'}</td></tr>`; }).join('')}</tbody></table></div>`;
+    return `<div class="activity-table-wrap-v145"><table class="premium-table activity-attempt-table activity-attempt-table-v148 activity-attempt-table-v163 activity-attempt-table-v181"><thead><tr><th>Fecha</th><th>Materia</th><th>Unidad</th><th>Actividad</th><th>Nota</th><th>Intento</th><th>PDF</th><th>Retroalimentación docente</th><th>Gestión</th></tr></thead><tbody>${rows.map((a,idx)=>{ const mat=materialById(a.material_id); const same=rows.filter(x=>String(x.material_id||x.title)===String(a.material_id||a.title)); const attemptNo=same.slice().reverse().findIndex(x=>String(x.id||x.completed_at)===String(a.id||a.completed_at))+1 || (same.length-idx); const score=Number(a.score||0); const title=a.title||mat.title||'Actividad'; const ref=safe(a.id||''); const feedback=safe(a.teacher_feedback||''); const comment=safe(a.teacher_comment||''); return `<tr class="${score<=5?'is-low-score':''}"><td>${safe(fmtDT(a.completed_at||a.created_at||''))}</td><td>${attemptSubjectButton(a,mat)}</td><td>${attemptUnitButton(a,mat)}</td><td>${mat.id?`<button type="button" class="linklike activity-nav-link" data-t33-open-mat="${safe(mat.id)}">${safe(title)}</button>`:safe(title)}</td><td><strong>${score.toFixed(2)}/${a.correction?.manual_pending?9:10}</strong>${a.correction?.manual_pending?" · Writing pendiente":""}</td><td>${attemptNo}</td><td>${attemptPrintButton(a,'PDF')}</td><td>${ref?`<form class="attempt-feedback-form-v163" data-attempt-feedback-form="${ref}">${a.correction?.manual_max?`<label>Writing (0–1 puntos)<input name="writingScore" type="number" min="0" max="1" step="0.05" value="${a.correction.manual_score??""}"></label>`:""}<label>Retroalimentación<textarea name="teacherFeedback" rows="2" maxlength="1200" placeholder="Orientaciones para mejorar este intento">${feedback}</textarea></label><label>Comentario<textarea name="teacherComment" rows="2" maxlength="1200" placeholder="Comentario adicional">${comment}</textarea></label><button type="button" class="secondary-btn" data-t163-save-attempt-feedback="${ref}">Guardar</button></form>`:'Intento sin identificador'}</td><td>${ref?`<div class="attempt-manage-actions-v181"><button type="button" class="secondary-btn compact-btn" data-t181-hide-attempt="${ref}">Ocultar</button><button type="button" class="danger-btn compact-btn" data-t181-delete-attempt="${ref}">Eliminar</button></div>`:'–'}</td></tr>`; }).join('')}</tbody></table></div>`;
   }
   async function hideExamAttemptV181(attemptId){
     if(!roleTeacher()) return toast('Solo la profesora puede gestionar intentos.');
@@ -6481,6 +6516,14 @@ render();
       teacher_feedback_by:State.profile.id,
       teacher_feedback_at:new Date().toISOString()
     };
+    const current=(State.data.examAttempts||[]).find(a=>String(a.id)===id), entered=fd.get('writingScore');
+    if(current?.correction?.manual_max&&entered!==null&&String(entered).trim()!==''){
+      const max=Number(current.correction.manual_max), mark=Number(entered);
+      if(!Number.isFinite(mark)||mark<0||mark>max)return toast('Nota de writing fuera de rango.');
+      const score=Number((Number(current.correction.objective_score||0)+mark).toFixed(2));
+      const answers=(current.answers||[]).map(a=>a.type==='writing'?{...a,manual_pending:false,fraction:mark/max,feedback:'Writing: '+mark+'/'+max+' · '+(patch.teacher_feedback||'')}:a);
+      Object.assign(patch,{score,percent:Math.round(score*10),answers,correction:{...current.correction,score,manual_pending:false,manual_score:mark,answers}});
+    }
     const { error } = await table('exam_attempts').update(patch).eq('id', id);
     if(error) throw error;
     await loadData(true);
