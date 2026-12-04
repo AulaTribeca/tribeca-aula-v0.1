@@ -3853,7 +3853,7 @@ function studentAssignedClasses(studentId=State.profile?.id){
     const previous=examAttemptFor(materialId);
     const total=exam.questions.length;
     const perQuestion=total ? 10/total : 0;
-    const englishPaper=exam.questions.some(q=>q.manualWriting&&(/^(fb-options2-|pq5-safari-)/.test(q.id)));
+    const englishPaper=exam.questions.some(q=>q.manualWriting&&(/^(fb-options2-|pq5-safari-|pq5-town-)/.test(q.id)));
     const weight=q=>englishPaper?Number(q.points||0):perQuestion;
     const manualMax=englishPaper?exam.questions.filter(q=>q.manualWriting).reduce((a,q)=>a+weight(q),0):0;
     const optionsForPairs=q=>q.pairs.map(p=>p.right).slice().sort((a,b)=>String(a).localeCompare(String(b),'es',{numeric:true}));
