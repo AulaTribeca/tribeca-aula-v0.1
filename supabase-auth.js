@@ -2998,8 +2998,25 @@ function studentAssignedClasses(studentId=State.profile?.id){
     }
     count.textContent=active?matches+' '+workspaceLabelV267('resultados','resultados','results'):'';
   }
+  function managementFilterV269(input){
+    const type=input.dataset.ta269Filter,root=input.closest('section.ta269-classroom,section.ta269-classrooms,.ta269-mail')||document.getElementById('inicio');
+    const q=normalizeLooseText(input.value),selector=({subject:'[data-ta269-subject]',class:'.ta269-active-classes .classroom-google-card',mail:'.mail-box:not([hidden]) .ta269-message'})[type];
+    if(!selector||!root)return;
+    let count=0;root.querySelectorAll(selector).forEach(row=>{row.hidden=!!q&&!normalizeLooseText(type==='subject'?row.dataset.ta269Subject:row.textContent).includes(q);if(!row.hidden)count++;});
+    const out=root.querySelector('[data-ta269-count="'+type+'"]');if(out)out.textContent=q?count+(count===1?' resultado':' resultados'):'';
+  }
+  function managementSummaryV269(form){
+    if(!form)return;const out=form.querySelector('.ta269-publish-summary');if(!out)return;
+    const cls=form.elements.classId,subject=form.elements.subject,unit=form.elements.unit;
+    const targets=[...form.querySelectorAll('input[name="targetClassIds"]:checked')].map(e=>e.value).filter(x=>x!==cls?.value);
+    const location=[cls?.selectedOptions?.[0]?.value?cls.selectedOptions[0].textContent:'Sin clase seleccionada',subject?.value,unit?.value].filter(Boolean).join(' · ');
+    out.textContent=location+(targets.length?' · '+targets.length+(targets.length===1?' clase adicional':' clases adicionales'):'')+(form.elements.schedulePublication?.checked?' · Programada':'');
+  }
   function wireWorkspaceV267(main){
     if(!main||main.dataset.ta267Bound)return;main.dataset.ta267Bound='1';
+    main.addEventListener('input',ev=>{if(ev.target.matches('[data-ta269-filter]'))managementFilterV269(ev.target);if(ev.target.closest('.ta269-publisher'))managementSummaryV269(ev.target.closest('form'));});
+    main.addEventListener('change',ev=>{if(ev.target.closest('.ta269-publisher')){const form=ev.target.closest('form');requestAnimationFrame(()=>{if(form?.isConnected)managementSummaryV269(form);});}});
+    main.addEventListener('click',ev=>{const btn=ev.target.closest?.('[data-ta269-jump],[data-ta269-today],[data-ta269-compose]');if(!btn)return;ev.preventDefault();if(btn.hasAttribute('data-ta269-today')){State.selectedDate=todayIso();State.calendarMonth=startMonth(new Date());State.selectedEventId=null;rerender();return;}if(btn.hasAttribute('data-ta269-compose')){const drawer=main.querySelector('.messages-compose-v166');if(drawer){drawer.open=true;drawer.scrollIntoView({block:'start'});drawer.querySelector('input[name="subject"]')?.focus({preventScroll:true});}return;}const target=main.querySelector(btn.dataset.ta269Jump);target?.scrollIntoView({block:'start',behavior:'auto'});});
     main.addEventListener('input',ev=>{if(ev.target.matches('[data-ta267-search]'))workspaceFilterV267(main);if(ev.target.matches('[data-ta267-class-search]')){const q=normalizeLooseText(ev.target.value.trim());let n=0;main.querySelectorAll('.teacher-quick-class-grid .teacher-quick-class-card').forEach(card=>{card.hidden=!!q&&!normalizeLooseText(card.textContent+' '+(card.dataset.ta268Center||'')).includes(q);if(!card.hidden)n++;});main.querySelectorAll('.ta268-center-group').forEach(g=>g.hidden=!!q&&!g.querySelector('.teacher-quick-class-card:not([hidden])'));const out=main.querySelector('[data-ta267-class-count]');if(out)out.textContent=q?n+' resultados':'';}});
     main.addEventListener('input',ev=>{if(ev.target.matches('[data-ta268-query]'))studioRefreshV268(ev.target.closest('.ta268-studio'));});
     main.addEventListener('change',ev=>{if(ev.target.matches('[data-ta267-status]'))workspaceFilterV267(main);const root=ev.target.closest('.ta268-studio');if(!root)return;if(ev.target.matches('[data-ta268-subject-switch]')){const cs=classSubjectById(ev.target.value);if(cs&&studentAssignedClasses().some(c=>String(c.id)===String(cs.class_id))&&!cs.hidden&&cs.active!==false)openTool('classSubjectDetail',{classSubjectId:cs.id,classId:cs.class_id,subject:cs.subject});return;}if(ev.target.matches('[data-ta268-unit-select]'))studioChooseV268(root,Number(ev.target.value));else if(ev.target.matches('[data-ta268-kind-filter],[data-ta268-pending]'))studioRefreshV268(root);});
@@ -5721,6 +5738,7 @@ render();
     main.innerHTML = `${headHtml}${teacherNav}<section class="t52-inline-tool ${safe(id)}-inline teacher-section-clean-v147" data-section-title="${safe(title)}">${bodyHtml}</section>`;
 
     wireManagedForms(main);
+    managementSummaryV269(main.querySelector('.ta269-publisher'));
     bindSubjectCards();
     if(id === 'announcements') visibleAnnouncements().forEach(a => localStorage.setItem(`tribeca-ann-seen-${a.id}`, '1'));
     if(id === 'teacherAlerts' && roleTeacher()) localStorage.setItem(`tribeca-alerts-seen-${State.profile.id}`, String(teacherAlertCount()));
@@ -5885,7 +5903,7 @@ render();
     const selectedClass=selected ? classes.find(c=>String(c.id)===String(selected)) : null;
     const selectedLevel = selectedClass ? `${selectedClass.stage||''}||${selectedClass.course||''}` : '';
     const targetSet=new Set([selected, ...targetClassIds(item)].filter(Boolean).map(String));
-    const multiTargets = !editing ? `<details class="publication-multi-class-v186" open>
+    const multiTargets = !editing ? `<details class="publication-multi-class-v186" ${targetSet.size>1?'open':''}>
         <summary><span>Publicar también en otras clases del mismo nivel</span><em>opcional</em></summary>
         <p class="meta">Marca una o varias clases. Tribeca creará una copia independiente en cada clase, dentro de la misma materia, unidad y numeración. Todas las clases elegidas deben pertenecer al mismo curso/nivel.</p>
         <div class="calendar-class-grid-v163 publication-class-grid-v186">${classes.map(c=>`<label class="${selectedLevel && `${c.stage||''}||${c.course||''}`!==selectedLevel?'is-other-level-v186':''}"><input type="checkbox" name="targetClassIds" value="${safe(c.id)}" ${targetSet.has(String(c.id))?'checked':''}><span><strong>${safe(classroomLabel(c))}</strong><small>${safe([c.center,c.stage,c.course].filter(Boolean).join(' · '))}</small></span></label>`).join('')}</div>
@@ -5935,11 +5953,11 @@ render();
     const typeCard = (value, icon, title, desc) => `<label><input type="radio" name="publicationKind" value="${value}" ${normalizeMaterialKind(kind)===normalizeMaterialKind(value)?'checked':''}><span>${icon} ${title}<small>${desc}</small></span></label>`;
     const embedUrl = item.embed_url || item.interactive_url || item.game_url || '';
     const embedCode = item.embed_code || item.interactive_embed || item.game_embed || '';
-    return `<form id="t16PublicationForm" method="post" action="javascript:void(0)" onsubmit="return window.TribecaSubmitForm ? window.TribecaSubmitForm(this,event) : false;" class="t18-publication-wizard t94-publication-wizard">
+    return `<form id="t16PublicationForm" method="post" action="javascript:void(0)" onsubmit="return window.TribecaSubmitForm ? window.TribecaSubmitForm(this,event) : false;" class="t18-publication-wizard t94-publication-wizard ta269-publisher">
       <input type="hidden" name="editId" value="${safe(edit?.id||'')}">
       <input type="hidden" name="editTable" value="${safe(edit?.table||'')}">
-      <section class="window-panel t18-publish-main">
-        <h3>${editing?'Editar publicación':'1. Contenido'}</h3>
+      <header class="ta269-section-heading"><div><p class="eyebrow">Editor de materiales</p><h1>${editing?'Editar publicación':'Nueva publicación'}</h1></div></header><nav class="ta269-local-nav ta269-publish-nav" aria-label="Apartados de publicación"><button type="button" data-ta269-jump=".ta269-pub-location">Destino</button><button type="button" data-ta269-jump=".ta269-pub-content">Contenido</button><button type="button" data-ta269-jump=".publication-files-panel">Archivos</button><button type="button" data-ta269-jump=".publication-schedule-panel-v173">Programación</button></nav><section class="window-panel t18-publish-main">
+        <h3>Tipo de publicación</h3>
         ${editing?'<p class="meta">Estás modificando una publicación existente. Al guardar no se creará una copia duplicada.</p>':''}
         <div class="t18-type-cards t262-publisher-types">
           ${typeCard('material','📄','Documento','PDF, boletín o apuntes.')}
@@ -5957,21 +5975,21 @@ render();
             </div>
           </details>
         </div>
-        ${publicationClassroomSelector(item)}
+        <div class="ta269-pub-location">${publicationClassroomSelector(item)}
         <div class="window-grid">
           <label>Materia<select name="subject"><option value="">Sin materia</option>${allSubjects.map(s=>`<option value="${safe(s)}" ${selectedAttr(s,subjectValue)}>${safe(s)}</option>`).join('')}</select></label>
           <label>Unidad didáctica<input name="unit" placeholder="Unidad 1" value="${safe(unitValue)}"></label>
         </div>
-        <div class="window-grid publication-order-grid-v180">
+        </div><div class="ta269-pub-content"><h3>Contenido de la publicación</h3><div class="window-grid publication-order-grid-v180">
           <label>Título<input name="title" class="title-input" maxlength="120" required placeholder="Título claro de la publicación" value="${safe(item.title||'')}"></label>
           <label>Numeración / lugar dentro de la unidad<input name="displayOrder" maxlength="24" placeholder="Ej.: 1.1, 1.1.1, 2.3" value="${safe(item.display_order || item.order_label || inferredMaterialOrderLabel(item) || '')}"><small>Sirve para ordenar. También puedes arrastrar publicaciones dentro de la unidad.</small></label>
         </div>
         <label>Indicaciones para el alumnado<textarea name="body" rows="6" maxlength="1800" placeholder="Explica qué debe hacer el alumnado, qué debe leer o cómo debe usar el recurso.">${safe(item.body||item.description||item.content||item.text||'')}</textarea></label>
-        <div class="t16-emoji-row">${['😀','🙂','👏','💡','⭐','📌','📚','🧠','🎯','🏅','✅','🔥','⚠️','📝','🔗'].map(e=>`<button type="button" data-t16-emoji="${e}">${e}</button>`).join('')}</div>
-        <div class="window-grid"><label>Tamaño de texto<select name="fontSize">${[15,16,18,20,22].map(n=>`<option ${Number(item.font_size||16)===n?'selected':''}>${n}</option>`).join('')}</select></label><label>Enlace externo<input name="linkUrl" type="url" placeholder="https://..." value="${safe(item.link_url||item.url||'')}"></label></div>
+        <details class="ta269-writing-tools"><summary>Opciones de texto y enlace</summary><div class="t16-emoji-row">${['😀','🙂','👏','💡','⭐','📌','📚','🧠','🎯','🏅','✅','🔥','⚠️','📝','🔗'].map(e=>`<button type="button" data-t16-emoji="${e}">${e}</button>`).join('')}</div>
+        <div class="window-grid"><label>Tamaño de texto<select name="fontSize">${[15,16,18,20,22].map(n=>`<option ${Number(item.font_size||16)===n?'selected':''}>${n}</option>`).join('')}</select></label><label>Enlace externo<input name="linkUrl" type="url" placeholder="https://..." value="${safe(item.link_url||item.url||'')}"></label></div></details></div>
       </section>
       <section class="window-panel publication-files-panel publication-files-panel-v94">
-        <h3>2. Archivos y recursos interactivos</h3>
+        <h3>Archivos y recursos interactivos</h3>
         <p class="meta">Adjunta documentos o inserta un esquema, test, vídeo o juego interactivo. Los esquemas en JSON de Tribeca Aula se corrigen automáticamente.</p>
         <div class="publication-upload-grid">
           <label class="publication-upload-card">
@@ -6020,7 +6038,7 @@ render();
         <label class="compact-check schedule-publication-check-v173"><input type="checkbox" name="schedulePublication" ${item.scheduled_at?'checked':''}> <span>Programar esta publicación</span></label>
         <label class="schedule-date-field-v173"><span>Fecha y hora de publicación</span><input name="scheduledAt" type="datetime-local" value="${safe(item.scheduled_at?String(item.scheduled_at).slice(0,16):'')}"><small>Por defecto se publica inmediatamente. Si programas fecha y hora, el alumnado no la verá hasta ese momento.</small></label>
       </section>
-      <footer class="publish-sticky-footer"><button class="primary-btn" type="submit">${editing?'Guardar cambios':(item.scheduled_at?'Guardar programación':'Publicar ahora')}</button>${editing?'<button class="secondary-btn" type="button" data-t32-cancel-publication-edit>Cancelar edición</button>':''}</footer>
+      <footer class="publish-sticky-footer"><span class="ta269-publish-summary" aria-live="polite">Revisa el destino antes de guardar.</span><button class="primary-btn" type="submit">${editing?'Guardar cambios':(item.scheduled_at?'Guardar programación':'Publicar ahora')}</button>${editing?'<button class="secondary-btn" type="button" data-t32-cancel-publication-edit>Cancelar edición</button>':''}</footer>
     </form>`;
   }
 
@@ -6290,8 +6308,8 @@ render();
   function isClosedEvent(e){ const t=eventColorType(e); return ['national','galicia','local','closed'].includes(t) || /no abre|cerrad/i.test(String(e.body||e.description||e.title||'')); }
   function calendarGrid() {
     const month=State.calendarMonth; const first=startMonth(month); const start=addDays(first,-((first.getDay()+6)%7)); const events=relevantEvents(); const weekdays=['L','M','X','J','V','S','D'];
-    let html=`<div class="t16-calendar-head"><button type="button" data-t16-cal-prev aria-label="Mes anterior">‹</button><button type="button" class="t40-calendar-month-button" data-t40-cal-jump title="Elegir una fecha concreta">${month.toLocaleDateString('es-ES',{month:'long',year:'numeric'})}</button><button type="button" data-t16-cal-next aria-label="Mes siguiente">›</button></div><div class="event-legend"><span><i class="event-national"></i>Nacional</span><span><i class="event-galicia"></i>Galicia</span><span><i class="event-local"></i>Corcubión</span><span><i class="event-local-cee"></i>Cee (informativo)</span><span><i class="event-school"></i>Escolar</span><span><i class="event-exam"></i>Examen</span><span><i class="event-delivery"></i>Entrega</span><span><i class="event-presentation"></i>Presentación</span><span><i class="event-excursion"></i>Excursión</span><span><i class="event-student_absence"></i>No asistencia</span><span><i class="event-personal"></i>Personal</span></div><div class="t16-calendar-grid">${weekdays.map(d=>`<div class="calendar-weekday">${d}</div>`).join('')}`;
-    for(let i=0;i<42;i++){ const d=addDays(start,i); const iso=toIso(d); const evs=events.filter(e=>e.date===iso); html+=`<button type="button" class="calendar-day ${d.getMonth()!==month.getMonth()?'is-other':''} ${iso===todayIso()?'is-today':''} ${iso===State.selectedDate?'is-selected':''} ${evs.some(isClosedEvent)?'is-closed-day':''}" data-t16-day="${iso}"><span class="day-number">${d.getDate()}</span>${evs.slice(0,4).map(e=>`<span class="day-event-label"><i class="day-event-dot event-${safe(eventColorType(e))}"></i>${safe(e.title)}</span>`).join('')}</button>`; }
+    let html=`<div class="t16-calendar-head"><button type="button" data-t16-cal-prev aria-label="Mes anterior">‹</button><button type="button" class="t40-calendar-month-button" data-t40-cal-jump title="Elegir una fecha concreta">${month.toLocaleDateString('es-ES',{month:'long',year:'numeric'})}</button><button type="button" data-t16-cal-next aria-label="Mes siguiente">›</button></div><details class="ta269-calendar-legend"><summary>Leyenda de eventos</summary><div class="event-legend"><span><i class="event-national"></i>Nacional</span><span><i class="event-galicia"></i>Galicia</span><span><i class="event-local"></i>Corcubión</span><span><i class="event-local-cee"></i>Cee (informativo)</span><span><i class="event-school"></i>Escolar</span><span><i class="event-exam"></i>Examen</span><span><i class="event-delivery"></i>Entrega</span><span><i class="event-presentation"></i>Presentación</span><span><i class="event-excursion"></i>Excursión</span><span><i class="event-student_absence"></i>No asistencia</span><span><i class="event-personal"></i>Personal</span></div></details><div class="t16-calendar-grid">${weekdays.map(d=>`<div class="calendar-weekday">${d}</div>`).join('')}`;
+    for(let i=0;i<42;i++){ const d=addDays(start,i); const iso=toIso(d); const evs=events.filter(e=>e.date===iso); html+=`<button type="button" class="calendar-day ${d.getMonth()!==month.getMonth()?'is-other':''} ${iso===todayIso()?'is-today':''} ${iso===State.selectedDate?'is-selected':''} ${evs.some(isClosedEvent)?'is-closed-day':''}" data-t16-day="${iso}" aria-label="${safe(d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+', '+evs.length+' eventos')}" ${iso===State.selectedDate?'aria-pressed="true"':'aria-pressed="false"'}><span class="day-number">${d.getDate()}</span>${evs.slice(0,4).map(e=>`<span class="day-event-label"><i class="day-event-dot event-${safe(eventColorType(e))}"></i>${safe(e.title)}</span>`).join('')}${evs.length>4?`<span class="ta269-day-overflow">+${evs.length-4}</span>`:''}${evs.length?`<span class="ta269-day-total" aria-hidden="true">${evs.length}</span>`:''} </button>`; }
     return html+'</div>';
   }
   function calendarContent(forceCreate=false) {
@@ -6301,7 +6319,7 @@ render();
     const upcomingLimit=addDays(todayStart,7);
     const upcoming=events.filter(e=>{ const d=parseIso(e.date); return d>=todayStart && d<=upcomingLimit; }).sort((a,b)=>parseIso(a.date)-parseIso(b.date));
     const edit=State.selectedEventId ? events.find(e=>e.id===State.selectedEventId) : null; const closed=selected.filter(isClosedEvent);
-    return `<div class="t16-calendar-layout premium-calendar calendar-clean-v107"><section class="window-panel calendar-main-panel">${calendarGrid()}</section><section class="window-panel calendar-side-panel">${closed.length?`<div class="closed-alert"><strong>Tribeca Academia no abre este día</strong><p>${closed.map(e=>safe(e.title)).join(' · ')}</p></div>`:''}<h3>Eventos del día · ${fmtDate(State.selectedDate)}</h3><div class="item-list">${selected.length?selected.map(e=>eventCard(e)).join(''):'<div class="empty-state">No hay eventos este día.</div>'}</div><details class="teacher-option-drawer calendar-form-drawer" ${forceCreate||edit?'open':''}><summary><span>${edit?'Editar fecha':'Añadir fecha'}</span><em>${safe(State.selectedDate)}</em></summary>${eventForm(edit)}</details></section><section class="window-panel upcoming-panel"><h3>Próximas fechas <span class="meta">7 días</span></h3><div class="item-list">${upcoming.map(e=>`<article class="list-item event-${safe(eventColorType(e))}" data-t16-event="${safe(e.id)}"><strong>${fmtDate(e.date)} · ${safe(e.title)}</strong><p>${safe(e.body||e.description||'')}</p><small>${safe(eventLabel(e))}</small></article>`).join('')||'<div class="empty-state">Sin próximas fechas en los próximos 7 días.</div>'}</div></section></div>`;
+    return `<header class="ta269-section-heading"><div><p class="eyebrow">Organización académica</p><h1>Calendario</h1></div><button type="button" class="secondary-btn" data-ta269-today>Hoy</button></header><div class="t16-calendar-layout premium-calendar calendar-clean-v107 ta269-calendar"><section class="window-panel calendar-main-panel">${calendarGrid()}</section><section class="window-panel calendar-side-panel">${closed.length?`<div class="closed-alert"><strong>Tribeca Academia no abre este día</strong><p>${closed.map(e=>safe(e.title)).join(' · ')}</p></div>`:''}<h3>Eventos del día · ${fmtDate(State.selectedDate)}</h3><div class="item-list">${selected.length?selected.map(e=>eventCard(e)).join(''):'<div class="empty-state">No hay eventos este día.</div>'}</div><details class="teacher-option-drawer calendar-form-drawer" ${forceCreate||edit?'open':''}><summary><span>${edit?'Editar fecha':'Añadir fecha'}</span><em>${safe(State.selectedDate)}</em></summary>${eventForm(edit)}</details></section><section class="window-panel upcoming-panel"><h3>Próximas fechas <span class="meta">7 días</span></h3><div class="item-list">${upcoming.map(e=>`<article class="list-item event-${safe(eventColorType(e))}" data-t16-event="${safe(e.id)}"><strong>${fmtDate(e.date)} · ${safe(e.title)}</strong><p>${safe(e.body||e.description||'')}</p><small>${safe(eventLabel(e))}</small></article>`).join('')||'<div class="empty-state">Sin próximas fechas en los próximos 7 días.</div>'}</div></section></div>`;
   }
   function eventLabel(e){ const t=eventColorType(e); return ({national:'Nacional',galicia:'Galicia',corcubion:'Corcubión',local:'Corcubión','local-cee':'Cee (informativo)',school:'Escolar',exam:'Examen',delivery:'Entrega de trabajo',presentation:'Presentación',excursion:'Excursión',personal:'Personal',teacher:'Profesora',closed:'Tribeca cerrado',class:'Grupo-clase',student_absence:'No asistiré este día a clases','school-proposal':'Escolar'}[t] || t || 'Evento'); }
   function eventCard(e){ const actions=canEditEvent(e)?`<div class="inline-actions"><button type="button" data-t16-event="${safe(e.id)}">Editar</button><button type="button" data-t16-hide-event="${safe(e.id)}">${e.hidden?'Amosar':'Ocultar'}</button><button type="button" data-t16-delete-event="${safe(e.id)}">Eliminar</button></div>`:''; return `<article class="list-item event-${safe(eventColorType(e))}"><strong>${safe(e.title)}</strong><p>${safe(e.body||e.description||'')}</p><small>${safe(calendarEventVisibilityLabel(e))} · Añadido por ${safe(e.author_name||e.created_by_name||studentName(e.created_by)||'Tribeca Aula')}</small>${actions}</article>`; }
@@ -6807,7 +6825,7 @@ render();
     const students=State.data.students||[];
     const currentFilter=State.profileKpiFilter||'all';
     const filtered=students.filter(s=>studentMatchesProfileFilter(s,currentFilter)).sort((a,b)=>displayName(a).localeCompare(displayName(b),'es'));
-    const selected=filtered.find(s=>String(s.id)===String(State.selectedStudentId))||filtered[0]||students[0]||null;
+    const selected=filtered.find(s=>String(s.id)===String(State.selectedStudentId))||filtered[0]||null;
     if(selected) State.selectedStudentId=selected.id;
     const paused=students.filter(s=>pauseStatusText(s.id)).length;
     const scheduled=students.filter(s=>scheduleRowsForStudentDate(s.id,todayIso()).length).length;
@@ -7439,11 +7457,12 @@ render();
     const compose = roleTeacher()
       ? `<form id="t16TeacherMessageForm" method="post" action="javascript:void(0)" onsubmit="return window.TribecaSubmitForm ? window.TribecaSubmitForm(this,event) : false;" class="focus-message-compose email-compose"><label>Alumno/a<select name="recipientId" required>${studentOptions}</select></label><label>Asunto<input name="subject" maxlength="100" required placeholder="Escribe un asunto claro"></label><input type="hidden" name="fontSize" value="16"><input type="hidden" name="textColor" value="#1d251d"><label class="focus-message-body">Mensaje<textarea name="body" maxlength="3000" rows="7" required placeholder="Escribe el mensaje privado para el alumno o alumna"></textarea></label><label class="focus-message-attachment">Adjuntar documentos o imágenes<input name="messageFiles" type="file" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp"><input type="hidden" name="attachmentsJson" value=""><small data-message-file-name></small></label><button class="primary-btn" type="submit">Enviar mensaje</button></form>`
       : `<form id="t16StudentMessageForm" method="post" action="javascript:void(0)" onsubmit="return window.TribecaSubmitForm ? window.TribecaSubmitForm(this,event) : false;" class="focus-message-compose email-compose"><label>Motivo<select name="reason"><option>Necesito ayuda</option><option>No puedo asistir a clase</option><option>Tengo una duda sobre una tarea</option><option>Quiero revisar una calificación</option><option>Otro motivo</option></select></label><label>Asunto<input name="subject" maxlength="100" required placeholder="Resume el motivo"></label><input type="hidden" name="fontSize" value="16"><input type="hidden" name="textColor" value="#1d251d"><label class="focus-message-body">Mensaje<textarea name="body" maxlength="2000" rows="7" required placeholder="Explica tu duda o aviso"></textarea></label><label class="focus-message-attachment">Adjuntar documentos o imágenes<input name="messageFiles" type="file" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp"><input type="hidden" name="attachmentsJson" value=""><small data-message-file-name></small></label><button class="primary-btn" type="submit">Enviar a la profesora</button></form>`;
-    const box = (name, title, rows, empty) => `<div class="mail-box" data-mail-box-view="${name}" ${name==='inbox'?'':'hidden'}><header class="messages-box-head-v166"><h3>${title}</h3><small>${rows.length} mensaje${rows.length===1?'':'s'}</small></header>${rows.length?rows.map(messageCard).join(''):`<div class="empty-state">${empty}</div>`}</div>`;
-    return `<div class="mail-app mail-app-v107 tribeca-messages-v166">
-      <section class="messages-focus-hero-v166 window-panel"><div><p class="eyebrow">Mensajes privados</p><h3>${roleTeacher()?'Comunicación directa con el alumnado':'Comunicación directa con la profesora'}</h3><p>Interfaz limpia, lectura cómoda y avisos por app cuando el dispositivo tiene las notificaciones activadas.</p></div><span>${unread?`${unread} sin leer`:'Todo al día'}</span></section>
-      <aside class="mail-sidebar messages-sidebar-v166 window-panel"><h3>Mensajes</h3><button class="mail-tab is-active" type="button" data-mail-box="inbox">Recibidos <span>${unread}</span></button><button class="mail-tab" type="button" data-mail-box="sent">Enviados <span>${sent.length}</span></button><button class="mail-tab" type="button" data-mail-box="archived">Archivados <span>${archived.length}</span></button></aside>
-      <section class="window-panel mail-list-panel mail-list-panel-v107 messages-list-v166">${box('inbox','Bandeja de entrada',inbox,'No hay mensajes recibidos.')}${box('sent','Enviados',sent,'No hay mensajes enviados.')}${box('archived','Archivados',archived,'No hay mensajes archivados.')}</section>
+    const folder=['inbox','sent','archived'].includes(State.ta269MailFolder)?State.ta269MailFolder:'inbox';
+    const box = (name, title, rows, empty) => `<div class="mail-box" data-mail-box-view="${name}" ${name===folder?'':'hidden'}><header class="messages-box-head-v166"><h3>${title}</h3><small>${rows.length} mensaje${rows.length===1?'':'s'}</small></header>${rows.length?rows.map(messageCard).join(''):`<div class="empty-state">${empty}</div>`}</div>`;
+    return `<div class="mail-app mail-app-v107 tribeca-messages-v166 ta269-mail">
+      <header class="ta269-section-heading ta269-mail-heading"><div><p class="eyebrow">Comunicación privada</p><h1>Mensajes</h1><p>${unread?`${unread} sin leer`:'Todo al día'}</p></div><button type="button" class="primary-btn" data-ta269-compose>Nuevo mensaje</button></header>
+      <aside class="mail-sidebar messages-sidebar-v166 window-panel"><button class="mail-tab ${folder==='inbox'?'is-active':''}" aria-pressed="${folder==='inbox'}" type="button" data-mail-box="inbox">Recibidos <span>${unread}</span></button><button class="mail-tab ${folder==='sent'?'is-active':''}" aria-pressed="${folder==='sent'}" type="button" data-mail-box="sent">Enviados <span>${sent.length}</span></button><button class="mail-tab ${folder==='archived'?'is-active':''}" aria-pressed="${folder==='archived'}" type="button" data-mail-box="archived">Archivados <span>${archived.length}</span></button></aside>
+      <section class="window-panel mail-list-panel mail-list-panel-v107 messages-list-v166"><label class="ta269-search"><span>Buscar mensajes</span><input type="search" data-ta269-filter="mail" placeholder="Asunto, persona o texto"></label><output data-ta269-count="mail" aria-live="polite"></output>${box('inbox','Bandeja de entrada',inbox,'No hay mensajes recibidos.')}${box('sent','Enviados',sent,'No hay mensajes enviados.')}${box('archived','Archivados',archived,'No hay mensajes archivados.')}</section>
       <details class="window-panel teacher-option-drawer mail-compose-drawer messages-compose-v166"><summary><span>${roleTeacher()?'Escribir mensaje privado':'Mensaje para la profesora'}</span><em>Nuevo</em></summary><p class="meta">Los mensajes son privados. Si el destinatario ha activado las notificaciones de la app, recibirá un aviso push.</p>${compose}</details>
     </div>`;
   }
@@ -7452,7 +7471,7 @@ render();
     const atts=Array.isArray(m.attachments)?m.attachments:[];
     const who=mine?`Para ${safe(m.recipient_name||studentName(m.recipient_id))}`:`De ${safe(m.sender_name||studentName(m.sender_id))}`;
     const initial=(mine?(m.recipient_name||studentName(m.recipient_id)):(m.sender_name||studentName(m.sender_id))||'T').trim().charAt(0).toUpperCase() || 'T';
-    return `<article class="mail-card message-card-v166 ${!m.read_at && !mine?'is-unread':''}"><div class="message-avatar-v166">${safe(initial)}</div><div class="message-card-main-v166"><header><strong>${safe(m.subject||'Sin asunto')}</strong><span>${who}</span></header><p style="font-size:${Number(m.font_size||16)}px;color:${safe(m.text_color||'inherit')}">${safe(m.body||'')}</p>${atts.length?`<div class="attachment-list">${atts.map(a=>`<a href="${safe(a.url)}" target="_blank" rel="noopener">📎 ${safe(a.name||'Archivo')}</a>`).join('')}</div>`:''}<footer><small>${fmtDT(m.created_at)}</small><div class="inline-actions">${!mine&&!m.read_at?`<button type="button" data-t28-mark-read="${safe(m.id)}">Marcar como leído</button>`:''}<button type="button" data-t16-archive-message="${safe(m.id)}">Archivar</button><button type="button" data-t28-delete-message="${safe(m.id)}">Eliminar</button></div></footer></div></article>`;
+    return `<details class="mail-card message-card-v166 ta269-message ${!m.read_at && !mine?'is-unread':''}"><summary><span class="message-avatar-v166">${safe(initial)}</span><span class="ta269-message-title"><strong>${safe(m.subject||'Sin asunto')}</strong><small>${who}</small></span><time>${fmtDT(m.created_at)}</time></summary><div class="message-card-main-v166"><p style="font-size:${Number(m.font_size||16)}px;color:${safe(m.text_color||'inherit')}">${safe(m.body||'')}</p>${atts.length?`<div class="attachment-list">${atts.map(a=>`<a href="${safe(a.url)}" target="_blank" rel="noopener">📎 ${safe(a.name||'Archivo')}</a>`).join('')}</div>`:''}<footer><small>${fmtDT(m.created_at)}</small><div class="inline-actions">${!mine&&!m.read_at?`<button type="button" data-t28-mark-read="${safe(m.id)}">Marcar como leído</button>`:''}<button type="button" data-t16-archive-message="${safe(m.id)}">Archivar</button><button type="button" data-t28-delete-message="${safe(m.id)}">Eliminar</button></div></footer></div></details>`;
   }
   async function sendMessage(form, teacher=false){
     const fd=new FormData(form);
@@ -8114,7 +8133,7 @@ ${roleTeacher()?'<div class="subject-detail-intro window-panel"><strong>Material
     const c=classById(classId || State.currentClassId);
     if(!c) return '<div class="empty-state premium-empty">No se encontró esta clase.</div>';
     const label=classroomLabel(c);
-    return `<section class="classroom-detail-v92">
+    return `<section class="classroom-detail-v92 ta269-classroom">
       <header class="classroom-detail-hero classroom-detail-hero-v92 ${classroomThemeClass(c)}" style="${safe(classroomThemeStyle(c))}">
         <div>
           <p>${safe(c.academic_year||currentAcademicYearLabel())}</p>
@@ -8124,7 +8143,7 @@ ${roleTeacher()?'<div class="subject-detail-intro window-panel"><strong>Material
         </div>
         <button type="button" class="secondary-btn classroom-back-btn" onclick="return window.TribecaRenderInlineSection ? (window.TribecaRenderInlineSection('classrooms'), false) : false;">Todas las clases</button>
       </header>
-      <section class="classroom-clean-layout classroom-clean-layout-v92">
+      <nav class="ta269-local-nav" aria-label="Gestión del aula"><button type="button" data-ta269-jump=".classroom-subjects-box">Materias y unidades</button><button type="button" data-ta269-jump=".classroom-people-panel">Alumnado</button></nav><section class="classroom-clean-layout classroom-clean-layout-v92">
         <main class="classroom-clean-main">
           ${classroomSubjectsBox(c)}
         </main>
@@ -8152,7 +8171,7 @@ function classroomsContent(){
     const assignedCount=new Set(activeClassAssignments().map(x=>String(x.user_id))).size;
     const unassigned=unassignedStudents();
     const classCards=activeRows.map((c,i)=>classroomCard(c,i)).join('');
-    return `<section class="classrooms-tool classrooms-tool-v89">
+    return `<section class="classrooms-tool classrooms-tool-v89 ta269-classrooms">
       <section class="classroom-topbar panel">
         <div>
           <p class="eyebrow">Panel docente</p>
@@ -8186,7 +8205,7 @@ function classroomsContent(){
 
       ${unassigned.length?`<details class="classroom-unassigned-drawer window-panel"><summary><span>Alumnado sin clase activa</span><em>${unassigned.length}</em></summary><div class="classroom-chip-row">${unassigned.map(s=>`<span>${safe(displayName(s))}<small>${safe(academicLine(s))}</small></span>`).join('')}</div></details>`:''}
 
-      <section class="classroom-google-grid">
+      <label class="ta269-search"><span>Buscar aula activa</span><input type="search" data-ta269-filter="class" placeholder="Centro o curso"></label><output data-ta269-count="class" aria-live="polite"></output><section class="classroom-google-grid ta269-active-classes">
         ${classCards || '<div class="empty-state">Todavía no hay clases activas. Crea una clase para empezar.</div>'}
       </section>
 
@@ -8302,14 +8321,14 @@ function classroomCard(c,i=0){
           <p class="form-status is-info" data-t90-subject-status></p>
         </form>
       </details>
-      <div class="classroom-subject-list classroom-subject-list-v92">${subjects.length?subjects.map(classroomSubjectCard).join(''):'<div class="empty-state">Todavía no hay materias. Pulsa “Añadir materias base” para crearlas automáticamente.</div>'}</div>
+      <label class="ta269-search"><span>Buscar materia</span><input type="search" data-ta269-filter="subject" placeholder="Nombre de la materia"></label><output data-ta269-count="subject" aria-live="polite"></output><div class="classroom-subject-list classroom-subject-list-v92">${subjects.length?subjects.map(classroomSubjectCard).join(''):'<div class="empty-state">Todavía no hay materias. Pulsa “Añadir materias base” para crearlas automáticamente.</div>'}</div>
     </section>`;
   }
   function classroomSubjectCard(s){
     const units=classroomUnitsForSubject(s.id);
     const materials=(State.data.materials||[]).filter(m=>String(m.class_subject_id||'')===String(s.id) || (String(m.class_id||'')===String(s.class_id) && String(m.subject||'')===String(s.subject||'')));
     const materialCount=materials.length;
-    return `<details class="classroom-subject-card classroom-subject-card-v92 ${s.hidden?'is-hidden-classroom':''}">
+    return `<details class="classroom-subject-card classroom-subject-card-v92 ${s.hidden?'is-hidden-classroom':''}" data-ta269-subject="${safe(s.subject)}">
       <summary>
         <div><strong>${safe(s.subject)}</strong><small>${units.length} unidad${units.length===1?'':'es'} · ${materialCount} material${materialCount===1?'':'es'}</small></div>
         <span>${s.hidden?'Oculta':'Visible'}</span>
@@ -8354,10 +8373,10 @@ function classroomCard(c,i=0){
       <div class="inline-actions classroom-material-actions">
         <button type="button" data-t33-open-mat="${safe(m.id)}">Abrir</button>
         <button type="button" data-t32-edit-mat="${safe(m.id)}">Editar</button>
-        <button type="button" data-t86-duplicate-material="${safe(m.id)}" onclick="return window.TribecaClassroomDuplicateMaterial(this,event)">Duplicar</button>
+        <details class="ta269-more-actions"><summary>Más opciones</summary><div><button type="button" data-t86-duplicate-material="${safe(m.id)}" onclick="return window.TribecaClassroomDuplicateMaterial(this,event)">Duplicar</button>
         <button type="button" data-t83-toggle-material="${safe(m.id)}" onclick="return window.TribecaClassroomToggleMaterial(this,event)">${m.hidden?'Amosar':'Ocultar'}</button>
         <button type="button" data-t85-unlink-material="${safe(m.id)}" onclick="return window.TribecaClassroomUnlinkMaterial(this,event)">Quitar vínculo</button>
-        <button type="button" data-t86-delete-class-material="${safe(m.id)}" onclick="return window.TribecaClassroomDeleteMaterial(this,event)">Eliminar</button>
+        <button type="button" data-t86-delete-class-material="${safe(m.id)}" onclick="return window.TribecaClassroomDeleteMaterial(this,event)">Eliminar</button></div></details>
       </div>
     </article>`;
   }
@@ -9818,7 +9837,7 @@ function classroomCard(c,i=0){
       const unitSave=ev.target.closest?.('[data-t126-save-unit]'); if(unitSave){ ev.preventDefault(); ev.stopPropagation(); if(ev.stopImmediatePropagation) ev.stopImmediatePropagation(); const f=unitSave.closest('form'); if(f) await saveClassUnit(f); return; }
       const unitAdd=ev.target.closest?.('[data-t126-add-unit]'); if(unitAdd){ ev.preventDefault(); ev.stopPropagation(); if(ev.stopImmediatePropagation) ev.stopImmediatePropagation(); const f=unitAdd.closest('form'); if(f) await addClassUnit(f); return; }
       const guidanceLink=ev.target.closest?.('[data-t119-guidance-link]'); if(guidanceLink){ recordGuidanceLinkClick(guidanceLink.dataset.t119GuidanceLink, guidanceLink.dataset.t119GuidanceUrl || guidanceLink.href); return; }
-      const mailTab=ev.target.closest?.('[data-mail-box]'); if(mailTab){ const box=mailTab.dataset.mailBox; const root=mailTab.closest('.mail-app'); root?.querySelectorAll('.mail-tab').forEach(b=>b.classList.toggle('is-active', b===mailTab)); root?.querySelectorAll('[data-mail-box-view]').forEach(v=>v.hidden=v.dataset.mailBoxView!==box); return; }
+      const mailTab=ev.target.closest?.('[data-mail-box]'); if(mailTab){ const box=mailTab.dataset.mailBox; State.ta269MailFolder=box; const root=mailTab.closest('.mail-app'); root?.querySelectorAll('.mail-tab').forEach(b=>{b.classList.toggle('is-active',b===mailTab);b.setAttribute('aria-pressed',String(b===mailTab));}); root?.querySelectorAll('[data-mail-box-view]').forEach(v=>v.hidden=v.dataset.mailBoxView!==box);const search=root?.querySelector('[data-ta269-filter="mail"]');if(search)managementFilterV269(search); return; }
       const newAnnouncement=ev.target.closest?.('[data-t173-new-announcement]'); if(newAnnouncement){ ev.preventDefault(); ev.stopPropagation(); State.pendingPublicationEdit=null; State.prefillPublicationKind='announcement'; openTool('newPublication'); return; }
       const saveVideoClassBtn=ev.target.closest?.('[data-t173-save-video-class]'); if(saveVideoClassBtn){ ev.preventDefault(); ev.stopPropagation(); const f=saveVideoClassBtn.closest('form'); if(f) await saveVideoClass(f); return; }
       const delVideoClass=ev.target.closest?.('[data-t173-delete-video-class]'); if(delVideoClass){ ev.preventDefault(); ev.stopPropagation(); await deleteVideoClass(delVideoClass.dataset.t173DeleteVideoClass); return; }
@@ -9888,7 +9907,7 @@ function classroomCard(c,i=0){
       const hideE=ev.target.closest?.('[data-t16-hide-event]'); if(hideE){ await maybe(table('calendar_events').update({hidden:true}).eq('id',hideE.dataset.t16HideEvent)); await loadData(true); rerender(); return; }
       const delE=ev.target.closest?.('[data-t16-delete-event]'); if(delE){ if(confirm('¿Eliminar esta fecha?')){ await maybe(table('calendar_events').delete().eq('id',delE.dataset.t16DeleteEvent)); await loadData(true); rerender(); } return; }
       const profileKpi=ev.target.closest?.('[data-profile-kpi-filter]'); if(profileKpi){ ev.preventDefault(); ev.stopPropagation(); State.profileKpiFilter=profileKpi.dataset.profileKpiFilter || 'all'; State.selectedStudentId=null; rerender(); return; }
-      const st=ev.target.closest?.('[data-t16-select-student]'); if(st){ State.selectedStudentId=st.dataset.t16SelectStudent; if(State.activeInlineSection==='studentProfiles') await loadFullStudentByIdV237(State.selectedStudentId); rerender(); return; }
+      const st=ev.target.closest?.('[data-t16-select-student]'); if(st){ State.selectedStudentId=st.dataset.t16SelectStudent; if(State.activeInlineSection==='studentProfiles') await loadFullStudentByIdV237(State.selectedStudentId); rerender(); if(window.matchMedia('(max-width: 860px)').matches)requestAnimationFrame(()=>document.querySelector('.v210-profile-detail,.v210-detail')?.scrollIntoView({block:'start',behavior:'auto'})); return; }
       const attToggle=ev.target.closest?.('[data-t22-attendance-toggle]'); if(attToggle && !ev.target.closest('button')){ await toggleAttendance(attToggle); return; }
       const attBtn=ev.target.closest?.('[data-t16-attendance]'); if(attBtn){ await saveAttendance(attBtn); return; }
       const endPauseBtn=ev.target.closest?.('[data-t50-end-pause]'); if(endPauseBtn){ ev.preventDefault(); ev.stopPropagation(); await endStudentPause(endPauseBtn.dataset.t50EndPause); return; }
