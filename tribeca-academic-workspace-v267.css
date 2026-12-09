@@ -76,7 +76,7 @@ body.tribeca-preserve-v253:not(.is-focus-mode):not(.is-summer-mode) :is(.ta267-c
 body.tribeca-preserve-v253:not(.is-focus-mode):not(.is-summer-mode) :is(.ta267-class-group,.student-class-detail-v232,.t36-standalone-subjects) .subject-card .progress-row{width:100%;margin-top:auto!important;padding-top:8px}
 body.tribeca-preserve-v253:not(.is-focus-mode):not(.is-summer-mode) :is(.ta267-class-group,.student-class-detail-v232,.t36-standalone-subjects) .subject-card .progress{height:5px!important;width:100%;background:color-mix(in srgb,var(--ta267-accent) 12%,transparent)!important;box-shadow:none!important}
 body.tribeca-preserve-v253:not(.is-focus-mode):not(.is-summer-mode) :is(.ta267-class-group,.student-class-detail-v232,.t36-standalone-subjects) .subject-card .progress>span{background:var(--subject-color,var(--ta267-accent))!important}
-body.tribeca-preserve-v253:not(.is-focus-mode):not(.is-summer-mode) :is(.hero-welcome-card,.teacher-welcome-panel,.student-class-detail-head-v232,.teacher-quick-classes){background:var(--ta267-paper)!important;box-shadow:none!important;border-radius:8px!important}
+body.tribeca-preserve-v253:not(.is-focus-mode):not(.is-summer-mode) :is(.hero-welcome-card,.student-class-detail-head-v232,.teacher-quick-classes){background:var(--ta267-paper)!important;box-shadow:none!important;border-radius:8px!important}
 body.tribeca-preserve-v253:not(.is-focus-mode):not(.is-summer-mode) .hero-welcome-card{padding:16px 20px!important;margin-bottom:var(--ta267-space)!important}
 body.tribeca-preserve-v253:not(.is-focus-mode) .hero-welcome-card .hero-main h1{font-size:clamp(25px,2.7vw,38px)!important;margin:0 0 5px!important}
 body.tribeca-preserve-v253:not(.is-focus-mode) .hero-welcome-card .hero-main p{margin:3px 0!important}
