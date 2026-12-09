@@ -141,3 +141,9 @@ body.font-default :is(.ta268-material-row,.ta268-unit-nav,.ta268-studio-toolbar,
 @media(hover:hover) and (pointer:fine){.ta268-material-row:hover,.ta268-unit-nav button:hover,.ta268-tools button:hover,.ta268-teacher-kpis button:hover{background:color-mix(in srgb,var(--ta268-green) 5%,var(--ta268-paper))}body.tribeca-preserve-v253 .ta268-class-row:hover{background:color-mix(in srgb,var(--ta268-green) 5%,var(--ta268-paper))!important}}
 @media(hover:none),(pointer:coarse){.ta268-studio button,.ta268-tools button{min-height:44px}}
 @media(prefers-reduced-motion:reduce){.ta268-studio *,.ta268-teacher-dashboard *{transition:none!important;animation:none!important}}
+
+body.tribeca-preserve-v253 .ta268-class-directory .ta268-class-row[hidden],
+body.tribeca-preserve-v253 .ta268-class-directory .ta268-center-group[hidden]{display:none!important}
+.ta268-studio :is(button,input,select):focus-visible,.ta268-teacher-dashboard button:focus-visible,.ta268-welcome button:focus-visible{outline:2px solid var(--ta268-green);outline-offset:3px}
+.ta268-unit-section h2{scroll-margin-top:135px}
+@media(max-width:860px){.ta268-unit-section h2{scroll-margin-top:120px}}
