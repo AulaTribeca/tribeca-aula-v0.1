@@ -5461,6 +5461,42 @@ render();
     }
   }
 
+  // v267 · Open resources in a native full-viewport dialog without replacing the aula.
+  async function openWorkspaceMaterialV267(materialId,fromHistory=false){
+    const id=String(materialId||''), existing=(State.data.materials||[]).find(m=>String(m.id)===id);
+    if(!State.profile||!existing||(!roleTeacher()&&(!visibleForProfile(existing)||activePauseFor(State.profile.id))))return toast('No se encontró la publicación.');
+    if(typeof HTMLDialogElement==='undefined')return openMaterialInNewWindow(id);
+    const previous=document.getElementById('ta267MaterialViewer');
+    if(previous?.open){if(previous.dataset.materialId===id)return;return;}
+    const userId=State.profile.id, trigger=document.activeElement, L=workspaceLabelV267;
+    const d=document.createElement('dialog');d.id='ta267MaterialViewer';d.className='ta267-viewer';d.dataset.materialId=id;d.setAttribute('aria-labelledby','ta267-viewer-title');
+    d.innerHTML='<header class="ta267-viewer-head"><button type="button" data-ta267-viewer-close>← '+L('Volver','Volver','Back')+'</button><div><small>'+safe([existing.subject,existing.unit_title||existing.unit].filter(Boolean).join(' · '))+'</small><h2 id="ta267-viewer-title">'+safe(existing.title||'Publicación')+'</h2></div></header><div class="ta267-viewer-body"><p role="status">'+L('Cargando material…','Cargando material…','Loading resource…')+'</p></div>';
+    document.body.append(d);
+    try{d.showModal();}catch(e){d.remove();return openMaterialInNewWindow(id);}
+    document.body.classList.add('ta267-viewer-open');
+    if(!fromHistory){try{history.pushState({...history.state,tribeca:true,ta267Viewer:id},'',location.href);}catch(e){}}
+    d.querySelector('[data-ta267-viewer-close]').addEventListener('click',()=>d.close());
+    d.addEventListener('close',()=>{d.querySelectorAll('audio,video').forEach(el=>{try{el.pause()}catch(e){}});try{window.speechSynthesis?.cancel()}catch(e){};d.querySelectorAll('iframe[data-t98-object-url]').forEach(frame=>{try{URL.revokeObjectURL(frame.dataset.t98ObjectUrl)}catch(e){}});d.remove();document.body.classList.remove('ta267-viewer-open');if(history.state?.ta267Viewer===id)history.back();if(trigger?.isConnected)trigger.focus({preventScroll:true});},{once:true});
+    d.querySelector('[data-ta267-viewer-close]').focus();
+    const body=d.querySelector('.ta267-viewer-body');
+    try{
+      const m=await loadFullMaterialByIdV237(id)||existing;
+      if(!d.open||State.profile?.id!==userId)return;
+      if(!roleTeacher()&&!visibleForProfile(m)){d.close();return;}
+      if(m._metadata_only_v237){body.innerHTML='<p role="alert">'+L('No se pudo cargar el material completo.','Non se puido cargar o material completo.','Could not load the full resource.')+'</p>';return;}
+      const source=materialEmbedSource(m), desc=String(m.body||m.description||m.content||m.text||'').trim();
+      const notes=desc?'<div class="ta267-viewer-description">'+safe(desc)+'</div>':'';
+      const img=m.image_url?'<img class="ta267-viewer-image" src="'+safe(m.image_url)+'" alt="">':'';
+      const external=m.link_url?'<a class="secondary-btn" href="'+safe(m.link_url)+'" target="_blank" rel="noopener noreferrer">'+L('Abrir enlace externo','Abrir ligazón externa','Open external link')+' ↗</a>':'';
+      const fallback=source?.src&&!['exam','quiz','schemaActivity'].includes(source.mode)?'<a class="ta267-external" href="'+safe(tribecaPackageViewerUrlV204(source.src,m.title||'Recurso',id))+'" target="_blank" rel="noopener noreferrer">'+L('Abrir en otra pestaña si el visor falla','Abrir noutra pestana se falla o visor','Open in another tab if viewer fails')+' ↗</a>':'';
+      const embedded=materialEmbedMarkup(m);
+      body.innerHTML='<article class="ta267-viewer-content">'+notes+img+embedded+attachmentList(m)+(external||fallback?'<div class="ta267-viewer-links">'+external+fallback+'</div>':'')+(!notes&&!img&&!embedded&&!normalizeAttachments(m).length&&!external?'<p>'+L('No hay contenido disponible.','Non hai contido dispoñible.','No content available.')+'</p>':'')+'</article>';
+      hydrateInteractiveEmbeds(body);
+      if(source?.html&&tribecaUseDirectTouchMaterialViewerV242()){
+        const btn=document.createElement('button');btn.type='button';btn.className='secondary-btn ta267-compat';btn.textContent=L('Modo de compatibilidad (solo si no funciona)','Modo de compatibilidade (só se non funciona)','Compatibility mode (if needed)');btn.addEventListener('click',()=>{if(confirm(L('¿Salir del visor para abrir este recurso en modo compatible?','Saír do visor para abrir este recurso en modo compatible?','Leave this viewer to open compatibility mode?'))){if(history.state?.ta267Viewer===id){const state={...history.state};delete state.ta267Viewer;history.replaceState(state,'',location.href);}d.close();openMaterialInAppleViewerV240(id);}});body.append(btn);
+      }
+    }catch(error){if(d.open)body.innerHTML='<p role="alert">'+L('No se pudo abrir la publicación.','Non se puido abrir a publicación.','Could not open resource.')+'</p>';console.error('[Tribeca Aula] v267 viewer',error);}
+  }
   async function openMaterialInNewWindow(materialId){
     // The Unit 2 workbook uses the same authenticated native renderer on every device.
     // The legacy standalone exam iframe does not share the native attempt persistence.
@@ -9790,7 +9826,7 @@ function classroomCard(c,i=0){
 
       const moveMaterialBtn=ev.target.closest?.('[data-t180-move-material]'); if(moveMaterialBtn){ ev.preventDefault(); ev.stopPropagation(); if(ev.stopImmediatePropagation) ev.stopImmediatePropagation(); await moveMaterialWithinUnit(moveMaterialBtn.dataset.t180MoveMaterial, moveMaterialBtn.dataset.dir || 'down'); return; }
       const matDone=ev.target.closest?.('[data-t33-toggle-completion]'); if(matDone){ ev.preventDefault(); ev.stopPropagation(); await toggleMaterialCompletion(matDone.dataset.t33ToggleCompletion); return; }
-      const matOpen=ev.target.closest?.('[data-t33-open-mat]'); if(matOpen){ ev.preventDefault(); ev.stopPropagation(); openMaterialInNewWindow(matOpen.dataset.t33OpenMat); return; }
+      const matOpen=ev.target.closest?.('[data-t33-open-mat]'); if(matOpen){ ev.preventDefault(); ev.stopPropagation(); openWorkspaceMaterialV267(matOpen.dataset.t33OpenMat); return; }
       const subjToggle=ev.target.closest?.('[data-t33-toggle-subject]'); if(subjToggle){ ev.preventDefault(); ev.stopPropagation(); await toggleSubjectVisibility(subjToggle.dataset.t33ToggleSubject); return; }
       const newMat=ev.target.closest?.('[data-t29-new-material]'); if(newMat){ ev.preventDefault(); ev.stopPropagation(); State.pendingPublicationEdit=null; State.prefillPublicationSubject=newMat.dataset.t29NewMaterial; openTool('newPublication'); return; }
       const subjMenu=ev.target.closest?.('[data-t29-subject-menu]'); if(subjMenu){ ev.preventDefault(); ev.stopPropagation(); const id=subjMenu.dataset.t29SubjectMenu; const x=(State.data.subjects||[]).find(s=>s.id===id); State.pendingSubjectEdit = x ? {...x} : {stage:State.selectedSubjectStage,course:State.selectedSubjectCourse,subject:subjMenu.dataset.subjectName,active:true}; openTool('teacherSubjects'); return; }
@@ -10262,6 +10298,9 @@ function classroomCard(c,i=0){
       window.__tribecaHistoryBound=true;
       window.addEventListener('popstate', ev=>{
         if(!State.profile) return;
+        const viewer=document.getElementById('ta267MaterialViewer');
+        if(ev.state?.ta267Viewer){if(!viewer?.open)openWorkspaceMaterialV267(ev.state.ta267Viewer,true);return;}
+        if(viewer?.open){viewer.close();return;}
         const st=ev.state?.tribeca ? ev.state : {tribeca:true, ...tribecaStateFromUrl()};
         State.historyNavigating=true;
         try{
@@ -10275,6 +10314,7 @@ function classroomCard(c,i=0){
     if(!State.client){ showLogin(); applySeasonalLogos(document); return; }
     try { await hydrate(false); ensureLanguageDefault(); } catch(e) { console.warn(e); }
     if(State.user && State.profile){
+      if(history.state?.ta267Viewer){const state={...history.state};delete state.ta267Viewer;history.replaceState(state,'',location.href);}
       hideLogin();
       const initial=tribecaStateFromUrl();
       ensureTribecaHistoryState(initial.id||'home', initial.opts||{});
