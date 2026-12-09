@@ -1,5 +1,5 @@
 /* Tribeca Aula · v264 · accesibilidad y respuestas offline coherentes */
-const TRIBECA_CACHE = 'tribeca-aula-static-v272';
+const TRIBECA_CACHE = 'tribeca-aula-static-v273';
 const TRIBECA_STATIC_MATCH = /\.(?:html|css|js|webmanifest|png|webp|svg|ico|mp3|wav|ogg)$/i;
 const TRIBECA_INSTALL_ASSETS = [
   './',
@@ -16,7 +16,7 @@ const TRIBECA_INSTALL_ASSETS = [
   './tribeca-subject-studio-v268.css?v=268',
   './tribeca-management-v269.css?v=269',
   './tribeca-compact-teacher-v270.css?v=271',
-  './tribeca-design-system-v272.css?v=272',
+  './tribeca-design-system-v272.css?v=273',
   './tribeca-publisher-v262.css?v=262',
   './app.js?v=263.2',
   './supabase-config.js',
@@ -24,7 +24,7 @@ const TRIBECA_INSTALL_ASSETS = [
   './resource-progress.js?v=267',
   './tribeca-publisher-v262.js?v=263.2',
   './tribeca-student-payments-v263.js?v=264',
-  './supabase-auth.js?v=272',
+  './supabase-auth.js?v=273',
   './profile-ui.js?v=229',
   './tribeca-ui-accessibility-v253.js?v=263.2',
   './tribeca-material-toggle-v254.js?v=254.1',
