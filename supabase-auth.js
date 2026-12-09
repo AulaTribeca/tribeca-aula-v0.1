@@ -1919,7 +1919,7 @@
       : `<button type="button" data-t141-account-tool="guidance">Orientación académica</button><button type="button" data-t141-account-tool="grades">Calificaciones</button><button type="button" data-t141-account-tool="difficulties">Materias con dificultades</button><button type="button" data-t141-account-tool="myPayments">Mis mensualidades</button>`;
     const installTool = isTribecaInstalled() ? '' : `<button type="button" data-pwa-install>${safe(pwaText('install'))}</button>`;
     const themeLabel = document.body.classList.contains('is-dark') ? 'Modo claro' : 'Modo oscuro';
-    return `<button type="button" data-t73-account-panel="profile">Mi perfil</button><button type="button" data-t73-account-panel="password">Ajustes de contraseña</button><button type="button" data-t73-account-panel="notifications">Ajustes de notificaciones</button><button type="button" data-t73-account-panel="appearance">Apariencia</button><button type="button" data-t167-toggle-theme>${safe(themeLabel)}</button>${personalTools}${installTool}`;
+    return `<button type="button" data-t73-account-panel="profile">Mi perfil</button><button type="button" data-t73-account-panel="password">Ajustes de contraseña</button><button type="button" data-t73-account-panel="notifications">Ajustes de notificaciones</button><button type="button" data-t73-account-panel="appearance">Apariencia</button><button type="button" data-t167-toggle-theme>${safe(themeLabel)}</button>${personalTools}${installTool}<button type="button" data-action="logout" class="ta267-account-logout">Cerrar sesión</button>`;
   }
   function accountMenuElement(){ return document.getElementById('profileMenu'); }
   function ensureAccountMenuPortal(){
@@ -3048,7 +3048,7 @@ function studentAssignedClasses(studentId=State.profile?.id){
     const percent = total ? Math.round((done/total)*100) : 0;
     return {total, done, percent};
   }
-  async function toggleMaterialCompletion(materialId){
+  async function toggleMaterialCompletion(materialId,opts={}){
     if(roleTeacher()) return;
     const m=(State.data.materials||[]).find(x=>String(x.id)===String(materialId));
     if(!m) return toast('No se encontró la publicación.');
@@ -3066,7 +3066,7 @@ function studentAssignedClasses(studentId=State.profile?.id){
     }
     await loadData(true);
     toast(next?'Publicación marcada como hecha.':'Publicación marcada como pendiente.');
-    renderApp(); rerender();
+    if(!opts.preserveView){renderApp();rerender();}
   }
   function materialCompletionButton(m){
     if(roleTeacher()) return '';
@@ -5503,7 +5503,7 @@ render();
       if(!roleTeacher()){
         const completion=document.createElement('button');completion.type='button';completion.className='secondary-btn ta267-completion';
         const label=()=>isMaterialCompleted(id)?L('Marcado como hecho','Marcado como feito','Marked complete'):L('Marcar como hecho','Marcar como feito','Mark complete');
-        completion.textContent=label();completion.addEventListener('click',async()=>{completion.disabled=true;try{await toggleMaterialCompletion(id);if(d.open)completion.textContent=label();}finally{completion.disabled=false;}});body.append(completion);
+        completion.textContent=label();completion.addEventListener('click',async()=>{completion.disabled=true;try{await toggleMaterialCompletion(id,{preserveView:true});if(d.open)completion.textContent=label();const done=isMaterialCompleted(id);const card=document.querySelector('#inicio [data-t180-material-card="'+CSS.escape(id)+'"]');if(card){card.classList.toggle('is-completed-material',done);const button=card.querySelector('[data-t33-toggle-completion]');if(button){button.classList.toggle('is-done',done);button.textContent=done?'Hecha':'Marcar como hecha';}const flags=card.querySelector('.material-summary-flags');if(flags){flags.querySelector('.completed-chip')?.remove();if(done){const chip=document.createElement('span');chip.className='completed-chip';chip.textContent='Hecha';flags.prepend(chip);}}}const home=document.querySelector('#inicio .ta267-progress-value');if(home){const entries=workspaceEntriesV267(),n=entries.filter(e=>isMaterialCompleted(e.m.id)).length,pct=entries.length?Math.round(n/entries.length*100):0;home.querySelector('strong').innerHTML=n+'<span> / '+entries.length+'</span>';const meter=home.parentElement.querySelector('.ta267-meter');if(meter){meter.setAttribute('aria-valuenow',String(pct));meter.firstElementChild.style.width=pct+'%';}}}finally{completion.disabled=false;}});body.append(completion);
       }
       if(source?.html&&tribecaUseDirectTouchMaterialViewerV242()){
         const btn=document.createElement('button');btn.type='button';btn.className='secondary-btn ta267-compat';btn.textContent=L('Modo de compatibilidad (solo si no funciona)','Modo de compatibilidade (só se non funciona)','Compatibility mode (if needed)');btn.addEventListener('click',()=>{if(confirm(L('¿Salir del visor para abrir este recurso en modo compatible?','Saír do visor para abrir este recurso en modo compatible?','Leave this viewer to open compatibility mode?'))){if(history.state?.ta267Viewer===id){const state={...history.state};delete state.ta267Viewer;history.replaceState(state,'',location.href);}d.close();openMaterialInAppleViewerV240(id);}});body.append(btn);
