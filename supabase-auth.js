@@ -2973,6 +2973,9 @@ function studentAssignedClasses(studentId=State.profile?.id){
     }}else{const names=new Set(subjectList(State.profile));for(const m of visibleMaterials())if(names.has(m.subject))add(m);}
     return [...out.values()];
   }
+  function workspaceClassGroupsV267(classes){
+    const L=workspaceLabelV267;return classes.map(c=>{const subjects=classSubjectsForStudentClass(c.id);return '<section class="ta267-class-group"><div class="ta267-panel-head"><div><p class="eyebrow">'+safe(c.center||'Tribeca Aula')+'</p><h2>'+safe(classroomLabel(c))+'</h2></div><button type="button" class="ta267-text-action" data-ta267-class="'+safe(c.id)+'">'+L('Ver aula','Ver aula','Open class')+' →</button></div><div class="student-class-subject-grid student-class-subject-grid-v232">'+(subjects.map((cs,i)=>classSubjectCard(cs,i,c)).join('')||'<p>'+L('Todavía no hay asignaturas.','Aínda non hai materias.','No subjects yet.')+'</p>')+'</div></section>';}).join('');
+  }
   function workspaceStudentHomeV267(classes,learningArea){
     const L=workspaceLabelV267,entries=workspaceEntriesV267(classes),byId=new Map(entries.map(e=>[String(e.m.id),e]));
     const progress=(State.data.resourceProgress||[]).filter(r=>String(r.user_id)===String(State.profile.id)&&byId.has(String(r.material_id))&&!r.completed&&!isMaterialCompleted(r.material_id)).sort((a,b)=>(Date.parse(b.last_seen_at||b.updated_at)||0)-(Date.parse(a.last_seen_at||a.updated_at)||0));
@@ -2980,7 +2983,7 @@ function studentAssignedClasses(studentId=State.profile?.id){
     const done=entries.filter(e=>isMaterialCompleted(e.m.id)).length,percent=entries.length?Math.round(done/entries.length*100):0;
     const row=(e,p=null)=>{const m=e.m;return '<button type="button" class="ta267-resource-row" data-t33-open-mat="'+safe(m.id)+'"><span><small>'+safe([e.cs?.subject||m.subject,m.unit_title||m.unit].filter(Boolean).join(' · '))+'</small><strong>'+safe(m.title||'Material')+'</strong>'+(p?'<small>'+safe(Math.max(0,Math.min(100,Number(p.progress_percent)||0)))+'% · '+L('Progreso guardado','Progreso gardado','Saved progress')+'</small>':'')+'</span><span aria-hidden="true">→</span></button>';};
     const continuing=progress.length?'<section class="ta267-continue"><h2>'+L('Continúa estudiando','Continúa estudando','Continue learning')+'</h2>'+row(byId.get(String(progress[0].material_id)),progress[0])+'</section>':'';
-    const classArea=classes.length?classes.map(c=>{const subjects=classSubjectsForStudentClass(c.id);return '<section class="ta267-class-group"><div class="ta267-panel-head"><div><p class="eyebrow">'+safe(c.center||'Tribeca Aula')+'</p><h2>'+safe(classroomLabel(c))+'</h2></div><button type="button" class="ta267-text-action" data-ta267-class="'+safe(c.id)+'">'+L('Ver aula','Ver aula','Open class')+' →</button></div><div class="student-class-subject-grid student-class-subject-grid-v232">'+(subjects.map((cs,i)=>classSubjectCard(cs,i,c)).join('')||'<p>'+L('Todavía no hay asignaturas.','Aínda non hai materias.','No subjects yet.')+'</p>')+'</div></section>';}).join(''):learningArea;
+    const classArea=classes.length?workspaceClassGroupsV267(classes):learningArea;
     return '<div class="ta267-workspace"><div class="ta267-main">'+continuing+'<h2 class="ta267-learning-heading">'+L('Tu espacio de aprendizaje','O teu espazo de aprendizaxe','Your learning space')+'</h2>'+classArea+'</div><aside class="ta267-aside"><section class="ta267-panel"><h2>'+L('Tu progreso','O teu progreso','Your progress')+'</h2><div class="ta267-progress-value"><strong>'+done+'<span> / '+entries.length+'</span></strong><small>'+L('materiales marcados como hechos','materiais marcados como feitos','resources marked complete')+'</small></div><div class="ta267-meter" role="progressbar" aria-label="'+L('Materiales completados','Materiais completados','Completed resources')+'" aria-valuenow="'+percent+'"><span style="width:'+percent+'%"></span></div></section><section class="ta267-panel"><h2>'+L('Últimas publicaciones','Últimas publicacións','Recent resources')+'</h2>'+(recent.map(e=>row(e)).join('')||'<p>'+L('No hay publicaciones disponibles.','Non hai publicacións dispoñibles.','No resources available.')+'</p>')+'</section>'+videoClassesHomePanel()+'</aside></div>';
   }
   function workspaceSubjectToolbarV267(){
@@ -3006,7 +3009,7 @@ function studentAssignedClasses(studentId=State.profile?.id){
     if(!main||main.dataset.ta267Bound)return;main.dataset.ta267Bound='1';
     main.addEventListener('input',ev=>{if(ev.target.matches('[data-ta267-search]'))workspaceFilterV267(main);if(ev.target.matches('[data-ta267-class-search]')){const q=normalizeLooseText(ev.target.value.trim());let n=0;main.querySelectorAll('.teacher-quick-class-grid .teacher-quick-class-card').forEach(card=>{card.hidden=!!q&&!normalizeLooseText(card.textContent).includes(q);if(!card.hidden)n++;});const out=main.querySelector('[data-ta267-class-count]');if(out)out.textContent=q?n+' resultados':'';}});
     main.addEventListener('change',ev=>{if(ev.target.matches('[data-ta267-status]'))workspaceFilterV267(main);});
-    main.addEventListener('click',ev=>{const btn=ev.target.closest?.('[data-ta267-class],[data-ta267-clear],[data-ta267-home]');if(!btn)return;ev.preventDefault();ev.stopPropagation();if(btn.hasAttribute('data-ta267-clear')){main.querySelector('[data-ta267-search]').value='';main.querySelector('[data-ta267-status]').value='all';workspaceFilterV267(main);return;}if(btn.hasAttribute('data-ta267-home')){showHomePage();return;}if(btn.dataset.ta267Class)openTool('studentClassDetail',{classId:btn.dataset.ta267Class});});
+    main.addEventListener('click',ev=>{const btn=ev.target.closest?.('[data-ta267-class],[data-ta267-clear],[data-ta267-home]');if(!btn)return;ev.preventDefault();ev.stopPropagation();if(btn.hasAttribute('data-ta267-clear')){main.querySelector('[data-ta267-search]').value='';main.querySelector('[data-ta267-status]').value='all';workspaceFilterV267(main);return;}if(btn.hasAttribute('data-ta267-home')){showHomePage();return;}if(btn.dataset.ta267Class)openTool(roleTeacher()?'classroomDetail':'studentClassDetail',{classId:btn.dataset.ta267Class});});
   }
   function studentHome() {
     const p=State.profile;
@@ -5479,7 +5482,7 @@ render();
     let reusedShell=null,reusedAnchor=null,calculator=null;
     d.querySelector('[data-ta267-viewer-close]').addEventListener('click',()=>d.close());
     d.addEventListener('cancel',ev=>{const panel=d.querySelector('[data-math-calc-panel]');if(panel&&!panel.hidden){ev.preventDefault();panel.hidden=true;}});
-    d.addEventListener('close',()=>{if(reusedShell&&reusedAnchor?.isConnected){reusedAnchor.replaceWith(reusedShell);}else reusedAnchor?.remove();if(calculator?.isConnected){document.body.append(calculator);calculator.querySelector('[data-math-calc-panel]')?.setAttribute('hidden','');window.__tribecaMathCalcTarget=null;}window.TribecaProgress?.flushWithin?.(d);d.querySelectorAll('audio,video').forEach(el=>{try{el.pause()}catch(e){}});try{window.speechSynthesis?.cancel()}catch(e){};d.querySelectorAll('iframe[data-t98-object-url]').forEach(frame=>{try{URL.revokeObjectURL(frame.dataset.t98ObjectUrl)}catch(e){}});d.remove();document.body.classList.remove('ta267-viewer-open');if(calculator)ensureMathCalculatorWidget();if(history.state?.ta267Viewer===id)history.back();if(trigger?.isConnected)trigger.focus({preventScroll:true});},{once:true});
+    d.addEventListener('close',()=>{if(reusedShell&&reusedAnchor?.isConnected){reusedAnchor.replaceWith(reusedShell);}else reusedAnchor?.remove();if(calculator?.isConnected){document.body.append(calculator);calculator.querySelector('[data-math-calc-panel]')?.setAttribute('hidden','');window.__tribecaMathCalcTarget=null;}window.TribecaProgress?.flushWithin?.(d);d.querySelectorAll('audio,video').forEach(el=>{try{el.pause()}catch(e){}});try{window.speechSynthesis?.cancel()}catch(e){};d.querySelectorAll('iframe[data-t98-object-url]').forEach(frame=>{try{URL.revokeObjectURL(frame.dataset.t98ObjectUrl)}catch(e){}});d.remove();document.body.classList.remove('ta267-viewer-open');if(calculator)ensureMathCalculatorWidget();if(history.state?.ta267Viewer===id){State.ta267ViewerBackPending=true;history.back();}if(trigger?.isConnected)trigger.focus({preventScroll:true});},{once:true});
     d.querySelector('[data-ta267-viewer-close]').focus();
     const body=d.querySelector('.ta267-viewer-body');
     try{
@@ -5613,7 +5616,7 @@ render();
   function standaloneSubjectsContent(){
     const p=State.profile;
     const classes=!roleTeacher()?studentAssignedClasses(p?.id):[];
-    if(classes.length)return studentFocusModeEnabled(p)?focusStudentClassesMarkup(classes):workspaceStudentHomeV267(classes,'');
+    if(classes.length)return studentFocusModeEnabled(p)?focusStudentClassesMarkup(classes):'<section class="ta267-catalog"><h1>'+safe(uiLabel('mySubjects'))+'</h1>'+workspaceClassGroupsV267(classes)+'</section>';
     const subjects=subjectList(p);
     const cards=subjects.length
       ? subjects.map((s,i)=>subjectCard(s,i)).join('')
@@ -5714,7 +5717,7 @@ render();
     const title = ((id === 'classroomDetail' || id === 'studentClassDetail') && State.currentClassId) ? (classroomLabel(classById(State.currentClassId)||{}) || 'Aula') : ((id === 'classSubjectDetail' && State.currentSubject) ? State.currentSubject : (id === 'subjectDetail' && State.currentSubject ? State.currentSubject : (titleMap[id] || id)));
     const L=workspaceLabelV267;
     const c=classById(State.currentClassId);
-    const crumbClass=!roleTeacher()&&id==='classSubjectDetail'&&c?'<span aria-hidden="true">/</span><button type="button" data-ta267-class="'+safe(c.id)+'">'+safe(classroomLabel(c))+'</button>':'';
+    const crumbClass=id==='classSubjectDetail'&&c?'<span aria-hidden="true">/</span><button type="button" data-ta267-class="'+safe(c.id)+'">'+safe(classroomLabel(c))+'</button>':'';
     const headHtml = '<nav class="ta267-breadcrumb" aria-label="'+L('Ruta de navegación','Ruta de navegación','Breadcrumb')+'"><button type="button" data-ta267-home>'+L('Inicio','Inicio','Home')+'</button>'+crumbClass+'<span aria-hidden="true">/</span><span aria-current="page">'+safe(title)+'</span></nav>';
     const teacherNav=teacherSectionNavV219(id);
     wireWorkspaceV267(main);
@@ -10312,8 +10315,12 @@ function classroomCard(c,i=0){
       window.addEventListener('popstate', ev=>{
         if(!State.profile) return;
         const viewer=document.getElementById('ta267MaterialViewer');
+        if(State.ta267ViewerBackPending){State.ta267ViewerBackPending=false;if(!ev.state?.ta267Viewer)return;}
         if(ev.state?.ta267Viewer){if(!viewer?.open)openWorkspaceMaterialV267(ev.state.ta267Viewer,true);return;}
-        if(viewer?.open){viewer.close();return;}
+        if(viewer?.open){
+          const same=(ev.state?.id||'home')===(State.activeInlineSection||'home')&&JSON.stringify(ev.state?.opts||{})===JSON.stringify(State.activeInlineOptions||{});
+          viewer.close();if(same)return;
+        }
         const st=ev.state?.tribeca ? ev.state : {tribeca:true, ...tribecaStateFromUrl()};
         State.historyNavigating=true;
         try{
