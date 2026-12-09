@@ -1,0 +1,76 @@
+/* v272 — unified academic interface; scoped to the signed-in, standard workspace.
+ * Brand, alternative fonts, focus/seasonal modes and embedded learning activities remain independent. */
+@media screen {
+body.tribeca-preserve-v253{
+ --ta272-space:clamp(12px,1.4vw,20px);
+ --ta272-control: max(14px,1.42rem);
+ --ta272-meta:max(12px,1.2rem);
+ --ta272-paper:var(--panel-solid,#fffdf8);
+ --ta272-ink:var(--text,#1f251f);
+ --ta272-muted:var(--muted,#686b64);
+ --ta272-accent:var(--green,#103f24);
+ --ta272-border:var(--line,#deddd5);
+}
+body.tribeca-preserve-v253:is(.is-teacher,.is-student):not(.auth-locked):not(.is-focus-mode):not(.is-summer-mode):not(.is-paused-student) #inicio{
+ padding-inline:0;min-width:0;
+}
+body.tribeca-preserve-v253.font-default :is(.td270,.ta267-workspace,.ta268-studio,.ta269-classroom,.ta269-classrooms,.ta269-publisher,.ta269-calendar,.ta269-mail,.teacher-profiles-v210,.payments-v210,.attendance-v210){
+ font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ line-height:1.5;letter-spacing:normal;
+}
+body.tribeca-preserve-v253.font-default :is(.ta268-welcome h1,.ta268-subject-head h1,.teacher-welcome-copy h2,.ta269-section-heading h1){
+ font-family:Georgia,"Times New Roman",serif;letter-spacing:-.02em;
+}
+body.tribeca-preserve-v253 #inicio :is(.ta268-welcome,.ta268-subject-head,.ta269-section-heading){gap:var(--ta272-space);margin-bottom:var(--ta272-space);padding-block:10px 14px}
+body.tribeca-preserve-v253 #inicio :is(.ta268-welcome h1,.ta268-subject-head h1,.ta269-section-heading h1){font-size:clamp(max(25px,2.6rem),2.6vw,max(36px,3.8rem));line-height:1.15;margin-bottom:5px}
+body.tribeca-preserve-v253 #inicio :is(.ta268-welcome p,.ta268-subject-head p,.ta269-section-heading p,.ta268-unit-section>header p,.td270-section-head p){font-size:var(--ta272-control);line-height:1.45}
+body.tribeca-preserve-v253 #inicio :is(.ta267-panel,.ta267-continue,.ta269-mail .mail-list-panel,.ta269-classroom .classroom-subjects-box,.v210-directory,.v210-detail,.v210-profile-directory,.v210-profile-detail){border-radius:8px!important;box-shadow:none!important}
+body.tribeca-preserve-v253 #inicio :is(.ta267-resource-row,.ta268-material-row,.td270-class,.ta269-message summary,.classroom-material-row){overflow-wrap:anywhere;min-width:0}
+body.tribeca-preserve-v253 #inicio .ta268-material-row{min-height:60px;padding-block:10px;gap:8px 12px}
+body.tribeca-preserve-v253 #inicio :is(.ta268-unit-nav button,.ta267-resource-row){min-height:48px;padding-block:8px}
+body.tribeca-preserve-v253 #inicio :is(.ta268-unit-nav button small,.ta268-status,.ta269-message-title small,.td270-class-copy small){font-size:var(--ta272-meta);line-height:1.4}
+body.tribeca-preserve-v253 #inicio :is(.ta268-studio-toolbar,.ta269-search,.ta267-filter,.td270-search) :is(input:not([type=checkbox]),select){max-width:100%;min-width:0;font-size:var(--ta272-control);line-height:1.4;border-radius:6px;min-height:40px}
+body.tribeca-preserve-v253 #inicio :is(.ta268-studio-toolbar,.ta267-filter){gap:8px 12px;padding-bottom:10px}
+body.tribeca-preserve-v253 #inicio .ta268-studio-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.tribeca-preserve-v253 #inicio .ta268-pending{grid-column:auto;min-width:0;min-height:40px;line-height:1.35}
+body.tribeca-preserve-v253 #inicio .ta272-clear-filters{justify-self:end;min-height:40px;padding:7px 10px;border:1px solid var(--ta272-border);background:var(--ta272-paper);color:var(--ta272-accent);border-radius:6px;box-shadow:none;font-size:var(--ta272-control);font-weight:600;white-space:normal}
+body.tribeca-preserve-v253 #inicio :is(.ta268-unit-section h2,.ta269-section-heading,.v210-detail,.v210-profile-detail){scroll-margin-top:calc(var(--header-h,108px) + 18px)}
+body.tribeca-preserve-v253 #inicio :is(.ta268-unit-pager,.inline-actions,.ta269-local-nav){flex-wrap:wrap}
+body.tribeca-preserve-v253 #inicio .ta268-unit-pager button{flex:0 1 auto;min-width:0;white-space:normal}
+body.tribeca-preserve-v253 #inicio :is(.ta267-breadcrumb,.ta269-local-nav){gap:4px 12px}
+body.tribeca-preserve-v253 #inicio :is(.ta267-breadcrumb button,.ta267-text-action,.ta269-local-nav button){text-decoration-thickness:1px;text-underline-offset:3px}
+body.tribeca-preserve-v253 #inicio :is(.ta268-unit-nav button[aria-current=true],.ta269-local-nav button[aria-current=page]){text-decoration:underline;text-underline-offset:4px}
+body.tribeca-preserve-v253 :is(.main-nav .nav-btn,.td270-menu-link,.ta268-unit-nav button,.ta268-material-row,.ta267-resource-row,.ta269-message summary,.ta269-local-nav button,.ta272-tools-toggle){touch-action:manipulation}
+body.tribeca-preserve-v253 :is(.main-nav .nav-btn,.td270-menu-link,.ta268-unit-nav button,.ta268-material-row,.ta267-resource-row,.ta269-message summary,.ta269-local-nav button,.ta272-tools-toggle):focus-visible{
+ outline:2px solid var(--ta272-accent)!important;outline-offset:2px!important;box-shadow:0 0 0 2px var(--ta272-paper)!important;
+}
+body.tribeca-preserve-v253 #inicio :is(.ta268-studio,.td270,.ta269-mail,.ta269-classrooms) [hidden]{display:none!important}
+body.tribeca-preserve-v253 #inicio .td270 .ta272-teacher-tools{display:grid;gap:10px;min-width:0}
+body.tribeca-preserve-v253 #inicio .td270 .ta272-tools-toggle{display:none}
+body.tribeca-preserve-v253 #inicio .td270 .td270-menu-group:last-child{padding-bottom:0}
+body.tribeca-preserve-v253 #inicio .td270 .td270-sidebar{gap:9px}
+body.tribeca-preserve-v253 #inicio .td270 .td270-menu-link{font-size:var(--ta272-control)}
+@media(max-width:850px){
+ body.tribeca-preserve-v253 #inicio .td270 .td270-sidebar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px!important}
+ body.tribeca-preserve-v253 #inicio .td270 .td270-sidebar .td270-primary{grid-column:1;min-height:44px}
+ body.tribeca-preserve-v253 #inicio .td270 .ta272-tools-toggle{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:44px;padding:7px 9px;border:1px solid var(--ta272-border);border-radius:6px;background:var(--ta272-paper);color:var(--ta272-ink);font-size:var(--ta272-control);font-weight:600;text-align:left;white-space:normal}
+ body.tribeca-preserve-v253 #inicio .td270 .ta272-teacher-tools{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+ body.tribeca-preserve-v253 #inicio .td270 .ta272-tools-toggle[aria-expanded=false]+.ta272-teacher-tools{display:none!important}
+ body.tribeca-preserve-v253 #inicio .td270 .ta272-tools-toggle[aria-expanded=true]>span{transform:rotate(180deg)}
+ body.tribeca-preserve-v253 #inicio :is(.ta268-studio-toolbar,.ta269-search,.ta267-filter,.td270-search) :is(input:not([type=checkbox]),select){min-height:44px;font-size:max(16px,1.6rem)}
+}
+@media(max-width:560px){
+ body.tribeca-preserve-v253 #inicio .ta268-material-row{gap:5px 8px;min-height:60px}
+ body.tribeca-preserve-v253 #inicio .ta268-studio-toolbar{grid-template-columns:minmax(0,1fr)}
+ body.tribeca-preserve-v253 #inicio .ta272-clear-filters{justify-self:start}
+ body.tribeca-preserve-v253 #inicio .ta268-unit-pager button{flex:1}
+ body.tribeca-preserve-v253 #inicio :is(.ta269-section-heading,.ta268-welcome){flex-wrap:wrap}
+}
+@media(pointer:coarse){
+ body.tribeca-preserve-v253 #inicio :is(.ta272-clear-filters,.ta268-unit-pager button,.td270-menu-link,.ta268-unit-nav button,.ta267-breadcrumb button,.ta267-text-action){min-height:44px}
+}
+@media(forced-colors:active){
+ body.tribeca-preserve-v253 :is(button,a[href],summary,input,select,textarea,[role=button]):focus-visible{outline:2px solid Highlight!important;outline-offset:3px!important;box-shadow:none!important}
+ body.tribeca-preserve-v253 :is([aria-current=page],[aria-current=true]){text-decoration:underline!important}
+}
+}
