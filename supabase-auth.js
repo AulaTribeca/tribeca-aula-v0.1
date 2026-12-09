@@ -3008,7 +3008,9 @@ function studentAssignedClasses(studentId=State.profile?.id){
   function wireWorkspaceV267(main){
     if(!main||main.dataset.ta267Bound)return;main.dataset.ta267Bound='1';
     main.addEventListener('input',ev=>{if(ev.target.matches('[data-ta267-search]'))workspaceFilterV267(main);if(ev.target.matches('[data-ta267-class-search]')){const q=normalizeLooseText(ev.target.value.trim());let n=0;main.querySelectorAll('.teacher-quick-class-grid .teacher-quick-class-card').forEach(card=>{card.hidden=!!q&&!normalizeLooseText(card.textContent).includes(q);if(!card.hidden)n++;});const out=main.querySelector('[data-ta267-class-count]');if(out)out.textContent=q?n+' resultados':'';}});
-    main.addEventListener('change',ev=>{if(ev.target.matches('[data-ta267-status]'))workspaceFilterV267(main);});
+    main.addEventListener('input',ev=>{if(ev.target.matches('[data-ta268-query]'))studioRefreshV268(ev.target.closest('.ta268-studio'));});
+    main.addEventListener('change',ev=>{if(ev.target.matches('[data-ta267-status]'))workspaceFilterV267(main);const root=ev.target.closest('.ta268-studio');if(!root)return;if(ev.target.matches('[data-ta268-unit-select]'))studioChooseV268(root,Number(ev.target.value));else if(ev.target.matches('[data-ta268-kind-filter],[data-ta268-pending]'))studioRefreshV268(root);});
+    main.addEventListener('click',ev=>{const btn=ev.target.closest?.('[data-ta268-unit],[data-ta268-step]');if(!btn)return;const root=btn.closest('.ta268-studio');if(!root)return;ev.preventDefault();const step=btn.hasAttribute('data-ta268-step');studioChooseV268(root,step?Number(root.dataset.ta268Selected)+Number(btn.dataset.ta268Step):Number(btn.dataset.ta268Unit));if(step)root.querySelector('[data-ta268-unit-section]:not([hidden]) h2')?.scrollIntoView({block:'start',behavior:'auto'});});
     main.addEventListener('click',ev=>{const btn=ev.target.closest?.('[data-ta267-class],[data-ta267-clear],[data-ta267-home]');if(!btn)return;ev.preventDefault();ev.stopPropagation();if(btn.hasAttribute('data-ta267-clear')){main.querySelector('[data-ta267-search]').value='';main.querySelector('[data-ta267-status]').value='all';workspaceFilterV267(main);return;}if(btn.hasAttribute('data-ta267-home')){showHomePage();return;}if(btn.dataset.ta267Class)openTool(roleTeacher()?'classroomDetail':'studentClassDetail',{classId:btn.dataset.ta267Class});});
   }
   function studentHome() {
@@ -7606,12 +7608,76 @@ render();
     else rerender();
   }
 
+  // v268: a subject is a study workspace, not a series of nested disclosure panels.
+  function studioUnitModelV268(groups,key){
+    const L=workspaceLabelV267,seen=new Set(),result=[];
+    for(const g of groups){
+      const items=(g.items||[]).filter(m=>m?.id&&visibleForProfile(m)&&studentMaterialHasContent(m)&&!seen.has(String(m.id))&&!!seen.add(String(m.id)));
+      result.push({...g,items,done:items.filter(m=>isMaterialCompleted(m.id)).length});
+    }
+    const newest=result.flatMap((g,index)=>g.items.map(m=>({index,t:Date.parse(m.created_at)||0}))).sort((a,b)=>b.t-a.t)[0];
+    const saved=State.ta268Units?.get(key);
+    const chosen=result.findIndex(g=>g.id===saved);
+    return {groups:result,selected:chosen>=0?chosen:newest?.index??0,total:result.reduce((a,g)=>a+g.items.length,0),done:result.reduce((a,g)=>a+g.done,0)};
+  }
+  function studioMaterialRowV268(m){
+    const L=workspaceLabelV267,meta=materialTypeMeta(m.material_type||m.type),done=isMaterialCompleted(m.id);
+    const label=({material:L('Material','Material','Resource'),task:L('Actividad','Actividade','Activity'),test:'Test',exam:L('Simulacro','Simulacro','Mock exam'),video:L('Vídeo','Vídeo','Video'),schema:L('Esquema','Esquema','Diagram'),game:L('Juego','Xogo','Game'),presentation:L('Presentación','Presentación','Presentation'),announcement:L('Aviso','Aviso','Notice')})[meta.key]||meta.label;
+    const glyph=({material:'<path d="M6 3h8l4 4v14H6z M14 3v5h5 M9 12h6 M9 16h6"/>',task:'<rect x="5" y="4" width="14" height="16" rx="2"/><path d="m8 12 3 3 5-6"/>',test:'<path d="M6 4h12v16H6z M9 9h6 M9 13h6 M9 17h3"/>',exam:'<path d="M6 4h12v16H6z M9 8h6 M9 12h6 M9 16h6"/>',video:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>',schema:'<rect x="9" y="3" width="6" height="5"/><path d="M12 8v5M5 13h14M5 13v3M19 13v3"/><rect x="2" y="16" width="6" height="5"/><rect x="16" y="16" width="6" height="5"/>',game:'<path d="M7 8h10c3 0 5 3 4 7l-1 2c-1 2-3 1-5-2H9c-2 3-4 4-5 2l-1-2c-1-4 1-7 4-7z M7 10v5 M5 12.5h4 M16 11h.1 M18 14h.1"/>',presentation:'<rect x="3" y="4" width="18" height="13" rx="1"/><path d="M12 17v4 M8 21h8 M7 13l4-4 3 3 3-5"/>',announcement:'<path d="m4 10 5 0 10-5v14l-10-5H4z M8 14l2 6"/>'})[meta.key]||'<path d="M6 3h12v18H6z M9 8h6 M9 12h6"/>';
+    const progress=(State.data.resourceProgress||[]).find(p=>String(p.user_id)===String(State.profile.id)&&String(p.material_id)===String(m.id));
+    const status=done?L('Hecho','Feito','Done'):progress?.completed?L('Actividad finalizada','Actividade finalizada','Activity finished'):Number(progress?.progress_percent)>0?L('En curso','En curso','In progress')+' · '+Math.min(100,Math.max(0,Number(progress.progress_percent)))+'%':'';
+    return '<button type="button" class="ta268-material-row '+(done?'is-completed-material':'')+'" data-t33-open-mat="'+safe(m.id)+'" data-ta268-kind="'+safe(meta.key)+'" data-ta268-id="'+safe(m.id)+'" data-ta268-search="'+safe(normalizeLooseText([m.title,label,m.description].filter(Boolean).join(' ')))+'"><span class="ta268-material-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+glyph+'</svg></span><span class="ta268-material-text"><small>'+safe(label)+'</small><strong>'+safe(m.title||label)+'</strong></span><span class="ta268-status">'+safe(status)+'</span><span class="ta268-open-label">'+L('Abrir','Abrir','Open')+' <span aria-hidden="true">→</span></span></button>';
+  }
+  function subjectStudioV268(subject,context,groups,key){
+    const L=workspaceLabelV267,model=studioUnitModelV268(groups,key),vis=subjectVisual(subject);
+    const {total,done,selected}=model,percent=total?Math.round(done/total*100):0;
+    const filters=[['all',L('Todos los tipos','Todos os tipos','All types')],['study',L('Estudiar','Estudar','Study')],['practice',L('Practicar','Practicar','Practise')],['exam',L('Preparar examen','Preparar exame','Exam preparation')]];
+    const opts=model.groups.map((g,i)=>'<option value="'+i+'"'+(i===selected?' selected':'')+'>'+safe(g.title)+'</option>').join('');
+    const unitNav=model.groups.map((g,i)=>'<button type="button" data-ta268-unit="'+i+'" '+(i===selected?'aria-current="true"':'')+'><span><strong>'+safe(g.title)+'</strong><small>'+g.items.length+' '+L('materiales','materiais','resources')+'</small></span><span class="ta268-unit-count">'+g.done+'/'+g.items.length+'</span></button>').join('');
+    const sections=model.groups.map((g,i)=>'<section class="ta268-unit-section" data-ta268-unit-section="'+i+'" data-ta268-unit-id="'+safe(g.id)+'" data-ta268-unit-title="'+safe(normalizeLooseText(g.title))+'" '+(i===selected?'':'hidden')+'><header><div><p class="eyebrow">'+L('Unidad de aprendizaje','Unidade de aprendizaxe','Learning unit')+'</p><h2>'+safe(g.title)+'</h2></div><span class="ta268-unit-summary">'+g.done+' / '+g.items.length+' '+L('hechos','feitos','done')+'</span></header><div class="ta268-material-list">'+(g.items.map(studioMaterialRowV268).join('')||'<p class="ta268-empty">'+L('Esta unidad aún no tiene materiales.','Esta unidade aínda non ten materiais.','No resources in this unit yet.')+'</p>')+'</div></section>').join('');
+    return '<section class="ta268-studio" data-ta268-key="'+safe(key)+'" data-ta268-selected="'+selected+'" style="--ta268-subject:'+safe(vis.color)+'"><header class="ta268-subject-head"><div><p class="eyebrow">'+safe(context)+'</p><h1>'+safe(subject)+'</h1><p>'+model.groups.length+' '+safe(uiLabel('units'))+' · '+total+' '+L('materiales','materiais','resources')+'</p></div><div class="ta268-subject-progress"><strong>'+done+' <span>/ '+total+'</span></strong><small>'+L('Marcados como hechos','Marcados como feitos','Marked complete')+'</small><div class="ta267-meter" role="progressbar" aria-label="'+L('Progreso','Progreso','Progress')+'" aria-valuenow="'+percent+'"><span style="width:'+percent+'%"></span></div></div></header><div class="ta268-studio-grid"><nav class="ta268-unit-nav" aria-label="'+L('Unidades','Unidades','Units')+'"><h2>'+L('Unidades','Unidades','Units')+'</h2>'+unitNav+'</nav><div class="ta268-studio-main"><label class="ta268-mobile-unit"><span>'+L('Unidad','Unidade','Unit')+'</span><select data-ta268-unit-select>'+opts+'</select></label><div class="ta268-studio-toolbar" role="search"><label><span>'+L('Buscar en la asignatura','Buscar na materia','Search this subject')+'</span><input type="search" data-ta268-query placeholder="'+L('Título o palabra clave','Título ou palabra clave','Title or keyword')+'"></label><label><span>'+L('Tipo de material','Tipo de material','Resource type')+'</span><select data-ta268-kind-filter>'+filters.map(([v,t])=>'<option value="'+v+'">'+safe(t)+'</option>').join('')+'</select></label><label class="ta268-pending"><input type="checkbox" data-ta268-pending>'+L('Sin marcar como hechos','Sen marcar como feitos','Not marked complete')+'</label></div><div class="ta268-results" aria-live="polite" data-ta268-results></div><div class="ta268-units">'+sections+'</div><p class="ta268-empty" data-ta268-no-results hidden>'+L('No se encontraron materiales con esos filtros.','Non se atoparon materiais con eses filtros.','No matching resources.')+'</p>'+(model.groups.length?'<div class="ta268-unit-pager"><button type="button" data-ta268-step="-1" '+(selected===0?'disabled':'')+'>← '+L('Anterior','Anterior','Previous')+'</button><button type="button" data-ta268-step="1" '+(selected>=model.groups.length-1?'disabled':'')+'>'+L('Siguiente','Seguinte','Next')+' →</button></div>':'<p class="ta268-empty">'+L('Todavía no hay unidades.','Aínda non hai unidades.','No units yet.')+'</p>')+'</div></div></section>';
+  }
+  function studioRefreshV268(root){
+    if(!root)return;
+    const q=normalizeLooseText(root.querySelector('[data-ta268-query]').value),kind=root.querySelector('[data-ta268-kind-filter]').value,pending=root.querySelector('[data-ta268-pending]').checked;
+    const filtering=!!q||kind!=='all'||pending,selected=Number(root.dataset.ta268Selected)||0,L=workspaceLabelV267;
+    const sets={study:['material','video','presentation','schema'],practice:['task','test','game'],exam:['exam']};
+    let count=0;const units=[...root.querySelectorAll('[data-ta268-unit-section]')];
+    for(const unit of units){
+      let visible=0;for(const row of unit.querySelectorAll('[data-ta268-id]')){
+        const done=isMaterialCompleted(row.dataset.ta268Id);row.classList.toggle('is-completed-material',done);
+        const ok=(!q||row.dataset.ta268Search.includes(q)||unit.dataset.ta268UnitTitle.includes(q))&&(kind==='all'||sets[kind]?.includes(row.dataset.ta268Kind))&&(!pending||!done);
+        row.hidden=!ok;if(ok)visible++;
+      }
+      unit.hidden=filtering?visible===0:Number(unit.dataset.ta268UnitSection)!==selected;
+      if(!unit.hidden)count+=visible;
+    }
+    root.querySelector('[data-ta268-results]').textContent=filtering?count+' '+L('resultados en toda la asignatura','resultados en toda a materia','results across the subject'):'';
+    root.querySelector('[data-ta268-no-results]').hidden=!filtering||count>0;
+    const pager=root.querySelector('.ta268-unit-pager');if(pager){pager.hidden=filtering;pager.querySelector('[data-ta268-step="-1"]').disabled=selected<=0;pager.querySelector('[data-ta268-step="1"]').disabled=selected>=units.length-1;}
+    root.querySelectorAll('[data-ta268-unit]').forEach(btn=>{if(Number(btn.dataset.ta268Unit)===selected)btn.setAttribute('aria-current','true');else btn.removeAttribute('aria-current');});
+    const select=root.querySelector('[data-ta268-unit-select]');if(select)select.value=String(selected);
+  }
+  function studioChooseV268(root,index){
+    const section=root.querySelector('[data-ta268-unit-section="'+Number(index)+'"]');if(!section)return;
+    root.dataset.ta268Selected=String(index);if(!State.ta268Units)State.ta268Units=new Map();State.ta268Units.set(root.dataset.ta268Key,section.dataset.ta268UnitId);
+    root.querySelector('[data-ta268-query]').value='';root.querySelector('[data-ta268-kind-filter]').value='all';root.querySelector('[data-ta268-pending]').checked=false;
+    studioRefreshV268(root);
+  }
   function classSubjectDetailContent(classSubjectId){
     const s=classSubjectById(classSubjectId || State.currentClassSubjectId);
     if(!s) return '<div class="empty-state premium-empty">Non se atopou esta materia da clase.</div>';
     const c=classById(s.class_id) || {};
     const units=visibleClassUnitsForSubject(s.id).sort((a,b)=>Number(a.sort_order||0)-Number(b.sort_order||0) || unitTitleOrder(a.title,b.title));
     const orphanMaterials=sortMaterialsAsc(materialsForClassSubject(s.id).filter(m=>!m.class_unit_id && !units.some(u=>String(m.unit_title||m.unit||'')===String(u.title||''))));
+    if(!roleTeacher()){
+      if(!studentAssignedClasses().some(cl=>String(cl.id)===String(s.class_id))||s.hidden||s.active===false)return '<div class="empty-state">Materia no disponible.</div>';
+      if(!studentFocusModeEnabled(State.profile)){
+        const groups=units.map(u=>({id:String(u.id),title:u.title||'Unidad',items:materialsForClassUnit(u.id,s.id)}));
+        if(orphanMaterials.length)groups.push({id:'other',title:workspaceLabelV267('Otros materiales','Outros materiais','Other resources'),items:orphanMaterials});
+        return subjectStudioV268(s.subject,classroomLabel(c),groups,String(State.profile.id)+':class:'+s.id);
+      }
+    }
     const vis=subjectVisual(s.subject);
     const pr=classSubjectProgress(s.id);
     const unitsHtml=units.map((u,idx)=>{ const items=materialsForClassUnit(u.id,s.id); return `<details class="subject-unit-card ${u.hidden?'is-hidden-classroom':''}" ${idx===0?'open':''}><summary><span>${safe(u.title)}</span><em>${items.length} ${items.length===1?'material':'materiais'}${u.hidden?' · oculta':''}</em></summary>${roleTeacher()?`<div class="class-unit-teacher-actions"><button type="button" class="primary-btn" data-t82-new-material data-class-id="${safe(s.class_id)}" data-subject="${safe(s.subject)}" data-unit="${safe(u.title)}" onclick="return window.TribecaClassroomNewMaterial(this,event)">Crear material</button><button type="button" class="secondary-btn" data-t127-new-video data-class-id="${safe(s.class_id)}" data-subject="${safe(s.subject)}" data-unit="${safe(u.title)}" onclick="return window.TribecaClassroomNewVideo(this,event)">Crear vídeo</button>${classUnitEditDrawer(u,s)}</div>`:''}<div class="subject-material-list">${items.length?items.map(m=>materialCard(m)).join(''):'<div class="empty-state">Esta unidade aínda non ten materiais visibles.</div>'}</div></details>`; }).join('');
@@ -7642,6 +7708,10 @@ ${roleTeacher()?'<div class="subject-detail-intro window-panel"><strong>Materiai
     const units=[...byUnit.entries()].sort((a,b)=>unitTitleOrder(a[0],b[0])).map(([u,items])=>[u,sortMaterialsAsc(items)]);
     const course = roleTeacher() ? (State.selectedSubjectCourse || State.profile?.course || '') : (State.profile?.course || '');
     const pr = subjectProgress(subject);
+    if(!roleTeacher()&&!studentFocusModeEnabled(State.profile)){
+      if(!subjectList(State.profile).includes(subject))return '<div class="empty-state">Materia no disponible.</div>';
+      return subjectStudioV268(subject,course,units.map(([u,items])=>({id:u,title:u,items})),String(State.profile.id)+':legacy:'+subject);
+    }
     return `<section class="t16-subject-detail subject-detail-premium">
       <header class="subject-detail-head subject-${Math.max(i,0)%6}" style="--subject-color:${vis.color}">
         <div class="subject-detail-emblem">${safe(vis.glyph)}</div>
