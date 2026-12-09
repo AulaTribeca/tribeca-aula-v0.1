@@ -1849,6 +1849,40 @@
     return `<section class="pause-lock panel"><div class="pause-lock-icon">⏸</div><p class="eyebrow">Acceso pausado temporalmente</p><h1>Tu aula virtual está en pausa</h1><p>Tu asistencia está pausada desde ${safe(start)} hasta ${safe(end)}. Durante este período no podrás entrar al aula virtual.</p><p>Cuando se reactive tu asistencia, podrás acceder con el mismo usuario y la misma contraseña, y encontrarás las publicaciones realizadas durante el tiempo de pausa.</p>${pause?.reason?`<p class="pause-reason"><strong>Motivo registrado:</strong> ${safe(pause.reason)}</p>`:''}<button class="secondary-btn" type="button" data-action="logout">Cerrar sesión</button></section>`;
   }
 
+  // v273: retain only non-sensitive navigation preferences in the current session.
+  const ta273Views=new Map();
+  function ta273ViewKey(id='home',opts={}){
+    return JSON.stringify([String(State.profile?.id||''),String(id),String(opts.classId||''),String(opts.classSubjectId||''),String(opts.subject||'')]);
+  }
+  function ta273RememberView(main){
+    if(!main?.dataset.ta273ViewKey)return;
+    const key=main.dataset.ta273ViewKey;
+    // Do not save an outgoing account's state under the incoming account.
+    try{if(JSON.parse(key)[0]!==String(State.profile?.id||''))return;}catch(_){return;}
+    const studio=main.querySelector('.ta268-studio'),search=main.querySelector('[data-td270-filter]');
+    const view={scroll:Math.max(0,window.scrollY||0),studio:studio?{
+      key:studio.dataset.ta268Key,query:studio.querySelector('[data-ta268-query]').value,
+      kind:studio.querySelector('[data-ta268-kind-filter]').value,pending:studio.querySelector('[data-ta268-pending]').checked
+    }:null,teacherSearch:search?.value||''};
+    ta273Views.delete(key);ta273Views.set(key,view);
+    if(ta273Views.size>60)ta273Views.delete(ta273Views.keys().next().value);
+  }
+  function ta273RestoreView(main,key,restoreScroll,focusPage=false){
+    main.dataset.ta273ViewKey=key;
+    const view=ta273Views.get(key),studio=main.querySelector('.ta268-studio');
+    if(studio&&view?.studio?.key===studio.dataset.ta268Key){
+      studio.querySelector('[data-ta268-query]').value=view.studio.query;
+      const kind=studio.querySelector('[data-ta268-kind-filter]');
+      if([...kind.options].some(o=>o.value===view.studio.kind))kind.value=view.studio.kind;
+      studio.querySelector('[data-ta268-pending]').checked=view.studio.pending;
+      studioRefreshV268(studio);
+    }
+    const search=main.querySelector('[data-td270-filter]');
+    if(search&&view?.teacherSearch){search.value=view.teacherSearch;search.dispatchEvent(new Event('input',{bubbles:true}));}
+    if(focusPage)main.focus({preventScroll:true});
+    const top=restoreScroll?(view?.scroll||0):0;
+    window.scrollTo({top,behavior:'instant'});
+  }
   function renderApp() {
     bindTribecaThemeControls();
     syncTribecaStandaloneClass();
@@ -1880,9 +1914,12 @@
         ensureAccessibilityWidget();
         return;
       }
+      const homeKey=ta273ViewKey('home'),sameHome=main.dataset.ta273ViewKey===homeKey;
+      ta273RememberView(main);
       if(roleTeacher()) main.innerHTML = teacherHome(); else main.innerHTML = studentHome();
       wireWorkspaceV267(main);
       bindSubjectCards(); updateBadges(); scrubZeroBadges(); setActiveMainNav('home'); applyTranslations(); ensureAccessibilityWidget(); ensureMathCalculatorWidget(); syncFocusModeClass();
+      ta273RestoreView(main,homeKey,sameHome||State.historyNavigating,!sameHome&&!!State.ta273FocusHome);
     } catch(error) {
       console.error('[Tribeca Aula] Error al renderizar la aplicación:', error);
       if(main) main.innerHTML = `<section class="panel app-error-panel"><p class="eyebrow">Tribeca Aula</p><h1>No se pudo cargar correctamente el panel</h1><p>${safe(error?.message || 'Error de interfaz')}</p><button type="button" class="primary-btn" onclick="location.reload()">Recargar aula</button></section>`;
@@ -2036,8 +2073,8 @@
     } else {
       setTribecaHistory('home', {}, history.state?.tribeca ? 'push' : 'replace');
     }
-    renderApp();
-    window.scrollTo({top:0, behavior:'smooth'});
+    State.ta273FocusHome=true;
+    try{renderApp();}finally{State.ta273FocusHome=false;}
   }
   function updateBadges() {
     const now=new Date(); const seven=addDays(new Date(),7);
@@ -2994,7 +3031,7 @@ function studentAssignedClasses(studentId=State.profile?.id){
     const row=(e,p=null)=>{const m=e.m;return '<button type="button" class="ta267-resource-row" data-t33-open-mat="'+safe(m.id)+'"><span><small>'+safe([e.cs?.subject||m.subject,m.unit_title||m.unit].filter(Boolean).join(' · '))+'</small><strong>'+safe(m.title||'Material')+'</strong>'+(p?'<small>'+safe(Math.max(0,Math.min(100,Number(p.progress_percent)||0)))+'% · '+L('Progreso guardado','Progreso gardado','Saved progress')+'</small>':'')+'</span><span aria-hidden="true">→</span></button>';};
     const continuing=progress.length?'<section class="ta267-continue"><h2>'+L('Continúa estudiando','Continúa estudando','Continue learning')+'</h2>'+row(byId.get(String(progress[0].material_id)),progress[0])+'</section>':'';
     const classArea=classes.length?workspaceClassGroupsV267(classes):learningArea;
-    return '<div class="ta267-workspace"><div class="ta267-main">'+continuing+'<h2 class="ta267-learning-heading">'+L('Tu espacio de aprendizaje','O teu espazo de aprendizaxe','Your learning space')+'</h2>'+classArea+'</div><aside class="ta267-aside"><section class="ta267-panel"><h2>'+L('Tu progreso','O teu progreso','Your progress')+'</h2><div class="ta267-progress-value"><strong>'+done+'<span> / '+entries.length+'</span></strong><small>'+L('materiales marcados como hechos','materiais marcados como feitos','resources marked complete')+'</small></div><div class="ta267-meter" role="progressbar" aria-label="'+L('Materiales completados','Materiais completados','Completed resources')+'" aria-valuenow="'+percent+'"><span style="width:'+percent+'%"></span></div></section><section class="ta267-panel"><h2>'+L('Últimas publicaciones','Últimas publicacións','Recent resources')+'</h2>'+(recent.map(e=>row(e)).join('')||'<p>'+L('No hay publicaciones disponibles.','Non hai publicacións dispoñibles.','No resources available.')+'</p>')+'</section>'+videoClassesHomePanel()+'</aside></div>';
+    return '<div class="ta267-workspace"><div class="ta267-main">'+continuing+'<h2 class="ta267-learning-heading">'+L('Tu espacio de aprendizaje','O teu espazo de aprendizaxe','Your learning space')+'</h2>'+classArea+'</div><aside class="ta267-aside"><section class="ta267-panel"><h2>'+L('Tu progreso','O teu progreso','Your progress')+'</h2><div class="ta267-progress-value"><strong>'+done+'<span> / '+entries.length+'</span></strong><small>'+L('materiales marcados como hechos','materiais marcados como feitos','resources marked complete')+'</small></div><div class="ta267-meter" role="progressbar" aria-label="'+L('Materiales completados','Materiais completados','Completed resources')+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+percent+'"><span style="width:'+percent+'%"></span></div></section><section class="ta267-panel"><h2>'+L('Últimas publicaciones','Últimas publicacións','Recent resources')+'</h2>'+(recent.map(e=>row(e)).join('')||'<p>'+L('No hay publicaciones disponibles.','Non hai publicacións dispoñibles.','No resources available.')+'</p>')+'</section>'+videoClassesHomePanel()+'</aside></div>';
   }
   function workspaceSubjectToolbarV267(){
     const L=workspaceLabelV267;
@@ -5718,6 +5755,8 @@ render();
     if(!main || !State.profile) return;
     if(!roleTeacher() && activePauseFor(State.profile.id)) { renderApp(); return; }
     const id = String(target || 'home');
+    const viewKey=ta273ViewKey(id,opts),sameView=main.dataset.ta273ViewKey===viewKey;
+    ta273RememberView(main);
     syncFocusModeClass();
     if(id && id !== 'home') setTribecaHistory(id, opts || {});
     State.activeInlineSection = id;
@@ -5730,7 +5769,7 @@ render();
     document.body.classList.remove('is-standalone-page');
     document.body.classList.add('is-inline-section');
     ensureMainNavHomeButton();
-    setActiveMainNav(id === 'subjectDetail' ? 'subjects' : id);
+    setActiveMainNav(['subjectDetail','classSubjectDetail','studentClassDetail'].includes(id)&&!roleTeacher()?'subjects':id);
 
     if(id === 'home') {
       State.activeInlineSection = null;
@@ -5743,10 +5782,10 @@ render();
       wireWorkspaceV267(main);
       main.innerHTML = standaloneSubjectsContent();
       bindSubjectCards();
-      window.scrollTo({top: 0, behavior: 'smooth'});
       updateBadges();
       applyTranslations();
       hydrateInteractiveEmbeds(main);
+      ta273RestoreView(main,viewKey,sameView||State.historyNavigating,!sameView);
       return;
     }
 
@@ -5771,12 +5810,11 @@ render();
     bindSubjectCards();
     if(id === 'announcements') visibleAnnouncements().forEach(a => localStorage.setItem(`tribeca-ann-seen-${a.id}`, '1'));
     if(id === 'teacherAlerts' && roleTeacher()) localStorage.setItem(`tribeca-alerts-seen-${State.profile.id}`, String(teacherAlertCount()));
-    window.scrollTo({top: 0, behavior: 'smooth'});
     updateBadges();
     applyTranslations();
     hydrateInteractiveEmbeds(main);
-      hydrateInteractiveEmbeds(main);
     syncFocusModeClass();
+    ta273RestoreView(main,viewKey,sameView||State.historyNavigating,!sameView);
   }
   window.TribecaRenderInlineSection = renderInlineSection;
 
