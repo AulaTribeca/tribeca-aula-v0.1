@@ -74,3 +74,22 @@ body.tribeca-preserve-v253 #inicio .td270 .td270-menu-link{font-size:var(--ta272
  body.tribeca-preserve-v253 :is([aria-current=page],[aria-current=true]){text-decoration:underline!important}
 }
 }
+
+/* v273 — compact navigation and uninterrupted study context. */
+@media screen{
+ body.tribeca-preserve-v253 #inicio:focus{outline:none!important}
+ body.tribeca-preserve-v253 #inicio .ta267-breadcrumb{min-width:0;align-items:center;margin-bottom:8px;line-height:1.35}
+ body.tribeca-preserve-v253 #inicio .ta267-breadcrumb [aria-current=page]{overflow-wrap:anywhere;white-space:normal}
+ body.tribeca-preserve-v253 #inicio .ta268-material-row .ta268-material-text{min-width:0}
+ body.tribeca-preserve-v253 #inicio .ta268-material-row .ta268-material-text strong{overflow-wrap:anywhere}
+ body.tribeca-preserve-v253 #inicio .ta268-unit-section h2:focus{outline:2px solid var(--ta272-accent);outline-offset:3px}
+ body.tribeca-preserve-v253 .ta267-viewer-head{gap:10px;padding-block:max(8px,env(safe-area-inset-top)) 8px}
+ body.tribeca-preserve-v253 .ta267-viewer-head h2{font-size:clamp(max(17px,1.8rem),1.9vw,max(24px,2.5rem));line-height:1.2}
+ body.tribeca-preserve-v253 .ta267-viewer-head small{font-size:max(12px,1.2rem)}
+ body.tribeca-preserve-v253 .ta267-viewer-body{padding-inline:clamp(8px,1.4vw,20px)}
+ body.tribeca-preserve-v253 .ta267-viewer-description{max-width:78ch;margin-bottom:12px}
+ @media(max-width:560px){
+  body.tribeca-preserve-v253 .ta267-viewer-head{align-items:flex-start}
+  body.tribeca-preserve-v253 .ta267-viewer-head h2{overflow-wrap:anywhere}
+ }
+}
