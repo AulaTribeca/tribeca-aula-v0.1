@@ -1,0 +1,114 @@
+/* v269 — management surfaces, editorial system. Existing workflows and form names are retained. */
+body.tribeca-preserve-v253{--ta269-paper:var(--panel-solid,#fffdf8);--ta269-ink:var(--text,#1f251f);--ta269-muted:var(--muted,#686b64);--ta269-rule:var(--line,#d9d8cf);--ta269-green:var(--green,#103f24);--ta269-gap:clamp(12px,1.8vw,25px)}
+.ta269-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:8px 0 16px;margin:0 0 12px;border-bottom:1px solid var(--ta269-rule);min-width:0}
+.ta269-section-heading h1{font-size:clamp(27px,3vw,42px);line-height:1.15;margin:3px 0;color:var(--ta269-ink)}
+.ta269-section-heading p{color:var(--ta269-muted);margin:4px 0}
+.ta269-section-heading .eyebrow{color:var(--ta269-green);font-size:max(11px,1.2rem)}
+.ta269-local-nav{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;border-bottom:1px solid var(--ta269-rule);margin:0 0 12px;padding:0 0 5px}
+.ta269-local-nav button{background:none;color:var(--ta269-green);border:0;border-bottom:2px solid transparent;box-shadow:none;border-radius:0;padding:9px 3px;min-height:44px;font-size:max(13px,1.4rem);font-weight:650}
+.ta269-local-nav button:focus-visible{border-bottom-color:var(--ta269-green)}
+.ta269-search{display:grid;gap:5px;margin:10px 0;max-width:560px;min-width:0;font-size:max(12px,1.2rem);font-weight:650;color:var(--ta269-ink)}
+.ta269-search input{width:100%;min-width:0;min-height:44px;padding:9px 11px;background:var(--ta269-paper);color:var(--ta269-ink);border:1px solid var(--ta269-rule);border-radius:5px;font:inherit;font-size:max(16px,1.5rem)}
+[data-ta269-count]{display:block;color:var(--ta269-muted);font-size:13px;margin:5px 0 10px}
+[data-ta269-count]:empty{display:none}
+body.tribeca-preserve-v253 :is(.ta269-classroom,.ta269-classrooms,.ta269-mail) [hidden]{display:none!important}
+body.tribeca-preserve-v253 :is(.ta269-classroom,.ta269-classrooms,.ta269-publisher,.ta269-calendar,.ta269-mail,.teacher-profiles-v210,.payments-v210,.attendance-v210){width:100%!important;max-width:none!important;min-width:0}
+body.tribeca-preserve-v253 .ta269-classroom .classroom-detail-hero{background:var(--ta269-paper)!important;color:var(--ta269-ink)!important;box-shadow:none!important;border:0!important;border-top:3px solid var(--ta269-green)!important;border-bottom:1px solid var(--ta269-rule)!important;border-radius:0!important;padding:clamp(13px,2vw,24px)!important}
+body.tribeca-preserve-v253 .ta269-classroom .classroom-detail-hero :is(h2,p,span){color:var(--ta269-ink)!important}
+body.tribeca-preserve-v253 .ta269-classroom .classroom-clean-layout{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(245px,320px)!important;gap:var(--ta269-gap)!important;align-items:start}
+.ta269-classroom .classroom-clean-main,.ta269-classroom .classroom-clean-side{min-width:0}
+body.tribeca-preserve-v253 .ta269-classroom :is(.classroom-subjects-box,.classroom-people-panel,.classroom-subject-card,.classroom-unit-card){border-radius:6px!important;box-shadow:none!important}
+body.tribeca-preserve-v253 .ta269-classroom :is(.classroom-subject-card,.classroom-unit-card)>summary{min-height:48px;gap:10px}
+.ta269-classroom .classroom-material-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-width:0;border-radius:0;box-shadow:none;border-bottom:1px solid var(--ta269-rule)}
+.ta269-classroom .classroom-material-row>div:first-child{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.ta269-classroom .classroom-material-actions{display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap;min-width:0}
+.ta269-more-actions{max-width:100%;min-width:0}
+.ta269-more-actions summary{cursor:pointer;min-height:38px;display:flex;align-items:center;font-size:13px;color:var(--ta269-green);padding:5px 8px;border:1px solid var(--ta269-rule);border-radius:4px;list-style:none}
+.ta269-more-actions summary::after{content:"▾";margin-left:7px}
+.ta269-more-actions>div{display:grid;gap:4px;padding-top:5px}
+.ta269-more-actions button{white-space:normal;text-align:left;min-height:38px}
+body.tribeca-preserve-v253 .ta269-classrooms :is(.classroom-topbar,.classroom-google-card,.classroom-create-drawer,.classroom-unassigned-drawer,.classroom-hidden-drawer){border-radius:6px!important;box-shadow:none!important}
+body.tribeca-preserve-v253 .ta269-classrooms .classroom-google-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))!important}
+body.tribeca-preserve-v253 .ta269-classrooms .classroom-google-cover{border-radius:0!important}
+body.tribeca-preserve-v253 .ta269-publisher{display:grid!important;grid-template-columns: minmax(0,1fr)!important;gap:var(--ta269-gap)!important;width:min(100%,1180px)!important;margin:0 auto!important}
+.ta269-publisher>.ta269-section-heading,.ta269-publisher>.ta269-local-nav{margin:0}
+body.tribeca-preserve-v253 .ta269-publisher :is(.t18-publish-main,.publication-files-panel,.publication-schedule-panel-v173){background:var(--ta269-paper)!important;border:1px solid var(--ta269-rule)!important;border-radius:6px!important;box-shadow:none!important;padding:clamp(12px,2vw,24px)!important;min-width:0}
+.ta269-publisher .ta269-pub-location,.ta269-publisher .ta269-pub-content{min-width:0;margin:20px 0 0;scroll-margin-top:135px}
+.ta269-publisher .ta269-pub-content{padding-top:16px;border-top:1px solid var(--ta269-rule)}
+.ta269-publisher .publication-files-panel,.ta269-publisher .publication-schedule-panel-v173,.ta269-classroom :is(.classroom-subjects-box,.classroom-people-panel),.ta269-mail .messages-compose-v166{scroll-margin-top:135px}
+body.tribeca-preserve-v253 .ta269-publisher :is(.classroom-publication-panel,.publication-upload-card,.interactive-embed-panel,.publication-full-resource-card-v197){border-radius:5px!important;box-shadow:none!important;min-width:0}
+body.tribeca-preserve-v253 .ta269-publisher .t18-type-cards{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))!important;gap:7px!important}
+body.tribeca-preserve-v253 .ta269-publisher .t18-type-cards label>span{min-height:62px!important;border-radius:5px!important;box-shadow:none!important}
+.ta269-publisher .tribeca-publisher-extra-v262{grid-column:1/-1}
+.ta269-publisher .ta269-writing-tools{margin:14px 0;border-top:1px solid var(--ta269-rule);padding:8px 0}
+.ta269-publisher .ta269-writing-tools summary{cursor:pointer;font-size:14px;font-weight:650;min-height:40px;padding:8px 0}
+.ta269-publisher :is(input,textarea,select){max-width:100%;min-width:0}
+body.tribeca-preserve-v253 .ta269-publisher .publish-sticky-footer{position:sticky!important;bottom:0!important;display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:10px!important;padding:12px 14px max(12px,env(safe-area-inset-bottom))!important;border:1px solid var(--ta269-rule)!important;border-radius:5px!important;background:var(--ta269-paper)!important;box-shadow:0 -4px 12px #0000000a!important;z-index:5}
+.ta269-publish-summary{font-size:max(12px,1.25rem);color:var(--ta269-muted);flex:1 1 180px;overflow-wrap:anywhere}
+.ta269-publisher .publish-sticky-footer button{min-height:44px}
+body.tribeca-preserve-v253 .ta269-calendar{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(240px,340px)!important;gap:var(--ta269-gap)!important;align-items:start}
+body.tribeca-preserve-v253 .ta269-calendar :is(.calendar-main-panel,.calendar-side-panel,.upcoming-panel){min-width:0;border-radius:6px!important;box-shadow:none!important;padding:clamp(10px,1.6vw,22px)!important}
+.ta269-calendar .upcoming-panel{grid-column:1/-1}
+.ta269-calendar-legend{margin:8px 0;min-width:0}
+.ta269-calendar-legend summary{cursor:pointer;color:var(--ta269-muted);font-size:13px;min-height:35px;padding:8px 0}
+.ta269-calendar .event-legend{display:flex;flex-wrap:wrap;gap:7px 12px}
+body.tribeca-preserve-v253 .ta269-calendar .t16-calendar-grid{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:3px!important;min-width:0}
+body.tribeca-preserve-v253 .ta269-calendar .calendar-day{min-width:0!important;min-height:clamp(64px,7vw,100px)!important;padding:6px!important;border-radius:4px!important;box-shadow:none!important;text-align:left}
+.ta269-calendar .day-event-label{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.ta269-day-total{display:none}
+.ta269-day-overflow{font-size:11px;color:var(--ta269-muted)}
+body.tribeca-preserve-v253 .ta269-mail{display:grid!important;grid-template-columns:minmax(165px,210px) minmax(0,1fr)!important;gap:var(--ta269-gap)!important;align-items:start}
+.ta269-mail-heading{grid-column:1/-1}
+body.tribeca-preserve-v253 .ta269-mail :is(.mail-sidebar,.mail-list-panel,.messages-compose-v166){min-width:0;border-radius:6px!important;box-shadow:none!important;padding:clamp(12px,1.6vw,20px)!important}
+.ta269-mail .messages-compose-v166{grid-column:2}
+body.tribeca-preserve-v253 .ta269-mail .mail-sidebar{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:5px!important;position:static!important}
+.ta269-mail .mail-tab{min-height:44px;text-align:left}
+body.tribeca-preserve-v253 .ta269-mail .ta269-message{display:block!important;padding:0!important;margin:0!important;background:var(--ta269-paper)!important;border:0!important;border-bottom:1px solid var(--ta269-rule)!important;border-radius:0!important;box-shadow:none!important;min-width:0}
+body.tribeca-preserve-v253 .ta269-mail .ta269-message[hidden]{display:none!important}
+.ta269-message summary{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 6px;min-height:60px;cursor:pointer;list-style:none}
+.ta269-message summary::-webkit-details-marker{display:none}
+.ta269-message summary .message-avatar-v166{width:32px!important;height:32px!important;border-radius:5px!important;box-shadow:none!important}
+.ta269-message-title{display:grid;gap:4px;min-width:0}
+.ta269-message-title strong{font-size:max(15px,1.5rem);color:var(--ta269-ink);overflow-wrap:anywhere}
+.ta269-message-title small,.ta269-message summary time{font-size:max(11px,1.1rem);color:var(--ta269-muted);overflow-wrap:anywhere}
+.ta269-message.is-unread summary{border-left:3px solid var(--ta269-green);padding-left:8px}
+.ta269-message[open] summary{border-bottom:1px solid var(--ta269-rule)}
+.ta269-message .message-card-main-v166{padding:12px 8px 14px;min-width:0}
+.ta269-message .message-card-main-v166 p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+.ta269-message .inline-actions{flex-wrap:wrap}
+body.tribeca-preserve-v253 :is(.teacher-profiles-v210,.payments-v210,.attendance-v210) .v210-hero{background:transparent!important;border:0!important;border-bottom:1px solid var(--ta269-rule)!important;border-radius:0!important;box-shadow:none!important;padding:8px 0 18px!important}
+body.tribeca-preserve-v253 :is(.teacher-profiles-v210,.payments-v210,.attendance-v210) .v210-hero h2{font-size:clamp(27px,3vw,42px)!important}
+body.tribeca-preserve-v253 :is(.payments-v210,.attendance-v210) .v210-two-col{display:grid!important;grid-template-columns:minmax(250px,340px) minmax(0,1fr)!important;gap:var(--ta269-gap)!important;align-items:start}
+body.tribeca-preserve-v253 :is(.v210-directory,.v210-detail,.v210-profile-directory,.v210-profile-detail){min-width:0;max-width:none;border-radius:6px!important;box-shadow:none!important}
+body.tribeca-preserve-v253 .teacher-profiles-v210{display:grid!important;grid-template-columns:minmax(250px,340px) minmax(0,1fr)!important;gap:var(--ta269-gap)!important;align-items:start}
+.teacher-profiles-v210>.v210-hero,.teacher-profiles-v210>.v210-profile-kpis{grid-column:1/-1}
+body.tribeca-preserve-v253 :is(.v210-profile-grid,.finance-student-grid-v146){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important}
+body.tribeca-preserve-v253 :is(.v210-profile-card,.finance-student-card-v146,.attendance-student-card-v146){border-radius:0!important;box-shadow:none!important;transform:none!important;min-width:0;max-width:100%;border:0!important;border-bottom:1px solid var(--ta269-rule)!important;padding:10px!important;text-align:left!important}
+body.tribeca-preserve-v253 :is(.v210-profile-card,.finance-student-card-v146,.attendance-student-card-v146).is-selected{border-left:3px solid var(--ta269-green)!important;background:color-mix(in srgb,var(--ta269-green) 6%,var(--ta269-paper))!important}
+body.tribeca-preserve-v253 :is(.v210-profile-card,.finance-student-card-v146,.attendance-student-card-v146)[hidden]{display:none!important}
+.v210-profile-detail,.v210-detail{scroll-margin-top:135px}
+@media(min-width:861px){body.tribeca-preserve-v253 .teacher-profiles-v210 .v210-profile-directory{position:sticky!important;top:100px!important;max-height:calc(100dvh - 120px)!important;overflow:auto!important;overscroll-behavior:contain}}
+@media(max-width:860px){
+body.tribeca-preserve-v253 .ta269-classroom .classroom-clean-layout,body.tribeca-preserve-v253 .ta269-calendar,body.tribeca-preserve-v253 .teacher-profiles-v210,body.tribeca-preserve-v253 :is(.payments-v210,.attendance-v210) .v210-two-col{grid-template-columns:minmax(0,1fr)!important}
+body.tribeca-preserve-v253 :is(.v210-directory,.v210-profile-directory){position:static!important;max-height:min(45vh,380px)!important;overflow:auto!important}
+body.tribeca-preserve-v253 .ta269-mail{grid-template-columns:minmax(0,1fr)!important}
+.ta269-mail .messages-compose-v166{grid-column:1}
+body.tribeca-preserve-v253 .ta269-mail .mail-sidebar{grid-template-columns:repeat(3,minmax(0,1fr))!important;padding:6px!important}
+body.tribeca-preserve-v253 .ta269-mail .mail-tab{font-size:12px;min-width:0;white-space:normal;overflow-wrap:anywhere;padding:7px 3px!important}
+}
+@media(max-width:560px){
+.ta269-section-heading{align-items:flex-start;gap:8px}
+.ta269-section-heading button{min-height:44px;white-space:normal}
+.ta269-local-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.ta269-publisher .publish-sticky-footer button{flex:1}
+.ta269-publish-summary{flex-basis:100%}
+body.tribeca-preserve-v253 .ta269-calendar .calendar-day{min-height:48px!important;padding:4px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important}
+body.tribeca-preserve-v253 .ta269-calendar .day-event-label,.ta269-calendar .ta269-day-overflow{display:none!important}
+.ta269-calendar .ta269-day-total{display:inline-flex!important;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ta269-green) 10%,var(--ta269-paper));color:var(--ta269-green);border-radius:3px;font-size:10px;min-width:15px;height:15px}
+.ta269-message summary{grid-template-columns:30px minmax(0,1fr);gap:5px 9px}
+.ta269-message summary time{grid-column:2}
+.ta269-message summary .message-avatar-v166{grid-row:1/3}
+}
+@media(hover:none),(pointer:coarse){.ta269-classroom button,.ta269-classroom summary,.ta269-publisher button,.ta269-mail button,.ta269-mail summary,.ta269-local-nav button{min-height:44px}}
+@media(hover:hover) and (pointer:fine){.ta269-message summary:hover,.ta269-local-nav button:hover{background:color-mix(in srgb,var(--ta269-green) 4%,var(--ta269-paper))}}
+body.font-default :is(.ta269-local-nav,.ta269-search,.ta269-publish-summary,.ta269-message summary){font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
