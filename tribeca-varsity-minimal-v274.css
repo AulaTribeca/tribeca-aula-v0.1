@@ -1,0 +1,92 @@
+/* Tribeca Aula v274 — Varsity Minimal Premium. Neutral white canvas; institutional green; gold used only for detail. */
+@media screen{
+body.tribeca-preserve-v253{
+ --ta274-green:#103f30;--ta274-green-hover:#205743;--ta274-gold:#ac8b45;--ta274-line:var(--line,#dce1df);
+ --ta274-surface:var(--panel-solid,#fff);--ta274-muted:var(--muted,#5b6863);--ta274-text:var(--text,#19251f);
+}
+body.tribeca-preserve-v253:not(.is-dark):not(.dark-mode):not(.theme-dark):not(.is-summer-mode):not(.is-focus-mode):not(.auth-locked){
+ --bg:#f6f7f7;--bg-soft:#f9fafa;--panel:#fff;--panel-solid:#fff;--text:#19251f;--muted:#586560;--muted-2:#65736c;--line:#dce1df;--header-blur:#fff;--green:#103f30;--green-2:#0b3025;--gold:#ac8b45;
+ background:#f6f7f7!important;
+}
+body.tribeca-preserve-v253:not(.is-dark):not(.dark-mode):not(.theme-dark):not(.auth-locked):not(.is-summer-mode):not(.is-focus-mode) #appHeader{
+ background:#fff!important;box-shadow:none!important;border-bottom:1px solid #dce1df!important;backdrop-filter:none!important
+}
+body.tribeca-preserve-v253:not(.auth-locked):not(.is-focus-mode) .main-nav{box-shadow:none!important;border-radius:6px!important}
+body.tribeca-preserve-v253:not(.is-dark):not(.dark-mode):not(.theme-dark):not(.auth-locked):not(.is-summer-mode):not(.is-focus-mode) .main-nav .nav-btn.is-active{background:#103f30!important;color:#fff!important;box-shadow:none!important}
+.ta274-icon{width:19px;height:19px;flex:none;vertical-align:middle}
+body.tribeca-preserve-v253 #inicio .td270 .td270-sidebar{
+ background:#103f30!important;color:#fff!important;border-color:#103f30!important;border-radius:8px!important;padding:12px!important
+}
+body.tribeca-preserve-v253 #inicio .td270 .ta274-rail-title{font-size:12px;font-weight:650;letter-spacing:.04em;color:#e3e9e5;padding:3px 4px 7px;grid-column:1/-1}
+body.tribeca-preserve-v253 #inicio .td270 .td270-sidebar .td270-primary{background:#fff!important;color:#103f30!important;border-color:#fff!important;border-radius:5px!important;min-height:44px}
+body.tribeca-preserve-v253 #inicio .td270 .td270-menu-group h2{color:#d1dfd7!important;font-size:11px!important;letter-spacing:.06em;margin-bottom:5px}
+body.tribeca-preserve-v253 #inicio .td270 .td270-menu-group{border-color:#ffffff30}
+body.tribeca-preserve-v253 #inicio .td270 .td270-menu-link{display:grid!important;grid-template-columns:19px minmax(0,1fr) auto;gap:8px;align-items:center;color:#fff!important;background:transparent!important;min-height:40px;padding:8px 6px!important;font-size:max(13px,1.3rem)!important;border-radius:5px!important}
+body.tribeca-preserve-v253 #inicio .td270 .td270-menu-link small{background:#ffffff1a!important;color:#fff!important}
+body.tribeca-preserve-v253 #inicio .td270 .td270-menu-link:focus-visible{outline:2px solid #fff!important;box-shadow:none!important}
+body.tribeca-preserve-v253 #inicio .td270 .ta272-tools-toggle{color:#fff!important;border-color:#ffffff66!important;background:transparent!important}
+body.tribeca-preserve-v253 #inicio .td270 .td270-center h3{background:color-mix(in srgb,var(--ta274-green) 4%,var(--ta274-surface))!important;padding:10px 12px!important}
+body.tribeca-preserve-v253 #inicio .td270 .td270-main .td270-class{min-height:54px}
+body.tribeca-preserve-v253 #inicio .ta274-teacher-welcome{min-width:0;display:grid;gap:10px}
+body.tribeca-preserve-v253 #inicio .ta274-greeting{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--ta274-line);padding:4px 0 12px}
+body.tribeca-preserve-v253 #inicio .ta274-greeting h1{font-size:clamp(max(25px,2.5rem),2.6vw,max(36px,3.8rem));line-height:1.15;letter-spacing:-.02em;color:var(--ta274-text);margin:3px 0 5px}
+body.font-default #inicio .ta274-greeting h1{font-family:Georgia,"Times New Roman",serif}
+body.tribeca-preserve-v253 #inicio .ta274-greeting p{margin:0;color:var(--ta274-muted);font-size:max(13px,1.3rem)}
+body.tribeca-preserve-v253 #inicio .ta274-greeting .eyebrow{color:var(--green);font-size:11px;letter-spacing:.07em}
+.ta274-agenda-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+body.tribeca-preserve-v253 #inicio .ta274-panel{min-width:0;display:grid;gap:6px;padding:11px 13px;border:1px solid var(--ta274-line);border-radius:8px;background:var(--ta274-surface);box-shadow:none}
+.ta274-panel>header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+body.tribeca-preserve-v253 #inicio .ta274-panel h2,body.tribeca-preserve-v253 #inicio .ta274-student-events h2{display:flex;align-items:center;gap:7px;margin:0;font-size:max(15px,1.5rem);line-height:1.3;color:var(--ta274-text)}
+.ta274-panel header>small{font-size:12px;color:var(--ta274-muted)}
+.ta274-muted{font-size:max(13px,1.3rem);line-height:1.45;color:var(--ta274-muted);margin:4px 0}
+.ta274-agenda-list,.ta274-task-list{list-style:none;padding:0!important;margin:0!important;display:grid;gap:0}
+.ta274-agenda-list li,.ta274-task-list li{display:grid;grid-template-columns:70px minmax(0,1fr);align-items:start;gap:8px;border-top:1px solid var(--ta274-line);padding:7px 0;font-size:max(13px,1.3rem);line-height:1.4;overflow-wrap:anywhere}
+.ta274-agenda-list time{font-weight:650;color:var(--ta274-muted);font-size:12px}
+.ta274-task-list li{grid-template-columns:19px minmax(0,1fr)}
+.ta274-task-list li .ta274-icon{width:16px;height:16px;color:var(--green)}
+.ta274-task-list small{display:block;color:var(--danger,#9d382f);font-size:11px}
+body.tribeca-preserve-v253 #inicio .ta274-text-link{background:none!important;color:var(--green)!important;border:0!important;box-shadow:none!important;border-radius:4px!important;justify-self:start;min-height:34px;padding:5px 0!important;font-size:max(13px,1.3rem);font-weight:650;text-align:left;white-space:normal;line-height:1.35}
+.ta274-quick-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+body.tribeca-preserve-v253 #inicio .ta274-quick-actions button{display:flex;gap:7px;align-items:center;justify-content:flex-start;min-width:0;min-height:46px;padding:8px 10px!important;background:var(--ta274-surface)!important;color:var(--green)!important;border:1px solid var(--ta274-line)!important;border-radius:6px!important;font-size:max(12px,1.2rem);font-weight:650;text-align:left;line-height:1.3;white-space:normal;box-shadow:none!important}
+.ta274-quick-actions button span{min-width:0;overflow-wrap:anywhere}
+.ta274-tool-nav{display:flex;gap:8px 14px;align-items:start;flex-wrap:wrap;margin:0 0 12px;min-width:0}
+.ta274-tool-nav>.teacher-section-nav-v219{flex:1 1 320px;min-width:0;max-width:100%;margin:0!important;display:flex!important;flex-wrap:wrap!important;overflow:visible!important}
+.ta274-all-tools{min-width:0;max-width:100%;flex:0 1 auto}
+.ta274-all-tools[open]{flex:1 1 100%}
+.ta274-all-tools summary{cursor:pointer;min-height:38px;display:list-item;padding:9px 11px;background:var(--ta274-surface);border:1px solid var(--ta274-line);border-radius:6px;color:var(--green);font-size:max(13px,1.3rem);font-weight:650}
+.ta274-all-tools nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:6px;padding:8px 0}
+body.tribeca-preserve-v253 #inicio .ta274-all-tools button{display:flex;gap:7px;align-items:center;text-align:left;min-height:42px;padding:7px 9px!important;border:1px solid var(--ta274-line)!important;border-radius:5px!important;background:var(--ta274-surface)!important;color:var(--ta274-text)!important;font-size:max(13px,1.3rem);font-weight:550;box-shadow:none!important;white-space:normal}
+body.tribeca-preserve-v253 #inicio .ta274-all-tools button[aria-current=page]{border-color:var(--green)!important;text-decoration:underline;text-underline-offset:3px}
+body.tribeca-preserve-v253:not(.is-focus-mode):not(.is-summer-mode) #inicio :is(.ta267-class-group,.student-class-detail-v232,.t36-standalone-subjects) .student-class-subject-grid-v232{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))!important;gap:8px!important}
+body.tribeca-preserve-v253:not(.is-focus-mode):not(.is-summer-mode) #inicio :is(.ta267-class-group,.student-class-detail-v232,.t36-standalone-subjects) .subject-card.ta274-subject-row{
+ display:grid!important;grid-template-columns:38px minmax(0,1fr) 12px!important;align-items:center!important;gap:10px!important;min-height:88px!important;padding:10px 12px!important;box-shadow:none!important;border:1px solid var(--ta274-line)!important;border-left:3px solid var(--subject-color,var(--green))!important;border-radius:6px!important;background:var(--ta274-surface)!important;transform:none!important;text-align:left
+}
+.ta274-subject-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:5px;background:color-mix(in srgb,var(--green) 8%,var(--ta274-surface));color:var(--green)}
+.ta274-subject-copy{min-width:0;display:grid;gap:4px}
+body.tribeca-preserve-v253:not(.is-focus-mode):not(.is-summer-mode) #inicio .subject-card.ta274-subject-row h3{font-size:max(15px,1.5rem)!important;line-height:1.3!important;margin:0!important;overflow-wrap:anywhere;text-wrap:pretty}
+body.tribeca-preserve-v253:not(.is-focus-mode):not(.is-summer-mode) #inicio .subject-card.ta274-subject-row p,body.tribeca-preserve-v253:not(.is-focus-mode):not(.is-summer-mode) #inicio .subject-card.ta274-subject-row small{font-size:12px!important;margin:0!important;color:var(--ta274-muted)!important;line-height:1.3}
+.ta274-subject-progress{display:flex;align-items:center;gap:7px;min-width:0}
+.ta274-subject-progress .ta267-meter{flex:1;min-width:20px;height:5px!important;margin:0!important}
+.ta274-chevron{color:var(--green);font-size:21px;line-height:1}
+body.tribeca-preserve-v253 #inicio .ta274-student-events{display:grid;gap:8px;padding:12px}
+body.tribeca-preserve-v253 #inicio .ta268-studio .ta268-unit-nav button[aria-current=true]{border-left-color:var(--green)!important;background:color-mix(in srgb,var(--green) 8%,var(--ta274-surface))!important;color:var(--ta274-text)!important}
+body.tribeca-preserve-v253 #inicio .ta268-studio .ta268-material-row{border-bottom-color:var(--ta274-line);min-height:58px}
+body.tribeca-preserve-v253 #inicio .ta268-studio .ta268-material-symbol{color:var(--green)}
+body.tribeca-preserve-v253 #inicio .ta268-studio .ta268-unit-section{min-width:0}
+@media (hover:hover) and (pointer:fine){
+ body.tribeca-preserve-v253 #inicio .td270 .td270-menu-link:hover{background:#ffffff17!important}
+ body.tribeca-preserve-v253 #inicio :is(.ta274-quick-actions button,.ta274-all-tools button,.ta274-subject-row):hover{border-color:var(--green)!important}
+}
+@media(max-width:850px){
+ body.tribeca-preserve-v253 #inicio .td270 .ta274-rail-title{display:none}
+ .ta274-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+ .ta274-agenda-grid{grid-template-columns:minmax(0,1fr)}
+ body.tribeca-preserve-v253:not(.is-focus-mode):not(.is-summer-mode) #inicio :is(.ta267-class-group,.student-class-detail-v232,.t36-standalone-subjects) .student-class-subject-grid-v232{grid-template-columns:minmax(0,1fr)!important}
+ .ta274-all-tools{flex:1 1 100%}
+}
+@media(pointer:coarse){
+ body.tribeca-preserve-v253 #inicio :is(.ta274-text-link,.ta274-all-tools button,.ta274-all-tools summary,.td270-menu-link){min-height:44px}
+}
+}
