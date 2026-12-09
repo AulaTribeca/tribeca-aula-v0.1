@@ -41,7 +41,7 @@
       user_id:p.id,
       material_id:materialId,
       state:payload && typeof payload==='object' ? payload : {},
-      progress_percent:Number.isFinite(Number(meta.progressPercent)) ? Math.max(0,Math.min(100,Math.round(Number(meta.progressPercent)))) : Number(previous?.progress_percent||0),
+      progress_percent:(meta.completed===true||previous?.completed)?100:Number.isFinite(Number(meta.progressPercent)) ? Math.max(0,Math.min(100,Math.round(Number(meta.progressPercent)))) : Number(previous?.progress_percent||0),
       completed:meta.completed===true ? true : !!previous?.completed,
       last_position:meta.lastPosition==null ? (previous?.last_position||null) : String(meta.lastPosition),
       last_seen_at:now,
