@@ -1,0 +1,120 @@
+/* Tribeca Aula v266: responsive academic workspace.
+   Preserve branding, roles, data, focus and seasonal modes. */
+body.tribeca-preserve-v253 {
+  --ta-gutter:clamp(10px,2vw,28px);
+  --ta-gap:clamp(10px,1.3vw,20px);
+}
+body.tribeca-preserve-v253:not(.auth-locked) :is(.page-shell,.student-class-detail-v232,.subject-detail-premium,.subject-units-list,.subject-material-list,.material-collapse-body,.material-embed-block,.native-exam-block,.native-quiz-shell) {
+  min-width:0;max-width:100%;box-sizing:border-box;
+}
+body.tribeca-preserve-v253:not(.auth-locked):not(.is-focus-mode) .page-shell {
+  width:calc(100% - 2 * var(--ta-gutter)) !important;
+  max-width:1680px !important;
+}
+body.tribeca-preserve-v253:not(.auth-locked) .student-class-detail-v232 {width:100%;max-width:1500px;gap:var(--ta-gap)}
+body.tribeca-preserve-v253 .student-class-detail-head-v232 {padding:clamp(12px,1.5vw,24px)!important;gap:var(--ta-gap)}
+body.tribeca-preserve-v253 .student-class-detail-head-v232 h1 {margin:.15em 0;line-height:1.15}
+body.tribeca-preserve-v253:not(.is-focus-mode) .student-class-subject-grid-v232 {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr))!important;
+  gap:var(--ta-gap)!important;align-items:stretch;
+}
+body.tribeca-preserve-v253:not(.is-focus-mode) .student-classroom-grid-v232 {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:var(--ta-gap);
+}
+body.tribeca-preserve-v253 .student-class-subject-grid-v232 .subject-card {
+  min-width:0;min-height:0;padding:clamp(12px,1.4vw,20px);gap:8px;
+  overflow-wrap:anywhere;box-sizing:border-box;
+}
+body.tribeca-preserve-v253 .student-class-subject-grid-v232 .subject-card h3 {line-height:1.2;margin:.2em 0;text-wrap:balance}
+body.tribeca-preserve-v253 .student-class-subject-grid-v232 .subject-card p {margin:0;line-height:1.45}
+body.tribeca-preserve-v253 .student-class-subject-grid-v232 .subject-card .subject-mark {margin-block:2px;flex-shrink:0}
+body.tribeca-preserve-v253 .subject-detail-premium {width:100%;max-width:1500px;margin-inline:auto;gap:var(--ta-gap)}
+body.tribeca-preserve-v253 .subject-detail-head {padding:clamp(12px,2vw,24px)!important;min-height:0!important;gap:clamp(10px,1.5vw,20px)}
+body.tribeca-preserve-v253 .subject-detail-copy {min-width:0}
+body.tribeca-preserve-v253 .subject-detail-copy h2 {margin:.15em 0;font-size:clamp(22px,2.4vw,34px);line-height:1.16;overflow-wrap:anywhere}
+body.tribeca-preserve-v253 .subject-detail-intro {padding:10px 14px!important;margin-block:0!important;box-shadow:none}
+body.tribeca-preserve-v253 .subject-detail-intro p {margin:4px 0 0;line-height:1.45}
+body.tribeca-preserve-v253 .subject-unit-card {min-width:0;max-width:100%;border-radius:14px}
+body.tribeca-preserve-v253 .subject-unit-card > summary {padding:12px clamp(10px,1.4vw,20px)!important;min-height:44px;gap:9px}
+body.tribeca-preserve-v253 .subject-unit-card > summary span {min-width:0;overflow-wrap:anywhere}
+body.tribeca-preserve-v253 .subject-material-list {gap:9px;padding:clamp(7px,1.1vw,14px)}
+body.tribeca-preserve-v253 .material-collapse-card {min-width:0;max-width:100%;border-radius:12px}
+body.tribeca-preserve-v253 .material-collapse-card > summary.material-collapse-summary {
+  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between;
+  flex-wrap:nowrap;gap:10px;padding:12px clamp(10px,1.5vw,20px)!important;min-height:56px;
+}
+body.tribeca-preserve-v253 .material-summary-main {min-width:0;flex:1}
+body.tribeca-preserve-v253 .material-summary-main .material-title-prominent {font-size:clamp(16px,1.5vw,21px);line-height:1.3;overflow-wrap:anywhere;margin:5px 0}
+body.tribeca-preserve-v253 .material-summary-main small {line-height:1.4;overflow-wrap:anywhere}
+body.tribeca-preserve-v253 .material-summary-flags {flex:0 0 auto;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:5px}
+body.tribeca-preserve-v253 .material-collapse-body {padding:clamp(6px,1.1vw,16px)!important}
+body.tribeca-preserve-v253 .material-body-text {max-width:90ch;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+body.tribeca-preserve-v253 .material-body-text:empty {display:none}
+body.tribeca-preserve-v253 :is(.material-card-actions,.inline-actions,.material-reorder-actions-v180) {flex-wrap:wrap;gap:8px;min-width:0}
+body.tribeca-preserve-v253 .material-embed-block {width:100%;margin-inline:0;padding:clamp(7px,1.1vw,16px)!important}
+body.tribeca-preserve-v253 .material-embed-block iframe {display:block;width:100%!important;max-width:100%;border-radius:10px}
+body.tribeca-preserve-v253 .material-embed-block :is(img,video,audio) {max-width:100%}
+body.tribeca-preserve-v253 .native-exam-shell {padding:clamp(5px,1.2vw,18px)!important}
+body.tribeca-preserve-v253 .native-exam-block .exam-paper-form {
+  width:100%;max-width:1320px!important;padding:clamp(10px,2vw,30px)!important;
+  border-radius:12px;gap:clamp(12px,1.5vw,24px);min-width:0;
+}
+body.tribeca-preserve-v253 .native-exam-block .exam-paper-header {padding-bottom:14px}
+body.tribeca-preserve-v253 .native-exam-block .exam-paper-header h4 {font-size:clamp(24px,2.5vw,38px);line-height:1.18;overflow-wrap:anywhere}
+body.tribeca-preserve-v253 .native-exam-block .exam-paper-header p {font-size:16px;line-height:1.6;font-weight:500;max-width:85ch}
+body.tribeca-preserve-v253 .native-exam-block .exam-paper-topline {font-size:13px;flex-wrap:wrap;gap:6px 12px}
+body.tribeca-preserve-v253 .native-exam-block :is(.exam-paper-body,.exam-paper-section,.exam-question,.wb-task) {min-width:0;max-width:100%;box-sizing:border-box}
+body.tribeca-preserve-v253 .native-exam-block .exam-paper-body {padding:0!important}
+body.tribeca-preserve-v253 .native-exam-block .exam-paper-section {margin-block:8px 18px}
+body.tribeca-preserve-v253 .native-exam-block .exam-paper-section > header {gap:9px;padding-bottom:9px}
+body.tribeca-preserve-v253 .native-exam-block .exam-paper-section > header :is(h5,h2) {line-height:1.4;overflow-wrap:anywhere;font-size:clamp(16px,1.5vw,21px)}
+body.tribeca-preserve-v253 .native-exam-block .exam-question {overflow-wrap:anywhere;padding-block:12px}
+body.tribeca-preserve-v253 .native-exam-block .exam-question legend {font-size:16px;line-height:1.55;max-width:100%;overflow-wrap:anywhere}
+body.tribeca-preserve-v253 .native-exam-block :is(.exam-options,.exam-matching,.exam-ordering) {gap:8px;min-width:0}
+body.tribeca-preserve-v253 .native-exam-block .exam-options label {min-width:0;line-height:1.5;align-items:center}
+body.tribeca-preserve-v253 .native-exam-block .exam-question :is(input[type=text],textarea,select) {max-width:100%;min-width:0;box-sizing:border-box;font-size:16px;line-height:1.5}
+body.tribeca-preserve-v253 .native-exam-block .exam-question textarea {resize:vertical;min-height:125px}
+body.tribeca-preserve-v253 .native-exam-block .exam-paper-footer {flex-wrap:wrap;gap:10px}
+body.tribeca-preserve-v253 .native-exam-block .exam-reading-link {margin:4px 0}
+@media(min-width:1200px){
+  body.tribeca-preserve-v253:not(.is-focus-mode) .student-class-subject-grid-v232 {grid-template-columns:repeat(auto-fit,minmax(245px,1fr))!important}
+}
+@media(max-width:900px){
+  body.tribeca-preserve-v253 .native-exam-block :is(.exam-matching label,.exam-ordering label) {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media(max-width:600px){
+  body.tribeca-preserve-v253:not(.auth-locked):not(.is-focus-mode) .page-shell {width:calc(100% - 16px)!important}
+  body.tribeca-preserve-v253 .student-class-detail-head-v232 {padding:12px!important;gap:8px}
+  body.tribeca-preserve-v253 .student-class-subject-grid-v232 {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  body.tribeca-preserve-v253 .student-class-subject-grid-v232 .subject-card {padding:11px!important}
+  body.tribeca-preserve-v253 .student-class-subject-grid-v232 .subject-card h3 {font-size:16px!important}
+  body.tribeca-preserve-v253 .student-class-subject-grid-v232 .subject-card :is(p,small,.progress-row) {font-size:12px!important}
+  body.tribeca-preserve-v253 .subject-detail-head {padding:12px!important;gap:8px}
+  body.tribeca-preserve-v253 .subject-detail-intro {padding:9px 10px!important}
+  body.tribeca-preserve-v253 .subject-material-list {padding:5px;gap:7px}
+  body.tribeca-preserve-v253 .material-collapse-card > summary.material-collapse-summary {padding:10px!important;flex-wrap:wrap;gap:5px 8px}
+  body.tribeca-preserve-v253 .material-summary-flags {justify-content:flex-start}
+  body.tribeca-preserve-v253 .material-collapse-body {padding:5px!important}
+  body.tribeca-preserve-v253 .material-embed-block {padding:6px!important}
+  body.tribeca-preserve-v253 .native-exam-block .exam-paper-form {padding:10px!important;border-radius:8px}
+  body.tribeca-preserve-v253 .native-exam-block :is(.exam-matching label,.exam-ordering label) {grid-template-columns:minmax(0,1fr)}
+  body.tribeca-preserve-v253 .native-exam-block .exam-paper-footer > button {width:100%}
+  body.tribeca-preserve-v253 .native-exam-block .exam-paper-header h4 {font-size:24px}
+}
+@media(max-width:360px){
+  body.tribeca-preserve-v253:not(.is-focus-mode) .student-class-subject-grid-v232 {grid-template-columns:minmax(0,1fr)!important}
+}
+@media(pointer:coarse),(hover:none){
+  body.tribeca-preserve-v253 :is(.material-card-actions button,.material-card-actions a,.material-collapse-summary,.subject-unit-card > summary,.student-class-back-v232,.native-exam-block .exam-paper-footer button) {min-height:44px;touch-action:manipulation}
+  body.tribeca-preserve-v253 .native-exam-block .exam-options label {min-height:44px;padding:9px 7px}
+  body.tribeca-preserve-v253 .native-exam-block .exam-question :is(input[type=text],textarea,select) {min-height:44px;font-size:16px}
+  body.tribeca-preserve-v253 .native-exam-block .exam-options input:is([type=radio],[type=checkbox]) {width:20px;height:20px}
+  body.tribeca-preserve-v253 .material-reorder-actions-v180 button {min-width:44px;min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){
+  body.tribeca-preserve-v253 :is(.student-class-subject-grid-v232,.student-classroom-grid-v232,.subject-detail-premium,.native-exam-block) * {scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
+@media print{
+  body.tribeca-preserve-v253 .native-exam-block .exam-paper-form {max-width:none!important;box-shadow:none;border:0;padding:0!important}
+  body.tribeca-preserve-v253 .native-exam-block .exam-paper-footer {display:none}
+}
