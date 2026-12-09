@@ -2014,9 +2014,10 @@
       btn.className = 'nav-btn';
       btn.dataset.route = 'home';
       btn.type = 'button';
-      btn.innerHTML = '<span>Página principal</span>';
+      btn.innerHTML = '<span>Inicio</span>';
       nav.insertBefore(btn, nav.firstElementChild || null);
     }
+    const homeLabel=nav.querySelector('[data-route="home"] span');if(homeLabel)homeLabel.textContent=workspaceLabelV267('Inicio','Inicio','Home');
   }
   function setActiveMainNav(id='home') {
     ensureMainNavHomeButton();
@@ -5475,8 +5476,10 @@ render();
     try{d.showModal();}catch(e){d.remove();return openMaterialInNewWindow(id);}
     document.body.classList.add('ta267-viewer-open');
     if(!fromHistory){try{history.pushState({...history.state,tribeca:true,ta267Viewer:id},'',location.href);}catch(e){}}
+    let reusedShell=null,reusedAnchor=null,calculator=null;
     d.querySelector('[data-ta267-viewer-close]').addEventListener('click',()=>d.close());
-    d.addEventListener('close',()=>{d.querySelectorAll('audio,video').forEach(el=>{try{el.pause()}catch(e){}});try{window.speechSynthesis?.cancel()}catch(e){};d.querySelectorAll('iframe[data-t98-object-url]').forEach(frame=>{try{URL.revokeObjectURL(frame.dataset.t98ObjectUrl)}catch(e){}});d.remove();document.body.classList.remove('ta267-viewer-open');if(history.state?.ta267Viewer===id)history.back();if(trigger?.isConnected)trigger.focus({preventScroll:true});},{once:true});
+    d.addEventListener('cancel',ev=>{const panel=d.querySelector('[data-math-calc-panel]');if(panel&&!panel.hidden){ev.preventDefault();panel.hidden=true;}});
+    d.addEventListener('close',()=>{if(reusedShell&&reusedAnchor?.isConnected){reusedAnchor.replaceWith(reusedShell);}else reusedAnchor?.remove();if(calculator?.isConnected){document.body.append(calculator);calculator.querySelector('[data-math-calc-panel]')?.setAttribute('hidden','');window.__tribecaMathCalcTarget=null;}window.TribecaProgress?.flushWithin?.(d);d.querySelectorAll('audio,video').forEach(el=>{try{el.pause()}catch(e){}});try{window.speechSynthesis?.cancel()}catch(e){};d.querySelectorAll('iframe[data-t98-object-url]').forEach(frame=>{try{URL.revokeObjectURL(frame.dataset.t98ObjectUrl)}catch(e){}});d.remove();document.body.classList.remove('ta267-viewer-open');if(calculator)ensureMathCalculatorWidget();if(history.state?.ta267Viewer===id)history.back();if(trigger?.isConnected)trigger.focus({preventScroll:true});},{once:true});
     d.querySelector('[data-ta267-viewer-close]').focus();
     const body=d.querySelector('.ta267-viewer-body');
     try{
@@ -5489,9 +5492,19 @@ render();
       const img=m.image_url?'<img class="ta267-viewer-image" src="'+safe(m.image_url)+'" alt="">':'';
       const external=m.link_url?'<a class="secondary-btn" href="'+safe(m.link_url)+'" target="_blank" rel="noopener noreferrer">'+L('Abrir enlace externo','Abrir ligazón externa','Open external link')+' ↗</a>':'';
       const fallback=source?.src&&!['exam','quiz','schemaActivity'].includes(source.mode)?'<a class="ta267-external" href="'+safe(tribecaPackageViewerUrlV204(source.src,m.title||'Recurso',id))+'" target="_blank" rel="noopener noreferrer">'+L('Abrir en otra pestaña si el visor falla','Abrir noutra pestana se falla o visor','Open in another tab if viewer fails')+' ↗</a>':'';
-      const embedded=materialEmbedMarkup(m);
+      const nativeSelector=({exam:'.native-exam-shell',quiz:'.native-quiz-shell',schemaActivity:'.schema-activity-shell'})[source.mode];
+      if(nativeSelector){const original=document.querySelector('#inicio [data-t180-material-card="'+CSS.escape(id)+'"] '+nativeSelector);if(original){reusedShell=original;reusedAnchor=document.createComment('Tribeca: resource in full-screen viewer');original.before(reusedAnchor);}}
+      const embedded=reusedShell?'<div data-ta267-reuse></div>':materialEmbedMarkup(m);
       body.innerHTML='<article class="ta267-viewer-content">'+notes+img+embedded+attachmentList(m)+(external||fallback?'<div class="ta267-viewer-links">'+external+fallback+'</div>':'')+(!notes&&!img&&!embedded&&!normalizeAttachments(m).length&&!external?'<p>'+L('No hay contenido disponible.','Non hai contido dispoñible.','No content available.')+'</p>':'')+'</article>';
+      if(reusedShell)body.querySelector('[data-ta267-reuse]').replaceWith(reusedShell);
+      if(materialIsMath(m))body.setAttribute('data-math-material','1');
       hydrateInteractiveEmbeds(body);
+      if(materialIsMath(m)){calculator=document.getElementById('tribecaMathCalculator');if(calculator){d.append(calculator);calculator.hidden=false;}}
+      if(!roleTeacher()){
+        const completion=document.createElement('button');completion.type='button';completion.className='secondary-btn ta267-completion';
+        const label=()=>isMaterialCompleted(id)?L('Marcado como hecho','Marcado como feito','Marked complete'):L('Marcar como hecho','Marcar como feito','Mark complete');
+        completion.textContent=label();completion.addEventListener('click',async()=>{completion.disabled=true;try{await toggleMaterialCompletion(id);if(d.open)completion.textContent=label();}finally{completion.disabled=false;}});body.append(completion);
+      }
       if(source?.html&&tribecaUseDirectTouchMaterialViewerV242()){
         const btn=document.createElement('button');btn.type='button';btn.className='secondary-btn ta267-compat';btn.textContent=L('Modo de compatibilidad (solo si no funciona)','Modo de compatibilidade (só se non funciona)','Compatibility mode (if needed)');btn.addEventListener('click',()=>{if(confirm(L('¿Salir del visor para abrir este recurso en modo compatible?','Saír do visor para abrir este recurso en modo compatible?','Leave this viewer to open compatibility mode?'))){if(history.state?.ta267Viewer===id){const state={...history.state};delete state.ta267Viewer;history.replaceState(state,'',location.href);}d.close();openMaterialInAppleViewerV240(id);}});body.append(btn);
       }
