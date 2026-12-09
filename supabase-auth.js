@@ -3003,19 +3003,19 @@ function studentAssignedClasses(studentId=State.profile?.id){
     const q=normalizeLooseText(input.value),selector=({subject:'[data-ta269-subject]',class:'.ta269-active-classes .classroom-google-card',mail:'.mail-box:not([hidden]) .ta269-message'})[type];
     if(!selector||!root)return;
     let count=0;root.querySelectorAll(selector).forEach(row=>{row.hidden=!!q&&!normalizeLooseText(type==='subject'?row.dataset.ta269Subject:row.textContent).includes(q);if(!row.hidden)count++;});
-    const out=root.querySelector('[data-ta269-count="'+type+'"]');if(out)out.textContent=q?count+' resultados':'';
+    const out=root.querySelector('[data-ta269-count="'+type+'"]');if(out)out.textContent=q?count+(count===1?' resultado':' resultados'):'';
   }
   function managementSummaryV269(form){
     if(!form)return;const out=form.querySelector('.ta269-publish-summary');if(!out)return;
     const cls=form.elements.classId,subject=form.elements.subject,unit=form.elements.unit;
     const targets=[...form.querySelectorAll('input[name="targetClassIds"]:checked')].map(e=>e.value).filter(x=>x!==cls?.value);
     const location=[cls?.selectedOptions?.[0]?.value?cls.selectedOptions[0].textContent:'Sin clase seleccionada',subject?.value,unit?.value].filter(Boolean).join(' · ');
-    out.textContent=location+(targets.length?' · '+targets.length+' clases adicionales':'')+(form.elements.schedulePublication?.checked?' · Programada':'');
+    out.textContent=location+(targets.length?' · '+targets.length+(targets.length===1?' clase adicional':' clases adicionales'):'')+(form.elements.schedulePublication?.checked?' · Programada':'');
   }
   function wireWorkspaceV267(main){
     if(!main||main.dataset.ta267Bound)return;main.dataset.ta267Bound='1';
     main.addEventListener('input',ev=>{if(ev.target.matches('[data-ta269-filter]'))managementFilterV269(ev.target);if(ev.target.closest('.ta269-publisher'))managementSummaryV269(ev.target.closest('form'));});
-    main.addEventListener('change',ev=>{if(ev.target.closest('.ta269-publisher'))managementSummaryV269(ev.target.closest('form'));});
+    main.addEventListener('change',ev=>{if(ev.target.closest('.ta269-publisher')){const form=ev.target.closest('form');requestAnimationFrame(()=>{if(form?.isConnected)managementSummaryV269(form);});}});
     main.addEventListener('click',ev=>{const btn=ev.target.closest?.('[data-ta269-jump],[data-ta269-today],[data-ta269-compose]');if(!btn)return;ev.preventDefault();if(btn.hasAttribute('data-ta269-today')){State.selectedDate=todayIso();State.calendarMonth=startMonth(new Date());State.selectedEventId=null;rerender();return;}if(btn.hasAttribute('data-ta269-compose')){const drawer=main.querySelector('.messages-compose-v166');if(drawer){drawer.open=true;drawer.scrollIntoView({block:'start'});drawer.querySelector('input[name="subject"]')?.focus({preventScroll:true});}return;}const target=main.querySelector(btn.dataset.ta269Jump);target?.scrollIntoView({block:'start',behavior:'auto'});});
     main.addEventListener('input',ev=>{if(ev.target.matches('[data-ta267-search]'))workspaceFilterV267(main);if(ev.target.matches('[data-ta267-class-search]')){const q=normalizeLooseText(ev.target.value.trim());let n=0;main.querySelectorAll('.teacher-quick-class-grid .teacher-quick-class-card').forEach(card=>{card.hidden=!!q&&!normalizeLooseText(card.textContent+' '+(card.dataset.ta268Center||'')).includes(q);if(!card.hidden)n++;});main.querySelectorAll('.ta268-center-group').forEach(g=>g.hidden=!!q&&!g.querySelector('.teacher-quick-class-card:not([hidden])'));const out=main.querySelector('[data-ta267-class-count]');if(out)out.textContent=q?n+' resultados':'';}});
     main.addEventListener('input',ev=>{if(ev.target.matches('[data-ta268-query]'))studioRefreshV268(ev.target.closest('.ta268-studio'));});
@@ -5957,7 +5957,7 @@ render();
       <input type="hidden" name="editId" value="${safe(edit?.id||'')}">
       <input type="hidden" name="editTable" value="${safe(edit?.table||'')}">
       <header class="ta269-section-heading"><div><p class="eyebrow">Editor de materiales</p><h1>${editing?'Editar publicación':'Nueva publicación'}</h1></div></header><nav class="ta269-local-nav ta269-publish-nav" aria-label="Apartados de publicación"><button type="button" data-ta269-jump=".ta269-pub-location">Destino</button><button type="button" data-ta269-jump=".ta269-pub-content">Contenido</button><button type="button" data-ta269-jump=".publication-files-panel">Archivos</button><button type="button" data-ta269-jump=".publication-schedule-panel-v173">Programación</button></nav><section class="window-panel t18-publish-main">
-        <h3>${editing?'Editar publicación':'1. Contenido'}</h3>
+        <h3>Tipo de publicación</h3>
         ${editing?'<p class="meta">Estás modificando una publicación existente. Al guardar no se creará una copia duplicada.</p>':''}
         <div class="t18-type-cards t262-publisher-types">
           ${typeCard('material','📄','Documento','PDF, boletín o apuntes.')}
@@ -5989,7 +5989,7 @@ render();
         <div class="window-grid"><label>Tamaño de texto<select name="fontSize">${[15,16,18,20,22].map(n=>`<option ${Number(item.font_size||16)===n?'selected':''}>${n}</option>`).join('')}</select></label><label>Enlace externo<input name="linkUrl" type="url" placeholder="https://..." value="${safe(item.link_url||item.url||'')}"></label></div></details></div>
       </section>
       <section class="window-panel publication-files-panel publication-files-panel-v94">
-        <h3>2. Archivos y recursos interactivos</h3>
+        <h3>Archivos y recursos interactivos</h3>
         <p class="meta">Adjunta documentos o inserta un esquema, test, vídeo o juego interactivo. Los esquemas en JSON de Tribeca Aula se corrigen automáticamente.</p>
         <div class="publication-upload-grid">
           <label class="publication-upload-card">
@@ -6825,7 +6825,7 @@ render();
     const students=State.data.students||[];
     const currentFilter=State.profileKpiFilter||'all';
     const filtered=students.filter(s=>studentMatchesProfileFilter(s,currentFilter)).sort((a,b)=>displayName(a).localeCompare(displayName(b),'es'));
-    const selected=filtered.find(s=>String(s.id)===String(State.selectedStudentId))||filtered[0]||students[0]||null;
+    const selected=filtered.find(s=>String(s.id)===String(State.selectedStudentId))||filtered[0]||null;
     if(selected) State.selectedStudentId=selected.id;
     const paused=students.filter(s=>pauseStatusText(s.id)).length;
     const scheduled=students.filter(s=>scheduleRowsForStudentDate(s.id,todayIso()).length).length;
