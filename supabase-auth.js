@@ -2219,9 +2219,10 @@
     return {start:toIso(start), end:toIso(end)};
   }
   function weekEventsForTeacher(date=new Date()){
-    const {start,end}=teacherWeekBounds(date);
+    const {end}=teacherWeekBounds(date);
+    const today=toIso(date);
     return relevantEvents()
-      .filter(e=>String(e.date||'').slice(0,10)>=start && String(e.date||'').slice(0,10)<=end)
+      .filter(e=>String(e.date||'').slice(0,10)>=today && String(e.date||'').slice(0,10)<=end)
       .sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')) || String(a.title||'').localeCompare(String(b.title||''),'es'));
   }
   function classColorPalette(){
@@ -2563,12 +2564,16 @@
     const dateText=today.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
     const {start,end}=teacherWeekBounds(today);
     const events=weekEventsForTeacher(today);
-    const byDay=new Map();
-    events.forEach(e=>{ if(!byDay.has(e.date)) byDay.set(e.date, []); byDay.get(e.date).push(e); });
-    const summary=events.length?Array.from(byDay.entries()).map(([date,items])=>`<article class="teacher-week-day"><strong>${safe(fmtDate(date))}</strong>${items.slice(0,4).map(e=>`<span class="event-${safe(eventColorType(e))}"><i class="day-event-dot event-${safe(eventColorType(e))}"></i>${safe(e.title)}</span>`).join('')}${items.length>4?`<em>+${items.length-4} más</em>`:''}</article>`).join(''):'<div class="empty-state teacher-week-empty">No hay eventos previstos esta semana.</div>';
+    const visibleEvents=events.slice(0,3);
+    const remaining=events.length-visibleEvents.length;
+    const summary=visibleEvents.length?'<ul class="td271-event-list">'+visibleEvents.map(e=>{
+      const iso=String(e.date||'').slice(0,10);
+      const label=iso===toIso(today)?'Hoy':new Date(iso+'T12:00:00').toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'});
+      return `<li><time datetime="${safe(iso)}">${safe(label)}</time><i aria-hidden="true" class="day-event-dot event-${safe(eventColorType(e))}"></i><span>${safe(e.title)}</span></li>`;
+    }).join('')+'</ul>':'<p class="td271-event-empty">No quedan eventos esta semana.</p>';
     const pending=todayTeacherTasks().length;
     const birthdayNotice=teacherBirthdayNotice(today);
-    return `<section class="teacher-welcome-panel window-panel teacher-welcome-panel-v114"><div class="teacher-welcome-copy"><p class="eyebrow">Tribeca Aula</p><h2>Buenos días, Patricia </h2><p>${safe(dateText.charAt(0).toUpperCase()+dateText.slice(1))}</p><span>Semana natural: ${safe(fmtDate(start))} - ${safe(fmtDate(end))}</span>${birthdayNotice}${teacherScheduleModeSwitch()}</div><div class="teacher-week-summary"><h3>Eventos de la semana</h3>${summary}</div><article class="teacher-tasks-summary" data-t114-open-tasks role="button" tabindex="0" aria-label="Abrir tareas pendientes"><div><h3>Tareas pendientes</h3><p>${pending?`${pending} tarea${pending===1?'':'s'} para hoy`:'Sin tareas para hoy'}</p></div>${teacherTasksSummary()}</article></section>`;
+    return `<section class="teacher-welcome-panel window-panel teacher-welcome-panel-v114"><div class="teacher-welcome-copy"><p class="eyebrow">Tribeca Aula</p><h2>Buenos días, Patricia </h2><p>${safe(dateText.charAt(0).toUpperCase()+dateText.slice(1))}</p><span>Semana natural: ${safe(fmtDate(start))} - ${safe(fmtDate(end))}</span>${birthdayNotice}${teacherScheduleModeSwitch()}</div><div class="teacher-week-summary td271-upcoming"><header class="td271-event-head"><h3>Próximos eventos</h3><span>Esta semana · ${events.length}</span></header>${summary}<button type="button" class="td271-calendar-link" data-t16-tool="calendar">${remaining?`Ver ${remaining} más en el calendario`:'Ver calendario'} →</button></div><article class="teacher-tasks-summary" data-t114-open-tasks role="button" tabindex="0" aria-label="Abrir tareas pendientes"><div><h3>Tareas pendientes</h3><p>${pending?`${pending} tarea${pending===1?'':'s'} para hoy`:'Sin tareas para hoy'}</p></div>${teacherTasksSummary()}</article></section>`;
   }
   function teacherAgendaV268(){
     const today=todayIso(),events=weekEventsForTeacher(new Date()),upcoming=events.filter(e=>String(e.date||'').slice(0,10)>=today),{start,end}=teacherWeekBounds();
