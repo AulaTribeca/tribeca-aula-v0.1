@@ -6,6 +6,8 @@
   const timers = new Map();
   const pageSnapshots = new Map();
   const boundRoots = new Map();
+  const pendingNative = new Map();
+  const rootBindings = new WeakMap();
 
   const state = () => window.TribecaAuth || null;
   const profile = () => state()?.profile || null;
@@ -52,9 +54,11 @@
   }
   function queueSave(materialId,payload,meta={}){
     if(!materialId || profile()?.role==='teacher') return;
-    const key=String(materialId);
+    const uid=profile()?.id;
+    if(!uid)return;
+    const key=String(uid)+':'+String(materialId);
     clearTimeout(timers.get(key));
-    timers.set(key,setTimeout(()=>{ timers.delete(key); save(materialId,payload,meta).catch(()=>{}); },550));
+    timers.set(key,setTimeout(()=>{ timers.delete(key); if(profile()?.id===uid)save(materialId,payload,meta).catch(()=>{}); },550));
   }
 
   function fieldKey(el,index){
@@ -83,7 +87,8 @@
       classes:[...z.classList].filter(x=>/correct|wrong|empty|selected|used/i.test(x))
     }));
     const view=root.ownerDocument?.defaultView || window;
-    return {controls,details,schemaZones,scrollY:Number(view.scrollY||0),savedAt:new Date().toISOString()};
+    const viewer=root.closest?.('.ta267-viewer-body');
+    return {controls,details,schemaZones,scrollY:Number(viewer?viewer.scrollTop:view.scrollY||0),savedAt:new Date().toISOString()};
   }
   function restoreDom(root,saved){
     const dom=saved?.dom || saved?.bridge?.dom || saved;
@@ -121,8 +126,8 @@
     const used=new Set((dom.schemaZones||[]).map(z=>z.itemId).filter(Boolean));
     root.querySelectorAll('[data-t133-item]').forEach(btn=>btn.classList.toggle('is-used',used.has(String(btn.dataset.t133Item||''))));
     if(Number(dom.scrollY)>0){
-      const view=root.ownerDocument?.defaultView || window;
-      setTimeout(()=>{ try{ view.scrollTo({top:Number(dom.scrollY),behavior:'auto'}); }catch(_e){ view.scrollTo(0,Number(dom.scrollY)); } },80);
+      const view=root.closest?.('.ta267-viewer-body') || root.ownerDocument?.defaultView || window;
+      setTimeout(()=>{ if(!root.isConnected)return; try{ view.scrollTo({top:Number(dom.scrollY),behavior:'auto'}); }catch(_e){ view.scrollTo(0,Number(dom.scrollY)); } },80);
     }
   }
   function progressPercent(root){
@@ -143,19 +148,37 @@
     return total ? Math.round((done/total)*100) : 0;
   }
   function bindRoot(root,materialId,kind='activity'){
-    if(!root || !materialId || profile()?.role==='teacher') return;
-    const key=String(materialId);
-    if(root.dataset.tribecaProgressBound==='1') return;
+    const uid=profile()?.id;
+    if(!root||!materialId||!uid||profile()?.role==='teacher')return;
+    const key=String(materialId),cacheKey=String(uid)+':'+key;
+    if(root.dataset.tribecaProgressBound==='1')return;
     root.dataset.tribecaProgressBound='1';
+    const old=boundRoots.get(key),oldBinding=old&&rootBindings.get(old);
+    if(old?.isConnected&&oldBinding?.uid===uid)oldBinding.persist();
     boundRoots.set(key,root);
-    restoreDom(root,getState(key));
-    const persist=()=>queueSave(key,{kind,dom:captureDom(root)},{progressPercent:progressPercent(root)});
+    restoreDom(root,pendingNative.get(cacheKey)||getState(key));
+    const active=()=>root.isConnected&&boundRoots.get(key)===root&&profile()?.id===uid;
+    const snapshot=()=>({kind,dom:captureDom(root)});
+    const persist=()=>{if(!active())return;const payload=snapshot();pendingNative.set(cacheKey,payload);queueSave(key,payload,{progressPercent:progressPercent(root)});};
     root.addEventListener('input',persist,true);
     root.addEventListener('change',persist,true);
     root.addEventListener('click',()=>setTimeout(persist,0),true);
-    const mo=new MutationObserver(()=>persist());
+    const mo=new MutationObserver(persist);
     mo.observe(root,{subtree:true,attributes:true,attributeFilter:['class','hidden','open','aria-pressed','aria-selected','aria-expanded']});
-    window.addEventListener('pagehide',()=>{ try{ save(key,{kind,dom:captureDom(root)},{progressPercent:progressPercent(root)}); }catch(_e){} },{once:false});
+    rootBindings.set(root,{uid,kind,persist,active,snapshot,observer:mo});
+  }
+  // One pagehide handler: detached or superseded forms must never overwrite active progress.
+  window.addEventListener('pagehide',()=>{
+    for(const [key,root] of boundRoots){const binding=rootBindings.get(root);if(binding?.active()){try{save(key,binding.snapshot(),{progressPercent:progressPercent(root)}).catch(()=>{});}catch(e){}}}
+  });
+  function flushWithin(scope){
+    for(const [key,root] of boundRoots){
+      if(!scope?.contains(root))continue;
+      const binding=rootBindings.get(root);
+      if(binding?.active())binding.persist();
+      binding?.observer.disconnect();
+      boundRoots.delete(key);
+    }
   }
   async function markCompleted(materialId){
     const key=String(materialId||'');
@@ -243,5 +266,5 @@ try{new MutationObserver(schedule).observe(document.documentElement,{subtree:tru
     }else queueSave(d.materialId,{kind:'embedded',bridge:d.state},{progressPercent:pct});
   });
 
-  window.TribecaProgress={rowFor,getState,save,queueSave,bindRoot,markCompleted,injectBridgeIntoHtml};
+  window.TribecaProgress={rowFor,getState,save,queueSave,bindRoot,markCompleted,injectBridgeIntoHtml,flushWithin};
 })();
