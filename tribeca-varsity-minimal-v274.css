@@ -752,3 +752,39 @@ body.tribeca-preserve-v253 #inicio .ta283-home{--h-green:#103f30;--h-ink:#19251f
 @media(max-width:1100px){#inicio .ta283-overview{flex-basis:44%}#inicio .ta283-overview>div{padding:3px 9px}#inicio .ta283-top{grid-template-columns:1fr 1fr}#inicio .ta283-panel{padding:12px}}
 @media(max-width:760px){body.tribeca-preserve-v253 #inicio .ta283-home{gap:11px}#inicio .ta283-welcome{display:grid;gap:14px;padding:16px}#inicio .ta283-overview{width:100%;border-top:1px solid #ffffff35;padding-top:12px}#inicio .ta283-overview>div:first-child{border-left:0;padding-left:0}#inicio .ta283-overview strong{font-size:25px}#inicio .ta283-top,#inicio .ta283-centers{grid-template-columns:1fr}#inicio .ta283-panel-head h2{font-size:20px}#inicio .ta283-panel{padding:11px;gap:9px}#inicio .ta283-home .ta283-link{min-height:44px!important}#inicio .ta283-home .ta283-class,#inicio .ta283-home .ta283-event{min-height:48px}#inicio .ta283-slot{grid-template-columns:48px minmax(0,1fr);gap:8px}}
 @media(max-width:360px){#inicio .ta283-overview>div{padding:3px 7px}#inicio .ta283-overview small{font-size:9px}#inicio .ta283-panel-head{gap:6px}#inicio .ta283-panel-head h2{font-size:19px}}
+
+
+/* v301 — shared classroom identity; scope to teacher directory and classroom header */
+#inicio .ta283-home .ta283-class {
+  background:var(--class-soft,#edf4ee)!important;
+  background:color-mix(in srgb,var(--class-soft,#edf4ee) 82%,var(--class-secondary,#789b81) 18%)!important;
+  border:1px solid var(--class-secondary,#789b81)!important;
+  border-radius:8px!important;
+  grid-template-columns:4px minmax(0,1fr) 12px;
+}
+#inicio .ta283-home .ta283-class .ta283-class-info strong,
+#inicio .ta283-home .ta283-class .ta283-arrow {color:var(--class-primary,#103f30)!important}
+#inicio .ta283-home .ta283-class .ta283-class-info small,
+#inicio .ta283-home .ta283-class .ta283-class-info>span {color:#36463e!important}
+#inicio .ta283-home .ta283-class:focus-visible {outline:3px solid var(--class-primary,#103f30);outline-offset:2px}
+body.tribeca-preserve-v253 .ta269-classroom .classroom-detail-hero.classroom-detail-hero-v92 {
+  background:var(--class-soft,#edf4ee)!important;
+  background:color-mix(in srgb,var(--class-soft,#edf4ee) 82%,var(--class-secondary,#789b81) 18%)!important;
+  color:var(--class-primary,#103f30)!important;
+  border:1px solid var(--class-secondary,#789b81)!important;
+  border-top:4px solid var(--class-primary,#103f30)!important;
+  border-radius:10px!important;
+}
+body.tribeca-preserve-v253 .ta269-classroom .classroom-detail-hero.classroom-detail-hero-v92 :is(h2,p,span) {color:var(--class-primary,#103f30)!important}
+body.tribeca-preserve-v253 .ta269-classroom .classroom-detail-hero.classroom-detail-hero-v92 .classroom-back-btn {
+  background:#fff!important;color:var(--class-primary,#103f30)!important;
+  border:1px solid var(--class-secondary,#789b81)!important;
+}
+body.tribeca-preserve-v253 .ta269-classrooms .classroom-google-card-v92 .classroom-google-cover {
+  background:var(--class-soft,#edf4ee)!important;
+  background:color-mix(in srgb,var(--class-soft,#edf4ee) 82%,var(--class-secondary,#789b81) 18%)!important;
+  color:var(--class-primary,#103f30)!important;
+  border-top:4px solid var(--class-primary,#103f30)!important;
+}
+body.tribeca-preserve-v253 .ta269-classrooms .classroom-google-card-v92 .classroom-google-cover :is(h3,p,span,strong){color:var(--class-primary,#103f30)!important}
+@media (max-width:760px){#inicio .ta283-home .ta283-class{min-height:54px!important}}
