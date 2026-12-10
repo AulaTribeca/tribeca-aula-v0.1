@@ -788,3 +788,18 @@ body.tribeca-preserve-v253 .ta269-classrooms .classroom-google-card-v92 .classro
 }
 body.tribeca-preserve-v253 .ta269-classrooms .classroom-google-card-v92 .classroom-google-cover :is(h3,p,span,strong){color:var(--class-primary,#103f30)!important}
 @media (max-width:760px){#inicio .ta283-home .ta283-class{min-height:54px!important}}
+
+/* v303: common student views and immersive resource viewer */
+.ta303-viewbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:9px 12px;margin:0 0 12px;background:var(--surface,#f2f6f1);border:1px solid var(--line,#d4e0d6);border-radius:8px;color:var(--text,#20382b)}
+.ta303-viewbar strong,.ta303-viewbar small{display:block}.ta303-viewbar small{font-size:12px}
+.ta303-viewactions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ta303-viewactions label{display:flex;align-items:center;gap:5px;font-size:12px}.ta303-viewactions select{max-width:100%;min-height:36px}
+.ta303-description{font-size:12px;margin:0 0 5px;padding:4px 8px}.ta303-description summary{cursor:pointer;color:var(--muted,#52685c)}.ta303-description p{margin:4px 0}
+#ta267MaterialViewer .ta267-viewer-head{padding:5px 10px!important;min-height:44px!important;gap:8px!important}
+#ta267MaterialViewer .ta267-viewer-head h2{font-size:clamp(14px,2vw,17px)!important;margin:0!important;line-height:1.2}
+#ta267MaterialViewer .ta267-viewer-head small{font-size:10px!important}
+#ta267MaterialViewer .ta267-viewer-body{padding:0!important;max-width:none!important}
+#ta267MaterialViewer .ta267-viewer-content{padding:0!important;margin:0!important;max-width:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+#ta267MaterialViewer .ta303-immersive{margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;border-radius:0!important;background:transparent!important}
+#ta267MaterialViewer .ta303-immersive>div:first-child:has(+iframe){display:none!important}
+#ta267MaterialViewer .ta303-immersive iframe{display:block;width:100%!important;border:0!important;border-radius:0!important;margin:0!important;min-height:max(420px,calc(100dvh - 100px))!important}
+@media(max-width:600px){.ta303-viewactions{width:100%}.ta303-viewactions label{flex:1 1 100%}.ta303-viewactions select{flex:1;min-width:0}.ta303-viewactions button{flex:1}.ta303-viewbar{gap:6px;padding:8px}}
