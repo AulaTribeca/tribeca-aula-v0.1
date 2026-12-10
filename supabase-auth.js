@@ -10533,7 +10533,7 @@ function classroomCard(c,i=0){
       list.classList.add('is-drag-over-v180');
       const dragging=document.querySelector('[data-t180-material-card].is-dragging-v180');
       const target=ev.target.closest?.('[data-t180-material-card]');
-      if(dragging && target && target!==dragging && target.parentElement===list){
+      if(dragging && target && target!==dragging && target.parentElement===list && dragging.parentElement===list){
         const rect=target.getBoundingClientRect();
         const after=ev.clientY > rect.top + rect.height/2;
         list.insertBefore(dragging, after ? target.nextSibling : target);
@@ -10546,6 +10546,7 @@ function classroomCard(c,i=0){
       if(!id) return;
       ev.preventDefault();
       list.classList.remove('is-drag-over-v180');
+      const dragged=[...list.querySelectorAll('[data-t180-material-card]')].find(card=>card.dataset.t180MaterialCard===id);if(!dragged)return;
       await saveDraggedMaterialOrder(list);
     }, true);
     document.addEventListener('click', async ev=>{
