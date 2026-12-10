@@ -3994,10 +3994,10 @@ function studentAssignedClasses(studentId=State.profile?.id){
   function attemptByPrintRef(ref=''){
     const key=String(ref||'').trim();
     if(!key) return null;
-    return (State.data.examAttempts||[]).find(a=>String(a.id||'')===key || String(a.completed_at||'')===key || String(a.created_at||'')===key) || null;
+    return ta279Attempts().find(a=>String(a.id||'')===key || String(a.completed_at||'')===key || String(a.created_at||'')===key) || null;
   }
   function currentAttemptNumber(a={}){
-    const rows=(State.data.examAttempts||[]).filter(x=>String(x.user_id||'')===String(a.user_id||'') && String(x.material_id||x.title||'')===String(a.material_id||a.title||''))
+    const rows=ta279Attempts().filter(x=>String(x.user_id||'')===String(a.user_id||'') && String(x.material_id||x.title||'')===String(a.material_id||a.title||''))
       .sort((x,y)=>String(x.completed_at||x.created_at||'').localeCompare(String(y.completed_at||y.created_at||'')));
     const idx=rows.findIndex(x=>String(x.id||x.completed_at||x.created_at)===String(a.id||a.completed_at||a.created_at));
     return idx>=0 ? idx+1 : rows.length || 1;
@@ -5661,6 +5661,7 @@ render();
       if(reusedShell)body.querySelector('[data-ta267-reuse]').replaceWith(reusedShell);
       if(materialIsMath(m))body.setAttribute('data-math-material','1');
       hydrateInteractiveEmbeds(body);
+      if(!roleTeacher())log('resource_open','Apertura de recurso',{material_id:id,title:m.title||'',subject:m.subject||'',unit_title:m.unit_title||m.unit||''}).catch(()=>{});
       if(materialIsMath(m)){calculator=document.getElementById('tribecaMathCalculator');if(calculator){d.append(calculator);calculator.hidden=false;}}
       if(!roleTeacher()){
         const completion=document.createElement('button');completion.type='button';completion.className='secondary-btn ta267-completion';
@@ -5825,6 +5826,7 @@ render();
     ta273RememberView(main);
     syncFocusModeClass();
     if(id && id !== 'home') setTribecaHistory(id, opts || {});
+    if(id==='activityAnalytics'&&roleTeacher()){const s=ta279State();if(opts.studentId&&String(opts.studentId)!==s.lastRouteStudent){s.selected=String(opts.studentId);s.lastRouteStudent=String(opts.studentId);s.group='';s.subject='';}if(State.activeInlineSection!==id&&s.loaded&&!s.loading&&Date.now()-s.loadedAt>60000)s.loaded=false;}
     State.activeInlineSection = id;
     State.activeInlineOptions = opts || {};
     if(opts.subject) State.currentSubject = opts.subject;
@@ -6729,7 +6731,7 @@ render();
 
   function materialById(id){ return (State.data.materials||[]).find(m=>String(m.id)===String(id)) || {}; }
   function attemptRowsForStudentAll(userId=''){
-    return (State.data.examAttempts||[]).filter(a=>!userId || String(a.user_id)===String(userId)).sort((a,b)=>String(b.completed_at||b.created_at||'').localeCompare(String(a.completed_at||a.created_at||'')));
+    return ta279Attempts().filter(a=>!userId || String(a.user_id)===String(userId)).sort((a,b)=>String(b.completed_at||b.created_at||'').localeCompare(String(a.completed_at||a.created_at||'')));
   }
   function attemptRowsForStudent(userId=''){
     return attemptRowsForStudentAll(userId).filter(a=>a.hidden!==true && a.hidden!=='true' && !a.deleted_at && !a.archived_at);
@@ -6775,18 +6777,127 @@ render();
     if(State.activityUnitFilter && unit!==State.activityUnitFilter) return false;
     return true;
   }
-  function activityAnalyticsContent(){
-    const students=State.data.students||[];
-    const activeStudents=students.filter(s=>attemptRowsForStudent(s.id).length);
-    const selected=students.find(s=>s.id===State.selectedStudentId) || activeStudents[0] || students[0];
-    if(!State.selectedStudentId && selected) State.selectedStudentId=selected.id;
-    const allVisible=(State.data.examAttempts||[]).filter(attemptVisibleForTeacher);
-    const low=allVisible.filter(a=>Number(a.score||0)<=5).length;
-    const repeated=[...new Set(allVisible.map(a=>`${a.user_id}:${a.material_id}`).filter(Boolean))].filter(k=>{ const [u,m]=k.split(':'); return allVisible.filter(a=>String(a.user_id)===u && String(a.material_id)===m).length>=3; }).length;
-    const selectedRowsRaw=selected?attemptRowsForStudent(selected.id):[];
-    const selectedRows=selectedRowsRaw.filter(attemptMatchesActivityFilters);
-    return `<section class="activity-analytics-v144 activity-analytics-v145 activity-analytics-v181"><div class="window-panel clean-hero activity-hero-v144"><div><p class="eyebrow">Actividad autocorregible</p><h2>Histórico de ejercicios por alumno, materia y unidad</h2><p>Gestiona cada intento: consulta el histórico, descarga PDF, añade retroalimentación, oculta intentos antiguos o retíralos del seguimiento.</p></div><div class="overview-kpis clean-kpis"><span><strong>${allVisible.length}</strong> intentos visibles</span><span><strong>${activeStudents.length}</strong> alumnos activos</span><span><strong>${low}</strong> suficiente o menos</span><span><strong>${repeated}</strong> repeticiones</span></div></div><section class="window-panel activity-main-students-v145"><div class="section-heading"><h3>Alumnado con actividad</h3><span>${activeStudents.length}</span></div>${activityAnalyticsStudentCards(students)}</section><section class="window-panel activity-filter-panel-v181"><div class="section-heading"><h3>Filtros del histórico</h3><span>${selected?safe(displayName(selected)):''}</span></div><div class="window-grid"><label>Materia<select data-t181-activity-filter="subject"><option value="">Todas las materias</option>${activityFilterOptions(selectedRowsRaw,'subject')}</select></label><label>Unidad<select data-t181-activity-filter="unit"><option value="">Todas las unidades</option>${activityFilterOptions(selectedRowsRaw,'unit')}</select></label></div><div class="inline-actions"><button type="button" class="secondary-btn" data-t181-clear-activity-filters>Limpiar filtros</button>${selected?`<button type="button" class="secondary-btn" onclick="window.TribecaPrintTribecaDocument && window.TribecaPrintTribecaDocument('student-activity-history',{studentId:'${safe(selected.id)}'})">PDF histórico de actividad</button>`:''}</div></section><section class="window-panel activity-detail-v144 activity-detail-v145"><h3>${selected?`Detalle de ${safe(displayName(selected))}`:'Selecciona un alumno'}</h3>${selected?activityStudentAttemptsTable(selectedRows):'<div class="empty-state">Selecciona un alumno para ver su actividad.</div>'}</section></section>`;
+  function ta279State(){return State.ta279||(State.ta279={period:'30',group:'',subject:'',tab:'tasks',selected:'',sort:'recent',showArchived:false,status:'all',loaded:false,loading:false,errors:[],data:{}});}
+  async function ta279Read(name,columns,orders,filter){
+  const out=[];let offset=0;
+  while(true){
+    let q=table(name).select(columns);
+    if(filter)q=filter(q);
+    for(const key of orders)q=q.order(key,{ascending:true});
+    const result=await tribecaWithTimeout(q.range(offset,offset+99),20000,'Lectura de actividad');
+    if(result?.error)throw result.error;
+    if(!Array.isArray(result?.data))throw Error('Respuesta no disponible');
+    out.push(...result.data);if(result.data.length<100)return out;offset+=result.data.length;
   }
+}
+  async function ta279Load(){
+  if(!roleTeacher())return;
+  const s=ta279State(),uid=State.profile.id;if(s.loading)return;
+  s.loading=true;s.errors=[];if(State.activeInlineSection==='activityAnalytics')rerender();
+  const specs=[
+    ['attempts','Intentos',()=>ta279Read('exam_attempts','*',['completed_at','id'])],
+    ['presence','Último acceso',()=>ta279Read('user_presence','user_id,last_seen,online',['user_id'])],
+    ['logs','Accesos y aperturas',()=>ta279Read('teacher_activity_log','actor_id,action_type,title,details,created_at',['created_at','id'],q=>q.in('action_type',['login','aula_access','resource_open']))],
+    ['progress','Progreso guardado',()=>ta279Read('student_resource_progress','user_id,material_id,progress_percent,completed,last_seen_at,updated_at',['user_id','material_id'])],
+    ['completions','Tareas marcadas',()=>ta279Read('material_completions','user_id,material_id,completed,completed_at,updated_at',['user_id','material_id'])]
+  ];
+  const result=await Promise.allSettled(specs.map(x=>x[2]()));
+  if(!roleTeacher()||State.profile.id!==uid||State.ta279!==s)return;
+  result.forEach((v,i)=>{const [key,label]=specs[i];if(v.status==='fulfilled')s.data[key]=v.value;else{s.errors.push(label);delete s.data[key];}});
+  s.loading=false;s.loaded=true;s.loadedAt=Date.now();
+  if(State.activeInlineSection==='activityAnalytics')rerender();
+}
+  function ta279Attempts(){return roleTeacher()&&State.ta279?.data?.attempts?State.ta279.data.attempts:(State.data.examAttempts||[]);}
+  function ta279Date(x){const t=Date.parse(x||'');return Number.isFinite(t)?new Date(t).toLocaleString('es-ES',{timeZone:'Europe/Madrid',day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'Sin registro';}
+  function ta279Score(a){if(a?.score==null||a.score===''||!Number.isFinite(Number(a.score)))return null;const max=Number(a.max_score??10);return max>0?Number(a.score)*10/max:null;}
+  function ta279Mark(a){return ta279Score(a)===null?'Sin nota':Number(a.score).toFixed(2).replace('.',',')+'/'+(a.correction?.manual_pending?Number(a.correction?.objective_max||9):Number(a.max_score??10))+(a.correction?.manual_pending?' · pendiente':'');}
+  function ta279Period(s){if(s.period==='all')return -Infinity;const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-Math.max(0,Number(s.period)-1));return +d;}
+  function ta279Model(s){
+  const d=s.data,cut=ta279Period(s),inPeriod=t=>Number.isFinite(Date.parse(t||''))&&Date.parse(t)>=cut;
+  const students=(State.data.students||[]).slice().sort((a,b)=>displayName(a).localeCompare(displayName(b),'es'));
+  const all=students.map(st=>{
+    const id=String(st.id),own=(rows,key='user_id')=>(rows||[]).filter(r=>String(r[key])===id);
+    const complete=own(d.completions),progress=own(d.progress),logs=own(d.logs,'actor_id'),history=own(d.attempts).filter(a=>s.showArchived||attemptVisibleForTeacher(a));
+    const attempts=history.filter(a=>inPeriod(a.completed_at||a.created_at));
+    const visits=logs.filter(a=>a.action_type!=='resource_open'&&inPeriod(a.created_at));
+    const opens=logs.filter(a=>a.action_type==='resource_open'&&inPeriod(a.created_at));
+    const groups=new Map();
+    function entry(mid,record={}){
+      const k=String(mid||'')||'legacy:'+String(record.subject||'')+':'+String(record.unit_title||'')+':'+String(record.title||'Sin título');
+      if(!groups.has(k)){const m=materialById(mid);groups.set(k,{key:k,id:mid,title:record.title||m.title||'Recurso sin título',subject:record.subject||m.subject||'Sin materia',unit:record.unit_title||m.unit_title||m.unit||'',attempts:[],allAttempts:[],open:0,last:'',progress:null,done:false,doneAt:null});}
+      return groups.get(k);
+    }
+    function stamp(g,t){if(t&&(!g.last||Date.parse(t)>Date.parse(g.last)))g.last=t;}
+    history.forEach(a=>{const g=entry(a.material_id,a);g.allAttempts.push(a);if(inPeriod(a.completed_at||a.created_at)){g.attempts.push(a);stamp(g,a.completed_at||a.created_at);}});
+    opens.forEach(a=>{const g=entry(a.details?.material_id,a.details||{});g.open++;stamp(g,a.created_at);});
+    progress.forEach(p=>{const g=entry(p.material_id);g.progress=p.progress_percent==null?null:Number(p.progress_percent);if(inPeriod(p.last_seen_at||p.updated_at)){stamp(g,p.last_seen_at||p.updated_at);}if(p.completed===true)g.progressDone=true;});
+    complete.forEach(c=>{const g=entry(c.material_id);g.done=c.completed===true;g.doneAt=c.completed_at;if(g.done&&inPeriod(c.completed_at||c.updated_at))stamp(g,c.completed_at||c.updated_at);});
+    const tasks=[...groups.values()].filter(g=>g.last||s.period==='all').sort((a,b)=>String(b.last).localeCompare(String(a.last)));
+    const scores=attempts.filter(a=>!a.correction?.manual_pending&&attemptVisibleForTeacher(a)).map(ta279Score).filter(v=>v!==null);
+    const presence=own(d.presence)[0];
+    const events=[...visits.map(a=>({date:a.created_at,title:a.action_type==='login'?'Inicio de sesión':'Acceso con sesión existente',type:'Acceso'})),...opens.map(a=>({date:a.created_at,title:a.details?.title||materialById(a.details?.material_id).title||'Recurso',type:'Apertura'})),...attempts.map(a=>({date:a.completed_at||a.created_at,title:a.title||materialById(a.material_id).title||'Actividad',type:'Intento',detail:ta279Mark(a)})),...complete.filter(c=>c.completed&&inPeriod(c.completed_at||c.updated_at)).map(c=>({date:c.completed_at||c.updated_at,title:materialById(c.material_id).title||'Recurso',type:'Marcada como hecha'})),...progress.filter(p=>inPeriod(p.last_seen_at||p.updated_at)).map(p=>({date:p.last_seen_at||p.updated_at,title:materialById(p.material_id).title||'Recurso',type:'Último progreso',detail:p.progress_percent==null?'':p.progress_percent+'%'}))].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+    return {st,id,attempts,visits,opens,tasks,events,presence,avg:scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:null,pending:attempts.filter(a=>a.correction?.manual_pending).length,low:scores.filter(x=>x<5).length,active:events.length>0||inPeriod(presence?.last_seen)};
+  });return all;
+}
+  function ta279AttemptCard(a,g){
+  const no=g.allAttempts.slice().sort((x,y)=>String(x.completed_at||x.created_at).localeCompare(String(y.completed_at||y.created_at))||String(x.id).localeCompare(String(y.id))).findIndex(x=>x===a)+1;
+  const ref=safe(a.id||''),ans=Array.isArray(a.answers)?a.answers:(Array.isArray(a.correction?.answers)?a.correction.answers:[]);
+  const correct=ans.filter(x=>!x.manual_pending&&Number(x.fraction??x.score)===1).length;
+  return `<details class="ta279-attempt"><summary><span><strong>Intento ${no||'—'}</strong><small>${safe(ta279Date(a.completed_at||a.created_at))}${!attemptVisibleForTeacher(a)?' · Archivado':''}</small></span><b class="${ta279Score(a)!==null&&ta279Score(a)<5&&!a.correction?.manual_pending?'ta279-low':''}">${safe(ta279Mark(a))}</b></summary><div class="ta279-attempt-body"><p>${ans.length?`${correct} respuestas plenamente correctas de ${ans.length} registradas (incluye las pendientes).`:'No se conserva detalle de respuestas.'}</p>${ans.length?`<details class="ta279-answers"><summary>Ver respuestas y corrección</summary><div>${ans.map((x,i)=>`<article><strong>${i+1}. ${safe(x.question||x.prompt||x.section||'Pregunta')}</strong><span>Respuesta: ${safe(formatAttemptValue(x.value))}</span><span>Solución: ${safe(formatAttemptValue(x.correct))}</span><small>${x.manual_pending?'Pendiente de valoración':Number(x.fraction??x.score)>=1?'Correcta':Number(x.fraction??x.score)>0?'Parcial':'Incorrecta'}${x.feedback?' · '+safe(x.feedback):''}</small></article>`).join('')}</div></details>`:''}<div class="ta279-actions">${attemptPrintButton(a,'PDF del intento')}</div>${ref&&attemptVisibleForTeacher(a)?`<form class="ta279-feedback" data-attempt-feedback-form="${ref}">${a.correction?.manual_max?`<label>Writing (0–${safe(a.correction.manual_max)})<input name="writingScore" type="number" min="0" max="${safe(a.correction.manual_max)}" step="0.05" value="${safe(a.correction.manual_score??'')}"></label>`:''}<label>Retroalimentación<textarea name="teacherFeedback" rows="2" maxlength="1200">${safe(a.teacher_feedback||'')}</textarea></label><label>Comentario<textarea name="teacherComment" rows="2" maxlength="1200">${safe(a.teacher_comment||'')}</textarea></label><button type="button" class="secondary-btn" data-t163-save-attempt-feedback="${ref}">Guardar valoración</button></form><details class="ta279-manage"><summary>Gestionar registro</summary><button type="button" class="secondary-btn" data-t181-hide-attempt="${ref}">Ocultar intento</button><button type="button" class="secondary-btn" data-t181-delete-attempt="${ref}">Retirar del seguimiento</button></details>`:''}</div></details>`;
+}
+  function ta279TaskCard(g,s){
+  const scores=g.attempts.filter(a=>!a.correction?.manual_pending&&attemptVisibleForTeacher(a)).map(ta279Score).filter(x=>x!==null);
+  const recent=g.attempts.slice().sort((a,b)=>String(b.completed_at||b.created_at).localeCompare(String(a.completed_at||a.created_at)));
+  const last=recent[0],best=scores.length?Math.max(...scores):null;
+  const firstFinal=recent.slice().reverse().find(a=>!a.correction?.manual_pending&&ta279Score(a)!==null&&attemptVisibleForTeacher(a)),lastFinal=recent.find(a=>!a.correction?.manual_pending&&ta279Score(a)!==null&&attemptVisibleForTeacher(a));
+  const delta=scores.length>1?ta279Score(lastFinal)-ta279Score(firstFinal):null;
+  const n=x=>x==null?'—':x.toFixed(2).replace('.',',');
+  return `<details class="ta279-task"><summary><div class="ta279-task-title"><small>${safe([g.subject,g.unit].filter(Boolean).join(' / '))}</small><strong>${safe(g.title)}</strong><small>${safe(ta279Date(g.last))}</small></div><div class="ta279-task-numbers"><span><small>Intentos</small><b>${s.data.attempts?g.attempts.length:'—'}</b></span><span><small>Última nota</small><b>${last?safe(ta279Mark(last)):'—'}</b></span><span><small>Mejor /10</small><b>${n(best)}</b></span></div></summary><div class="ta279-task-body"><div class="ta279-tags"><span>${s.data.logs?g.open+' aperturas registradas':'Aperturas no disponibles'}</span><span>${g.done?'Marcada como hecha':g.progressDone?'Progreso completado':g.progress!==null?'Progreso guardado: '+g.progress+'%':'Sin progreso registrado'}</span>${delta!==null?`<span>Evolución: ${delta>=0?'+':''}${n(delta)} puntos</span>`:''}${g.id&&materialById(g.id).id?`<button type="button" class="secondary-btn" data-t33-open-mat="${safe(g.id)}">Abrir recurso</button>`:''}</div>${recent.length?recent.map(a=>ta279AttemptCard(a,g)).join(''):'<p class="ta279-muted">No consta una entrega autocorregida en el periodo.</p>'}${g.allAttempts.length>recent.length?`<p class="ta279-muted">${g.allAttempts.length} intentos registrados en todo el histórico.</p>`:''}</div></details>`;
+}
+  function ta279Chart(person,s){
+  if(!s.loaded||s.loading)return '';
+  const count=s.period==='1'?1:s.period==='7'?7:14;
+  const days=Array.from({length:count},(_,i)=>{const d=new Date();d.setDate(d.getDate()-count+1+i);const key=d.toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'});return {key,label:d.toLocaleDateString('es-ES',{timeZone:'Europe/Madrid',day:'numeric',month:'numeric'}),access:0,open:0,attempt:0};});
+  const byDay=new Map(days.map(d=>[d.key,d]));
+  for(const e of person.events){if(!['Acceso','Apertura','Intento'].includes(e.type))continue;const t=new Date(e.date);if(!Number.isFinite(+t))continue;const day=byDay.get(t.toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'}));if(day)day[e.type==='Acceso'?'access':e.type==='Apertura'?'open':'attempt']++;}
+  const max=Math.max(1,...days.map(d=>d.access+d.open+d.attempt));
+  return `<section class="ta279-chart"><div class="ta279-chart-heading"><h4>Ritmo de actividad · ${count===1?'hoy':count+' días'}</h4><small>${s.errors.length?'Fuentes parciales':'Eventos registrados'}</small></div><div class="ta279-chart-bars" style="--ta279-days:${count}">${days.map(d=>`<div aria-label="${safe(d.label)}: ${d.access} accesos, ${d.open} aperturas, ${d.attempt} intentos"><div class="ta279-chart-stack">${[['access',d.access],['open',d.open],['attempt',d.attempt]].map(([k,n])=>`<i class="ta279-bar-${k}" style="height:${(n/max)*100}%"></i>`).join('')}</div><small>${safe(d.label)}</small></div>`).join('')}</div><div class="ta279-chart-legend"><span>Accesos</span><span>Aperturas</span><span>Intentos</span></div></section>`;
+}
+  function ta279Print(){
+  if(!roleTeacher())return;
+  const s=ta279State(),p=ta279Model(s).find(x=>x.id===s.selected);
+  if(!p||!s.loaded||s.loading)return toast('Espera a que se carguen los registros.');
+  const title='Seguimiento pedagógico · '+displayName(p.st);
+  const rows=p.tasks.map(g=>`<tr><td>${safe(g.subject)}</td><td>${safe(g.title)}</td><td>${s.data.attempts?g.attempts.length:'No disponible'}</td><td>${safe(g.attempts.slice().sort((a,b)=>String(b.completed_at||b.created_at).localeCompare(String(a.completed_at||a.created_at))).map(ta279Mark).join(' · ')||'Sin calificación')}</td><td>${s.data.logs?g.open:'No disponible'}</td><td>${safe(ta279Date(g.last))}</td></tr>`).join('');
+  const events=p.events.map(e=>`<tr><td>${safe(ta279Date(e.date))}</td><td>${safe(e.type)}</td><td>${safe(e.title)}</td><td>${safe(e.detail||'—')}</td></tr>`).join('');
+  const body=`<h1>${safe(title)}</h1><p>${safe(academicLine(p.st))} · ${s.period==='all'?'Todo el histórico':s.period==='1'?'Hoy':'Últimos '+safe(s.period)+' días'}</p><p>Última presencia: ${s.data.presence?safe(ta279Date(p.presence?.last_seen)):'No disponible'}. Media final sobre 10: ${p.avg===null?'Sin nota':p.avg.toFixed(2)}.</p>${s.errors.length?`<p>Fuentes no disponibles: ${safe(s.errors.join(', '))}</p>`:''}<h2>Actividades</h2><table><thead><tr><th>Materia</th><th>Actividad</th><th>Intentos</th><th>Notas (reciente a antigua)</th><th>Aperturas</th><th>Último registro</th></tr></thead><tbody>${rows||'<tr><td colspan="6">Sin registros en el periodo.</td></tr>'}</tbody></table><h2>Cronología</h2><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Detalle</th><th>Resultado</th></tr></thead><tbody>${events||'<tr><td colspan="4">Sin eventos registrados.</td></tr>'}</tbody></table><p>Las cifras representan registros disponibles, no tiempo efectivo de estudio.</p>`;
+  const w=window.open('','_blank');if(!w)return toast('No se pudo abrir la ventana de impresión.');w.document.write(tribecaPrintableShell(title,body));w.document.close();setTimeout(()=>w.print(),250);
+}
+  function activityAnalyticsContent(){
+  if(!roleTeacher())return '<p>Sección reservada al equipo docente.</p>';
+  const s=ta279State();
+  if(!s.loaded&&!s.loading)setTimeout(()=>{if(State.activeInlineSection==='activityAnalytics')ta279Load();},0);
+  const all=ta279Model(s),groupKey=x=>[x.st.center,x.st.stage,x.st.course].filter(Boolean).join(' · ');
+  const groups=[...new Set(all.map(groupKey).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+  const cohort=all.filter(x=>!s.group||groupKey(x)===s.group);
+  const filtered=cohort.filter(x=>s.status==='review'?x.pending+x.low>0:s.status==='active'?x.active:s.status==='inactive'&&s.loaded&&!s.errors.length&&!s.loading?!x.active:true);
+  const sorted=filtered.slice().sort((a,b)=>s.sort==='name'?displayName(a.st).localeCompare(displayName(b.st),'es'):s.sort==='attempts'?b.attempts.length-a.attempts.length:s.sort==='review'?b.pending+b.low-a.pending-a.low:String(b.presence?.last_seen||b.events[0]?.date||'').localeCompare(String(a.presence?.last_seen||a.events[0]?.date||'')));
+  const selected=sorted.find(x=>x.id===s.selected)||sorted.find(x=>x.id===String(State.selectedStudentId))||sorted[0];
+  if(selected)s.selected=selected.id;
+  const available=s.loaded&&!s.loading, metric=(label,value,detail='')=>`<div class="ta279-kpi"><small>${safe(label)}</small><strong>${safe(value)}</strong>${detail?`<span>${safe(detail)}</span>`:''}</div>`;
+  const opt=(value,label,current)=>`<option value="${safe(value)}" ${value===current?'selected':''}>${safe(label)}</option>`;
+  const subjects=[...new Set((selected?.tasks||[]).map(g=>g.subject))].sort();
+  if(!subjects.includes(s.subject))s.subject='';
+  const tasks=(selected?.tasks||[]).filter(g=>!s.subject||g.subject===s.subject);
+  const renderEvent=e=>`<li><time>${safe(ta279Date(e.date))}</time><span><small>${safe(e.type)}</small><strong>${safe(e.title)}</strong></span>${e.detail?`<b>${safe(e.detail)}</b>`:''}</li>`;
+  return `<section class="ta279-analytics"><header class="ta279-head"><div><p class="eyebrow">Seguimiento pedagógico</p><h2>Actividad y resultados</h2><p>Accesos, recursos, intentos y evolución del alumnado.</p></div><button type="button" class="secondary-btn" onclick="window.TribecaActivity279.refresh()" ${s.loading?'disabled':''}>${s.loading?'Consultando…':'Actualizar datos'}</button></header><div class="ta279-controls"><label>Periodo<select data-ta279-change="period">${[['1','Hoy'],['7','Últimos 7 días'],['30','Últimos 30 días'],['90','Últimos 90 días'],['all','Todo el histórico']].map(([v,l])=>opt(v,l,s.period)).join('')}</select></label><label>Grupo<select data-ta279-change="group">${opt('','Todos los grupos',s.group)}${groups.map(g=>opt(g,g,s.group)).join('')}</select></label><label>Ordenar alumnado<select data-ta279-change="sort">${[['recent','Actividad reciente'],['name','Nombre'],['attempts','Más intentos'],['review','Resultados para revisar']].map(([v,l])=>opt(v,l,s.sort)).join('')}</select></label><label>Participación<select data-ta279-change="status">${[['all','Todo el alumnado'],['active','Con actividad registrada'],['inactive','Sin actividad registrada'],['review','Con resultados para revisar']].map(([v,l])=>opt(v,l,s.status)).join('')}</select></label></div>${s.loading||!s.loaded?'<p role="status" class="ta279-notice">Consultando los registros completos. Las cifras aún no son definitivas.</p>':''}${s.errors.length?`<p role="alert" class="ta279-notice">No se han podido consultar: ${safe(s.errors.join(', '))}. Un dato no disponible no equivale a cero.</p>`:''}<div class="ta279-kpis">${metric('Alumnado',cohort.length,'En los grupos seleccionados')}${metric('Con actividad',available?cohort.filter(x=>x.active).length:'—',s.errors.length?'Datos parciales':'Con alguna evidencia registrada')}${metric('Intentos',available&&s.data.attempts?cohort.reduce((n,x)=>n+x.attempts.length,0):'—','Entregas registradas')}${metric('Por revisar',available&&s.data.attempts?cohort.reduce((n,x)=>n+x.pending+x.low,0):'—','Pendientes o notas finales < 5')}${metric('Accesos',available&&s.data.logs?cohort.reduce((n,x)=>n+x.visits.length,0):'—','Eventos registrados, no sesiones únicas')}</div><div class="ta279-layout"><aside class="ta279-roster"><h3>Alumnado <span>${sorted.length}</span></h3><input type="search" aria-label="Buscar alumnado" placeholder="Buscar por nombre o curso" data-ta279-search value="${safe(s.search||'')}"><div class="ta279-roster-list">${sorted.map(x=>`<button type="button" data-ta279-student="${safe(x.id)}" data-ta279-name="${safe((displayName(x.st)+' '+groupKey(x)).toLowerCase())}" aria-pressed="${x===selected}" ${s.search&&!(displayName(x.st)+' '+groupKey(x)).toLowerCase().includes(s.search.toLowerCase())?'hidden':''}><div>${studentAvatarMarkup(x.st,'ta279-avatar')}<span><strong>${safe(displayName(x.st))}</strong><small>${safe(x.st.course||'')}</small></span></div><span class="ta279-roster-meta"><small>${available&&s.data.attempts?x.attempts.length+' intentos':'—'}</small><b>${x.avg===null?'—':x.avg.toFixed(1).replace('.',',')}</b></span></button>`).join('')||'<p class="ta279-muted">No hay alumnos en este grupo.</p>'}</div></aside><section class="ta279-detail" aria-label="Detalle individual">${selected?`<header class="ta279-person"><div>${studentAvatarMarkup(selected.st,'ta279-avatar ta279-avatar-large')}<div><h3>${safe(displayName(selected.st))}</h3><p>${safe(groupKey(selected))}</p><small>Última señal de presencia: ${s.data.presence?safe(ta279Date(selected.presence?.last_seen)):'No disponible'}</small></div></div><button type="button" class="secondary-btn" data-ta279-pdf>Informe PDF</button></header><div class="ta279-person-kpis">${metric('Actividades distintas',available?tasks.length:'—','Con evidencia en el periodo')}${metric('Intentos',available&&s.data.attempts?selected.attempts.length:'—')}${metric('Media /10',selected.avg===null?'—':selected.avg.toFixed(2).replace('.',','),'Solo notas finales visibles')}${metric('Accesos',available&&s.data.logs?selected.visits.length:'—')}${metric('Pendientes de corregir',available&&s.data.attempts?selected.pending:'—')}</div>${ta279Chart(selected,s)}<div class="ta279-tabs">${[['tasks','Actividades e intentos'],['timeline','Cronología'],['access','Accesos']].map(([v,l])=>`<button type="button" data-ta279-tab="${v}" aria-pressed="${s.tab===v}">${l}</button>`).join('')}</div>${s.tab==='tasks'?`<div class="ta279-task-controls"><label>Materia<select data-ta279-change="subject">${opt('','Todas las materias',s.subject)}${subjects.map(v=>opt(v,v,s.subject)).join('')}</select></label><label class="ta279-check"><input type="checkbox" data-ta279-change="showArchived" ${s.showArchived?'checked':''}> Incluir intentos archivados</label></div>${tasks.map(g=>ta279TaskCard(g,s)).join('')||'<p class="ta279-empty">No consta actividad de este tipo en el periodo. Amplía el intervalo o revisa las fuentes.</p>'}`:`<p class="ta279-muted">${s.tab==='access'?'Los accesos son eventos registrados; la última presencia no mide el tiempo real de estudio.':'La cronología combina entregas, aperturas, accesos, marcas de finalización y último progreso disponible.'}</p><ol class="ta279-timeline">${(s.tab==='access'?selected.events.filter(e=>e.type==='Acceso'):selected.events).map(renderEvent).join('')||'<li>No hay eventos registrados en el periodo.</li>'}</ol>`}`:'<p class="ta279-empty">Selecciona un alumno.</p>'}</section></div><footer class="ta279-foot">El progreso guardado y las marcas de finalización son estados, no entregas verificadas. No se puede inferir atención, tiempo efectivo de estudio ni actividad fuera del aula. Las aperturas y accesos con sesión existente se registran desde esta versión; los datos anteriores dependen del histórico disponible.</footer></section>`;
+}
+  function ta279Bind(){
+  document.addEventListener('change',ev=>{const e=ev.target.closest?.('[data-ta279-change]');if(!e||!roleTeacher())return;const s=ta279State(),key=e.dataset.ta279Change;if(!['period','group','sort','subject','showArchived','status'].includes(key))return;s[key]=key==='showArchived'?e.checked:e.value;if(key==='group'){s.selected='';s.subject='';}rerender();});
+  document.addEventListener('input',ev=>{const e=ev.target.closest?.('[data-ta279-search]');if(!e||!roleTeacher())return;const s=ta279State();s.search=e.value;document.querySelectorAll('[data-ta279-name]').forEach(n=>n.hidden=!n.dataset.ta279Name.includes(e.value.toLowerCase()));});
+  document.addEventListener('click',ev=>{if(!roleTeacher())return;const e=ev.target.closest?.('[data-ta279-student],[data-ta279-tab],[data-ta279-pdf]');if(!e)return;const s=ta279State();if(e.hasAttribute('data-ta279-pdf')){ta279Print();return;}if(e.dataset.ta279Student){s.selected=e.dataset.ta279Student;State.selectedStudentId=s.selected;s.subject='';s.tab='tasks';}else s.tab=e.dataset.ta279Tab;rerender();if(e.dataset.ta279Student&&matchMedia('(max-width: 760px)').matches)requestAnimationFrame(()=>document.querySelector('.ta279-detail')?.scrollIntoView({block:'start'}));});
+  window.TribecaActivity279={refresh:()=>ta279Load()};
+}
   function activityStudentAttemptsTable(rows=[]){
     if(!rows.length) return '<div class="empty-state">Este alumno no tiene intentos visibles con los filtros actuales.</div>';
     return `<div class="activity-table-wrap-v145"><table class="premium-table activity-attempt-table activity-attempt-table-v148 activity-attempt-table-v163 activity-attempt-table-v181"><thead><tr><th>Fecha</th><th>Materia</th><th>Unidad</th><th>Actividad</th><th>Nota</th><th>Intento</th><th>PDF</th><th>Retroalimentación docente</th><th>Gestión</th></tr></thead><tbody>${rows.map((a,idx)=>{ const mat=materialById(a.material_id); const same=rows.filter(x=>String(x.material_id||x.title)===String(a.material_id||a.title)); const attemptNo=same.slice().reverse().findIndex(x=>String(x.id||x.completed_at)===String(a.id||a.completed_at))+1 || (same.length-idx); const score=Number(a.score||0); const title=a.title||mat.title||'Actividad'; const ref=safe(a.id||''); const feedback=safe(a.teacher_feedback||''); const comment=safe(a.teacher_comment||''); return `<tr class="${score<=5?'is-low-score':''}"><td>${safe(fmtDT(a.completed_at||a.created_at||''))}</td><td>${attemptSubjectButton(a,mat)}</td><td>${attemptUnitButton(a,mat)}</td><td>${mat.id?`<button type="button" class="linklike activity-nav-link" data-t33-open-mat="${safe(mat.id)}">${safe(title)}</button>`:safe(title)}</td><td><strong>${score.toFixed(2)}/${a.correction?.manual_pending?9:10}</strong>${a.correction?.manual_pending?" · Writing pendiente":""}</td><td>${attemptNo}</td><td>${attemptPrintButton(a,'PDF')}</td><td>${ref?`<form class="attempt-feedback-form-v163" data-attempt-feedback-form="${ref}">${a.correction?.manual_max?`<label>Writing (0–1 puntos)<input name="writingScore" type="number" min="0" max="1" step="0.05" value="${a.correction.manual_score??""}"></label>`:""}<label>Retroalimentación<textarea name="teacherFeedback" rows="2" maxlength="1200" placeholder="Orientaciones para mejorar este intento">${feedback}</textarea></label><label>Comentario<textarea name="teacherComment" rows="2" maxlength="1200" placeholder="Comentario adicional">${comment}</textarea></label><button type="button" class="secondary-btn" data-t163-save-attempt-feedback="${ref}">Guardar</button></form>`:'Intento sin identificador'}</td><td>${ref?`<div class="attempt-manage-actions-v181"><button type="button" class="secondary-btn compact-btn" data-t181-hide-attempt="${ref}">Ocultar</button><button type="button" class="danger-btn compact-btn" data-t181-delete-attempt="${ref}">Eliminar</button></div>`:'–'}</td></tr>`; }).join('')}</tbody></table></div>`;
@@ -6796,7 +6907,7 @@ render();
     const id=String(attemptId||'').trim(); if(!id) return;
     const {error}=await table('exam_attempts').update({hidden:true, hidden_at:new Date().toISOString(), hidden_by:State.profile.id}).eq('id',id);
     if(error) throw error;
-    await loadData(true); toast('Intento ocultado del histórico visible.'); rerender();
+    if(State.ta279?.data?.attempts)State.ta279.data.attempts=State.ta279.data.attempts.map(a=>String(a.id)===id?{...a,hidden:true}:a); await loadData(true); toast('Intento ocultado del histórico visible.'); rerender();
   }
   async function deleteExamAttemptV181(attemptId){
     if(!roleTeacher()) return toast('Solo la profesora puede gestionar intentos.');
@@ -6804,7 +6915,7 @@ render();
     if(!confirm('¿Retirar este intento del histórico visible? Se conserva como registro interno, pero dejará de aparecer en Actividad del alumnado.')) return;
     const {error}=await table('exam_attempts').update({hidden:true, deleted_at:new Date().toISOString(), deleted_by:State.profile.id}).eq('id',id);
     if(error) throw error;
-    await loadData(true); toast('Intento retirado del seguimiento visible.'); rerender();
+    if(State.ta279?.data?.attempts)State.ta279.data.attempts=State.ta279.data.attempts.map(a=>String(a.id)===id?{...a,hidden:true,deleted_at:new Date().toISOString()}:a); await loadData(true); toast('Intento retirado del seguimiento visible.'); rerender();
   }
 
   async function saveAttemptTeacherFeedback(attemptId, form){
@@ -6818,7 +6929,7 @@ render();
       teacher_feedback_by:State.profile.id,
       teacher_feedback_at:new Date().toISOString()
     };
-    const current=(State.data.examAttempts||[]).find(a=>String(a.id)===id), entered=fd.get('writingScore');
+    const current=ta279Attempts().find(a=>String(a.id)===id), entered=fd.get('writingScore');
     if(current?.correction?.manual_max&&entered!==null&&String(entered).trim()!==''){
       const max=Number(current.correction.manual_max), mark=Number(entered);
       if(!Number.isFinite(mark)||mark<0||mark>max)return toast('Nota de writing fuera de rango.');
@@ -6829,6 +6940,7 @@ render();
     const { error } = await table('exam_attempts').update(patch).eq('id', id);
     if(error) throw error;
     await loadData(true);
+    if(State.ta279?.data?.attempts)State.ta279.data.attempts=State.ta279.data.attempts.map(a=>String(a.id)===id?{...a,...patch}:a);
     toast('Retroalimentación guardada en el intento.');
     rerender();
   }
@@ -10657,11 +10769,13 @@ function classroomCard(c,i=0){
       else renderApp();
       applySeasonalLogos(document);
       handleInitialOpenRequest();
+      if(!roleTeacher())log('aula_access','Acceso con sesión existente',{}).catch(()=>{});
       deferTribecaBackgroundTask(() => tribecaAutoRegisterPushIfPermissionGranted(), 900);
       deferTribecaBackgroundTask(() => refreshTribecaPushSubscriptionIfEnabled({ force: (typeof Notification !== 'undefined' && Notification.permission === 'granted') }), 1600);
       deferTribecaBackgroundTask(() => syncTribecaAppBadge(), 1900);
     } else { showLogin(); applySeasonalLogos(document); }
     setInterval(async()=>{ if(!State.profile) return; await updatePresence(); updateBadges(); }, 45000);
   }
+  ta279Bind();
   document.addEventListener('DOMContentLoaded', boot);
 })();
