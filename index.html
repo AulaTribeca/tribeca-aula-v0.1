@@ -55,76 +55,64 @@
   <link rel="stylesheet" href="tribeca-design-system-v272.css?v=273" />
   <link rel="stylesheet" href="tribeca-varsity-minimal-v274.css?v=283" />
 
-  <style id="tribeca-christmas-2026-style">
-    /* Aviso navideño: conserva el texto real, la pausa y la retirada automática. */
-    #tribecaChristmas2026{
-      --tc26-gold:#f1d08b;--tc26-cream:#fff8e8;--tc26-green:#103e2e;--tc26-red:#9c2938;
-      box-sizing:border-box;isolation:isolate;position:relative;display:flex;align-items:center;
-      gap:clamp(10px,1.5vw,20px);width:100%;max-width:100%;min-width:0;grid-column:1/-1;
-      margin:0 0 16px;padding:12px 14px;color:var(--tc26-cream);
-      background:radial-gradient(ellipse at 12% 0%,#37684b 0%,transparent 56%),linear-gradient(105deg,#194c36 0%,#103e2e 52%,#12382c 100%);
-      border:1px solid #d8b36b;border-radius:14px;
-      box-shadow:0 5px 15px rgba(15,55,40,.18),inset 0 0 0 3px rgba(245,213,145,.13);
-      font-size:max(15px,1em);line-height:1.55;overflow:hidden
-    }
-    body.auth-locked #tribecaChristmas2026,#tribecaChristmas2026[hidden]{display:none!important}
-    #tribecaChristmas2026::before,#tribecaChristmas2026::after{
-      content:"";position:absolute;z-index:-1;pointer-events:none;inset-inline:8px;height:3px;border-radius:2px;
-      background:linear-gradient(90deg,transparent,#d3ab61 20%,#ffe9b6 48%,#d3ab61 80%,transparent)
-    }
-    #tribecaChristmas2026::before{top:3px}
-    #tribecaChristmas2026::after{bottom:3px}
-    #tribecaChristmas2026 .tc26-heading{
-      display:flex;align-items:center;gap:9px;flex:none;white-space:nowrap;min-width:0;
-      padding:9px 15px 9px 10px;color:#fff8e8;background:linear-gradient(120deg,#b53544,#8c2332);
-      border:1px solid #f1d08b;border-radius:9px;box-shadow:0 3px 7px #092b2160,inset 0 0 0 2px #f1d08b22;
-      font-size:1.08em;font-weight:800;letter-spacing:.015em;line-height:1.2
-    }
-    #tribecaChristmas2026 .tc26-holly{width:35px;height:31px;flex:none;filter:drop-shadow(0 1px 1px #35151a55)}
-    #tribecaChristmas2026 .tc26-window{
-      flex:1;min-width:0;overflow:hidden;padding-block:4px;
-      -webkit-mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 12px),transparent);
-      mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 12px),transparent)
-    }
-    #tribecaChristmas2026 .tc26-track{display:flex;width:max-content;max-width:none;animation:tc26-slide 48s linear infinite}
-    #tribecaChristmas2026 .tc26-copy{display:flex;align-items:center;gap:22px;flex:none;white-space:nowrap;padding-inline-end:24px;font-weight:600}
-    #tribecaChristmas2026 .tc26-copy strong{
-      color:#ffe2a2;font-weight:850;text-decoration:underline;text-decoration-color:#d9b56d80;text-underline-offset:4px
-    }
-    #tribecaChristmas2026 .tc26-copy .tc26-date{
-      display:inline-block;padding:4px 12px;border:1px solid #f1d08b70;border-radius:7px;background:#ffffff12;color:#fff8e8
-    }
-    #tribecaChristmas2026 .tc26-copy .tc26-date:first-of-type{background:#8c2332}
-    #tribecaChristmas2026 .tc26-date.is-closed{background:#8c2332;border-color:#d9a47e}
-    #tribecaChristmas2026 .tc26-star{color:#f1d08b;font-size:1.25em;text-shadow:0 0 9px #ffdf9b66;flex:none}
-    #tribecaChristmas2026 .tc26-control{
-      display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;min-width:44px;min-height:44px;
-      padding:6px 12px;background:#ffffff0d;border:1px solid #f1d08b91;border-radius:8px;
-      color:#fff8e8;font:inherit;font-size:.88em;font-weight:700;cursor:pointer;white-space:nowrap
-    }
-    #tribecaChristmas2026 .tc26-control[hidden]{display:none!important}
-    #tribecaChristmas2026 .tc26-control::before{content:"";width:9px;height:13px;border-inline:3px solid currentColor;box-sizing:border-box;flex:none}
-    #tribecaChristmas2026.is-static .tc26-control::before{width:0;height:0;border:0;border-block:6px solid transparent;border-left:9px solid currentColor}
-    #tribecaChristmas2026 .tc26-control:focus-visible{outline:3px solid #fff0bc;outline-offset:3px}
-    #tribecaChristmas2026.is-static .tc26-window{-webkit-mask-image:none;mask-image:none}
-    #tribecaChristmas2026.is-static .tc26-track{animation:none;display:block;width:auto}
-    #tribecaChristmas2026.is-static .tc26-copy{display:flex;flex-wrap:wrap;white-space:normal;gap:8px 12px;padding:0;overflow-wrap:anywhere}
-    #tribecaChristmas2026.is-static .tc26-copy[aria-hidden="true"]{display:none}
-    @keyframes tc26-slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-    @media(max-width:720px){
-      #tribecaChristmas2026{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;padding:10px 12px;margin-bottom:12px}
-      #tribecaChristmas2026 .tc26-heading{grid-column:1;grid-row:1;white-space:normal;justify-self:start;padding:7px 10px}
-      #tribecaChristmas2026 .tc26-holly{width:29px;height:26px}
-      #tribecaChristmas2026 .tc26-control{grid-column:2;grid-row:1}
-      #tribecaChristmas2026 .tc26-window{grid-column:1/-1;grid-row:2;min-height:1.5em}
-    }
-    @media(prefers-reduced-motion:reduce){
-      #tribecaChristmas2026 .tc26-window{-webkit-mask-image:none;mask-image:none}
-      #tribecaChristmas2026 .tc26-track{animation:none;display:block;width:auto}
-      #tribecaChristmas2026 .tc26-copy{flex-wrap:wrap;white-space:normal;gap:8px 12px;padding:0;overflow-wrap:anywhere}
-      #tribecaChristmas2026 .tc26-copy[aria-hidden="true"]{display:none}
-    }
-  </style>
+  <style id="tribeca-resources-v294">
+@media screen{
+#ta294-home-notices{width:100%;min-width:0;display:grid;gap:8px;margin:0 0 14px}
+#ta294-home-notices[hidden]{display:none!important}
+#ta294-home-notices .ta294-board-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);font-weight:650}
+#ta294-home-notices .ta294-board-head button,.ta294-inbox-link{font:600 12px/1.3 system-ui,sans-serif!important;min-height:36px;border:1px solid var(--line)!important;background:var(--panel-solid)!important;color:var(--text)!important;border-radius:4px;padding:7px 10px!important;box-shadow:none!important;text-transform:none!important}
+#ta294-home-notices .ta294-paper{position:relative;display:grid;grid-template-columns:58px minmax(0,1fr);align-items:start;gap:14px;padding:14px 18px;background:#fbf6e8!important;color:#233c30!important;border:1px solid #d5c9a8;border-left:4px solid #a68a4b;border-radius:5px;box-shadow:0 2px 0 #e8dfc7;min-width:0;overflow-wrap:anywhere}
+#ta294-home-notices .ta294-paper::after{content:"";position:absolute;right:13px;top:-4px;width:36px;height:12px;background:#dec38899;transform:rotate(5deg);pointer-events:none}
+#ta294-home-notices .ta294-paper-art svg{width:56px;height:56px;display:block}
+#ta294-home-notices .ta294-paper-copy{min-width:0}
+#ta294-home-notices .ta294-paper-copy small{color:#756544!important;font-size:10px;font-weight:700;letter-spacing:.09em}
+#ta294-home-notices .ta294-paper-copy h2{color:#103f30!important;font-size:clamp(18px,2vw,24px)!important;margin:3px 0 5px!important;line-height:1.2}
+#ta294-home-notices .ta294-paper-copy p{color:#263d32!important;white-space:pre-wrap;line-height:1.5;font-size:13px;margin:0}
+body.is-dark #ta294-home-notices .ta294-paper{background:#e8dfc6!important;box-shadow:none}
+#inicio .ta294-section{width:100%;max-width:100%;min-width:0;display:grid;gap:14px;container:ta294 / inline-size;color:var(--text)}
+#inicio .ta294-section *{box-sizing:border-box;min-width:0}
+#inicio .ta294-section [hidden]{display:none!important}
+#inicio .ta294-section-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;border-bottom:1px solid var(--line);padding:0 0 12px}
+#inicio .ta294-section h1{font-size:clamp(23px,2.4vw,31px)!important;margin:0 0 5px;line-height:1.2}
+#inicio .ta294-section h2{font-size:18px!important;margin:0 0 8px}
+#inicio .ta294-section h3{font-size:16px!important;margin:4px 0}
+#inicio .ta294-section-head p,#inicio .ta294-section .meta{font-size:13px;line-height:1.45;color:var(--muted);margin:0}
+#inicio .ta294-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border:1px solid var(--line);border-radius:7px;padding:14px;background:var(--panel-solid)}
+#inicio .ta294-form label{display:grid;gap:5px;align-content:start;color:var(--text);font:600 13px/1.4 system-ui,sans-serif}
+#inicio .ta294-form :is(input:not([type=hidden]),select,textarea),.ta294-preview select{min-width:0!important;max-width:100%!important;width:100%;border:1px solid var(--line)!important;border-radius:5px!important;background:var(--panel-solid)!important;color:var(--text)!important;padding:9px!important;min-height:44px;font-size:14px;box-shadow:none!important}
+#inicio .ta294-form .ta294-wide{grid-column:1/-1}
+#inicio .ta294-upload{border:1px dashed var(--line);border-radius:5px;padding:12px;display:grid;gap:8px}
+#inicio .ta294-upload small{font-size:12px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
+#inicio .ta294-live{display:grid;gap:8px;min-width:0}
+#inicio .ta294-list-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;padding:12px 14px;border:1px solid var(--line);background:var(--panel-solid);border-radius:6px;min-width:0;overflow-wrap:anywhere}
+#inicio .ta294-list-row p{margin:5px 0;font-size:13px;line-height:1.45;white-space:pre-wrap}
+#inicio .ta294-list-row small{color:var(--muted);font-size:12px;line-height:1.4}
+#inicio .ta294-status{font-size:11px;font-weight:650;color:var(--muted);display:inline-block;border:1px solid var(--line);padding:3px 6px;border-radius:4px}
+#inicio .ta294-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#inicio .ta294-tabs button{min-height:44px;text-align:left}
+#inicio .ta294-tabs button[aria-pressed=true]{background:#103f30!important;color:#fff!important;border-color:#103f30!important}
+#inicio .ta294-section button,.ta294-preview button,.ta294-files-dialog button{min-height:44px;max-width:100%;font:600 13px/1.3 system-ui,sans-serif!important;letter-spacing:normal!important;text-transform:none!important;white-space:normal!important;padding:8px 11px!important;border-radius:5px!important;box-shadow:none!important;overflow-wrap:anywhere}
+#inicio .ta294-section button:not(.primary-btn),.ta294-preview button:not(.primary-btn),.ta294-files-dialog button{background:var(--panel-solid,#fff);color:var(--text,#19251f);border:1px solid var(--line,#dce1df)}
+#inicio .ta294-section .primary-btn,.ta294-preview .primary-btn{background:#103f30!important;color:#fff!important;border:1px solid #103f30!important}
+#inicio .ta294-actions{display:flex;align-content:flex-start;align-items:flex-start;flex-wrap:wrap;gap:5px;max-width:260px}
+#inicio .ta294-empty{padding:16px;border:1px dashed var(--line);border-radius:6px;color:var(--muted);font-size:13px}
+.ta294-preview[open]{display:flex;flex-direction:column;position:fixed;inset:0;margin:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;padding:0;background:var(--panel-solid,#fff);color:var(--text,#19251f);box-sizing:border-box;overflow:hidden}
+.ta294-preview header,.ta294-preview footer{padding:8px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between;flex-shrink:0;border-bottom:1px solid var(--line,#dce1df)}
+.ta294-preview header h2{font-size:16px;margin:0 0 3px;overflow-wrap:anywhere}
+.ta294-preview header small{font-size:12px;color:var(--muted,#586560)}
+.ta294-preview iframe{flex:1;min-height:0;width:100%;border:0;background:white}
+.ta294-preview footer{border-top:1px solid var(--line,#dce1df);border-bottom:0;max-height:44dvh;overflow-y:auto;justify-content:flex-start}
+.ta294-preview footer label{font-size:12px;min-width:0;max-width:100%;display:grid;gap:4px}
+.ta294-preview footer .ta294-check{display:flex;align-items:center;gap:8px;max-width:330px}
+.ta294-preview footer .ta294-check input{width:20px;height:20px;flex:none}
+.ta294-preview footer p{margin:0;font-size:12px;overflow-wrap:anywhere}
+.ta294-files-dialog{max-width:min(90vw,540px);max-height:85dvh;overflow:auto;background:var(--panel-solid,#fff);color:var(--text,#19251f);border:1px solid var(--line,#dce1df);border-radius:7px;padding:16px}
+.ta294-files-list{display:grid;gap:6px;margin:12px 0}
+.ta294-files-dialog::backdrop{background:#10251e88}
+@container ta294(max-width:600px){#inicio .ta294-form{grid-template-columns:minmax(0,1fr);padding:10px}#inicio .ta294-list-row{grid-template-columns:minmax(0,1fr);gap:8px}#inicio .ta294-actions{max-width:none}}
+@media(max-width:480px){#ta294-home-notices .ta294-paper{grid-template-columns:38px minmax(0,1fr);gap:8px;padding:11px 9px}#ta294-home-notices .ta294-paper-art svg{width:38px;height:38px}.ta294-preview footer{padding:6px}}
+}
+</style>
   <style id="tribeca-calendar-cee-v2642">
     .event-legend i.event-local-cee, .day-event-dot.event-local-cee,
     .tool-window.calendar-window .event-legend i.event-local-cee,
@@ -722,7 +710,7 @@ html.ta291-dark #ta267MaterialViewer[open]{background:var(--panel-solid)!importa
 }
 </style>
 </head>
-<body class="font-default tribeca-preserve-v253" data-ui-version="293">
+<body class="font-default tribeca-preserve-v253" data-ui-version="294">
   <div id="tribecaBoot" aria-label="Tribeca Aula">
     <div class="tb278-inner">
       <img src="assets/logo-tribeca.png" alt="" width="68" height="68" fetchpriority="high" />
@@ -846,60 +834,12 @@ html.ta291-dark #ta267MaterialViewer[open]{background:var(--panel-solid)!importa
   <script src="resource-progress.js?v=287"></script>
   <script src="tribeca-publisher-v262.js?v=263.2"></script>
   <script src="tribeca-student-payments-v263.js?v=264"></script>
-  <script src="supabase-auth.js?v=293"></script>
+  <script src="supabase-auth.js?v=294"></script>
   <script src="profile-ui.js?v=229"></script>
   <script src="tribeca-ui-accessibility-v253.js?v=263.2"></script>
   <script src="tribeca-material-toggle-v254.js?v=254.1"></script>
 
-  <script id="tribeca-christmas-2026-script">
-  (() => {
-    'use strict';
-    const main = document.getElementById('inicio');
-    if (!main) return;
-    // Hasta el final del día de Reyes en Galicia (CET).
-    const expiry = Date.parse('2027-01-06T23:00:00Z');
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let paused = motion.matches;
-    const content = '<span>Durante las vacaciones de Navidad, las clases continuarán con normalidad y en el horario habitual.</span><span class="tc26-star" aria-hidden="true">✦</span><span>Los grupos que prefieran asistir por la mañana podrán hacerlo si todas las personas del grupo están de acuerdo.</span><span class="tc26-star" aria-hidden="true">✦</span><span class="tc26-date is-closed"><strong>Sin clases:</strong> 8 y 25 de diciembre de 2026; 1 y 6 de enero de 2027.</span><span class="tc26-star" aria-hidden="true">✦</span><span class="tc26-date"><strong>24 y 31 de diciembre:</strong> clases únicamente por la mañana.</span><span class="tc26-star" aria-hidden="true">✦</span>';
-    function refreshControl(banner) {
-      const isStatic = paused || motion.matches;
-      banner.classList.toggle('is-static', isStatic);
-      const button = banner.querySelector('.tc26-control');
-      button.textContent = isStatic ? 'Reanudar' : 'Pausar';
-      button.hidden = motion.matches;
-      button.setAttribute('aria-label', isStatic ? 'Reanudar el movimiento del aviso navideño' : 'Pausar y leer el aviso navideño completo');
-    }
-    function mount() {
-      const previous = main.querySelector('#tribecaChristmas2026');
-      const home = Array.from(main.children).some(el => el.matches('.teacher-dashboard, .hero-welcome-card, .focus-hero-card'));
-      const allowed = Date.now() < expiry && home && !document.body.classList.contains('auth-locked');
-      if (!allowed) { previous?.remove(); return; }
-      if (previous) return;
-      const banner = document.createElement('aside');
-      banner.id = 'tribecaChristmas2026';
-      banner.lang = 'es';
-      banner.setAttribute('aria-labelledby','tc26-title');
-      banner.innerHTML = '<div class="tc26-heading"><svg class="tc26-holly" viewBox="0 0 36 32" aria-hidden="true" focusable="false"><path fill="#2f7650" stroke="#f1d08b" stroke-width=".65" d="M18 20C12 20 7 18 4 15l3-2-5-5 6-1L9 2l5 4 4-2 2 7-2 9ZM20 19l1-9 4-6 4 2 5-4-1 7 2 4-5 2-1 4-9 1Z"/><path d="M6 8l14 13M31 6L20 21" stroke="#c3d39b" stroke-width="1.15" stroke-linecap="round"/><circle cx="16.5" cy="22" r="4.2" fill="#e9625d" stroke="#f5d392" stroke-width=".5"/><circle cx="24" cy="22" r="4.2" fill="#e9625d" stroke="#f5d392" stroke-width=".5"/><circle cx="20.3" cy="28" r="3.8" fill="#c63b42" stroke="#f5d392" stroke-width=".5"/><circle cx="15.5" cy="20.5" r="1" fill="#ffd3ab"/><circle cx="23" cy="20.5" r="1" fill="#ffd3ab"/></svg><span id="tc26-title">Aviso de Navidad</span></div><div class="tc26-window"><div class="tc26-track"><div class="tc26-copy">'+content+'</div><div class="tc26-copy" aria-hidden="true">'+content+'</div></div></div><button class="tc26-control" type="button"></button>';
-      banner.querySelector('.tc26-control').addEventListener('click', () => { paused = !paused; refreshControl(banner); });
-      refreshControl(banner);
-      main.prepend(banner);
-    }
-    const observer = new MutationObserver(mount);
-    observer.observe(main, {childList:true});
-    observer.observe(document.body, {attributes:true,attributeFilter:['class']});
-    const motionChanged = () => { paused = motion.matches; const banner = main.querySelector('#tribecaChristmas2026'); if (banner) refreshControl(banner); };
-    if (motion.addEventListener) motion.addEventListener('change', motionChanged);
-    else if (motion.addListener) motion.addListener(motionChanged);
-    document.addEventListener('visibilitychange', mount);
-    function scheduleExpiry() {
-      const remaining = expiry - Date.now();
-      if (remaining <= 0) { mount(); return; }
-      setTimeout(scheduleExpiry, Math.min(remaining + 100, 86400000));
-    }
-    scheduleExpiry();
-    mount();
-  })();
-  </script>
+  
 <script id="tribeca-festive-eggs-2026">
 (() => {
   'use strict';
