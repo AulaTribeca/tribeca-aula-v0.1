@@ -2072,7 +2072,7 @@
   function ta276Routes(){
     const L=workspaceLabelV267;
     return roleTeacher()?
-      [['home','Panel docente','home'],['newPublication','Nueva publicación','plus'],['activityAnalytics','Actividad y resultados','chart'],['studentProfiles','Alumnado','users'],['attendance','Asistencia','check'],['payments','Mensualidades','wallet'],['calendar','Calendario','calendar'],['teacherDocuments','Documentación','file'],['guidance','Orientación académica','book']]:
+      [['home','Panel docente','home'],['newPublication','Nueva publicación','plus'],['activityAnalytics','Actividad y resultados','chart'],['studentProfiles','Alumnado','users'],['attendance','Asistencia','check'],['payments','Mensualidades','wallet'],['calendar','Calendario','calendar'],['teacherDocuments','Documentación','file']]:
       [['home',L('Inicio','Inicio','Home'),'home'],['subjects',uiLabel('mySubjects'),'book'],['calendar',L('Calendario','Calendario','Calendar'),'calendar'],['guidance',L('Orientación académica','Orientación académica','Academic guidance'),'book'],['grades',L('Notas del centro','Notas do centro','School grades'),'chart'],['myPayments',L('Mis mensualidades','As miñas mensualidades','My payments'),'wallet']];
   }
   function ta276NavIcon(name){
