@@ -8202,10 +8202,37 @@ return '';
     const chosen=result.findIndex(g=>g.id===saved);
     return {groups:result,selected:chosen>=0?chosen:newest?.index??0,total:result.reduce((a,g)=>a+g.items.length,0),done:result.reduce((a,g)=>a+g.done,0)};
   }
+
+  // v295: titles identify pedagogical purpose independently of the stored delivery format.
+  function ta295PedagogicalType(title=''){
+    const t=String(title).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/^\d+(?:\.\d+)*[.)\s·-]+/,'');
+    const types=[
+      [/^(?:simulacro|mock exam|exame simulado)/,'Simulacro','exam','<path d="M7 3h10v3h3v15H4V6h3z M9 3h6v5H9z M8 12h8 M8 16h8"/>'],
+      [/^(?:ronda (?:relampago|rapida|lóstrego|lostrego)|quick round|reto rapido)/,'Ronda rápida','game','<path d="m13 2-9 12h7l-1 8 10-13h-7z"/>'],
+      [/^(?:(?:repaso y )?diagnostico|diagnostico inicial|initial assessment)/,'Diagnóstico','test','<circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 5.5 5.5 M7 10h6 M10 7v6"/>'],
+      [/^(?:taller de vocabulario|vocabulary (?:lab|practice|cards)|tarjetas de vocabulario|flashcards|obradoiro de vocabulario)/,'Vocabulario','task','<rect x="4" y="6" width="12" height="15" rx="2"/><path d="M8 3h11a1 1 0 0 1 1 1v13 M8 16l2-6 2 6 M8.7 14h2.6"/>'],
+      [/^(?:taller de gramatica|grammar (?:lab|practice)|obradoiro de gramatica)/,'Gramática','task','<path d="M4 20h16 M4 17l3-.5 11-11-3-3-11 11z M12 6l3 3 M8 10l2 2"/>'],
+      [/^(?:taller de destrezas|skills lab)/,'Destrezas comunicativas','task','<path d="M3 4h15v11H9l-5 4v-4H3z M18 8h3v12h-4l-3 2v-5 M7 8h7 M7 11h5"/>'],
+      [/^(?:listening|comprension auditiva|audio|escoita)/,'Audio y comprensión','task','<path d="M3 13v-2a9 9 0 0 1 18 0v2 M3 13h4v7H5a2 2 0 0 1-2-2z M21 13h-4v7h2a2 2 0 0 0 2-2z"/>'],
+      [/^(?:reading|comprension lectora|lectura guiada)/,'Comprensión lectora','task','<path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1z M12 5v15 M6 8h3 M6 12h3 M15 8h3"/>'],
+      [/^(?:writing|produccion escrita|redaccion guiada)/,'Producción escrita','task','<path d="m3 21 5-1 13-13-4-4L4 16z M14 6l4 4 M3 21h18"/>'],
+      [/^(?:speaking|produccion oral|expresion oral)/,'Producción oral','task','<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1 M12 19v3 M8 22h8"/>'],
+      [/^(?:laboratorio|simulador|experimentacion)/,'Laboratorio y simulación','task','<path d="M9 3h6 M10 3v7L4 20h16l-6-10V3 M7 15h10 M10 18h.1 M14 17h.1"/>'],
+      [/^(?:mapa (?:interactivo|conceptual|historico|fisico|politico)|mapa de)/,'Mapa interactivo','schema','<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2z M9 3v16 M15 5v16"/>'],
+      [/^(?:linea temporal|eje cronologico|cronologia)/,'Línea temporal','schema','<path d="M3 12h18 M5 9v6 M12 9v6 M19 9v6 M5 5v1 M12 18v1 M19 5v1"/>'],
+      [/^(?:grafico|graficas|visualizador)/,'Gráfico interactivo','schema','<path d="M3 3v18h18 M6 16l4-5 4 2 5-7"/>'],
+      [/^(?:tutorial|paso a paso|procedimiento guiado)/,'Tutorial guiado','task','<path d="M3 5h4v4H3z M10 7h11 M3 12h4v4H3z M10 14h11 M10 21h11"/>'],
+      [/^(?:video|videotutorial)/,'Vídeo','video','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>'],
+      [/^(?:taller|obradoiro|practica guiada|ejercicios|actividades)/,'Práctica interactiva','task','<rect x="5" y="4" width="14" height="16" rx="2"/><path d="m8 12 3 3 5-6"/>'],
+      [/^(?:guia de estudio|guia de repaso|apuntes|resumen|explicacion)/,'Guía de estudio','material','<path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-1 9-1V4c-3-1-6-1-9 1z M12 5v15"/>']
+    ];
+    const hit=types.find(x=>x[0].test(t));return hit?{label:hit[1],key:hit[2],glyph:hit[3]}:null;
+  }
   function studioMaterialRowV268(m){
     const L=workspaceLabelV267,meta=materialTypeMeta(m.material_type||m.type),done=isMaterialCompleted(m.id);
-    const label=({material:L('Material','Material','Resource'),task:L('Actividad','Actividade','Activity'),test:'Test',exam:L('Simulacro','Simulacro','Mock exam'),video:L('Vídeo','Vídeo','Video'),schema:L('Esquema','Esquema','Diagram'),game:L('Juego','Xogo','Game'),presentation:L('Presentación','Presentación','Presentation'),announcement:L('Aviso','Aviso','Notice')})[meta.key]||meta.label;
-    const glyph=({material:'<path d="M6 3h8l4 4v14H6z M14 3v5h5 M9 12h6 M9 16h6"/>',task:'<rect x="5" y="4" width="14" height="16" rx="2"/><path d="m8 12 3 3 5-6"/>',test:'<path d="M6 4h12v16H6z M9 9h6 M9 13h6 M9 17h3"/>',exam:'<path d="M6 4h12v16H6z M9 8h6 M9 12h6 M9 16h6"/>',video:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>',schema:'<rect x="9" y="3" width="6" height="5"/><path d="M12 8v5M5 13h14M5 13v3M19 13v3"/><rect x="2" y="16" width="6" height="5"/><rect x="16" y="16" width="6" height="5"/>',game:'<path d="M7 8h10c3 0 5 3 4 7l-1 2c-1 2-3 1-5-2H9c-2 3-4 4-5 2l-1-2c-1-4 1-7 4-7z M7 10v5 M5 12.5h4 M16 11h.1 M18 14h.1"/>',presentation:'<rect x="3" y="4" width="18" height="13" rx="1"/><path d="M12 17v4 M8 21h8 M7 13l4-4 3 3 3-5"/>',announcement:'<path d="m4 10 5 0 10-5v14l-10-5H4z M8 14l2 6"/>'})[meta.key]||'<path d="M6 3h12v18H6z M9 8h6 M9 12h6"/>';
+    const pedagogical=ta295PedagogicalType(m.title);
+    const label=pedagogical?.label||({material:L('Material','Material','Resource'),task:L('Actividad','Actividade','Activity'),test:'Test',exam:L('Simulacro','Simulacro','Mock exam'),video:L('Vídeo','Vídeo','Video'),schema:L('Esquema','Esquema','Diagram'),game:L('Juego','Xogo','Game'),presentation:L('Presentación','Presentación','Presentation'),announcement:L('Aviso','Aviso','Notice')})[meta.key]||meta.label;
+    const glyph=pedagogical?.glyph||({material:'<path d="M6 3h8l4 4v14H6z M14 3v5h5 M9 12h6 M9 16h6"/>',task:'<rect x="5" y="4" width="14" height="16" rx="2"/><path d="m8 12 3 3 5-6"/>',test:'<path d="M6 4h12v16H6z M9 9h6 M9 13h6 M9 17h3"/>',exam:'<path d="M6 4h12v16H6z M9 8h6 M9 12h6 M9 16h6"/>',video:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>',schema:'<rect x="9" y="3" width="6" height="5"/><path d="M12 8v5M5 13h14M5 13v3M19 13v3"/><rect x="2" y="16" width="6" height="5"/><rect x="16" y="16" width="6" height="5"/>',game:'<path d="M7 8h10c3 0 5 3 4 7l-1 2c-1 2-3 1-5-2H9c-2 3-4 4-5 2l-1-2c-1-4 1-7 4-7z M7 10v5 M5 12.5h4 M16 11h.1 M18 14h.1"/>',presentation:'<rect x="3" y="4" width="18" height="13" rx="1"/><path d="M12 17v4 M8 21h8 M7 13l4-4 3 3 3-5"/>',announcement:'<path d="m4 10 5 0 10-5v14l-10-5H4z M8 14l2 6"/>'})[meta.key]||'<path d="M6 3h12v18H6z M9 8h6 M9 12h6"/>';
     const progress=(State.data.resourceProgress||[]).find(p=>String(p.user_id)===String(State.profile.id)&&String(p.material_id)===String(m.id));
     const status=done?L('Hecho','Feito','Done'):progress?.completed?L('Actividad finalizada','Actividade finalizada','Activity finished'):Number(progress?.progress_percent)>0?L('En curso','En curso','In progress')+' · '+Math.min(100,Math.max(0,Number(progress.progress_percent)))+'%':'';
     return '<button type="button" class="ta268-material-row '+(done?'is-completed-material':'')+'" data-t33-open-mat="'+safe(m.id)+'" data-ta268-kind="'+safe(meta.key)+'" data-ta268-id="'+safe(m.id)+'" data-ta268-search="'+safe(normalizeLooseText([m.title,label,String(m.description||'').slice(0,400)].filter(Boolean).join(' ')))+'"><span class="ta268-material-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+glyph+'</svg></span><span class="ta268-material-text"><small>'+safe(label)+'</small><strong>'+safe(m.title||label)+'</strong></span><span class="ta268-status">'+safe(status)+'</span><span class="ta268-open-label">'+L('Abrir','Abrir','Open')+' <span aria-hidden="true">→</span></span></button>';
