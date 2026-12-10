@@ -8395,7 +8395,7 @@ return '';
       total+=unitTotal;totalDone+=unitDone;
       unit.querySelector('.ta268-unit-summary').textContent=unitDone+' / '+unitTotal+' '+L('hechos','feitos','done');
       const navCount=root.querySelector('[data-ta268-unit="'+unit.dataset.ta268UnitSection+'"] .ta268-unit-count');if(navCount)navCount.textContent=unitDone+'/'+unitTotal;
-      unit.hidden=filtering?visible===0:Number(unit.dataset.ta268UnitSection)!==selected;
+      unit.hidden=filtering?visible===0:(!window.matchMedia('(max-width:760px)').matches&&Number(unit.dataset.ta268UnitSection)!==selected);
       if(!unit.hidden)count+=visible;
     }
     const progress=root.querySelector('.ta268-subject-progress');if(progress){const pct=total?Math.round(totalDone/total*100):0;progress.querySelector('strong').innerHTML=totalDone+' <span>/ '+total+'</span>';const meter=progress.querySelector('.ta267-meter');meter.setAttribute('aria-valuenow',String(pct));meter.firstElementChild.style.width=pct+'%';}
