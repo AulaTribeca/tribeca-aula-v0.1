@@ -219,3 +219,14 @@ body.tribeca-preserve-v253 #inicio .ta268-studio .ta268-unit-section{min-width:0
  }
  @media(pointer:coarse){body.tribeca-preserve-v253 #inicio .ta275-mini-day{min-height:36px}}
 }
+
+@media screen and (max-width:1000px){
+ body.tribeca-preserve-v253.ta275-sidebar-shell.ta275-sidebar-open:not(.auth-locked) #appHeader{
+  inset:0 auto 0 0!important;width:min(88vw,300px)!important;height:100dvh!important;max-height:100dvh!important;
+  box-shadow:12px 0 40px #0003!important;
+ }
+ body.tribeca-preserve-v253.ta275-sidebar-shell.ta275-sidebar-open:not(.auth-locked) #appHeader .header-inner{
+  min-height:100%;grid-template-rows:48px auto 1fr!important;align-content:start!important;align-items:start!important
+ }
+ body.tribeca-preserve-v253.ta275-sidebar-shell.ta275-sidebar-open:not(.auth-locked) #appHeader .utility-bar{align-self:end!important}
+}
