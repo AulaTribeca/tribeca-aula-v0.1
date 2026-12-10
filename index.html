@@ -564,8 +564,8 @@ body.tribeca-preserve-v253 #inicio .profile-hub .profile-tool-card{
 #inicio .profile-hub .ta288-password-row button:focus-visible,#inicio .profile-hub .profile-account-tabs button:focus-visible{outline:2px solid #ac8b45!important;outline-offset:2px}
 #inicio .profile-hub .tribeca-push-panel-v151{min-width:0;max-width:100%;overflow-wrap:anywhere;box-shadow:none!important}
 #inicio .profile-hub .tribeca-push-actions-v151 button{white-space:normal;max-width:100%;min-height:44px}
-@container ta288-profile (min-width:760px){
- #inicio .profile-hub:has(.profile-avatar-card):has(.profile-academic-card){grid-template-columns:minmax(0,1fr) minmax(0,270px)!important}
+@media(min-width:1120px){
+ body.tribeca-preserve-v253 #inicio .profile-hub:has(.profile-avatar-card):has(.profile-academic-card){grid-template-columns:minmax(0,1fr) minmax(0,270px)!important}
  #inicio .profile-hub .profile-account-tabs{grid-column:1/-1}
 }
 @media(max-width:480px){#inicio .profile-hub .profile-tool-card{padding:10px!important}#inicio .profile-hub .profile-account-tabs button{flex-basis:100px}}
@@ -989,7 +989,7 @@ body.tribeca-preserve-v253 #inicio .profile-hub .profile-tool-card{
    const tool=key=>menu.querySelector('[data-t141-account-tool="'+key+'"]');
    const access=!document.body.classList.contains('is-focus-mode')?accessButton():null;
    makeGroup(tr('Cuenta y seguridad','Conta e seguridade','Account & security'),[
-     decorate(profile,'user',tr('Imagen de perfil y datos personales','Imaxe de perfil e datos persoais','Profile image and personal details'),tr('Mi perfil','O meu perfil','My profile')),
+     decorate(profile,'user',tr('Imagen de perfil','Imaxe de perfil','Profile image'),tr('Mi perfil','O meu perfil','My profile')),
      decorate(find('password'),'lock','',tr('Contraseña','Contrasinal','Password'))
    ]);
    makeGroup(tr('Preferencias','Preferencias','Preferences'),[
