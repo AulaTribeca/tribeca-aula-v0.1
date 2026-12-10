@@ -665,3 +665,90 @@ body.font-default #inicio .ta277-heading h1{font-family:Georgia,"Times New Roman
 #inicio .ta282-empty,#inicio .ta282-notice{font-size:12px;color:var(--cal-muted);padding:10px!important;background:#f8faf8;border:1px solid var(--cal-line);border-radius:5px}
 @media(max-width:1100px){#inicio .ta282-layout{grid-template-columns:1fr}#inicio .ta282-agenda{grid-template-columns:repeat(2,minmax(0,1fr))}#inicio .ta282-agenda>header,#inicio .ta282-agenda>.ta282-empty,#inicio .ta282-agenda>button{grid-column:1/-1}}
 @media(max-width:760px){#inicio .ta282-panel{padding:10px}#inicio .ta282-calendar button{min-height:44px}#inicio .ta282-heading-actions{justify-content:flex-start}#inicio .ta282-day{min-height:54px!important;padding:4px!important}#inicio .ta282-day-events{display:none}#inicio .ta282-day-top strong{font-size:12px}#inicio .ta282-grid{gap:3px}#inicio .ta282-agenda,#inicio .ta282-upcoming,#inicio .ta282-exam-form{grid-template-columns:1fr}#inicio .ta282-nav input{max-width:140px}#inicio .ta282-tabs button{padding:6px 8px!important;font-size:11px!important}#inicio .ta282-event-actions button{min-height:40px!important}}
+
+
+/* v283 — portada docente: jerarquía clara, jornada y aulas */
+body.tribeca-preserve-v253 #inicio .ta283-home{--h-green:#103f30;--h-ink:#19251f;--h-muted:#596761;--h-line:#dfe5e1;display:grid;gap:14px;min-width:0;width:100%;font:400 14px/1.45 system-ui,sans-serif;color:var(--h-ink)}
+#inicio .ta283-home *{box-sizing:border-box;min-width:0}
+#inicio .ta283-home h1,#inicio .ta283-home h2,#inicio .ta283-home h3,#inicio .ta283-home p{margin:0}
+#inicio .ta283-home button{letter-spacing:normal!important;text-transform:none!important;min-height:40px;cursor:pointer;white-space:normal}
+#inicio .ta283-home button:focus-visible,#inicio .ta283-home input:focus-visible{outline:2px solid #ac8b45!important;outline-offset:3px}
+#inicio .ta283-welcome{display:flex;justify-content:space-between;align-items:center;gap:22px;padding:19px 22px;background:#103f30;border:1px solid #103f30;border-radius:9px;color:#fff}
+#inicio .ta283-greeting{display:grid;gap:5px;flex:1}
+#inicio .ta283-kicker{font-size:10px;font-weight:650;letter-spacing:.085em;text-transform:uppercase;color:#88713e}
+#inicio .ta283-welcome .ta283-kicker{color:#d8bf82}
+#inicio .ta283-welcome h1{font:700 clamp(25px,3vw,36px)/1.12 Georgia,serif;color:#fff!important;letter-spacing:-.025em;overflow-wrap:anywhere}
+#inicio .ta283-welcome .ta283-greeting>p:last-child{font-size:12px;color:#dfebe3}
+#inicio .ta283-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;flex:0 1 43%;align-self:stretch;align-items:center}
+#inicio .ta283-overview>div{display:grid;gap:5px;padding:3px 14px;border-left:1px solid #ffffff35}
+#inicio .ta283-overview strong{font:700 29px/1.1 Georgia,serif;color:white;font-variant-numeric:tabular-nums}
+#inicio .ta283-overview small{color:#dfe9e3;font-size:10px;line-height:1.35}
+#inicio .ta283-top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start;gap:14px}
+#inicio .ta283-panel{background:white;border:1px solid var(--h-line);border-radius:8px;padding:15px;display:grid;gap:12px;min-width:0;box-shadow:0 1px 2px #12281b05}
+#inicio .ta283-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--h-line)}
+#inicio .ta283-panel-head>div{display:grid;gap:4px;flex:1}
+#inicio .ta283-panel-head h2{font:700 23px/1.2 Georgia,serif;color:var(--h-green);letter-spacing:-.015em}
+#inicio .ta283-panel-head p:not(.ta283-kicker){font-size:11px;color:var(--h-muted)}
+#inicio .ta283-home .ta283-link{background:transparent!important;color:var(--h-green)!important;border:0!important;box-shadow:none!important;border-radius:4px!important;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:6px 3px!important;font:650 11px/1.3 system-ui,sans-serif!important;flex:none;min-height:32px!important;text-align:right}
+#inicio .ta283-link span{font-size:14px}
+#inicio .ta283-day-note{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;background:#f2f6f3;padding:9px 10px;border-radius:5px;font-size:11px;color:var(--h-green)}
+#inicio .ta283-day-note strong{font-weight:650}
+#inicio .ta283-day-note small{font-size:10px;color:var(--h-muted);flex-basis:100%}
+#inicio .ta283-timeline{display:grid;gap:0}
+#inicio .ta283-slot{display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--h-line)}
+#inicio .ta283-slot:last-child{border-bottom:0;padding-bottom:2px}
+#inicio .ta283-slot-time{display:grid;align-content:start;gap:3px;border-right:2px solid #dfe5e1}
+#inicio .ta283-slot.is-current .ta283-slot-time{border-color:#ac8b45}
+#inicio .ta283-slot.is-next .ta283-slot-time{border-color:#4c8064}
+#inicio .ta283-slot-time strong{font-size:16px;line-height:1.25;color:var(--h-green);font-variant-numeric:tabular-nums}
+#inicio .ta283-slot-time small,#inicio .ta283-recorded{font-size:10px;color:var(--h-muted)}
+#inicio .ta283-slot-content{display:grid;gap:6px}
+#inicio .ta283-slot-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#inicio .ta283-slot-top strong{font-size:12px;color:var(--h-ink);font-weight:650}
+#inicio .ta283-slot-top small{font-size:10px;color:var(--h-muted)}
+#inicio .ta283-people{display:flex;flex-wrap:wrap;gap:5px}
+#inicio .ta283-person{display:inline-flex;align-items:center;gap:5px;font-size:11px;background:#f7f9f7;border:1px solid var(--h-line);padding:3px 7px 3px 3px;border-radius:5px;max-width:100%;color:var(--h-ink)}
+#inicio .ta283-person.is-individual{border-color:#d6c6a3;background:#faf7ef}
+#inicio .ta283-person>span:last-child{overflow-wrap:anywhere}
+#inicio .ta283-avatar{width:21px!important;height:21px!important;min-width:21px!important;max-width:21px!important;display:grid;place-items:center;background:#e2ebe5;color:var(--h-green);font-size:9px;font-weight:650;border-radius:50%!important;overflow:hidden;flex:none}
+#inicio .ta283-avatar img{width:100%;height:100%;object-fit:cover}
+#inicio .ta283-event-list{display:grid;gap:3px}
+#inicio .ta283-home .ta283-event{display:grid;grid-template-columns:40px minmax(0,1fr) 12px;gap:9px;align-items:center;text-align:left;width:100%;background:#fff!important;color:var(--h-ink)!important;border:0!important;border-bottom:1px solid var(--h-line)!important;border-radius:0!important;box-shadow:none!important;padding:8px 0!important}
+#inicio .ta283-home .ta283-event:last-child{border-bottom:0!important}
+#inicio .ta283-date{display:grid;justify-items:center;align-content:center;gap:0;background:#f1f3f1;border-radius:5px;min-height:46px;color:#52655b}
+#inicio .ta283-event.is-exam .ta283-date{background:#e5eee8;color:var(--h-green)}
+#inicio .ta283-event.is-closed .ta283-date{background:#e3e6e3;color:#49534d}
+#inicio .ta283-date strong{font:700 21px/1 Georgia,serif;font-variant-numeric:tabular-nums}
+#inicio .ta283-date small{font-size:9px;text-transform:uppercase}
+#inicio .ta283-event-copy{display:grid;gap:2px}
+#inicio .ta283-event-copy>strong{font-size:13px;font-weight:650;line-height:1.35;overflow-wrap:anywhere}
+#inicio .ta283-event-copy>small{font-size:10px;color:var(--h-muted);line-height:1.3}
+#inicio .ta283-event-copy>span{font-size:11px;color:var(--h-green)}
+#inicio .ta283-arrow{font-size:19px;line-height:1;color:#78867d}
+#inicio .ta283-empty{display:grid;gap:4px;background:#f8faf8;border:1px solid var(--h-line);border-radius:5px;padding:12px;color:var(--h-muted);font-size:12px}
+#inicio .ta283-empty strong{color:var(--h-green);font-size:13px}
+#inicio .ta283-search{display:flex;align-items:center;gap:10px}
+#inicio .ta283-search label{flex:0 1 340px}
+#inicio .ta283-search input{width:100%;max-width:100%;min-height:40px;padding:9px 11px!important;border:1px solid var(--h-line)!important;background:#fff!important;color:var(--h-ink)!important;border-radius:5px!important;font:400 13px/1.4 system-ui,sans-serif!important;box-shadow:none!important}
+#inicio .ta283-search output{font-size:11px;color:var(--h-muted)}
+#inicio .ta283-sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#inicio .ta283-centers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+#inicio .ta283-center{border:1px solid var(--h-line);border-radius:6px;padding:10px;background:#f8faf8;display:grid;gap:7px}
+#inicio .ta283-center>header{display:flex;align-items:center;gap:7px;padding:2px 2px 5px}
+#inicio .ta283-center-icon{display:grid;place-items:center;color:var(--h-green)}
+#inicio .ta283-center-icon svg{width:16px;height:16px}
+#inicio .ta283-center h3{font-size:13px;font-weight:700;color:var(--h-green);flex:1;overflow-wrap:anywhere}
+#inicio .ta283-center>header small{font-size:11px;color:var(--h-muted)}
+#inicio .ta283-class-grid{display:grid;gap:5px}
+#inicio .ta283-home .ta283-class{display:grid;grid-template-columns:3px minmax(0,1fr) 12px;gap:9px;align-items:center;width:100%;text-align:left;background:#fff!important;border:1px solid var(--h-line)!important;border-radius:5px!important;padding:9px!important;box-shadow:none!important;color:var(--h-ink)!important}
+#inicio .ta283-class-line{height:100%;min-height:38px;border-radius:3px;background:var(--ta283-class-color,#103f30)}
+#inicio .ta283-class-info{display:grid;gap:2px}
+#inicio .ta283-class-info strong{font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+#inicio .ta283-class-info small{font-size:11px;color:var(--h-muted)}
+#inicio .ta283-class-info>span{font-size:10px;color:var(--h-muted)}
+#inicio .ta283-class[hidden],#inicio .ta283-center[hidden]{display:none!important}
+#inicio .ta283-home .teacher-birthday-notice{margin:0!important;padding:10px 12px!important;border:1px solid #e0d4b8;border-radius:6px;background:#fcfaf5}
+@media(min-width:1450px){#inicio .ta283-centers{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1100px){#inicio .ta283-overview{flex-basis:44%}#inicio .ta283-overview>div{padding:3px 9px}#inicio .ta283-top{grid-template-columns:1fr 1fr}#inicio .ta283-panel{padding:12px}}
+@media(max-width:760px){body.tribeca-preserve-v253 #inicio .ta283-home{gap:11px}#inicio .ta283-welcome{display:grid;gap:14px;padding:16px}#inicio .ta283-overview{width:100%;border-top:1px solid #ffffff35;padding-top:12px}#inicio .ta283-overview>div:first-child{border-left:0;padding-left:0}#inicio .ta283-overview strong{font-size:25px}#inicio .ta283-top,#inicio .ta283-centers{grid-template-columns:1fr}#inicio .ta283-panel-head h2{font-size:20px}#inicio .ta283-panel{padding:11px;gap:9px}#inicio .ta283-home .ta283-link{min-height:44px!important}#inicio .ta283-home .ta283-class,#inicio .ta283-home .ta283-event{min-height:48px}#inicio .ta283-slot{grid-template-columns:48px minmax(0,1fr);gap:8px}}
+@media(max-width:360px){#inicio .ta283-overview>div{padding:3px 7px}#inicio .ta283-overview small{font-size:9px}#inicio .ta283-panel-head{gap:6px}#inicio .ta283-panel-head h2{font-size:19px}}
