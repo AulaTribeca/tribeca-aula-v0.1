@@ -7367,7 +7367,10 @@ render();
     if(existing?.paid)throw Error('El pago ya está registrado. No se ha modificado.');
     if(String(existing?.updated_at||'')!==String(fd.get('version')||'')||String(bill?.updated_at||'')!==String(fd.get('billingVersion')||''))throw Error('Los datos han cambiado. Recarga el apartado antes de registrar.');
     if(!bill)throw Error('No consta una tarifa configurada para este alumno.');
-    if(existing&&(existing.amount_paid!=null||existing.amount_due_snapshot!=null||existing.billing_snapshot!=null))throw Error('Este registro pendiente conserva datos históricos. No se sobrescribirá automáticamente.');
+    if(existing&&(existing.amount_paid!=null||existing.amount_due_snapshot!=null||existing.billing_snapshot!=null||existing.snapshot_at!=null))throw Error('Este registro pendiente conserva datos históricos. No se sobrescribirá automáticamente.');
+    // Refresh schedule and attendance before comparing the confirmed amount; no write on discrepancies.
+    await loadData(true);
+    if(!roleTeacher()||State.billingMonth!==month)throw Error('La sesión o el mes han cambiado. No se ha registrado el cobro.');
     const calc=calculatePaymentAmount(userId,month,bill),amount=Number(calc.amount||0);
     if(!Number.isFinite(amount)||amount<=0||Math.abs(amount-Number(fd.get('expected')))>0.001||paymentPausedForMonth(userId,month))throw Error('El importe ya no coincide o el mes está excluido. Recarga y revisa.');
     const now=new Date().toISOString();
