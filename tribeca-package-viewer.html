@@ -25,10 +25,17 @@
     @media(prefers-reduced-motion:reduce){.loader span:before{animation:none}}
     a{color:var(--brand);font-weight:900}
     .resource-frame{display:block;flex:1;min-height:0;width:100%;height:0;border:0;background:#fffdf7}
-  </style>
+  
+    /* v287: compact standalone package chrome, no fixed minimum title width. */
+    .viewer-nav{flex:0 0 auto;gap:6px;padding:4px 8px;flex-wrap:wrap}
+    .viewer-nav strong{min-width:0;flex:1 1 100px;font-size:13px;overflow-wrap:anywhere}
+    .viewer-nav a,.viewer-nav button{padding:5px 8px;font-size:12px;max-width:100%;white-space:normal}
+    .resource-frame{min-width:0;max-width:100%;background:#fff}
+    #viewerStatus{max-width:100%;overflow-wrap:anywhere}
+</style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
-  <script src="resource-progress.js?v=264.1"></script>
+  <script src="resource-progress.js?v=287"></script>
 </head>
 <body>
   <nav class="viewer-nav" aria-label="Navegación del recurso"><a href="./" target="_top">Volver al aula</a><strong id="viewerTitle">Recurso interactivo</strong><button id="previousPage" type="button" disabled>Anterior</button></nav>
@@ -153,7 +160,7 @@
       if(!res.ok) throw new Error('HTTP '+res.status);
       var html=withBase(await res.text(),dirOf(url));
       var pageKey=url===initialSource ? '' : new URL(url).pathname+new URL(url).search;
-      if(material&&window.TribecaProgress?.injectBridgeIntoHtml) html=window.TribecaProgress.injectBridgeIntoHtml(html,material,pageKey);
+      if(window.TribecaProgress?.injectBridgeIntoHtml) html=window.TribecaProgress.injectBridgeIntoHtml(html,material,pageKey);
       var frame=document.createElement('iframe');
       frame.className='resource-frame';frame.dataset.source=url;
       frame.title=title;frame.tabIndex=0;
