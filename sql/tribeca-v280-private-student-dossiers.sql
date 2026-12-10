@@ -103,7 +103,7 @@ do $legacy$ declare r record; def text; patched text;
 begin
  for r in select p.oid,p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname=any(array['teacher_update_student_profile','teacher_save_student_profile_v2','teacher_save_student_profile_v3','tribeca_teacher_save_student_profile_v4','tribeca_teacher_save_student_profile_v22','tribeca_teacher_save_student_profile_v23','tribeca_teacher_save_student_profile_v24','tribeca_teacher_save_student_profile_v25','tribeca_teacher_save_student_personal_v143','tribeca_teacher_list_students_secure_v230','tribeca_teacher_list_students_summary_v239','tribeca_teacher_get_student_secure_v239','tribeca_teacher_prepare_student_profile_v30']::text[]) loop
   def:=pg_get_functiondef(r.oid);
-  patched:=regexp_replace(def,'(\\mbegin\\M)', E'\\1\n  IF NOT tribeca_private_v280.is_owner() THEN RAISE EXCEPTION ''Acceso reservado a la titular'' USING ERRCODE = ''42501''; END IF;','i');
+  patched:=regexp_replace(def,'[[:space:]]begin[[:space:]]', E'\nBEGIN\n  IF NOT tribeca_private_v280.is_owner() THEN RAISE EXCEPTION ''Acceso reservado a la titular'' USING ERRCODE = ''42501''; END IF;\n','i');
   if patched=def then raise exception 'No se pudo proteger %',r.proname; end if;
   execute patched;
  end loop;
