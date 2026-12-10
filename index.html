@@ -954,6 +954,20 @@ body.tribeca-preserve-v253 #inicio.ta307-catalog .ta268-material-row:last-child{
 html.ta291-dark body.tribeca-preserve-v253 #inicio.ta307-catalog .ta268-unit-section>header{background:#26352d!important;color:#edf3ef!important;border-left-color:#8bbda1!important}
 }
 </style>
+<style id="tribeca-viewer-v308">
+#ta267MaterialViewer .ta308-viewer-more{min-width:0;margin:0 0 0 auto;max-width:100%;font-size:12px}
+#ta267MaterialViewer .ta308-viewer-more>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;padding:4px 8px;color:var(--text);font-weight:550}
+#ta267MaterialViewer .ta308-viewer-more>summary::after{content:' ▾';margin-left:5px}
+#ta267MaterialViewer .ta308-viewer-more[open]{flex:1 1 100%;max-height:30dvh;overflow-y:auto}
+#ta267MaterialViewer .ta308-viewer-more button{background:transparent!important;color:var(--text)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+@media(max-width:760px){
+body.tribeca-preserve-v253 #ta267MaterialViewer.ta308-syntax-viewer .ta267-viewer-head{padding:3px 8px!important;min-height:44px!important}
+body.tribeca-preserve-v253 #ta267MaterialViewer.ta308-syntax-viewer .ta267-viewer-head small{display:none!important}
+body.tribeca-preserve-v253 #ta267MaterialViewer.ta308-syntax-viewer .ta267-viewer-head h2{font-size:12px!important;font-weight:650!important}
+body.tribeca-preserve-v253 #ta267MaterialViewer .ta286-viewer-actions{justify-content:space-between;align-items:center}
+body.tribeca-preserve-v253 #ta267MaterialViewer .ta308-viewer-more:not([open])>summary{min-height:44px!important;font-size:11px!important;padding:2px 6px!important}
+}
+</style>
 </head>
 <body class="font-default tribeca-preserve-v253" data-ui-version="297">
   <div id="tribecaBoot" aria-label="Tribeca Aula">
@@ -1266,7 +1280,10 @@ html.ta291-dark body.tribeca-preserve-v253 #inicio.ta307-catalog .ta268-unit-sec
          }
        }
      }
-     body.querySelectorAll(':scope > .ta267-completion,:scope > .ta267-compat').forEach(button=>actions.append(button));
+     body.querySelectorAll(':scope > .ta267-completion').forEach(button=>actions.append(button));
+     const compat=body.querySelector(':scope > .ta267-compat');
+     if(compat){let more=actions.querySelector('.ta308-viewer-more');if(!more){more=document.createElement('details');more.className='ta308-viewer-more';const summary=document.createElement('summary');summary.textContent=tr('Opciones del visor','Opcións do visor','Viewer options');more.append(summary);actions.append(more);}more.append(compat);}
+     if(content&&/análisis morfosintáctico/i.test(head.querySelector('h2')?.textContent||'')){dialog.classList.add('ta308-syntax-viewer');const notes=content.querySelector(':scope > .ta303-description');if(notes){let more=actions.querySelector('.ta308-viewer-more');if(!more){more=document.createElement('details');more.className='ta308-viewer-more';const summary=document.createElement('summary');summary.textContent=tr('Opciones del visor','Opcións do visor','Viewer options');more.append(summary);actions.append(more);}more.append(notes);}}
      measure();
    }
    const schedule=()=>{if(!raf)raf=requestAnimationFrame(refresh);};
