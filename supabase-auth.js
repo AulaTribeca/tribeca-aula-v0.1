@@ -43,25 +43,28 @@
 
   const TRIBECA_THEME_KEY = 'tribeca-theme';
   function tribecaPreferredTheme(){
-    localStorage.setItem(TRIBECA_THEME_KEY,'light');
-    localStorage.setItem('theme','light');
-    return 'light';
+    return localStorage.getItem('tribeca-theme-v289')==='dark'?'dark':'light';
   }
   function applyTribecaTheme(){
-    document.body.classList.remove('is-dark','dark-mode','theme-dark');
-    document.documentElement.dataset.theme = 'light';
-    document.body.dataset.theme = 'light';
+    const theme=tribecaPreferredTheme();
+    document.body.classList.toggle('is-dark',theme==='dark');
+    document.body.classList.remove('dark-mode','theme-dark');
+    document.documentElement.dataset.theme = theme;
+    document.body.dataset.theme = theme;
     const meta = document.querySelector('meta[name="theme-color"]');
     if(meta) meta.setAttribute('content','#064b35');
     const scheme = document.querySelector('meta[name="color-scheme"]');
-    if(scheme) scheme.setAttribute('content','light');
+    if(scheme) scheme.setAttribute('content',theme);
     const toggle = document.getElementById('themeToggle');
     if(toggle) toggle.remove();
   }
-  function setTribecaTheme(){
-    localStorage.setItem(TRIBECA_THEME_KEY,'light');
-    localStorage.setItem('theme','light');
+  function setTribecaTheme(theme){
+    const value=theme==='dark'?'dark':'light';
+    localStorage.setItem('tribeca-theme-v289',value);
+    localStorage.setItem(TRIBECA_THEME_KEY,value);
+    localStorage.setItem('theme',value);
     applyTribecaTheme();
+    ta289SyncThemeButton();
   }
   function bindTribecaThemeControls(){
     applyTribecaTheme();
@@ -168,11 +171,12 @@
       messages: raw.messages !== false,
       calendar: raw.calendar !== false,
       announcements: raw.announcements !== false,
-      materials: raw.materials !== false
+      materials: raw.materials !== false,
+      activity: raw.activity !== false
     };
   }
   function tribecaAllAppNotificationPrefs(){
-    return { ...TRIBECA_PUSH_DEFAULT_PREFS };
+    return tribecaNotificationPrefs();
   }
   function tribecaPushSupported(){
     return !!(configured && cfg.url && cfg.anonKey && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && window.isSecureContext !== false);
@@ -347,6 +351,7 @@
         }
       }
       tribecaSetPushEnabled(true);
+      localStorage.removeItem(tribecaPushUserStorageKey('tribeca-push-optout-v289'));
       tribecaSetPushLastOk('Notificaciones activadas en este dispositivo.');
       await syncTribecaAppBadge();
       if(!silent) toast('Notificaciones de la app activadas.');
@@ -362,6 +367,7 @@
     }
   }
   async function disableTribecaPushNotifications(){
+    localStorage.setItem(tribecaPushUserStorageKey('tribeca-push-optout-v289'),'1');
     try{
       const reg = await tribecaWithTimeout(navigator.serviceWorker?.ready, 8000, 'No se pudo acceder al service worker para desactivar.');
       const subscription = await reg?.pushManager?.getSubscription?.();
@@ -472,7 +478,7 @@
   let tribecaAutoPushRegistering = false;
   async function tribecaAutoRegisterPushIfPermissionGranted(){
     if(tribecaAutoPushRegistering) return;
-    if(!State.profile || !tribecaPushSupported() || Notification.permission !== 'granted') return;
+    if(!State.profile || !tribecaPushSupported() || Notification.permission !== 'granted' || localStorage.getItem(tribecaPushUserStorageKey('tribeca-push-optout-v289'))==='1') return;
     tribecaAutoPushRegistering = true;
     try{
       if(tribecaPushEnabled()) await refreshTribecaPushSubscriptionIfEnabled({ force:true });
@@ -1944,12 +1950,8 @@
     }
   }
   function accountMenuMarkup(){
-    const personalTools = roleTeacher()
-      ? `<button type="button" data-t141-account-tool="guidance">Orientación académica</button>`
-      : `<button type="button" data-t141-account-tool="guidance">Orientación académica</button><button type="button" data-t141-account-tool="grades">Calificaciones</button><button type="button" data-t141-account-tool="difficulties">Materias con dificultades</button><button type="button" data-t141-account-tool="myPayments">Mis mensualidades</button>`;
-    const installTool = isTribecaInstalled() ? '' : `<button type="button" data-pwa-install>${safe(pwaText('install'))}</button>`;
-    const themeLabel = document.body.classList.contains('is-dark') ? 'Modo claro' : 'Modo oscuro';
-    return `<button type="button" data-t73-account-panel="profile">Mi perfil</button><button type="button" data-t73-account-panel="password">Ajustes de contraseña</button><button type="button" data-t73-account-panel="notifications">Ajustes de notificaciones</button><button type="button" data-t73-account-panel="appearance">Apariencia</button><button type="button" data-t167-toggle-theme>${safe(themeLabel)}</button>${personalTools}${installTool}<button type="button" data-action="logout" class="ta267-account-logout">Cerrar sesión</button>`;
+    const L=workspaceLabelV267;
+    return '<button type="button" data-t73-account-panel="password">'+L('Cambiar contraseña','Cambiar contrasinal','Change password')+'</button><button type="button" data-t73-account-panel="notifications">'+L('Notificaciones','Notificacións','Notifications')+'</button>';
   }
   function accountMenuElement(){ return document.getElementById('profileMenu'); }
   function ensureAccountMenuPortal(){
@@ -2068,12 +2070,20 @@
   function ta276Routes(){
     const L=workspaceLabelV267;
     return roleTeacher()?
-      [['home','Panel docente','home'],['newPublication','Nueva publicación','plus'],['activityAnalytics','Actividad y resultados','chart'],['studentProfiles','Alumnado','users'],['attendance','Asistencia','check'],['payments','Mensualidades','wallet'],['calendar','Calendario','calendar'],['teacherDocuments','Documentación','file']]:
-      [['home',L('Inicio','Inicio','Home'),'home'],['subjects',uiLabel('mySubjects'),'book'],['calendar',L('Calendario','Calendario','Calendar'),'calendar']];
+      [['home','Panel docente','home'],['newPublication','Nueva publicación','plus'],['activityAnalytics','Actividad y resultados','chart'],['studentProfiles','Alumnado','users'],['attendance','Asistencia','check'],['payments','Mensualidades','wallet'],['calendar','Calendario','calendar'],['teacherDocuments','Documentación','file'],['guidance','Orientación académica','book']]:
+      [['home',L('Inicio','Inicio','Home'),'home'],['subjects',uiLabel('mySubjects'),'book'],['calendar',L('Calendario','Calendario','Calendar'),'calendar'],['guidance',L('Orientación académica','Orientación académica','Academic guidance'),'book'],['grades',L('Calificaciones','Cualificacións','Grades'),'chart'],['difficulties',L('Materias con dificultades','Materias con dificultades','Subjects with difficulties'),'alert'],['myPayments',L('Mis mensualidades','As miñas mensualidades','My payments'),'wallet']];
   }
   function ta276NavIcon(name){
     if(name==='home')return '<svg class="ta274-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3z M9 20v-7h6v7"/></svg>';
     return ta274Icon(name);
+  }
+  function ta289SyncThemeButton(){
+    const btn=document.getElementById('ta289-theme');
+    if(!btn)return;
+    const dark=tribecaPreferredTheme()==='dark',L=workspaceLabelV267;
+    btn.setAttribute('aria-pressed',String(dark));
+    btn.querySelector('span').textContent=dark?L('Modo claro','Modo claro','Light mode'):L('Modo oscuro','Modo escuro','Dark mode');
+    btn.querySelector('svg').innerHTML=dark?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>':'<path d="M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11z"/>';
   }
   function ensureMainNavHomeButton(){
     if(!State.profile)return;
@@ -2111,7 +2121,13 @@
       });
       const oldBadge=legacy.querySelector('#calendarBadge');if(oldBadge)oldBadge.remove();
       profile.classList.remove('profile-button');profile.classList.add('ta276-account-button');profile.setAttribute('aria-controls','profileMenu');profile.setAttribute('aria-expanded','false');
-      rail.querySelector('.ta276-account').append(profile);
+      const account=rail.querySelector('.ta276-account');
+      const theme=document.createElement('button');theme.type='button';theme.id='ta289-theme';theme.className='ta276-nav-item ta289-utility';
+      theme.innerHTML='<svg class="ta274-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg><span></span>';
+      theme.addEventListener('click',()=>setTribecaTheme(tribecaPreferredTheme()==='dark'?'light':'dark'));
+      const logout=document.createElement('button');logout.type='button';logout.id='ta289-logout';logout.className='ta276-nav-item ta289-utility';logout.dataset.action='logout';
+      logout.innerHTML='<svg class="ta274-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H4v16h6M9 12h12m-5-5 5 5-5 5"/></svg><span></span>';
+      account.append(theme,profile,logout);
     }
     const nav=rail.querySelector('#ta276-nav'),signature=(roleTeacher()?'teacher':'student')+':'+currentLangCode();
     if(nav.dataset.signature!==signature||!nav.children.length){
@@ -2119,6 +2135,8 @@
       rail.querySelector('.ta276-role').textContent=roleTeacher()?'ESPACIO DOCENTE':workspaceLabelV267('MI ESPACIO','O MEU ESPAZO','MY SPACE');
       nav.innerHTML=ta276Routes().map(([id,label,icon])=>'<button type="button" class="ta276-nav-item" data-ta276-route="'+id+'">'+ta276NavIcon(icon)+'<span>'+safe(label)+'</span>'+(id==='calendar'?'<span class="ta276-badge" id="calendarBadge" hidden></span>':'')+'</button>').join('');
     }
+    ta289SyncThemeButton();
+    const logoutLabel=rail.querySelector('#ta289-logout span');if(logoutLabel)logoutLabel.textContent=workspaceLabelV267('Cerrar sesión','Pechar sesión','Sign out');
     // Hide the obsolete header only after a populated sidebar and the account control exist.
     if(nav.children.length&&rail.contains(profile)){
       body.classList.remove('ta275-sidebar-shell','ta275-sidebar-open');body.classList.add('ta276-shell');
@@ -4422,7 +4440,7 @@ body.is-dark .wb-exam{--wb-border:#46566a;--wb-muted:#c1ccd7;--wb-surface:#17233
     const savedAttempt = inserted || row;
     if(!result.manual_pending && Number(row.score||0) <= 5){
       await tribecaDispatchPushNotification('activity', {
-        preferenceKey:'',
+        preferenceKey:'activity',
         title:`Actividad con nota baja: ${displayName(State.profile)}`,
         body:`${row.title || 'Actividad'} · ${Number(row.score||0).toFixed(2)}/10. Conviene revisar el intento.`,
         targetRole:'teacher',
@@ -9465,7 +9483,7 @@ function classroomCard(c,i=0){
     const currentIcon = p.avatar_icon || '💡';
     const photo = teacherProfileImageUrl(p);
     const academic = academicLine(p);
-    const panel = State.profilePanel || 'profile';
+    const panel = State.profilePanel === 'notifications' ? 'notifications' : 'password';
     const summary = `<section class="profile-summary-card">
         <div class="profile-summary-avatar">${photo ? `<img src="${safe(photo)}" alt="Retrato de perfil">` : safe(currentIcon)}</div>
         <div>
@@ -9474,7 +9492,7 @@ function classroomCard(c,i=0){
           <p>${safe(p.role === 'teacher' ? 'Profesora' : academic)}</p>
         </div>
       </section>`;
-    const tabs = `<div class="profile-account-tabs"><button type="button" data-t74-profile-tab="profile" class="${panel==='profile'||panel==='appearance'?'is-active':''}">Mi perfil</button><button type="button" data-t74-profile-tab="password" class="${panel==='password'?'is-active':''}">Ajustes de contraseña</button><button type="button" data-t74-profile-tab="notifications" class="${panel==='notifications'?'is-active':''}">Ajustes de notificaciones</button></div>`;
+    const tabs = `<div class="profile-account-tabs"><button type="button" data-t74-profile-tab="password" class="${panel==='password'?'is-active':''}">Cambiar contraseña</button><button type="button" data-t74-profile-tab="notifications" class="${panel==='notifications'?'is-active':''}">Notificaciones</button></div>`;
     const profileCard = `<section class="profile-tool-card profile-avatar-card">
         <header class="profile-tool-head">
           <span class="profile-tool-icon">🎨</span>
@@ -9500,8 +9518,11 @@ function classroomCard(c,i=0){
     const pushMainDisabled = !tribecaPushSupported() || notificationPermission === 'denied' || (pushEnabled && !teacherAccount);
     const pushMainAttr = pushEnabled ? (teacherAccount ? 'data-t152-test-push' : '') : 'data-t151-enable-push';
     const pushMainLabel = notificationPermission === 'denied' ? 'Notificaciones bloqueadas' : (pushEnabled ? (teacherAccount ? 'Enviar prueba de notificación' : 'Notificaciones activadas') : 'Activar notificaciones de la app');
-    const resetLink = teacherAccount && notificationPermission === 'granted' ? '<button type="button" class="tribeca-inline-reset-v155" data-t151-disable-push>Desactivar o reiniciar este dispositivo</button>' : '';
+    const resetLink = pushEnabled ? '<button type="button" class="tribeca-inline-reset-v155" data-t151-disable-push>Desactivar en este dispositivo</button>' : '';
     const supportWarning = tribecaPushSupported() ? '' : `<p class="tribeca-push-feedback-v154 is-error">${safe(teacherAccount ? 'Este dispositivo no permite completar la activación push web. Comprueba que estés usando la PWA o Chrome/Android con permisos del sitio.' : 'Este dispositivo no permite activar notificaciones de la app.')}</p>`;
+    const prefs=tribecaNotificationPrefs();
+    const choices=teacherAccount?[['calendar','Calendario y exámenes','Fechas nuevas y cambios en el calendario.'],['activity','Resultados que requieren atención','Avisos de actividades con nota baja.'],['materials','Materiales nuevos','Publicaciones dirigidas a tu cuenta.'],['announcements','Anuncios','Avisos generales dirigidos a tu cuenta.'],['messages','Mensajes','Mensajes dirigidos a tu cuenta.']]:[['calendar','Calendario y exámenes','Fechas nuevas y cambios en el calendario.'],['materials','Materiales nuevos','Recursos y publicaciones de tus asignaturas.'],['announcements','Anuncios','Avisos generales dirigidos a tu cuenta.'],['messages','Mensajes','Mensajes dirigidos a tu cuenta.']];
+    const prefForm=`<form id="t16ProfileNotificationsForm" class="ta289-notification-prefs form-grid" method="post" action="javascript:void(0)" onsubmit="return window.TribecaSubmitForm ? window.TribecaSubmitForm(this,event) : false;"><h4>Qué avisos quieres recibir</h4><p>Elige las categorías y guarda tus preferencias. Después activa las notificaciones en el dispositivo si aún no lo has hecho.</p>${choices.map(([key,label,desc])=>`<label class="ta289-pref-row"><span><strong>${safe(label)}</strong><small>${safe(desc)}</small></span><input type="checkbox" name="pref_${safe(key)}" ${prefs[key]?'checked':''}></label>`).join('')}<button type="submit" class="primary-btn">Guardar preferencias</button></form>`;
     const notificationsCard = `<section class="profile-tool-card">
         <header class="profile-tool-head">
           <span class="profile-tool-icon">🔔</span>
@@ -9524,6 +9545,7 @@ function classroomCard(c,i=0){
           </div>
           <small>${safe(teacherAccount ? 'Los avisos por email quedan desactivados. El numerito del icono depende de Android/iOS y del navegador; la prueba válida es que la notificación llegue a la cortina del móvil.' : 'Recibirás avisos de Tribeca Aula cuando haya novedades dirigidas a ti.')}</small>
         </div>
+        ${prefForm}
       </section>`;
     const passwordCard = `<section class="profile-tool-card">
         <header class="profile-tool-head">
@@ -9565,12 +9587,30 @@ function classroomCard(c,i=0){
           <button type="button" class="theme-choice-card-v167 ${document.body.classList.contains('is-dark')?'is-selected':''}" data-t167-set-theme="dark"><span>🌙</span><strong>Modo oscuro</strong><small>Negro suave, dorado y contraste alto para uso prolongado.</small></button>
         </div>
       </section>`;
-    const selected = panel==='password' ? passwordCard : panel==='notifications' ? notificationsCard : profileCard + academicCard;
+    const selected = panel==='notifications' ? notificationsCard : passwordCard;
     return `<div class="profile-hub">${summary}${tabs}${selected}</div>`;
   }
 
   async function saveProfileIcon(form){ const fd=new FormData(form); const patch={avatar_icon:fd.get('avatarIcon')||'💡'}; if(roleTeacher()) patch.avatar_image_url=fd.get('avatarImageUrl') || TRIBECA_TEACHER_PROFILE_IMAGE; const {error}=await table('profiles').update(patch).eq('id',State.profile.id); if(error) throw error; Object.assign(State.profile,patch); updateTopProfile(); await updatePresence(); toast('Perfil actualizado correctamente.'); }
-  async function saveProfileNotifications(form){ const fd=new FormData(form); const prefs=tribecaAllAppNotificationPrefs(); const patch={personal_email:fd.get('personalEmail')||State.profile?.personal_email||null,notification_preferences:prefs}; await maybe(table('profiles').update(patch).eq('id',State.profile.id)); Object.assign(State.profile,patch); await refreshTribecaPushSubscriptionIfEnabled(); toast('Preferencias de la app guardadas.'); refreshProfileNotificationsPanel(); }
+  async function saveProfileNotifications(form){
+    if(!State.profile?.id)return;
+    const prefs=tribecaNotificationPrefs();
+    for(const key of Object.keys(prefs)){const field=form.elements.namedItem('pref_'+key);if(field)prefs[key]=!!field.checked;}
+    const userId=State.profile.id;
+    const result=await table('profiles').update({notification_preferences:prefs}).eq('id',userId).select('notification_preferences').single();
+    if(result.error)throw result.error;
+    if(State.profile?.id!==userId)return;
+    State.profile.notification_preferences=result.data.notification_preferences;
+    if(tribecaPushEnabled()&&tribecaPushSupported()&&Notification.permission==='granted'){
+      try{
+        const reg=await tribecaServiceWorkerReady(),subscription=await reg.pushManager.getSubscription();
+        if(!subscription)throw new Error('No hay suscripción en este dispositivo');
+        await tribecaPushInvoke({action:'subscribe',deviceId:tribecaDeviceId(),subscription:subscription.toJSON(),preferences:prefs,userAgent:navigator.userAgent||''});
+      }catch(error){toast('Preferencias guardadas en la cuenta, pero no sincronizadas en este dispositivo. Pulsa Guardar preferencias de nuevo.');return;}
+    }
+    toast('Preferencias de notificaciones guardadas.');
+    refreshProfileNotificationsPanel();
+  }
   async function changePassword(form){ const fd=new FormData(form); if(fd.get('password')!==fd.get('repeat')) return toast('Las contraseñas no coinciden.'); if(!confirm('¿Quieres modificar tu contraseña?')) return; const {error}=await State.client.auth.updateUser({password:fd.get('password')}); if(error) toast('No se pudo modificar la contraseña.'); else {toast('Contraseña modificada correctamente.'); form.reset();} }
 
   function difficultiesContent(){ const rows=State.data.difficulties||[]; return `<div class="window-grid"><section class="window-panel"><h3>Añadir o modificar materia</h3><form id="t16DifficultyForm" method="post" action="javascript:void(0)" onsubmit="return window.TribecaSubmitForm ? window.TribecaSubmitForm(this,event) : false;" class="form-grid"><input type="hidden" name="id"><label>Materia<select name="subject">${subjectList().map(s=>`<option>${safe(s)}</option>`).join('')}</select></label><label>Nivel de dificultad<select name="level"><option>Baja</option><option selected>Media</option><option>Alta</option><option>Muy alta</option></select></label><label>Explica las dificultades<textarea name="notes" rows="4" placeholder="Describe qué contenidos, tareas o situaciones te resultan difíciles."></textarea></label><button class="primary-btn" type="submit">Guardar</button></form></section><section class="window-panel"><h3>Mis materias con dificultades</h3>${rows.length?rows.map(d=>`<article class="list-item"><strong>${safe(d.subject)}</strong><p>${safe(d.level)} · ${safe(d.notes||'')}</p><button data-t16-edit-diff="${d.id}">Editar</button><button data-t16-delete-diff="${d.id}">Eliminar</button></article>`).join(''):'<div class="empty-state">No has indicado materias con dificultades.</div>'}</section></div>`; }
@@ -10223,7 +10263,7 @@ function classroomCard(c,i=0){
       const hideAttemptBtn=ev.target.closest?.('[data-t181-hide-attempt]'); if(hideAttemptBtn){ ev.preventDefault(); ev.stopPropagation(); if(ev.stopImmediatePropagation) ev.stopImmediatePropagation(); await hideExamAttemptV181(hideAttemptBtn.dataset.t181HideAttempt); return; }
       const deleteAttemptBtn=ev.target.closest?.('[data-t181-delete-attempt]'); if(deleteAttemptBtn){ ev.preventDefault(); ev.stopPropagation(); if(ev.stopImmediatePropagation) ev.stopImmediatePropagation(); await deleteExamAttemptV181(deleteAttemptBtn.dataset.t181DeleteAttempt); return; }
       const enablePush=ev.target.closest?.('[data-t151-enable-push]'); if(enablePush){ ev.preventDefault(); ev.stopPropagation(); if(ev.stopImmediatePropagation) ev.stopImmediatePropagation(); const oldText=enablePush.textContent; enablePush.disabled=true; enablePush.textContent='Activando…'; try{ await enableTribecaPushNotifications(); } finally { enablePush.disabled=false; enablePush.textContent=oldText; } return; }
-      const disablePush=ev.target.closest?.('[data-t151-disable-push]'); if(disablePush){ ev.preventDefault(); ev.stopPropagation(); if(ev.stopImmediatePropagation) ev.stopImmediatePropagation(); if(!roleTeacher()) return; const oldText=disablePush.textContent; disablePush.disabled=true; disablePush.textContent='Reiniciando…'; try{ await disableTribecaPushNotifications(); } finally { disablePush.disabled=false; disablePush.textContent=oldText; } return; }
+      const disablePush=ev.target.closest?.('[data-t151-disable-push]'); if(disablePush){ ev.preventDefault(); ev.stopPropagation(); if(ev.stopImmediatePropagation) ev.stopImmediatePropagation(); const oldText=disablePush.textContent; disablePush.disabled=true; disablePush.textContent='Reiniciando…'; try{ await disableTribecaPushNotifications(); } finally { disablePush.disabled=false; disablePush.textContent=oldText; } return; }
       const testPush=ev.target.closest?.('[data-t152-test-push]'); if(testPush){ ev.preventDefault(); ev.stopPropagation(); if(ev.stopImmediatePropagation) ev.stopImmediatePropagation(); if(!roleTeacher()) return; const oldText=testPush.textContent; testPush.disabled=true; testPush.textContent='Enviando…'; try{ await tribecaSendPushTestToCurrentUser(); } finally { testPush.disabled=false; testPush.textContent=oldText; } return; }
       const attemptPdf=ev.target.closest?.('[data-t148-attempt-pdf]'); if(attemptPdf){ ev.preventDefault(); ev.stopPropagation(); if(ev.stopImmediatePropagation) ev.stopImmediatePropagation(); window.TribecaPrintAttemptPdf?.(attemptPdf.dataset.t148AttemptPdf); return; }
       const unitSave=ev.target.closest?.('[data-t126-save-unit]'); if(unitSave){ ev.preventDefault(); ev.stopPropagation(); if(ev.stopImmediatePropagation) ev.stopImmediatePropagation(); const f=unitSave.closest('form'); if(f) await saveClassUnit(f); return; }
