@@ -335,7 +335,8 @@ body.is-student #inicio .ta268-subject-progress {gap:2px}
 body.is-student #inicio .ta268-subject-progress strong{font-size:clamp(18px,2vw,24px)}
 body.is-student #inicio .ta268-subject-switch {max-width:100%;grid-column:auto}
 body.is-student #inicio .ta268-studio-grid {grid-template-columns:minmax(155px,205px) minmax(0,1fr);gap:14px}
-body.is-student #inicio .ta268-unit-nav {padding-right:8px;min-width:0}
+body.is-student #inicio .ta268-unit-nav {display:block;padding-right:8px;min-width:0}
+body.is-student #inicio .ta268-mobile-unit{display:none}
 body.is-student #inicio .ta268-unit-nav h2 {font-size:15px;margin:0 0 6px}
 body.is-student.tribeca-preserve-v253 #inicio .ta268-unit-nav button {
   min-height:44px;padding:7px 5px;gap:5px;white-space:normal;overflow-wrap:anywhere;
@@ -787,8 +788,9 @@ body.tribeca-preserve-v253 #ta267MaterialViewer .ta286-frame-block>iframe{
    const options=document.createElement('div');options.className='ta286-filter-options';
    options.append(kind.closest('label'),pending,clear);
    details.append(summary,options);toolbar.append(details);
-   const update=()=>{const n=Number(kind.value!=='all')+Number(pending.querySelector('input').checked);summary.textContent=tr('Filtros','Filtros','Filters')+(n?' ('+n+')':'');if(n)details.open=true;};
+   const update=()=>{const n=Number(kind.value!=='all')+Number(pending.querySelector('input').checked);summary.textContent=tr('Filtros','Filtros','Filters')+(n?' ('+n+')':'');};
    toolbar.addEventListener('change',update);root.addEventListener('click',()=>queueMicrotask(update));update();
+   if(kind.value!=='all'||pending.querySelector('input').checked)details.open=true;
    const pager=root.querySelector('.ta268-unit-pager'),units=root.querySelector('.ta268-units');
    if(pager&&units)units.before(pager);
  }
