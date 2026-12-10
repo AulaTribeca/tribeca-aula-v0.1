@@ -162,11 +162,11 @@
 .te26-decoy button{min-height:44px;min-width:120px;padding:9px 18px;border:1px solid #a58346;border-radius:8px;background:#174733;color:#fff9eb;font:inherit;font-weight:700;cursor:pointer}
 .te26-decoy button:focus-visible{outline:3px solid #b28a42;outline-offset:3px}
 </style>
-<style id="tribeca-class-directory-v284">
-/* v284: directory of teaching classrooms. Presentation only; existing search and navigation remain intact. */
+<style id="tribeca-class-directory-v285">
+/* v285: full-width school bands; independent heights, no row gaps between schools. */
 @media screen {
 body.tribeca-preserve-v253 #inicio .ta283-classes {
-  padding:clamp(12px,1.5vw,20px);gap:14px;
+  padding:clamp(12px,1.5vw,20px);gap:14px;container-type:inline-size;container-name:ta285-directory;
 }
 #inicio .ta283-classes .ta283-panel-head {
   align-items:center;padding-bottom:12px;
@@ -182,17 +182,19 @@ body.tribeca-preserve-v253 #inicio .ta283-classes {
   padding-inline:12px!important;border-radius:6px!important;
 }
 #inicio .ta283-classes .ta283-centers {
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));
-  align-items:start;gap:22px 24px;
+  display:grid;grid-template-columns:minmax(0,1fr);
+  align-items:start;gap:10px;
 }
 #inicio .ta283-classes .ta283-center {
-  background:transparent;border:0;border-radius:0;padding:0;gap:5px;
+  display:grid;grid-template-columns:minmax(0,1fr);
+  background:color-mix(in srgb,var(--panel-solid,#fff) 96%,var(--green,#103f30));
+  border:1px solid var(--line,#dfe5e1);border-radius:7px;padding:12px;gap:8px;
   min-width:0;align-content:start;
 }
 #inicio .ta283-classes .ta283-center>header {
   display:grid;grid-template-columns:20px minmax(0,1fr) auto;
-  align-items:center;gap:8px;padding:8px 4px 10px;
-  border-bottom:2px solid var(--line,#dfe5e1);
+  align-items:center;gap:8px;padding:0 0 8px;
+  border-bottom:1px solid var(--line,#dfe5e1);
 }
 #inicio .ta283-classes .ta283-center-icon {
   width:20px;height:20px;color:var(--green,#103f30);
@@ -205,17 +207,17 @@ body.tribeca-preserve-v253 #inicio .ta283-classes {
   font-size:11px;font-variant-numeric:tabular-nums;
   color:var(--muted,#596761);min-width:20px;text-align:right;
 }
-#inicio .ta283-classes .ta283-class-grid {gap:0}
+#inicio .ta283-classes .ta283-class-grid {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(210px,calc((100% - 24px)/3))),1fr));
+  gap:5px 12px;min-width:0;align-items:stretch;
+}
 body.tribeca-preserve-v253 #inicio .ta283-classes .ta283-class {
   display:grid;grid-template-columns:4px minmax(0,1fr) 12px;
   gap:10px;align-items:center;min-height:62px;width:100%;
-  border:0!important;border-bottom:1px solid var(--line,#dfe5e1)!important;
-  border-radius:0!important;padding:10px 4px!important;
+  border:0!important;
+  border-radius:5px!important;padding:8px 6px!important;
   background:transparent!important;color:var(--text,#19251f)!important;
   box-shadow:none!important;transform:none!important;text-align:left;
-}
-body.tribeca-preserve-v253 #inicio .ta283-classes .ta283-class:last-child {
-  border-bottom-color:transparent!important;
 }
 #inicio .ta283-classes .ta283-class-line {
   height:29px;min-height:0;align-self:center;border-radius:2px;
@@ -246,8 +248,18 @@ body.tribeca-preserve-v253 #inicio .ta283-classes .ta283-class:last-child {
     border-radius:5px!important;
   }
 }
+@container ta285-directory (min-width:840px) {
+  #inicio .ta283-classes .ta283-center {
+    grid-template-columns:minmax(155px,200px) minmax(0,1fr);
+    gap:16px;align-items:start;
+  }
+  #inicio .ta283-classes .ta283-center>header {
+    align-self:stretch;align-content:start;padding:9px 12px 9px 0;
+    border-bottom:0;border-right:1px solid var(--line,#dfe5e1);
+  }
+}
 @media (max-width:760px) {
-  #inicio .ta283-classes .ta283-centers {grid-template-columns:minmax(0,1fr);gap:17px}
+  #inicio .ta283-classes .ta283-centers {grid-template-columns:minmax(0,1fr);gap:10px}
   #inicio .ta283-classes .ta283-search label {max-width:none}
   #inicio .ta283-classes .ta283-panel-head {align-items:flex-start}
   #inicio .ta283-classes .ta283-class-info strong {font-size:15px}
