@@ -19,10 +19,9 @@
     if(!uid || !materialId) return null;
     return rows().find(r=>String(r.user_id)===String(uid) && String(r.material_id)===String(materialId)) || null;
   }
-  function getState(materialId){
-    const row=rowFor(materialId);
-    return row?.state && typeof row.state==='object' ? row.state : {};
-  }
+  function cacheKey(materialId,uid=profile()?.id){return 'tribeca-progress-v303:'+uid+':'+String(materialId);}
+  function cached(materialId){try{return JSON.parse(localStorage.getItem(cacheKey(materialId))||'null');}catch(e){return null;}}
+  function getState(materialId){const row=rowFor(materialId),local=cached(materialId);if(local&&Date.parse(local.savedAt)>=(Date.parse(row?.updated_at)||0))return local.payload||{};return row?.state&&typeof row.state==='object'?row.state:{};}
   function updateLocal(row){
     const s=state();
     if(!s?.data || !row) return;
@@ -57,6 +56,7 @@
     const uid=profile()?.id;
     if(!uid)return;
     const key=String(uid)+':'+String(materialId);
+    try{localStorage.setItem(cacheKey(materialId,uid),JSON.stringify({payload,meta,savedAt:new Date().toISOString()}));}catch(e){}
     clearTimeout(timers.get(key));
     timers.set(key,setTimeout(()=>{ timers.delete(key); if(profile()?.id===uid)save(materialId,payload,meta).catch(()=>{}); },550));
   }
@@ -196,7 +196,7 @@
     const init=JSON.stringify(initial);
     return `(function(){
 'use strict';
-var MID=${mid}, UID=${uid}, INITIAL=${init}||{}, timer=null, tracked=new Set(Object.keys((INITIAL.storage)||{}));
+var MID=${mid}, UID=${uid}, INITIAL=${init}||{}, timer=null, explicit=null, tracked=new Set(Object.keys((INITIAL.storage)||{}));
 var prefix='tribeca-resource:'+UID+':'+MID+':';
 try{
   var ls=window.localStorage, proto=Object.getPrototypeOf(ls);
@@ -220,10 +220,12 @@ function controls(){
  });
 }
 function storage(){var out={};try{tracked.forEach(function(k){var v=localStorage.getItem(k);if(v!==null)out[k]=v;});}catch(e){}return out;}
+window.TribecaResourceState={load:function(){return INITIAL.activity||null;},save:function(payload,percent){explicit={payload:payload,percent:Math.max(0,Math.min(100,Number(percent)||0))};send();}};
 function collect(){
- return {dom:{controls:controls(),details:Array.prototype.map.call(document.querySelectorAll('details'),function(d,i){return {index:i,open:!!d.open};}),scrollY:Number(window.scrollY||0)},storage:storage(),hash:location.hash||'',savedAt:new Date().toISOString()};
+ return {activity:explicit?explicit.payload:INITIAL.activity||null,activityPercent:explicit?explicit.percent:INITIAL.activityPercent||0,dom:{controls:controls(),details:Array.prototype.map.call(document.querySelectorAll('details'),function(d,i){return {index:i,open:!!d.open};}),scrollY:Number(window.scrollY||0)},storage:storage(),hash:location.hash||'',savedAt:new Date().toISOString()};
 }
 function restore(){
+ if(INITIAL.activity)return;
  var dom=INITIAL.dom||{}, all=document.querySelectorAll('input,textarea,select,[contenteditable="true"]');
  (dom.controls||[]).forEach(function(r){var el=null;if(r.id)el=document.getElementById(r.id);if(!el&&r.name){var same=document.getElementsByName(r.name);for(var i=0;i<same.length;i++){if(String(same[i].value||'')===String(r.value||'')){el=same[i];break;}}el=el||same[0];}el=el||all[r.index];if(!el)return;var t=String(el.type||el.tagName||'').toLowerCase();if(t==='checkbox'||t==='radio')el.checked=!!r.checked;else if(el.isContentEditable)el.textContent=r.value||'';else if(el.tagName==='SELECT'&&Number.isInteger(r.selectedIndex))el.selectedIndex=r.selectedIndex;else el.value=r.value||'';});
  (dom.details||[]).forEach(function(r){var d=document.querySelectorAll('details')[r.index];if(d)d.open=!!r.open;});
@@ -231,10 +233,10 @@ function restore(){
  if(Number(dom.scrollY)>0)setTimeout(function(){window.scrollTo(0,Number(dom.scrollY));},120);
 }
 function send(){try{parent.postMessage({type:'TRIBECA_RESOURCE_PROGRESS_SAVE',materialId:MID,state:collect()},'*');}catch(e){}}
-function schedule(){clearTimeout(timer);timer=setTimeout(send,450);}
+function schedule(){clearTimeout(timer);timer=setTimeout(send,70);}
 document.addEventListener('input',schedule,true);document.addEventListener('change',schedule,true);document.addEventListener('click',function(){setTimeout(schedule,0);},true);
 window.addEventListener('pagehide',send);window.addEventListener('beforeunload',send);
-document.addEventListener('DOMContentLoaded',function(){restore();setTimeout(restore,150);schedule();});
+document.addEventListener('DOMContentLoaded',function(){restore();});
 try{new MutationObserver(schedule).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['class','hidden','open','aria-pressed','aria-selected','aria-expanded']});}catch(e){}
 })();`;
   }
@@ -266,7 +268,7 @@ try{new MutationObserver(schedule).observe(document.documentElement,{subtree:tru
     const frames=[...document.querySelectorAll('iframe[data-tribeca-progress-material]')];
     const matched=frames.find(f=>String(f.dataset.tribecaProgressMaterial||'')===String(d.materialId) && f.contentWindow===ev.source);
     if(!matched) return;
-    const pct=(()=>{const cs=d.state?.dom?.controls||[];if(!cs.length)return 0;const done=cs.filter(x=>x.checked===true || (x.type!=='checkbox'&&x.type!=='radio'&&String(x.value||'').trim())).length;return Math.round((done/cs.length)*100);})();
+    const pct=(()=>{if(d.state?.activity&&Number.isFinite(d.state.activityPercent))return d.state.activityPercent;const cs=d.state?.dom?.controls||[];if(!cs.length)return 0;const done=cs.filter(x=>x.checked===true || (x.type!=='checkbox'&&x.type!=='radio'&&String(x.value||'').trim())).length;return Math.round((done/cs.length)*100);})();
     if(matched.hasAttribute('data-tribeca-progress-page')){
       const key=String(d.materialId), page=matched.dataset.tribecaProgressPage;
       const snapshotKey=profile().id+':'+key;
@@ -274,7 +276,7 @@ try{new MutationObserver(schedule).observe(document.documentElement,{subtree:tru
       const payload=page ? {...previous,kind:'embedded',pages:{...previous.pages,[page]:d.state}} : {...previous,kind:'embedded',bridge:d.state};
       pageSnapshots.set(snapshotKey,payload);
       queueSave(key,payload,{progressPercent:pct});
-    }else queueSave(d.materialId,{kind:'embedded',bridge:d.state},{progressPercent:pct});
+    }else {const payload={kind:'embedded',bridge:d.state};pageSnapshots.set(profile().id+':'+String(d.materialId),payload);queueSave(d.materialId,payload,{progressPercent:pct});}
   });
 
   window.TribecaProgress={rowFor,getState,save,queueSave,bindRoot,markCompleted,injectBridgeIntoHtml,flushWithin};
