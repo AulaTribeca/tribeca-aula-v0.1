@@ -2031,19 +2031,27 @@
       if(/texto|tamano|tamanho|tamaño|zoom|lectura|leitura|reading|idioma|language|lingua/.test(txt)) (sel.closest('label,.control-field,.select-wrap')||sel).remove?.();
     });
   }
+  function ta275CloseSidebar(){
+    document.body.classList.remove('ta275-sidebar-open');
+    document.getElementById('ta275-sidebar-toggle')?.setAttribute('aria-expanded','false');
+  }
   function ensureMainNavHomeButton() {
-    const nav = document.querySelector('.main-nav');
-    if(!nav) return;
-    if(roleTeacher()) nav.querySelector('[data-route="subjects"]')?.remove();
-    if(!nav.querySelector('[data-route="home"]')) {
-      const btn = document.createElement('button');
-      btn.className = 'nav-btn';
-      btn.dataset.route = 'home';
-      btn.type = 'button';
-      btn.innerHTML = '<span>Inicio</span>';
-      nav.insertBefore(btn, nav.firstElementChild || null);
+    const nav=document.querySelector('.main-nav'),header=document.getElementById('appHeader');
+    if(!nav||!header||!State.profile)return;
+    document.body.classList.add('ta275-sidebar-shell');
+    const teacher=roleTeacher(),L=workspaceLabelV267,role=teacher?'teacher':'student';
+    const rows=teacher?[['home','Panel docente','book'],['newPublication','Nueva publicación','plus'],['activityAnalytics','Actividad y resultados','chart'],['studentProfiles','Alumnado','users'],['attendance','Asistencia','check'],['payments','Mensualidades','wallet'],['calendar','Calendario','calendar'],['teacherDocuments','Documentación','file']]:[['home',L('Inicio','Inicio','Home'),'book'],['subjects',uiLabel('mySubjects'),'book'],['calendar',L('Calendario','Calendario','Calendar'),'calendar']];
+    const signature=role+':'+currentLangCode();
+    if(nav.dataset.ta275Signature!==signature){
+      nav.id='ta275-main-nav';nav.dataset.ta275Signature=signature;
+      nav.innerHTML=rows.map(([id,label,icon])=>'<button type="button" class="nav-btn" '+(['home','subjects'].includes(id)?'data-route':'data-tool')+'="'+id+'">'+ta274Icon(icon)+'<span>'+safe(label)+'</span>'+(id==='calendar'?'<em class="badge" id="calendarBadge" hidden></em>':'')+'</button>').join('');
     }
-    const homeLabel=nav.querySelector('[data-route="home"] span');if(homeLabel)homeLabel.textContent=workspaceLabelV267('Inicio','Inicio','Home');
+    if(!document.getElementById('ta275-sidebar-toggle')){
+      const toggle=document.createElement('button');toggle.type='button';toggle.id='ta275-sidebar-toggle';toggle.className='ta275-sidebar-toggle';toggle.setAttribute('aria-label','Abrir o cerrar menú');toggle.setAttribute('aria-controls','ta275-main-nav');toggle.setAttribute('aria-expanded','false');toggle.textContent='☰';
+      header.querySelector('.header-inner')?.prepend(toggle);
+      toggle.addEventListener('click',()=>{const open=!document.body.classList.contains('ta275-sidebar-open');document.body.classList.toggle('ta275-sidebar-open',open);toggle.setAttribute('aria-expanded',String(open));});
+      document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.body.classList.contains('ta275-sidebar-open')&&!document.body.classList.contains('tribeca-account-menu-open')){ta275CloseSidebar();toggle.focus();}});
+    }
   }
   function setActiveMainNav(id='home') {
     ensureMainNavHomeButton();
@@ -2052,6 +2060,7 @@
     const active=document.querySelector(selector);active?.classList.add('is-active');active?.setAttribute('aria-current','page');
   }
   function showHomePage() {
+    ta275CloseSidebar();
     document.body.classList.remove('is-standalone-page','is-inline-section');
     State.activeInlineSection = null;
     State.activeInlineOptions = {};
@@ -2609,14 +2618,12 @@
     const rows=(State.data.classrooms||[]).filter(c=>c&&c.active!==false&&!c.hidden).sort((a,b)=>String(a.center||'').localeCompare(String(b.center||''),'es')||String(a.course||'').localeCompare(String(b.course||''),'es',{numeric:true})||String(a.name||'').localeCompare(String(b.name||''),'es'));
     const groups=new Map(),materialCounts=new Map();for(const m of State.data.materials||[]){const k=String(m.class_id||'');materialCounts.set(k,(materialCounts.get(k)||0)+1);}
     for(const c of rows){const center=c.center||'Sin centro asignado';if(!groups.has(center))groups.set(center,[]);groups.get(center).push(c);}
-    const routes=[['Docencia',[['activityAnalytics','Actividad y resultados'],['calendar','Calendario']]],['Alumnado',[['studentProfiles','Perfiles',students.length],['attendance','Asistencia']]],['Administración',[['payments','Mensualidades'],['teacherDocuments','Documentación']]]];
-    const menu=routes.map(([label,links])=>'<section class="td270-menu-group"><h2>'+label+'</h2>'+links.map(([id,title,count])=>'<button type="button" class="td270-menu-link" data-t16-tool="'+id+'">'+ta274RouteIcon(id)+'<span>'+title+'</span>'+(count!==undefined?'<small>'+count+'</small>':'')+'</button>').join('')+'</section>').join('');
     const cards=[...groups].map(([center,classes])=>'<section class="td270-center"><h3>'+safe(center)+' <small>'+classes.length+'</small></h3><div>'+classes.map(c=>{
       const raw=classroomLabel(c),short=String(raw).replace(' · '+center,'').replace(' - '+center,'').trim(),title=short||c.course||raw;
       const n=classroomStudentsCount(c.id),subjects=classroomSubjects(c.id).length,mats=materialCounts.get(String(c.id))||0;
       return '<button type="button" class="td270-class" data-t90-open-class-button="'+safe(c.id)+'" data-td270-search="'+safe(normalizeLooseText([raw,center,c.course,c.stage].filter(Boolean).join(' ')))+'" aria-label="'+safe(raw+', '+n+' alumnos, '+subjects+' materias, '+mats+' publicaciones')+'"><span class="td270-class-dot" style="--td270-dot:'+safe(classColorFor(c).primary)+'" aria-hidden="true"></span><span class="td270-class-copy"><strong>'+safe(title)+'</strong><small>'+n+' '+(n===1?'alumno':'alumnos')+' · '+subjects+' '+(subjects===1?'materia':'materias')+'</small></span><span class="td270-class-pubs" title="Publicaciones">'+mats+' pub.</span><span class="td270-chevron" aria-hidden="true">›</span></button>';
     }).join('')+'</div></section>').join('');
-    return '<section class="td270"><div class="td270-layout"><nav class="td270-sidebar" aria-label="Herramientas docentes"><div class="ta274-rail-title">Espacio docente</div><button type="button" class="td270-primary" data-t16-tool="newPublication">+ Nueva publicación</button><button type="button" class="ta272-tools-toggle" data-ta272-tools aria-controls="ta272-teacher-tools" aria-expanded="'+(State.ta272ToolsOpen?'true':'false')+'">Herramientas docentes <span aria-hidden="true">⌄</span></button><div class="ta272-teacher-tools" id="ta272-teacher-tools">'+menu+'</div></nav><div class="td270-content">'+teacherWelcomePanel()+'<div class="ta274-quick-actions" aria-label="Accesos rápidos">'+[['attendance','Registrar asistencia'],['newDate','Añadir evento'],['activityAnalytics','Ver resultados'],['payments','Mensualidades']].map(([id,label])=>'<button type="button" data-t16-tool="'+id+'">'+ta274RouteIcon(id)+'<span>'+label+'</span></button>').join('')+'</div>'+'<section class="td270-main" aria-labelledby="td270-aulas-title"><header class="td270-section-head"><div><h2 id="td270-aulas-title">Mis aulas</h2><p>'+rows.length+' clases activas · '+groups.size+' centros</p></div></header><label class="td270-search"><span class="td270-sr">Buscar aula</span><input type="search" data-td270-filter placeholder="Buscar centro, curso o aula"></label><output class="td270-results" data-td270-results aria-live="polite"></output><div class="td270-centers">'+(cards||'<p class="td270-empty">Todavía no hay aulas activas.</p>')+'</div></section></div></div></section>';
+    return '<section class="td270"><div class="td270-layout"><div class="td270-content">'+teacherWelcomePanel()+'<section class="td270-main" aria-labelledby="td270-aulas-title"><header class="td270-section-head"><div><h2 id="td270-aulas-title">Mis aulas</h2><p>'+rows.length+' clases activas · '+groups.size+' centros</p></div></header><label class="td270-search"><span class="td270-sr">Buscar aula</span><input type="search" data-td270-filter placeholder="Buscar centro, curso o aula"></label><output class="td270-results" data-td270-results aria-live="polite"></output><div class="td270-centers">'+(cards||'<p class="td270-empty">Todavía no hay aulas activas.</p>')+'</div></section></div></div></section>';
   }
 
   function videoClassStartsAt(v={}){ return v.starts_at || v.start_time || v.date_time || v.scheduled_at || v.event_date || ''; }
@@ -3011,6 +3018,18 @@ function studentAssignedClasses(studentId=State.profile?.id){
   function workspaceClassGroupsV267(classes){
     const L=workspaceLabelV267;return classes.map(c=>{const subjects=classSubjectsForStudentClass(c.id);return '<section class="ta267-class-group"><div class="ta267-panel-head"><div><p class="eyebrow">'+safe(c.center||'Tribeca Aula')+'</p><h2>'+safe(classroomLabel(c))+'</h2></div><button type="button" class="ta267-text-action" data-ta267-class="'+safe(c.id)+'">'+L('Ver aula','Ver aula','Open class')+' →</button></div><div class="student-class-subject-grid student-class-subject-grid-v232">'+(subjects.map((cs,i)=>classSubjectCard(cs,i,c)).join('')||'<p>'+L('Todavía no hay asignaturas.','Aínda non hai materias.','No subjects yet.')+'</p>')+'</div></section>';}).join('');
   }
+  function ta275MiniCalendar(){
+    const L=workspaceLabelV267,now=new Date(),month=startMonth(now),today=toIso(now),first=addDays(month,-((month.getDay()+6)%7)),events=relevantEvents();
+    const counts=new Map();for(const e of events){const key=String(e.date||'').slice(0,10);counts.set(key,(counts.get(key)||0)+1);}
+    const weekdays=Array.from({length:7},(_,i)=>new Intl.DateTimeFormat(uiLocale(),{weekday:'short'}).format(addDays(first,i)).replace(/\.$/,''));
+    const days=Array.from({length:42},(_,i)=>{
+      const d=addDays(first,i),iso=toIso(d),n=counts.get(iso)||0,inMonth=d.getMonth()===month.getMonth();
+      const label=new Intl.DateTimeFormat(uiLocale(),{dateStyle:'full'}).format(d)+(n?' · '+n+' '+L('eventos','eventos','events'):'');
+      return '<button type="button" class="ta275-mini-day'+(inMonth?'':' is-other-month')+(iso===today?' is-today':'')+'" data-ta275-mini-date="'+iso+'" aria-label="'+safe(label)+'" '+(iso===today?'aria-current="date"':'')+'><span>'+d.getDate()+'</span>'+(n?'<i aria-hidden="true"></i>':'')+'</button>';
+    }).join('');
+    const monthName=new Intl.DateTimeFormat(uiLocale(),{month:'long',year:'numeric'}).format(month);
+    return '<section class="ta267-panel ta275-mini-calendar"><header><h2>'+ta274Icon('calendar')+' '+L('Mi calendario','O meu calendario','My calendar')+'</h2><button class="ta274-text-link" type="button" data-t16-tool="calendar">'+L('Abrir','Abrir','Open')+' →</button></header><p class="ta275-month">'+safe(monthName)+'</p><div class="ta275-mini-grid">'+weekdays.map(d=>'<span class="ta275-weekday">'+safe(d)+'</span>').join('')+days+'</div><p class="ta275-mini-legend"><i aria-hidden="true"></i> '+L('Día con eventos','Día con eventos','Day with events')+'</p></section>';
+  }
   function workspaceStudentHomeV267(classes,learningArea){
     const L=workspaceLabelV267,entries=workspaceEntriesV267(classes),byId=new Map(entries.map(e=>[String(e.m.id),e]));
     const progress=(State.data.resourceProgress||[]).filter(r=>String(r.user_id)===String(State.profile.id)&&byId.has(String(r.material_id))&&!r.completed&&!isMaterialCompleted(r.material_id)).sort((a,b)=>(Date.parse(b.last_seen_at||b.updated_at)||0)-(Date.parse(a.last_seen_at||a.updated_at)||0));
@@ -3022,7 +3041,7 @@ function studentAssignedClasses(studentId=State.profile?.id){
     const now=new Date(),from=toIso(now),until=toIso(addDays(now,7));
     const events=relevantEvents().filter(e=>{const d=String(e.date||'').slice(0,10);return d>=from&&d<=until;}).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
     const upcoming='<section class="ta267-panel ta274-student-events"><h2>'+ta274Icon('calendar')+' '+L('Próximos eventos','Próximos eventos','Upcoming events')+'</h2>'+(events.length?'<ul class="ta274-agenda-list">'+events.slice(0,3).map(e=>'<li><time datetime="'+safe(String(e.date).slice(0,10))+'">'+safe(String(e.date).slice(0,10)===from?L('Hoy','Hoxe','Today'):new Date(String(e.date).slice(0,10)+'T12:00:00').toLocaleDateString(uiLocale(),{weekday:'short',day:'numeric',month:'short'}))+'</time><span>'+safe(e.title||'Evento')+'</span></li>').join('')+'</ul>':'<p class="ta274-muted">'+L('Sin eventos próximos.','Sen eventos próximos.','No upcoming events.')+'</p>')+'<button type="button" class="ta274-text-link" data-t16-tool="calendar">'+L('Ver calendario','Ver calendario','Open calendar')+' →</button></section>';
-    return '<div class="ta267-workspace"><div class="ta267-main">'+continuing+'<h2 class="ta267-learning-heading">'+L('Tu espacio de aprendizaje','O teu espazo de aprendizaxe','Your learning space')+'</h2>'+classArea+'</div><aside class="ta267-aside"><section class="ta267-panel"><h2>'+L('Tu progreso','O teu progreso','Your progress')+'</h2><div class="ta267-progress-value"><strong>'+done+'<span> / '+entries.length+'</span></strong><small>'+L('materiales marcados como hechos','materiais marcados como feitos','resources marked complete')+'</small></div><div class="ta267-meter" role="progressbar" aria-label="'+L('Materiales completados','Materiais completados','Completed resources')+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+percent+'"><span style="width:'+percent+'%"></span></div></section>'+upcoming+'<section class="ta267-panel"><h2>'+L('Últimas publicaciones','Últimas publicacións','Recent resources')+'</h2>'+(recent.map(e=>row(e)).join('')||'<p>'+L('No hay publicaciones disponibles.','Non hai publicacións dispoñibles.','No resources available.')+'</p>')+'</section>'+videoClassesHomePanel()+'</aside></div>';
+    return '<div class="ta267-workspace"><div class="ta267-main">'+continuing+'<h2 class="ta267-learning-heading">'+L('Tu espacio de aprendizaje','O teu espazo de aprendizaxe','Your learning space')+'</h2>'+classArea+'</div><aside class="ta267-aside"><section class="ta267-panel"><h2>'+L('Tu progreso','O teu progreso','Your progress')+'</h2><div class="ta267-progress-value"><strong>'+done+'<span> / '+entries.length+'</span></strong><small>'+L('materiales marcados como hechos','materiais marcados como feitos','resources marked complete')+'</small></div><div class="ta267-meter" role="progressbar" aria-label="'+L('Materiales completados','Materiais completados','Completed resources')+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+percent+'"><span style="width:'+percent+'%"></span></div></section>'+ta275MiniCalendar()+upcoming+'<section class="ta267-panel"><h2>'+L('Últimas publicaciones','Últimas publicacións','Recent resources')+'</h2>'+(recent.map(e=>row(e)).join('')||'<p>'+L('No hay publicaciones disponibles.','Non hai publicacións dispoñibles.','No resources available.')+'</p>')+'</section>'+videoClassesHomePanel()+'</aside></div>';
   }
   function workspaceSubjectToolbarV267(){
     const L=workspaceLabelV267;
@@ -3060,6 +3079,7 @@ function studentAssignedClasses(studentId=State.profile?.id){
   function wireWorkspaceV267(main){
     if(!main||main.dataset.ta267Bound)return;main.dataset.ta267Bound='1';
     main.addEventListener('click',ev=>{
+      const day=ev.target.closest?.('[data-ta275-mini-date]');if(day){State.selectedDate=day.dataset.ta275MiniDate;State.calendarMonth=startMonth(parseIso(State.selectedDate));State.selectedEventId=null;openTool('calendar');return;}
       const toggle=ev.target.closest?.('[data-ta272-tools]');
       if(toggle){State.ta272ToolsOpen=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(State.ta272ToolsOpen));return;}
       const clear=ev.target.closest?.('[data-ta272-clear-filters]');if(!clear)return;
@@ -5622,6 +5642,7 @@ render();
 
   const titleMap = {newPublication:'Nova publicación',newDate:'Nova data',activityLog:'Que ocorreu na aula',teacherAlerts:'Alertas docentes',teacherDocuments:'Documentos PDF',activityAnalytics:'Actividad del alumnado',passwordRequests:'Solicitudes de recuperación',studentProfiles:'Perfís do alumnado',classrooms:'Clases',classroomDetail:'Clase',studentClassDetail:'Aula',payments:'Pagos',attendance:'Asistencia e pausas',myPayments:'Mis mensualidades',teacherSubjects:'Materias e materiais',videoclasses:'Videoclases',guidance:'Orientación académica',calendar:'Calendario',messages:'Mensaxes',announcements:'Anuncios',profile:'O meu perfil',difficulties:'Materias con dificultades',grades:'As miñas cualificacións',subjectDetail:'Materia',aboutTribeca:'Detrás de Tribeca',legal:'Aviso legal',support:'Soporte',contact:'Contacto'};
   function openTool(id, opts={}) {
+    ta275CloseSidebar();
     if(ta275RetiredTool(id)) return showHomePage();
     if(String(id)==='classOverview') id='home';
     if(String(id)==='studentProfiles' && roleTeacher()){
@@ -5720,17 +5741,10 @@ render();
     applyTranslations();
     hydrateInteractiveEmbeds(main);
   }
-  function teacherSectionNavV219(id=''){
-    if(!roleTeacher()) return '';
-    const studentTools=[['studentProfiles','Perfiles'],['attendance','Asistencia'],['payments','Mensualidades']];
-    const teachingTools=[['newPublication','Publicar'],['activityAnalytics','Resultados'],['calendar','Calendario']];
-    const groups={studentProfiles:studentTools,attendance:studentTools,payments:studentTools,newPublication:teachingTools,activityAnalytics:teachingTools,calendar:teachingTools,classroomDetail:teachingTools,classSubjectDetail:teachingTools,teacherDocuments:[['teacherDocuments','Documentación']]};
-    const rows=groups[id]||[];
-    const all=[...teachingTools,...studentTools,['teacherDocuments','Documentación']];
-    return '<div class="ta274-tool-nav">'+(rows.length?'<nav class="teacher-section-nav-v219" aria-label="Navegación del apartado">'+rows.map(([key,label])=>'<button type="button" class="'+(key===id?'is-active':'')+'" '+(key===id?'aria-current="page"':'')+' data-t16-tool="'+key+'">'+safe(label)+'</button>').join('')+'</nav>':'')+'<details class="ta274-all-tools"><summary>Herramientas docentes</summary><nav aria-label="Todas las herramientas docentes">'+all.map(([key,label])=>'<button type="button" data-t16-tool="'+key+'" '+(key===id?'aria-current="page"':'')+'>'+ta274RouteIcon(key)+safe(label)+'</button>').join('')+'</nav></details></div>';
-  }
+  function teacherSectionNavV219(id=''){return '';}
 
   function renderInlineSection(target, opts={}) {
+    ta275CloseSidebar();
     if(State.profile&&ta275RetiredTool(target)){history.replaceState({tribeca:true,id:'home',opts:{}},'',baseAppUrl());target='home';opts={};}
     if(String(target)==='classOverview') target='home';
     const main = $('#inicio');
