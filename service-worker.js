@@ -1,5 +1,5 @@
-/* Tribeca Aula · v264 · accesibilidad y respuestas offline coherentes */
-const TRIBECA_CACHE = 'tribeca-aula-static-v277';
+/* Tribeca Aula · v278 · arranque y respuestas offline coherentes */
+const TRIBECA_CACHE = 'tribeca-aula-static-v278';
 const TRIBECA_STATIC_MATCH = /\.(?:html|css|js|webmanifest|png|webp|svg|ico|mp3|wav|ogg)$/i;
 const TRIBECA_INSTALL_ASSETS = [
   './',
@@ -85,10 +85,10 @@ async function networkFirst(request, fallbackUrl, maxWait = 3500) {
     if (fresh && fresh.ok) await cache.put(request, fresh.clone()).catch(() => {});
     return fresh;
   } catch (_error) {
-    const cached = await caches.match(request);
+    const cached = await cache.match(request);
     if (cached) return cached;
     if (fallbackUrl) {
-      const fallback = await caches.match(fallbackUrl);
+      const fallback = await cache.match(fallbackUrl);
       if (fallback) return fallback;
     }
     try {
