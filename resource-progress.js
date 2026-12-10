@@ -4,6 +4,8 @@
   if (window.TribecaProgress) return;
 
   const timers = new Map();
+  const pendingWrites = new Map();
+  const writeChains = new Map();
   const pageSnapshots = new Map();
   const boundRoots = new Map();
   const pendingNative = new Map();
@@ -58,9 +60,20 @@
     const key=String(uid)+':'+String(materialId);
     try{localStorage.setItem(cacheKey(materialId,uid),JSON.stringify({payload,meta,savedAt:new Date().toISOString()}));}catch(e){}
     clearTimeout(timers.get(key));
-    timers.set(key,setTimeout(()=>{ timers.delete(key); if(profile()?.id===uid)save(materialId,payload,meta).catch(()=>{}); },550));
+    pendingWrites.set(key,{uid,materialId,payload,meta});
+    timers.set(key,setTimeout(()=>flushPending(key),350));
   }
 
+  function flushPending(key){
+    clearTimeout(timers.get(key));timers.delete(key);
+    const job=pendingWrites.get(key);if(!job||profile()?.id!==job.uid)return;
+    pendingWrites.delete(key);
+    const chain=(writeChains.get(key)||Promise.resolve()).catch(()=>{}).then(()=>profile()?.id===job.uid?save(job.materialId,job.payload,job.meta):null);
+    writeChains.set(key,chain);chain.finally(()=>{if(writeChains.get(key)===chain)writeChains.delete(key);}).catch(()=>{});
+  }
+  function flushAll(){for(const key of pendingWrites.keys())flushPending(key);}
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)flushAll();});
+  window.addEventListener('pagehide',flushAll);
   function fieldKey(el,index){
     const id=el.id ? 'id:'+el.id : '';
     const name=el.name ? 'name:'+el.name : '';
@@ -179,6 +192,7 @@
       binding?.observer.disconnect();
       boundRoots.delete(key);
     }
+    flushAll();
   }
   async function markCompleted(materialId){
     const key=String(materialId||'');
@@ -234,6 +248,8 @@ function restore(){
 }
 function send(){try{parent.postMessage({type:'TRIBECA_RESOURCE_PROGRESS_SAVE',materialId:MID,state:collect()},'*');}catch(e){}}
 function schedule(){clearTimeout(timer);timer=setTimeout(send,70);}
+window.addEventListener('message',function(e){if(e.source===parent&&e.data?.type==='TRIBECA_RESOURCE_PROGRESS_FLUSH'&&String(e.data.materialId)===MID){clearTimeout(timer);send();}});
+document.addEventListener('visibilitychange',function(){if(document.hidden){clearTimeout(timer);send();}});
 document.addEventListener('input',schedule,true);document.addEventListener('change',schedule,true);document.addEventListener('click',function(){setTimeout(schedule,0);},true);
 window.addEventListener('pagehide',send);window.addEventListener('beforeunload',send);
 document.addEventListener('DOMContentLoaded',function(){restore();});
@@ -279,5 +295,5 @@ try{new MutationObserver(schedule).observe(document.documentElement,{subtree:tru
     }else {const payload={kind:'embedded',bridge:d.state};pageSnapshots.set(profile().id+':'+String(d.materialId),payload);queueSave(d.materialId,payload,{progressPercent:pct});}
   });
 
-  window.TribecaProgress={rowFor,getState,save,queueSave,bindRoot,markCompleted,injectBridgeIntoHtml,flushWithin};
+  window.TribecaProgress={rowFor,getState,save,queueSave,bindRoot,markCompleted,injectBridgeIntoHtml,flushWithin,flushAll};
 })();
