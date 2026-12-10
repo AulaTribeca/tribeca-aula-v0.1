@@ -952,12 +952,12 @@ function init() {
   migrateSettings();
   const savedZoom = localStorage.getItem('tribeca-zoom') || '60';
   const savedFont = localStorage.getItem('tribeca-font') || 'default';
-  const savedTheme = 'light'; localStorage.setItem('tribeca-theme','light');
+  const savedTheme = localStorage.getItem('tribeca-theme-v289')==='dark'?'dark':'light';
   $('#zoomSelect').value = savedZoom;
   $('#fontSelect').value = savedFont;
   applyZoom(savedZoom);
   applyFont(savedFont);
-  document.body.classList.remove('is-dark','dark-mode','theme-dark'); document.documentElement.dataset.theme='light'; document.body.dataset.theme='light';
+  document.body.classList.toggle('is-dark',savedTheme==='dark'); document.body.classList.remove('dark-mode','theme-dark'); document.documentElement.dataset.theme=savedTheme; document.body.dataset.theme=savedTheme;
   applyTranslations();
   updateCalendarBadge();
   setHeaderHeight();
