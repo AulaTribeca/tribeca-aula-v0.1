@@ -1856,6 +1856,7 @@
     if(ta273Views.size>60)ta273Views.delete(ta273Views.keys().next().value);
   }
   function ta273RestoreView(main,key,restoreScroll,focusPage=false){
+    ta277WirePayments(main);
     main.dataset.ta273ViewKey=key;
     const view=ta273Views.get(key),studio=main.querySelector('.ta268-studio');
     if(studio&&view?.studio?.key===studio.dataset.ta268Key){
@@ -7285,26 +7286,112 @@ render();
   function financeSearchBoxV146(placeholder='Filtrar alumnado...'){
     return `<label class="finance-search-v146"><span>Buscar</span><input class="t16-search" type="search" placeholder="${safe(placeholder)}" data-t16-student-search></label>`;
   }
+  // v277: read-only overview and a payment-only, explicitly confirmed write path.
+  function ta277PaymentRows(month){
+    return (State.data.students||[]).map(s=>({s,...financeStudentMetricsV146(s,month)})).sort((a,b)=>({late:0,pending:1,paid:2,paused:3}[a.status.key]??9)-({late:0,pending:1,paid:2,paused:3}[b.status.key]??9)||displayName(a.s).localeCompare(displayName(b.s),'es'));
+  }
+  function ta277Totals(rows){
+    let expected=0,received=0,pending=0,overdue=0,unknown=0,paid=0,late=0,open=0,paused=0;
+    for(const m of rows){
+      if(m.paused){paused++;continue;}
+      expected+=m.financialAmount;
+      if(m.status.key==='paid'){paid++;if(m.collectedAmount===null)unknown++;else received+=m.collectedAmount;}
+      else {pending+=m.financialAmount;open++;if(m.status.key==='late'){late++;overdue+=m.financialAmount;}}
+    }
+    return {expected,received,pending,overdue,unknown,paid,late,open,paused};
+  }
+  function ta277TariffLabel(bill){return bill.tariff_type==='individual'?'Individual':bill.tariff_type==='mixed'?'Mixta':'Grupal';}
+  function ta277Today(){const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());return ['year','month','day'].map(k=>p.find(x=>x.type===k).value).join('-');}
+  function ta277DateValid(date,month){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return false;
+    const d=new Date(date+'T00:00:00Z');
+    return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===date&&date<=ta277Today()&&Math.abs(Number(date.slice(0,4))-Number(month.slice(0,4)))<=1;
+  }
+  function ta277PaymentDetail(m,month){
+    const {s,pay,bill,calc,status,financialAmount,collectedAmount,paused}=m,paid=status.key==='paid',amount=paused?0:financialAmount;
+    const method=pay.payment_method||'',date=pay.paid_date||'',name=displayName(s);
+    const historical=paid&&finitePaymentValueV222(pay.amount_due_snapshot)===null;
+    const detail=paid?paymentSnapshotDetailV222(pay,calc):calc.detail;
+    const methods='<option value="">Sin indicar</option><option value="cash" '+(method==='cash'?'selected':'')+'>Efectivo</option><option value="bizum" '+(method==='bizum'?'selected':'')+'>Bizum</option>';
+    const paymentFields='<input type="hidden" name="userId" value="'+safe(s.id)+'"><input type="hidden" name="month" value="'+safe(month)+'"><input type="hidden" name="expected" value="'+safe(amount)+'"><input type="hidden" name="version" value="'+safe(pay.updated_at||'')+'"><input type="hidden" name="billingVersion" value="'+safe(bill.updated_at||'')+'">';
+    const receipt='<div class="ta277-receipts"><button type="button" class="secondary-btn" onclick="window.TribecaPrintPaymentReceipt && window.TribecaPrintPaymentReceipt(\''+safe(s.id)+'\',\''+safe(month)+'\')">Recibí del mes</button><button type="button" class="secondary-btn" onclick="window.TribecaPrintQuarterReceipts && window.TribecaPrintQuarterReceipts(\''+safe(s.id)+'\',\''+safe(month)+'\')">Recibís del trimestre</button></div>';
+    const form=paid?'<div class="ta277-closed"><strong>Pago registrado</strong><dl><div><dt>Importe cobrado</dt><dd>'+(collectedAmount===null?'No consta':money(collectedAmount))+'</dd></div><div><dt>Fecha</dt><dd>'+safe(date?fmtDate(date):'No consta')+'</dd></div><div><dt>Forma de pago</dt><dd>'+safe(paymentMethodLabel(method))+'</dd></div></dl><p>El importe cerrado se conserva. No se recalcula al modificar una tarifa.</p></div>'+receipt:
+      paused||amount<=0?'<p class="ta277-note">'+(paused?'Mes excluido por pausa.':'No hay importe que cobrar en este mes.')+'</p>':
+      '<form id="ta277PaymentForm" class="ta277-form" method="post" action="javascript:void(0)" onsubmit="return window.TribecaSubmitForm(this,event)">'+paymentFields+'<h3>Registrar cobro</h3><div class="ta277-form-grid"><label>Fecha real del pago<input name="paidDate" type="date" required max="'+ta277Today()+'" value="'+ta277Today()+'"></label><label>Forma de pago<select name="paymentMethod">'+methods+'</select></label></div><label class="ta277-confirm"><input type="checkbox" name="confirmReceived" required> Confirmo que he recibido '+money(amount)+'</label><button class="primary-btn" type="submit">Registrar '+money(amount)+'</button><output class="ta277-form-status" aria-live="polite"></output></form>';
+    return '<aside class="ta277-detail" aria-labelledby="ta277-detail-title"><header><div><p class="eyebrow">Ficha económica · '+safe(monthLabel(month))+'</p><h2 id="ta277-detail-title" tabindex="-1">'+safe(name)+'</h2><p>'+safe(academicLine(s))+'</p></div><button type="button" data-ta277-back class="ta277-back">Volver al listado</button></header><div class="ta277-amount"><span>'+(historical?'Importe de referencia':'Importe de la mensualidad')+'</span><strong>'+money(amount)+'</strong><span class="ta277-status is-'+safe(status.key)+'">'+safe(status.label)+'</span><p>'+safe(detail)+'</p><small>'+safe(paymentModeLabel(s))+' · '+safe(ta277TariffLabel(bill))+'</small>'+(historical?'<small>Sin importe histórico cerrado: la referencia puede diferir del cobro real.</small>':'')+'</div>'+form+
+      '<details class="ta277-disclosure"><summary>Tarifa y notas privadas</summary><dl><div><dt>Tarifa</dt><dd>'+safe(ta277TariffLabel(bill))+'</dd></div><div><dt>Cuota fija</dt><dd>'+money(bill.monthly_fee)+'</dd></div><div><dt>Clase individual</dt><dd>'+money(bill.class_rate)+'</dd></div></dl><p>'+safe(bill.payment_notes||'Sin notas privadas.')+'</p><form id="ta277TariffForm" class="ta277-form" method="post" action="javascript:void(0)" onsubmit="return window.TribecaSubmitForm(this,event)"><input type="hidden" name="userId" value="'+safe(s.id)+'"><input type="hidden" name="billingVersion" value="'+safe(bill.updated_at||'')+'"><label>Tipo de tarifa<select name="tariffType"><option value="group" '+(!bill.tariff_type||bill.tariff_type==='group'?'selected':'')+'>Grupal</option><option value="individual" '+(bill.tariff_type==='individual'?'selected':'')+'>Individual</option><option value="mixed" '+(bill.tariff_type==='mixed'?'selected':'')+'>Mixta</option></select></label><div class="ta277-form-grid"><label>Cuota fija (€)<input type="number" name="monthlyFee" min="0" step="0.01" required value="'+safe(bill.monthly_fee??0)+'"></label><label>Clase individual (€)<input type="number" name="classRate" min="0" step="0.01" required value="'+safe(bill.class_rate??0)+'"></label></div><label>Notas privadas<textarea name="paymentNotes" rows="2">'+safe(bill.payment_notes||'')+'</textarea></label><label class="ta277-confirm"><input type="checkbox" name="confirmTariff" required> Confirmo que quiero modificar la configuración de tarifa, no los cobros registrados.</label><button type="submit" class="secondary-btn">Guardar configuración</button><output class="ta277-form-status" aria-live="polite"></output></form></details><details class="ta277-disclosure"><summary>Histórico y recibos</summary><div class="ta277-table-scroll">'+paymentStudentHistory(s.id)+'</div></details><details class="ta277-disclosure"><summary>Información familiar</summary>'+(familyPaymentCard(s,month)||'<p class="ta277-note">Sin agrupación familiar registrada.</p>')+'</details></aside>';
+  }
+  function ta277FilterRows(root){
+    if(!root)return;
+    const q=normalizeLooseText(root.querySelector('[data-ta277-search]')?.value||''),filter=root.querySelector('[data-ta277-filter]')?.value||'all';
+    State.ta277Query=root.querySelector('[data-ta277-search]')?.value||'';State.ta277Filter=filter;
+    let visible=0;root.querySelectorAll('[data-ta277-row]').forEach(row=>{row.hidden=!( (!q||row.dataset.search.includes(q))&&(filter==='all'||(filter==='unpaid'?['pending','late'].includes(row.dataset.status):row.dataset.status===filter)));if(!row.hidden)visible++;});
+    const out=root.querySelector('[data-ta277-count]');if(out)out.textContent=visible+' de '+root.querySelectorAll('[data-ta277-row]').length+' alumnos';
+    const empty=root.querySelector('[data-ta277-empty]');if(empty)empty.hidden=visible!==0;
+  }
   function paymentsContent(){
-    const students=State.data.students||[];
-    const selected=students.find(s=>String(s.id)===String(State.selectedStudentId))||students[0]||null;
-    if(!State.selectedStudentId&&selected) State.selectedStudentId=selected.id;
-    const month=State.billingMonth||defaultBillingMonth(); State.billingMonth=month;
-    const rank={late:0,pending:1,paid:2,paused:3};
-    const ordered=students.slice().sort((a,b)=>{
-      const sa=financeStudentMetricsV146(a,month).status.key, sb=financeStudentMetricsV146(b,month).status.key;
-      return (rank[sa]??9)-(rank[sb]??9)||displayName(a).localeCompare(displayName(b),'es');
+    if(!roleTeacher())return '<p>Sección no disponible.</p>';
+    const month=/^\d{4}-(0[1-9]|1[0-2])$/.test(State.billingMonth||'')?State.billingMonth:defaultBillingMonth();State.billingMonth=month;
+    const rows=ta277PaymentRows(month),t=ta277Totals(rows);
+    const selected=rows.find(m=>String(m.s.id)===String(State.ta277Selected||''))||null;
+    const filter=State.ta277Filter||'all',query=State.ta277Query||'';
+    const options=[['all','Todos',rows.length],['unpaid','Sin pagar',t.open],['paid','Pagados',t.paid],['late','Vencidos',t.late],['pending','No vencidos',t.open-t.late],['paused','En pausa',t.paused]];
+    const kpi=(title,value,sub,style='')=>'<article class="ta277-kpi '+style+'"><small>'+title+'</small><strong>'+money(value)+'</strong><span>'+sub+'</span></article>';
+    const percent=rows.length-t.paused?Math.round(t.paid*100/(rows.length-t.paused)):0;
+    const list=rows.map(m=>{const {s,pay,bill,status,financialAmount,collectedAmount,paused}=m,active=selected&&String(s.id)===String(selected.s.id);const search=normalizeLooseText([displayName(s),s.username,academicLine(s),s.family_name].filter(Boolean).join(' '));
+      return '<button type="button" class="ta277-row'+(active?' is-selected':'')+'" data-ta277-row data-ta277-select="'+safe(s.id)+'" data-status="'+safe(status.key)+'" data-search="'+safe(search)+'" aria-pressed="'+Boolean(active)+'"><span class="ta277-person"><strong>'+safe(displayName(s))+'</strong><small>'+safe(academicLine(s))+'</small></span><span class="ta277-row-status"><span class="ta277-status is-'+safe(status.key)+'">'+safe(status.label)+'</span><small>'+safe(status.key==='paid'?(pay.paid_date?fmtDate(pay.paid_date):'Sin fecha'):status.key==='paused'?'Excluido':paymentModeLabel(s))+'</small></span><span class="ta277-row-amount"><strong>'+(status.key==='paid'?(collectedAmount===null?'No consta':money(collectedAmount)):money(paused?0:financialAmount))+'</strong><small>'+safe(status.key==='paid'?paymentMethodLabel(pay.payment_method):ta277TariffLabel(bill))+'</small></span><span class="ta277-row-arrow" aria-hidden="true">›</span></button>';}).join('');
+    return '<section class="ta277-payments'+(selected?' has-selection':'')+'"><header class="ta277-heading"><div><p class="eyebrow">Gestión económica</p><h1>Mensualidades</h1><p>Consulta, registra y comprueba los cobros del mes.</p></div><div class="ta277-month-nav"><button type="button" data-ta277-month="'+safe(addMonthsToMonth(month,-1))+'" aria-label="Mes anterior">‹</button><label><span>Mes de referencia</span><input type="month" data-ta277-month-input value="'+safe(month)+'"></label><button type="button" data-ta277-month="'+safe(addMonthsToMonth(month,1))+'" aria-label="Mes siguiente">›</button><button type="button" data-ta277-month="'+defaultBillingMonth()+'">Actual</button></div></header><section class="ta277-kpis" aria-label="Resumen económico">'+kpi('Previsto',t.expected,'Cuotas del mes')+kpi('Cobrado registrado',t.received,t.paid+' pagados'+(t.unknown?' · '+t.unknown+' sin importe':''),'is-paid')+kpi('Por cobrar',t.pending,t.open+' pendientes','is-pending')+kpi('Vencido',t.overdue,t.late+' retrasados','is-late')+'</section><div class="ta277-completion"><span><strong>'+t.paid+'</strong> de '+(rows.length-t.paused)+' mensualidades registradas como pagadas</span><div role="progressbar" aria-label="Mensualidades pagadas" aria-valuenow="'+percent+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+percent+'%"></i></div><strong>'+percent+' %</strong></div>'+(t.unknown?'<p class="ta277-note">Hay cobros históricos sin cuantía almacenada. No se suman al total cobrado ni se inventa su importe.</p>':'')+'<div class="ta277-workspace"><section class="ta277-list"><header><h2>Alumnado</h2><output data-ta277-count aria-live="polite"></output></header><div class="ta277-filterbar"><label>Buscar<input type="search" data-ta277-search placeholder="Nombre, centro o familia" value="'+safe(query)+'"></label><label>Estado<select data-ta277-filter>'+options.map(([k,label,n])=>'<option value="'+k+'" '+(filter===k?'selected':'')+'>'+label+' · '+n+'</option>').join('')+'</select></label></div><div class="ta277-column-head" aria-hidden="true"><span>Alumno/a</span><span>Estado</span><span>Importe</span><span></span></div><div class="ta277-rows">'+list+'<p data-ta277-empty hidden class="ta277-note">No hay alumnos que coincidan con el filtro.</p></div></section>'+(selected?ta277PaymentDetail(selected,month):'<aside class="ta277-detail ta277-placeholder"><h2>Selecciona un alumno</h2><p>Consulta el detalle del mes o registra un cobro sin modificar su tarifa.</p></aside>')+'</div><details class="ta277-disclosure ta277-monthly"><summary>Informes, familias y PDF del mes</summary><div class="ta277-table-scroll">'+paymentSummary(month)+'</div></details></section>';
+  }
+  function ta277WirePayments(main){
+    const root=main.querySelector('.ta277-payments');if(!root)return;ta277FilterRows(root);
+    root.addEventListener('input',ev=>{if(ev.target.matches('[data-ta277-search]'))ta277FilterRows(root);});
+    root.addEventListener('change',ev=>{if(ev.target.matches('[data-ta277-filter]'))ta277FilterRows(root);if(ev.target.matches('[data-ta277-month-input]')&&/^\d{4}-(0[1-9]|1[0-2])$/.test(ev.target.value)){State.billingMonth=ev.target.value;State.ta277Selected=null;rerender();}});
+    root.addEventListener('click',ev=>{
+      const month=ev.target.closest('[data-ta277-month]'),row=ev.target.closest('[data-ta277-select]'),back=ev.target.closest('[data-ta277-back]');
+      if(month){State.billingMonth=month.dataset.ta277Month;State.ta277Selected=null;rerender();}
+      else if(row){State.ta277Selected=row.dataset.ta277Select;rerender();requestAnimationFrame(()=>{const h=document.getElementById('ta277-detail-title');h?.focus({preventScroll:true});if(window.matchMedia('(max-width:1100px)').matches)h?.scrollIntoView({block:'start'});});}
+      else if(back){const id=State.ta277Selected;State.ta277Selected=null;rerender();requestAnimationFrame(()=>{[...document.querySelectorAll('[data-ta277-select]')].find(x=>x.dataset.ta277Select===id)?.focus();});}
     });
-    return `<section class="teacher-finance-v146 payments-v210">
-      <header class="window-panel v210-hero"><div><p class="eyebrow">Gestión económica</p><h2>Pagos</h2><p>Resumen del mes, cobrado y pendiente de un vistazo. Los pagos pendientes aparecen primero.</p></div><div><button class="secondary-btn tool-jump-btn" data-t16-tool="attendance">Asistencia</button><button class="secondary-btn tool-jump-btn" data-t16-tool="studentProfiles">Perfiles</button></div></header>
-      <section class="window-panel finance-toolbar-v146">${paymentMonthNavigator(month,'Mes económico')}</section>
-      ${financeTopKpisMarkupV146(month)}
-      <div class="v210-two-col">
-        <section class="window-panel v210-directory"><div class="section-heading"><h3>Alumnado</h3><span>${students.length}</span></div>${financeSearchBoxV146('Buscar alumnado...')}<div class="finance-student-grid-v146">${ordered.map(s=>financeStudentCardV146(s,month,selected)).join('')||'<div class="empty-state">No hay alumnado.</div>'}</div></section>
-        <section class="window-panel v210-detail"><div class="section-heading"><h3>${selected?`Pago de ${safe(displayName(selected))}`:'Pago'}</h3><span>${safe(monthLabel(month))}</span></div>${selected?`${familyPaymentCard(selected,month)}${paymentEditor(selected,month)}`:'<div class="empty-state">Selecciona un alumno.</div>'}</section>
-      </div>
-      <section class="window-panel v210-secondary"><details><summary>Histórico, familias y PDF</summary>${paymentSummary(month)}</details></section>
-    </section>`;
+  }
+  async function ta277ReadRow(name,userId,month=null){
+    let q=table(name).select('*').eq('user_id',userId);if(month!==null)q=q.eq('month',month);
+    const {data,error}=await q.maybeSingle();if(error)throw error;return data||null;
+  }
+  async function ta277WritePayment(form){
+    if(!roleTeacher())throw Error('Acceso no autorizado.');
+    const fd=new FormData(form),userId=String(fd.get('userId')||''),month=String(fd.get('month')||''),date=String(fd.get('paidDate')||''),method=String(fd.get('paymentMethod')||'');
+    const student=(State.data.students||[]).find(s=>String(s.id)===userId);
+    if(!student||!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)||month!==State.billingMonth||!fd.get('confirmReceived'))throw Error('Revisa el alumno, mes y confirmación de cobro.');
+    if(!ta277DateValid(date,month)||!['','cash','bizum'].includes(method))throw Error('Revisa la fecha real del pago y su forma.');
+    const existing=await ta277ReadRow('payment_months',userId,month),bill=await ta277ReadRow('student_billing',userId);
+    if(existing?.paid)throw Error('El pago ya está registrado. No se ha modificado.');
+    if(String(existing?.updated_at||'')!==String(fd.get('version')||'')||String(bill?.updated_at||'')!==String(fd.get('billingVersion')||''))throw Error('Los datos han cambiado. Recarga el apartado antes de registrar.');
+    if(!bill)throw Error('No consta una tarifa configurada para este alumno.');
+    if(existing&&(existing.amount_paid!=null||existing.amount_due_snapshot!=null||existing.billing_snapshot!=null||existing.snapshot_at!=null))throw Error('Este registro pendiente conserva datos históricos. No se sobrescribirá automáticamente.');
+    // Refresh schedule and attendance before comparing the confirmed amount; no write on discrepancies.
+    await loadData(true);
+    if(!roleTeacher()||State.billingMonth!==month)throw Error('La sesión o el mes han cambiado. No se ha registrado el cobro.');
+    const calc=calculatePaymentAmount(userId,month,bill),amount=Number(calc.amount||0);
+    if(!Number.isFinite(amount)||amount<=0||Math.abs(amount-Number(fd.get('expected')))>0.001||paymentPausedForMonth(userId,month))throw Error('El importe ya no coincide o el mes está excluido. Recarga y revisa.');
+    const now=new Date().toISOString();
+    const payload={paid:true,paid_date:date,payment_method:method||null,amount_due_snapshot:amount,amount_paid:amount,billing_snapshot:{tariff_type:bill.tariff_type,monthly_fee:Number(bill.monthly_fee||0),class_rate:Number(bill.class_rate||0),billable_classes:Number(calc.billableClasses||0),individual_present:Number(calc.individualPresent||0),detail:String(calc.detail||''),source:'closed_on_payment'},snapshot_at:now,updated_at:now};
+    let q;
+    if(existing){q=table('payment_months').update(payload).eq('id',existing.id).eq('user_id',userId).eq('month',month);q=existing.paid===null?q.is('paid',null):q.eq('paid',false);q=existing.updated_at?q.eq('updated_at',existing.updated_at):q.is('updated_at',null);}
+    else q=table('payment_months').insert({...payload,user_id:userId,month});
+    const {data,error}=await q.select('id,paid,amount_paid').maybeSingle();if(error)throw error;
+    if(!data||data.paid!==true||Number(data.amount_paid)!==amount)throw Error('No se pudo confirmar el registro. Recarga y comprueba antes de repetir.');
+    await loadData(true);toast('Cobro registrado: '+displayName(student)+' · '+money(amount));rerender();
+  }
+  async function ta277WriteTariff(form){
+    if(!roleTeacher())throw Error('Acceso no autorizado.');
+    const fd=new FormData(form),userId=String(fd.get('userId')||''),tariff=String(fd.get('tariffType')||''),fee=Number(fd.get('monthlyFee')),rate=Number(fd.get('classRate'));
+    if(!(State.data.students||[]).some(s=>String(s.id)===userId)||!fd.get('confirmTariff')||!['group','individual','mixed'].includes(tariff)||!String(fd.get('monthlyFee')||'').trim()||!String(fd.get('classRate')||'').trim()||!Number.isFinite(fee)||!Number.isFinite(rate)||fee<0||rate<0)throw Error('Revisa la configuración y confirma el cambio.');
+    const current=await ta277ReadRow('student_billing',userId);
+    if(String(current?.updated_at||'')!==String(fd.get('billingVersion')||''))throw Error('La configuración ha cambiado. Recarga el apartado.');
+    const values={tariff_type:tariff,monthly_fee:fee,class_rate:rate,payment_notes:String(fd.get('paymentNotes')||''),updated_at:new Date().toISOString()};
+    let q=current?table('student_billing').update(values).eq('user_id',userId).eq('updated_at',current.updated_at):table('student_billing').insert({...values,user_id:userId});
+    const {data,error}=await q.select('user_id').maybeSingle();if(error)throw error;if(!data)throw Error('No se pudo confirmar la configuración. Recarga antes de repetir.');
+    await loadData(true);toast('Configuración guardada. No se han editado registros de pago.');rerender();
   }
   function attendanceContent(){
     const students=State.data.students||[];
@@ -9829,6 +9916,8 @@ function classroomCard(c,i=0){
   async function handleManagedSubmit(form){
     if(!form || form.dataset.tribecaSubmitting === '1') return;
     form.dataset.tribecaSubmitting = '1';
+    const paymentForm=['ta277PaymentForm','ta277TariffForm'].includes(form.id),submit=paymentForm?form.querySelector('[type=submit]'):null,status=paymentForm?form.querySelector('.ta277-form-status'):null;
+    if(submit)submit.disabled=true;if(status)status.textContent='Comprobando y guardando…';
     try {
       if(form.id==='t16LoginForm') await signIn(form.elements.username.value,form.elements.password.value);
       else if(form.id==='t16ResetForm') await requestReset(form);
@@ -9845,14 +9934,16 @@ function classroomCard(c,i=0){
       else if(form.id==='t16DifficultyForm') await saveDifficulty(form);
       else if(form.id==='t16GradeForm') await saveGrade(form);
       else if(form.id==='t16BillingForm') await saveBilling(form);
+      else if(form.id==='ta277PaymentForm') await ta277WritePayment(form);
+      else if(form.id==='ta277TariffForm') await ta277WriteTariff(form);
       else if(form.id==='t50PauseForm') await saveStudentPause(form);
       else if(form.id==='t18GuidanceForm' || form.id==='t24GuidanceForm') await saveGuidance(form);
       else if(form.id==='t27SubjectForm') await saveSubjectOverride(form);
       else if(form.id==='t78RepoMaterialForm') await saveRepositoryMaterial(form);
       else if(form.id==='t80ClassroomForm') await saveClassroom(form);
       else if(form.id==='contactForm'){ const fd=new FormData(form); location.href=`mailto:tribecaacademia@gmail.com?subject=${encodeURIComponent('Consulta Tribeca Aula: '+fd.get('topic'))}&body=${encodeURIComponent('Nombre: '+fd.get('name')+'\nTeléfono: '+fd.get('phone')+'\nEmail: '+fd.get('email')+'\n\n'+fd.get('message'))}`; }
-    } catch(e){ console.error(e); toast(e.message || 'No se pudo completar la acción.'); }
-    finally { setTimeout(()=>{ if(form) form.dataset.tribecaSubmitting = ''; }, 250); }
+    } catch(e){ console.error(e); if(status)status.textContent=e.message||'No se pudo completar la acción.';toast(e.message || 'No se pudo completar la acción.'); }
+    finally { setTimeout(()=>{ if(form) form.dataset.tribecaSubmitting = '';if(submit)submit.disabled=false; }, 250); }
   }
   window.TribecaSubmitForm = function(form, ev){
     if(form?.matches?.('.native-exam-form, .native-quiz-form, [data-t130-quiz-form]')){
@@ -10088,7 +10179,7 @@ function classroomCard(c,i=0){
       if(ev.target.closest?.('[data-t16-login]')){ const form=$('#t16LoginForm');if(form)form.hidden=false;return; }
     }, true);
     document.addEventListener('click', ev=>{ const btn=ev.target.closest?.('.native-exam-form [data-t129-grade-exam]'); if(btn){ ev.preventDefault(); ev.stopPropagation(); const form=btn.closest('form'); form?.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})); } }, true);
-    document.addEventListener('submit', async ev=>{ const f=ev.target; const ids=['t16LoginForm','t16ResetForm','t16PublicationForm','t16EventForm','t16AssignBadgeForm','t16StudentProfileForm','t24StudentProfileForm','t16StudentMessageForm','t16TeacherMessageForm','t16ProfileIconForm','t16ProfileNotificationsForm','t16PasswordForm','t16OwnResetForm','t16DifficultyForm','t16GradeForm','t16BillingForm','t50PauseForm','t18GuidanceForm','t24GuidanceForm','t27SubjectForm','t78RepoMaterialForm','t80ClassroomForm','contactForm']; if(!ids.includes(f.id)) return; ev.preventDefault(); ev.stopImmediatePropagation(); await handleManagedSubmit(f); }, true);
+    document.addEventListener('submit', async ev=>{ const f=ev.target; const ids=['t16LoginForm','t16ResetForm','t16PublicationForm','t16EventForm','t16AssignBadgeForm','t16StudentProfileForm','t24StudentProfileForm','t16StudentMessageForm','t16TeacherMessageForm','t16ProfileIconForm','t16ProfileNotificationsForm','t16PasswordForm','t16OwnResetForm','t16DifficultyForm','t16GradeForm','t16BillingForm','ta277PaymentForm','ta277TariffForm','t50PauseForm','t18GuidanceForm','t24GuidanceForm','t27SubjectForm','t78RepoMaterialForm','t80ClassroomForm','contactForm']; if(!ids.includes(f.id)) return; ev.preventDefault(); ev.stopImmediatePropagation(); await handleManagedSubmit(f); }, true);
     document.addEventListener('input', ev=>{ if(ev.target?.dataset?.t16StudentSearch!==undefined){ const q=ev.target.value.toLowerCase(); const root=ev.target.closest('.window-panel,form') || document; root.querySelectorAll('[data-student-name]').forEach(el=>{el.hidden=!!(q && !el.dataset.studentName.includes(q));}); root.querySelectorAll('details').forEach(d=>{ const items=[...d.querySelectorAll('[data-student-name]')]; if(items.length) d.hidden=items.every(x=>x.hidden); }); } }, true);
     document.addEventListener('change', async ev=>{ if(ev.target?.matches?.('input[name="allowClassMove"]')){ const panel=ev.target.closest('.publication-location-lock-v186'); const select=panel?.querySelector('select[name="classId"]'); if(select){ select.disabled=!ev.target.checked; panel.classList.toggle('is-moving-publication', !!ev.target.checked); } return; } if(ev.target?.matches?.('[data-calendar-scope-select]')){ const form=ev.target.closest('form'); const box=form?.querySelector?.('[data-calendar-class-targets]'); if(box) box.hidden = ev.target.value !== 'classes'; return; } if(ev.target?.dataset?.t74IgnoreAlert!==undefined){ setTeacherAlertIgnored(ev.target.dataset.t74IgnoreAlert, !!ev.target.checked); rerender(); return; } if(ev.target?.id==='languageSelect'){ localStorage.setItem('tribeca-language-user-set','1'); localStorage.setItem('tribeca-language', ev.target.value || (roleTeacher()?'es':'gl')); setTimeout(()=>{ applyTranslations(document); updateAccessibilityWidgetText(); }, 0); return; } if(ev.target?.name==='imageFile' && ev.target.files?.[0]){ const url=await normImage(ev.target.files[0]); ev.target.form.elements.imageUrl.value=url; $('#t16ImagePreview', ev.target.form).innerHTML=`<img src="${safe(url)}" alt="">`; } if(ev.target?.name==='attachmentFiles' && ev.target.files?.length){ const selectedKind=normalizeMaterialKind(ev.target.form?.querySelector?.('input[name="publicationKind"]:checked')?.value || ''); const list=Array.from(ev.target.files); const zip=list.find(file=>/\.zip$/i.test(file.name||'') || /zip/i.test(file.type||'')); if(zip && ['presentation','game','test','exam','schema'].includes(selectedKind)){ const box=$('#attachmentPreview', ev.target.form); if(box) box.textContent=`${zip.name} · ZIP detectado. Se subirá como recurso completo al guardar.`; const preview=$('#resourcePackagePreview', ev.target.form); if(preview) preview.innerHTML='<strong>ZIP seleccionado como recurso completo.</strong><span>Al publicar, Tribeca Aula lo descomprimirá, subirá el index.html y la carpeta de assets, y lo mostrará embebido.</span>'; } else { const files=await Promise.all(list.map(async file=>({name:file.name,type:file.type||'application/octet-stream',size:file.size,url:await normImage(file)}))); ev.target.form.elements.attachmentsJson.value=JSON.stringify(files); const box=$('#attachmentPreview', ev.target.form); if(box) box.textContent=files.map(f=>f.name).join(', '); } } if(ev.target?.name==='resourceZipPackage' && ev.target.files?.[0]){ try{ await tribecaHandleZipPackageV197(ev.target.files[0], ev.target.form); }catch(error){ const box=$('#resourcePackagePreview', ev.target.form); if(box) box.innerHTML=`<span class="resource-upload-error-v197">${safe(error?.message||'No se pudo subir el ZIP.')}</span>`; toast(error?.message||'No se pudo subir el ZIP.'); if(ev.target?.form) ev.target.form.dataset.tribecaResourceUploading=''; } return; } if(ev.target?.name==='resourceFolderPackage' && ev.target.files?.length){ try{ await tribecaHandleFolderPackageV197(ev.target.files, ev.target.form); }catch(error){ const box=$('#resourcePackagePreview', ev.target.form); if(box) box.innerHTML=`<span class="resource-upload-error-v197">${safe(error?.message||'No se pudo subir la carpeta.')}</span>`; toast(error?.message||'No se pudo subir la carpeta.'); if(ev.target?.form) ev.target.form.dataset.tribecaResourceUploading=''; } return; } if(ev.target?.name==='resourceIndexFile' && ev.target.files?.[0]){ ev.target.form.__tribecaResourceIndexFile=ev.target.files[0]; try{ await tribecaTrySeparatePackageUploadV197(ev.target.form); }catch(error){ const box=$('#resourcePackagePreview', ev.target.form); if(box) box.innerHTML=`<span class="resource-upload-error-v197">${safe(error?.message||'No se pudo subir el recurso completo.')}</span>`; toast(error?.message||'No se pudo subir el recurso completo.'); if(ev.target?.form) ev.target.form.dataset.tribecaResourceUploading=''; } return; } if(ev.target?.name==='resourceAssetFolder' && ev.target.files?.length){ ev.target.form.__tribecaResourceAssetFiles=Array.from(ev.target.files); const box=$('#resourcePackagePreview', ev.target.form); if(!ev.target.form.__tribecaResourceIndexFile){ if(box) box.textContent='Carpeta de assets seleccionada. Ahora selecciona el HTML principal del recurso.'; return; } try{ await tribecaTrySeparatePackageUploadV197(ev.target.form); }catch(error){ if(box) box.innerHTML=`<span class="resource-upload-error-v197">${safe(error?.message||'No se pudo subir el recurso completo.')}</span>`; toast(error?.message||'No se pudo subir el recurso completo.'); if(ev.target?.form) ev.target.form.dataset.tribecaResourceUploading=''; } return; } if(ev.target?.name==='interactiveFile' && ev.target.files?.[0]){ await handleInteractiveFile(ev.target.files[0], ev.target.form); } if(ev.target?.name==='messageFiles' && ev.target.files?.length){ const files=await Promise.all(Array.from(ev.target.files).map(async file=>({name:file.name,type:file.type||'application/octet-stream',size:file.size,url:await normImage(file)}))); ev.target.form.elements.attachmentsJson.value=JSON.stringify(files); const n=ev.target.form.querySelector('[data-message-file-name]'); if(n) n.textContent=files.map(f=>f.name).join(', '); } if(ev.target?.name==='guidanceFile' && ev.target.files?.[0]){ const file=ev.target.files[0]; ev.target.form.elements.attachmentJson.value=JSON.stringify({name:file.name,type:file.type||'application/octet-stream',size:file.size,url:await normImage(file)}); const n=ev.target.form.querySelector('#guidanceFileName'); if(n) n.textContent=file.name; } if(ev.target?.dataset?.t114ToggleTask!==undefined){ window.TribecaToggleTeacherTask(ev.target.dataset.t114ToggleTask, ev.target.checked); return; } if(ev.target?.name==='profileImage' && ev.target.files?.[0]){ const url=await normImage(ev.target.files[0]); ev.target.form.elements.avatarImageUrl.value=url; $('#profileImagePreview', ev.target.form).innerHTML=`<img src="${safe(url)}" alt="">`; } if(ev.target?.name==='studentPhotoFile' && ev.target.files?.[0]){ const file=ev.target.files[0]; try{ const url=await studentPhotoFileToDataUrl(file); if(ev.target.form?.elements?.studentPhotoUrl) ev.target.form.elements.studentPhotoUrl.value=url; const n=ev.target.form?.querySelector('[data-student-photo-file-name]'); if(n) n.textContent=`${file.name} · optimizada a ${prettyBytes(approxDataUrlBytes(url))}`; const fig=ev.target.form?.querySelector('.student-editor-photo'); if(fig) fig.innerHTML=`<img src="${safe(url)}" alt="Foto del alumno">`; toast('Foto optimizada y cargada. Pulsa Guardar cambios para conservarla.'); }catch(err){ toast(err?.message || 'No se pudo procesar la foto.'); ev.target.value=''; } } if(ev.target?.dataset?.t16BillingMonth!==undefined){ State.billingMonth=ev.target.value; rerender(); } if(ev.target?.dataset?.t18SubjectStage!==undefined){ State.selectedSubjectStage=ev.target.value; const valid=coursesForStage(State.selectedSubjectStage); if(valid.length && !valid.includes(State.selectedSubjectCourse)) State.selectedSubjectCourse=valid[0]; localStorage.setItem('tribeca-teacher-subject-stage', State.selectedSubjectStage); localStorage.setItem('tribeca-teacher-subject-course', State.selectedSubjectCourse); rerender(); } if(ev.target?.dataset?.t18SubjectCourse!==undefined){ State.selectedSubjectCourse=ev.target.value; const validStages=stagesForCourse(State.selectedSubjectCourse); if(validStages.length && !validStages.includes(State.selectedSubjectStage)) State.selectedSubjectStage=validStages[0]; localStorage.setItem('tribeca-teacher-subject-stage', State.selectedSubjectStage); localStorage.setItem('tribeca-teacher-subject-course', State.selectedSubjectCourse); rerender(); } }, true);
   }
