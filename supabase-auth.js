@@ -1309,6 +1309,7 @@
     if(!State.user) return;
     State.profile = await maybe(table('profiles').select(TRIBECA_SAFE_PROFILE_SELECT_V230).eq('id', State.user.id).single(), null);
     if(!State.profile) throw new Error('No se encontró perfil vinculado a este usuario.');
+    if(State.profile.active===false||State.profile.archived){State.profile=null;State.user=null;State.session=null;await State.client.auth.signOut({scope:'local'});throw new Error('Cuenta inactiva.');}
     if(!State.activitySince){
       const key = `tribeca-last-session-${State.user.id}`;
       State.activitySince = localStorage.getItem(key) || new Date(0).toISOString();
@@ -1341,7 +1342,8 @@
         if(response?.error) throw response.error;
         const rows=(Array.isArray(response?.data) ? response.data : []).map(s=>({...s,_summary_only_v237:true}));
         if(!rows.length && previous.length) return previous;
-        State.data.students=rows;
+        State.data.students=rows.filter(ta280Active);
+        State.data.archivedStudents=rows.filter(s=>!ta280Active(s));
         State.teacherStudentsLoadError='';
         return rows;
       }catch(error){
@@ -2131,6 +2133,7 @@
     });
   }
   function showHomePage() {
+    if(State.activeInlineSection==='studentProfiles'&&State.ta280?.dirty){if(!confirm('Hay cambios sin guardar. ¿Salir de la ficha?'))return;State.ta280.dirty=false;State.ta280.draft=null;}
     ta275CloseSidebar();
     document.body.classList.remove('is-standalone-page','is-inline-section');
     State.activeInlineSection = null;
@@ -5716,10 +5719,7 @@ render();
     ta275CloseSidebar();
     if(ta275RetiredTool(id)) return showHomePage();
     if(String(id)==='classOverview') id='home';
-    if(String(id)==='studentProfiles' && roleTeacher()){
-      const sid=State.selectedStudentId || (State.data.students||[])[0]?.id || '';
-      if(sid) loadFullStudentByIdV237(sid).then(()=>{ if(State.activeInlineSection==='studentProfiles') rerender(); });
-    }
+    if(State.activeInlineSection==='studentProfiles'&&String(id)!=='studentProfiles'&&State.ta280?.dirty){if(!confirm('Hay cambios sin guardar. ¿Salir de la ficha?'))return;State.ta280.dirty=false;State.ta280.draft=null;}
     if(!roleTeacher() && State.profile && activePauseFor(State.profile.id)) { renderApp(); return; }
     closeAccountMenu();
     setTribecaHistory(id, opts || {});
@@ -5922,6 +5922,7 @@ render();
   }
   function rerender(){
     if(State.activeInlineSection) {
+      if(State.activeInlineSection==='studentProfiles'&&State.ta280?.dirty&&State.ta280.section==='management')return;
       renderInlineSection(State.activeInlineSection, State.activeInlineOptions || {});
       return;
     }
@@ -6946,7 +6947,7 @@ render();
   }
 
   function documentStudentOptionsV181(selectedId=''){
-    return (State.data.students||[]).slice().sort((a,b)=>displayName(a).localeCompare(displayName(b),'es')).map(s=>`<option value="${safe(s.id)}" ${String(selectedId)===String(s.id)?'selected':''}>${safe(displayName(s))} · ${safe(academicLine(s))}</option>`).join('');
+    return ta280All().slice().sort((a,b)=>displayName(a).localeCompare(displayName(b),'es')).map(s=>`<option value="${safe(s.id)}" ${String(selectedId)===String(s.id)?'selected':''}>${safe(displayName(s))} · ${safe(academicLine(s))}</option>`).join('');
   }
   function teacherDocumentsContent(){
     const month=State.billingMonth||defaultBillingMonth();
@@ -6966,7 +6967,7 @@ render();
     return [...set].filter(Boolean).sort().reverse();
   }
   function studentByIdV181(userId=''){
-    return (State.data.students||[]).find(s=>String(s.id)===String(userId)) || null;
+    return ta280All().find(s=>String(s.id)===String(userId)) || null;
   }
   function studentPaymentMonthTableV181(userId='', month=defaultBillingMonth()){
     const st=studentByIdV181(userId); if(!st) return '<p>No se encontró el alumno.</p>';
@@ -7066,24 +7067,37 @@ render();
     if(filter==='focus') return !!focusModeEnabledForProfile(s);
     return true;
   }
-  function studentProfilesContent(){
-    const students=State.data.students||[];
-    const currentFilter=State.profileKpiFilter||'all';
-    const filtered=students.filter(s=>studentMatchesProfileFilter(s,currentFilter)).sort((a,b)=>displayName(a).localeCompare(displayName(b),'es'));
-    const selected=filtered.find(s=>String(s.id)===String(State.selectedStudentId))||filtered[0]||null;
-    if(selected) State.selectedStudentId=selected.id;
-    const paused=students.filter(s=>pauseStatusText(s.id)).length;
-    const scheduled=students.filter(s=>scheduleRowsForStudentDate(s.id,todayIso()).length).length;
-    const support=students.filter(s=>supportSummary(s).flags.length).length;
-    const focus=students.filter(s=>focusModeEnabledForProfile(s)).length;
-    const k=(f,t,v)=>`<button type="button" class="profile-kpi-card-v174 ${currentFilter===f?'is-active':''}" data-profile-kpi-filter="${f}"><small>${t}</small><strong>${v}</strong></button>`;
-    return `<section class="teacher-profiles-v210">
-      <header class="window-panel v210-hero"><div><p class="eyebrow">Alumnado</p><h2>Perfiles</h2><p>Primero eliges al alumno y después editas su ficha. Los bloques menos usados quedan plegados.</p></div><div><button class="secondary-btn tool-jump-btn" data-t16-tool="attendance">Asistencia</button><button class="secondary-btn tool-jump-btn" data-t16-tool="payments">Pagos</button></div></header>
-      <div class="v210-profile-kpis">${k('all','Total',students.length)}${k('scheduled','Con horario',scheduled)}${k('paused','En pausa',paused)}${k('support','Apoyo',support)}${k('focus','Concentración',focus)}</div>
-      <section class="window-panel v210-profile-directory"><div class="section-heading"><h3>${safe(profileFilterLabel(currentFilter))}</h3><span>${filtered.length}</span></div><input class="t16-search" type="search" placeholder="Buscar por nombre, usuario, curso o familia..." data-t16-student-search><div class="v210-profile-grid">${filtered.map(s=>{const p=pauseStatusText(s.id);return `<button type="button" class="v210-profile-card ${selected?.id===s.id?'is-selected':''}" data-t16-select-student="${safe(s.id)}" data-student-name="${safe((displayName(s)+' '+(s.username||'')+' '+academicLine(s)).toLowerCase())}">${studentAvatarMarkup(s,'profile-avatar-v147')}<span><strong>${safe(displayName(s))}</strong><small>${safe(academicLine(s))}</small><em>${p?'Pausa activa':`${scheduleRowsForStudentDate(s.id,todayIso()).length} horarios actuales`}</em></span></button>`;}).join('')||'<div class="empty-state">No hay alumnado en este filtro.</div>'}</div></section>
-      <section class="window-panel v210-profile-detail"><div class="section-heading"><h3>${selected?`Ficha de ${safe(displayName(selected))}`:'Ficha'}</h3><span>${selected?safe(academicLine(selected)):''}</span></div>${selected?studentEditForm(selected):'<div class="empty-state">Selecciona un alumno.</div>'}</section>
-    </section>`;
-  }
+  function ta280State(){const owner=String(State.profile?.id||'');if(State.ta280?.owner!==owner)State.ta280={owner,access:null,checking:false,selected:'',section:'personal',record:null,loading:false,saving:false,search:'',sort:'last',archived:false,error:'',dirty:false,draft:null};return State.ta280;}
+  function ta280All(){return [...(State.data.students||[]),...(State.data.archivedStudents||[])];}
+  function ta280Active(st){return st&&st.active!==false&&!st.archived;}
+  function ta280FinanceStudents(month){return ta280All().filter(st=>ta280Active(st)||(State.data.paymentMonths||[]).some(p=>String(p.user_id)===String(st.id)&&String(p.month).slice(0,7)===String(month).slice(0,7)));}
+  async function ta280Authorize(){if(!roleTeacher())return;const s=ta280State();if(s.checking||s.access!==null)return;s.checking=true;try{const r=await tribecaWithTimeout(State.client.rpc('tribeca_owner_profile_access_v280'),10000,'Autorización');if(r.error)throw r.error;s.access=r.data===true;}catch(e){s.access=false;s.error='No se ha podido comprobar el acceso privado.';}finally{s.checking=false;if(State.ta280===s&&State.activeInlineSection==='studentProfiles')rerender();}}
+  async function ta280Load(id){const s=ta280State();if(!roleTeacher()||!s.access||!id||s.saving)return;id=String(id);s.selected=id;State.selectedStudentId=id;s.record=null;s.error='';s.loading=true;s.dirty=false;s.draft=null;s.schedules=null;s.scheduleError='';const token=(s.request||0)+1;s.request=token;if(State.activeInlineSection==='studentProfiles')rerender();try{const r=await tribecaWithTimeout(State.client.rpc('tribeca_owner_get_dossier_v280',{p_user_id:id}),15000,'Ficha privada');if(r.error)throw r.error;if(String(r.data?.profile?.id)!==id)throw Error('Ficha no recibida');if(State.ta280!==s||s.request!==token)return;s.record=r.data;const sched=await tribecaWithTimeout(table('student_schedules').select('*').eq('user_id',id).order('weekday').order('start_time'),12000,'Horario');if(State.ta280!==s||s.request!==token)return;if(sched.error)s.scheduleError='Horario no disponible.';else s.schedules=sched.data||[];}catch(e){if(State.ta280===s&&s.request===token)s.error=s.record?'No se pudo consultar el horario.':'No se pudo consultar la ficha privada.';}finally{if(State.ta280===s&&s.request===token){s.loading=false;if(State.activeInlineSection==='studentProfiles')rerender();}}}
+  function ta280Name(st,sort='last'){return sort==='first'?String(st.first_name||displayName(st))+' '+String(st.last_name||''):String(st.last_name||lastPart(displayName(st))||displayName(st))+' '+String(st.first_name||firstPart(displayName(st)));}
+  function ta280Normalize(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es');}
+  function ta280Value(s,k){if(s.draft&&Object.prototype.hasOwnProperty.call(s.draft,k))return s.draft[k];return s.record?.details?.[k]??s.record?.profile?.[k]??null;}
+  function ta280Fields(s){
+const field=(k,label,type='text',wide=false)=>`<label class="${wide?'ta280-wide':''}"><span>${safe(label)}</span>${type==='textarea'?`<textarea data-ta280-field="${k}" rows="3" maxlength="6000">${safe(ta280Value(s,k)??'')}</textarea>`:`<input data-ta280-field="${k}" type="${type}" value="${safe(ta280Value(s,k)??'')}" ${type==='date'?'':'maxlength="6000"'}>`}</label>`;
+const check=(k,label)=>`<label class="ta280-check ta280-wide"><input type="checkbox" data-ta280-field="${k}" ${ta280Value(s,k)===true?'checked':''}><span>${safe(label)}</span></label>`;
+const checklist=(k,label,options)=>{const a=Array.isArray(ta280Value(s,k))?ta280Value(s,k):[];const items=[...new Set([...options,...a])];return `<fieldset class="ta280-wide ta280-checklist"><legend>${safe(label)}</legend><div>${items.map(x=>`<label><input type="checkbox" data-ta280-array="${k}" value="${safe(x)}" ${a.includes(x)?'checked':''}><span>${safe(x)}</span></label>`).join('')}</div></fieldset>`;};
+const block=(title,desc,html)=>`<section class="ta280-block"><h4>${safe(title)}</h4><p>${safe(desc)}</p><div class="ta280-fields">${html}</div></section>`;
+const F=(rows)=>rows.map(([k,l,t,w])=>field(k,l,t,w)).join('');
+if(s.section==='personal')return block('Identidad','Información administrativa del estudiante.',F([['first_name','Nombre'],['last_name','Apellidos'],['full_name','Nombre completo'],['preferred_name','Nombre habitual'],['birth_date','Fecha de nacimiento','date']]))+block('Contacto personal','Datos necesarios para la atención educativa.',F([['student_phone','Teléfono del alumno','tel'],['personal_email','Correo electrónico personal','email'],['municipality','Municipio'],['address','Dirección postal','textarea',true]]));
+if(s.section==='family')return block('Responsable 1','Padre, madre o representante legal.',F([['father_full_name','Nombre y apellidos'],['guardian1_phone','Teléfono','tel'],['guardian1_email','Correo electrónico','email']]))+block('Responsable 2','Segundo representante legal, si procede.',F([['mother_full_name','Nombre y apellidos'],['guardian2_phone','Teléfono','tel'],['guardian2_email','Correo electrónico','email']]))+block('Contacto y contexto familiar','Registra únicamente la información necesaria.',F([['family_phone','Teléfono familiar principal','tel'],['family_email','Correo familiar','email'],['emergency_phone','Teléfono de emergencia','tel'],['emergency_contact_name','Persona de contacto en emergencias'],['preferred_contact','Contacto preferente'],['family_group_id','Identificador del grupo familiar'],['family_name','Nombre de la familia'],['family_notes','Contexto familiar relevante / hermanos','textarea',true]]));
+if(s.section==='health')return block('Información de salud','Información comunicada o documentada, limitada a la seguridad y la atención educativa. Vacío significa no registrado.',F([['allergies','Alergias e intolerancias','textarea',true],['illnesses','Enfermedades y condiciones de salud relevantes','textarea',true],['medication','Medicación relevante comunicada','textarea',true],['emergency_instructions','Indicaciones de actuación en emergencias','textarea',true],['health_notes','Observaciones de salud, fuente y fecha','textarea',true]]));
+if(s.section==='pedagogy')return block('Perfil de aprendizaje','Diferencia entre diagnósticos comunicados y necesidades observadas.',F([['neurodevelopment_reported','Trastornos del neurodesarrollo comunicados o acreditados','textarea',true],['diagnostic_source','Fuente, profesional o documentación','textarea',true],['diagnosis_notes','Información diagnóstica previa','textarea',true],['learning_difficulties','Dificultades de aprendizaje observadas','textarea',true],['strengths','Fortalezas, intereses y estilo de aprendizaje','textarea',true]])+check('personalized_attention','Requiere atención personalizada')+check('needs_adaptation','Necesita adaptaciones')+checklist('nee_types','NEE registradas',typeof neeTypes!=='undefined'?neeTypes:[])+checklist('neae_types','Otras categorías NEAE registradas',typeof neaeTypes!=='undefined'?neaeTypes:[]))+block('Intervención y seguimiento','Planificación individualizada y coordinación educativa.',F([['school_tutor','Tutor/a del centro'],['support_reason','Motivo de apoyo'],['initial_assessment','Evaluación inicial','textarea',true],['learning_goals','Objetivos pedagógicos','textarea',true],['adaptations','Adaptaciones, metodologías y estrategias','textarea',true],['family_coordination','Coordinación familiar y externa','textarea',true],['observations','Observaciones privadas previas','textarea',true],['pedagogical_notes','Seguimiento de la intervención y evolución','textarea',true],['review_date','Próxima revisión','date']]));
+if(s.section==='school')return block('Escolarización','Datos académicos del perfil.',F([['center','Centro educativo'],['stage','Etapa'],['course','Curso'],['track','Modalidad / itinerario']])+check('focus_mode_enabled','Activar modo concentración'));
+return '';
+}
+  function ta280Patch(form){const out={};form.querySelectorAll('[data-ta280-field]').forEach(e=>out[e.dataset.ta280Field]=e.type==='checkbox'?e.checked:e.value.trim()||null);form.querySelectorAll('[data-ta280-array]').forEach(e=>{const k=e.dataset.ta280Array;if(!out[k])out[k]=[];if(e.checked)out[k].push(e.value);});return out;}
+  function ta280Equal(a,b){if(Array.isArray(a)||Array.isArray(b))return JSON.stringify((a||[]).slice().sort())===JSON.stringify((b||[]).slice().sort());if(typeof a==='boolean')return a===Boolean(b);return (a??'')===(b??'');}
+  function ta280Draft(form){const s=ta280State();s.draft=ta280Patch(form);s.dirty=Object.entries(s.draft).some(([k,v])=>!ta280Equal(v,s.record?.details?.[k]??s.record?.profile?.[k]));const label=form.querySelector('[data-ta280-dirty]');if(label)label.textContent=s.dirty?'Cambios sin guardar':'Sin cambios pendientes';}
+  function ta280SyncProfile(p){const id=String(p.id);for(const key of ['students','archivedStudents'])State.data[key]=(State.data[key]||[]).map(st=>String(st.id)===id?{...st,...p,_summary_only_v237:false}:st);}
+  async function ta280Save(form){const s=ta280State();if(!roleTeacher()||!s.access||!s.record||s.saving||!form.reportValidity())return;const patch=ta280Patch(form);for(const k of Object.keys(patch))if(ta280Equal(patch[k],s.record.details?.[k]??s.record.profile?.[k]))delete patch[k];if(!Object.keys(patch).length){s.dirty=false;s.draft=null;toast('No hay cambios pendientes.');return;}s.saving=true;const id=s.selected,section=s.section,button=form.querySelector('[data-ta280-save]');button.disabled=true;button.textContent='Guardando…';try{const r=await State.client.rpc('tribeca_owner_save_dossier_v280',{p_user_id:id,p_section:section,p_patch:patch,p_expected_profile:s.record.profile.updated_at,p_expected_revision:s.record.revision});if(r.error)throw r.error;if(String(r.data?.profile?.id)!==id)throw Error('Guardado no confirmado');if(State.ta280!==s)return;s.record=r.data;s.dirty=false;s.draft=null;ta280SyncProfile(r.data.profile);toast('Sección guardada correctamente.');if(State.activeInlineSection==='studentProfiles')rerender();}catch(e){toast(e?.code==='40001'?'La ficha ha cambiado en otra sesión. Recarga antes de guardar.':'No se ha podido guardar la sección. Los cambios siguen en el formulario.');}finally{s.saving=false;if(button.isConnected){button.disabled=false;button.textContent='Guardar sección';}}}
+  function ta280Management(s,st){const raw=s.schedules,school=(raw||[]).filter(r=>scheduleRecordSeason(r)==='school'),summer=(raw||[]).filter(r=>scheduleRecordSeason(r)==='summer');const season=activeScheduleSeasonForStudent(st.id);return `<section class="ta280-block"><h4>Acceso al aula</h4><div class="ta280-fields"><label>Usuario<input readonly value="${safe(st.username||'')}"></label><label>Correo interno<input readonly value="${safe(st.auth_email||'')}"></label></div>${ta280Active(st)?`<div class="ta280-password" data-t214-password-card><label>Nueva contraseña<input type="password" autocomplete="new-password" data-t214-password></label><button type="button" class="secondary-btn" data-t214-reset-password="${safe(st.id)}">Restablecer contraseña</button></div>`:'<p>Cuenta archivada. No se permite el acceso.</p>'}</section>${ta280Active(st)?studentClassesManagementPanelV186(st):''}<section class="ta280-block"><h4>Horarios de asistencia</h4><p>El horario solo cambia al guardar este apartado explícitamente.</p>${!ta280Active(st)||!raw||s.scheduleError||school.length>12||summer.length>12?`<p>${safe(s.scheduleError||(!ta280Active(st)?'Perfil archivado: horario histórico conservado.':'Horario no disponible para edición segura.'))}</p>`:`<form data-ta280-schedule><div class="ta280-schedule-season"><label><input type="radio" name="activeScheduleSeason" value="school" ${season==='school'?'checked':''}> Curso escolar</label><label><input type="radio" name="activeScheduleSeason" value="summer" ${season==='summer'?'checked':''}> Verano</label></div><details class="ta280-sched-details" open><summary>Curso escolar</summary><div>${scheduleRowsEditor(school,'schoolSchedule')}</div></details><details class="ta280-sched-details"><summary>Verano</summary><div>${scheduleRowsEditor(summer,'summerSchedule')}</div></details><button class="primary-btn" type="button" data-ta280-save-schedule>Guardar horarios</button></form>`}</section>`;}
+  async function ta280SaveSchedule(form){const s=ta280State();if(!s.access||!s.schedules||s.saving||!ta280Active(s.record?.profile))return;if(!confirm('¿Guardar únicamente los horarios de este alumno? Pueden afectar a asistencia y mensualidades.'))return;const b=form.querySelector('[data-ta280-save-schedule]');s.saving=true;b.disabled=true;try{const fd=new FormData(form);for(const p of ['schoolSchedule','summerSchedule']){const d=fd.getAll(p+'Weekday'),a=fd.getAll(p+'Start'),z=fd.getAll(p+'End');if(d.some((w,i)=>(w||a[i]||z[i])&&!(w&&a[i]&&z[i])))throw Error('Completa todos los campos de los horarios iniciados.');}const rows=normalizeSchedulePayloadV222([...buildStudentScheduleFromFormData(fd,'schoolSchedule','school'),...buildStudentScheduleFromFormData(fd,'summerSchedule','summer')]);const fresh=await table('student_schedules').select('*').eq('user_id',s.selected).order('weekday').order('start_time');if(fresh.error||JSON.stringify(fresh.data)!==JSON.stringify(s.schedules))throw Error('El horario ha cambiado. Recarga la ficha.');const res=await State.client.rpc('tribeca_teacher_save_student_schedules_v144b',{p_user_id:s.selected,p_schedules:rows});if(res.error||res.data?.ok!==true)throw Error('No se confirmó el guardado de horarios.');s.dirty=false;toast('Horarios guardados.');s.saving=false;await ta280Load(s.selected);}catch(e){toast(e?.message||'No se guardaron los horarios.');}finally{s.saving=false;if(b.isConnected)b.disabled=false;}}
+  function studentProfilesContent(){if(!roleTeacher())return '<section class="window-panel"><p>Sección no disponible.</p></section>';const s=ta280State();if(s.access===null){setTimeout(()=>{if(State.activeInlineSection==='studentProfiles')ta280Authorize();},0);return '<section class="window-panel"><p role="status">Comprobando acceso a las fichas privadas…</p></section>';}if(s.access!==true)return `<section class="window-panel"><h3>Acceso reservado</h3><p>${safe(s.error||'Esta sección solo está disponible para la cuenta titular.')}</p><button type="button" data-ta280-retry class="secondary-btn">Volver a comprobar</button></section>`;const students=(s.archived?(State.data.archivedStudents||[]):(State.data.students||[])).slice().sort((a,b)=>ta280Name(a,s.sort).localeCompare(ta280Name(b,s.sort),'es',{sensitivity:'base'}));const selected=students.find(x=>String(x.id)===s.selected)||students.find(x=>String(x.id)===String(State.selectedStudentId))||students[0];if(selected&&s.selected!==String(selected.id)&&!s.loading)setTimeout(()=>{if(State.activeInlineSection==='studentProfiles')ta280Load(selected.id);},0);const groups=new Map();for(const st of students){const letter=ta280Normalize(ta280Name(st,s.sort)).trim().slice(0,1).toUpperCase()||'#';if(!groups.has(letter))groups.set(letter,[]);groups.get(letter).push(st);}const search=ta280Normalize(s.search);const roster=[...groups].map(([letter,rows])=>`<div class="ta280-letter-group" data-ta280-letter><h4>${safe(letter)}</h4>${rows.map(st=>{const key=ta280Normalize(displayName(st)+' '+ta280Name(st,s.sort)+' '+academicLine(st));return `<button type="button" data-ta280-student="${safe(st.id)}" data-ta280-search-key="${safe(key)}" aria-pressed="${String(st.id)===String(selected?.id)}" ${search&&!key.includes(search)?'hidden':''}>${studentAvatarMarkup(st,'ta280-avatar')}<span><strong>${safe(displayName(st))}</strong><small>${safe([st.center,st.course].filter(Boolean).join(' · '))}</small></span></button>`;}).join('')}</div>`).join('');const person=s.record?.profile,show=person&&String(person.id)===String(selected?.id);const tabs=[['personal','Personal'],['family','Familia'],['health','Salud'],['pedagogy','Pedagogía'],['school','Académico'],['management','Gestión']];return `<section class="ta280-directory"><header class="ta280-heading"><div><p class="eyebrow">Administración docente</p><h2>Alumnado</h2><p>Directorio y expedientes individuales.</p></div><span class="ta280-private">Acceso privado · titular</span></header><div class="ta280-layout"><aside class="ta280-roster"><h3>${s.archived?'Archivados':'Alumnado activo'} <span>${students.length}</span></h3><label>Buscar<input type="search" data-ta280-search value="${safe(s.search)}" placeholder="Nombre, apellido o centro"></label><label>Orden<select data-ta280-sort><option value="last" ${s.sort==='last'?'selected':''}>Por apellidos</option><option value="first" ${s.sort==='first'?'selected':''}>Por nombre</option></select></label><div class="ta280-roster-switch"><button type="button" data-ta280-archive="false" aria-pressed="${!s.archived}">Activos</button><button type="button" data-ta280-archive="true" aria-pressed="${s.archived}">Archivo</button></div><div class="ta280-roster-list">${roster||'<p>No hay perfiles en este listado.</p>'}</div></aside><section class="ta280-detail">${selected?`<header class="ta280-person">${studentAvatarMarkup(selected,'ta280-avatar ta280-large')}<div><h3>${safe(displayName(person||selected))}</h3><p>${safe(academicLine(person||selected))}</p><small>${ta280Active(selected)?'Perfil activo':'Perfil archivado · acceso bloqueado'}</small></div><button type="button" class="secondary-btn" data-ta280-refresh>Recargar</button></header>${s.loading?'<p role="status">Consultando expediente…</p>':!show?`<p role="status">${safe(s.error||'Selecciona un perfil.')}</p>`:`<nav class="ta280-tabs" aria-label="Secciones de la ficha">${tabs.map(([v,l])=>`<button type="button" data-ta280-tab="${v}" aria-pressed="${s.section===v}">${l}</button>`).join('')}</nav>${s.section==='management'?ta280Management(s,person):`<form data-ta280-form><div class="ta280-form-body">${ta280Fields(s)}</div><div class="ta280-savebar"><span data-ta280-dirty role="status">${s.dirty?'Cambios sin guardar':'Sin cambios pendientes'}</span><button type="button" class="primary-btn" data-ta280-save>Guardar sección</button></div></form>`}`}`:'<p>Selecciona un alumno.</p>'}</section></div><footer>Uso interno. Los datos de salud y las observaciones pedagógicas no se muestran al alumnado. Registra solo información pertinente.</footer></section>`;}
+  function ta280Bind(){const allow=s=>!s.saving&&(!s.dirty||confirm('Hay cambios sin guardar. ¿Descartarlos?'));document.addEventListener('input',ev=>{const e=ev.target;if(!roleTeacher())return;const s=ta280State();if(e.matches?.('[data-ta280-search]')){s.search=e.value;const q=ta280Normalize(e.value);document.querySelectorAll('[data-ta280-search-key]').forEach(x=>x.hidden=!!q&&!x.dataset.ta280SearchKey.includes(q));document.querySelectorAll('[data-ta280-letter]').forEach(g=>g.hidden=[...g.querySelectorAll('[data-ta280-search-key]')].every(x=>x.hidden));}else if(e.closest?.('[data-ta280-form]'))ta280Draft(e.closest('[data-ta280-form]'));else if(e.closest?.('[data-ta280-schedule]'))s.dirty=true;});document.addEventListener('change',ev=>{if(!roleTeacher())return;const e=ev.target,s=ta280State();if(e.matches?.('[data-ta280-sort]')){s.sort=e.value;rerender();}else if(e.closest?.('[data-ta280-form]'))ta280Draft(e.closest('[data-ta280-form]'));else if(e.closest?.('[data-ta280-schedule]'))s.dirty=true;});document.addEventListener('click',ev=>{const e=ev.target.closest?.('[data-ta280-student],[data-ta280-tab],[data-ta280-retry],[data-ta280-refresh],[data-ta280-save],[data-ta280-save-schedule],[data-ta280-archive]');if(!e||!roleTeacher())return;ev.preventDefault();const s=ta280State();if(e.hasAttribute('data-ta280-save')){ta280Save(e.closest('form'));return;}if(e.hasAttribute('data-ta280-save-schedule')){ta280SaveSchedule(e.closest('form'));return;}if(!allow(s))return;s.dirty=false;s.draft=null;if(e.hasAttribute('data-ta280-retry')){s.access=null;ta280Authorize();return;}if(e.hasAttribute('data-ta280-refresh')){ta280Load(s.selected);return;}if(e.hasAttribute('data-ta280-archive')){s.archived=e.dataset.ta280Archive==='true';s.selected='';s.record=null;s.search='';s.section='personal';rerender();return;}if(e.dataset.ta280Student){s.section='personal';ta280Load(e.dataset.ta280Student);if(matchMedia('(max-width:760px)').matches)requestAnimationFrame(()=>document.querySelector('.ta280-detail')?.scrollIntoView({block:'start'}));return;}if(e.dataset.ta280Tab){s.section=e.dataset.ta280Tab;rerender();}});document.addEventListener('submit',ev=>{if(ev.target.matches?.('[data-ta280-form],[data-ta280-schedule]')){ev.preventDefault();ev.stopImmediatePropagation();if(ev.target.matches('[data-ta280-form]'))ta280Save(ev.target);else ta280SaveSchedule(ev.target);}},true);window.addEventListener('beforeunload',ev=>{if(State.ta280?.dirty){ev.preventDefault();ev.returnValue='';}});}
   function studentPhotoUrl(s={}){ return String(s.student_photo_url || s.photo_url || s.avatar_url || '').trim(); }
   function studentAvatarMarkup(s={}, className='student-avatar-photo-v149', alt=''){
     const photo=studentPhotoUrl(s);
@@ -7400,7 +7414,7 @@ render();
   }
   // v277: read-only overview and a payment-only, explicitly confirmed write path.
   function ta277PaymentRows(month){
-    return (State.data.students||[]).map(s=>({s,...financeStudentMetricsV146(s,month)})).sort((a,b)=>({late:0,pending:1,paid:2,paused:3}[a.status.key]??9)-({late:0,pending:1,paid:2,paused:3}[b.status.key]??9)||displayName(a.s).localeCompare(displayName(b.s),'es'));
+    return ta280FinanceStudents(month).map(s=>({s,...financeStudentMetricsV146(s,month)})).sort((a,b)=>({late:0,pending:1,paid:2,paused:3}[a.status.key]??9)-({late:0,pending:1,paid:2,paused:3}[b.status.key]??9)||displayName(a.s).localeCompare(displayName(b.s),'es'));
   }
   function ta277Totals(rows){
     let expected=0,received=0,pending=0,overdue=0,unknown=0,paid=0,late=0,open=0,paused=0;
@@ -7472,7 +7486,7 @@ render();
   async function ta277WritePayment(form){
     if(!roleTeacher())throw Error('Acceso no autorizado.');
     const fd=new FormData(form),userId=String(fd.get('userId')||''),month=String(fd.get('month')||''),date=String(fd.get('paidDate')||''),method=String(fd.get('paymentMethod')||'');
-    const student=(State.data.students||[]).find(s=>String(s.id)===userId);
+    const student=ta280All().find(s=>String(s.id)===userId);
     if(!student||!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)||month!==State.billingMonth||!fd.get('confirmReceived'))throw Error('Revisa el alumno, mes y confirmación de cobro.');
     if(!ta277DateValid(date,month)||!['','cash','bizum'].includes(method))throw Error('Revisa la fecha real del pago y su forma.');
     const existing=await ta277ReadRow('payment_months',userId,month),bill=await ta277ReadRow('student_billing',userId);
@@ -7649,13 +7663,13 @@ render();
   function studentFamilyKey(s={}){
     return String(s.family_group_id || s.family_name || '').trim();
   }
-  function familyGroupForStudent(s={}){
+  function familyGroupForStudent(s={},month=defaultBillingMonth()){
     const key=studentFamilyKey(s);
     if(!key) return [];
-    return (State.data.students||[]).filter(x=>studentFamilyKey(x) && studentFamilyKey(x).toLowerCase()===key.toLowerCase()).sort((a,b)=>displayName(a).localeCompare(displayName(b),'es'));
+    return ta280FinanceStudents(month).filter(x=>studentFamilyKey(x) && studentFamilyKey(x).toLowerCase()===key.toLowerCase()).sort((a,b)=>displayName(a).localeCompare(displayName(b),'es'));
   }
   function familyPaymentCard(s={}, month=defaultBillingMonth()){
-    const members=familyGroupForStudent(s);
+    const members=familyGroupForStudent(s,month);
     if(members.length<2) return '';
     const rows=members.map(st=>{ const calc=calculatePaymentAmount(st.id, month); const pay=paymentMonthRecord(st.id,month); const amount=paymentFinancialAmountV222(st.id,month,calc); return {st,calc,pay,amount,paused:paymentPausedForMonth(st.id,month)}; });
     const total=rows.reduce((sum,r)=>sum+(r.paused?0:Number(r.amount||0)),0);
@@ -7663,12 +7677,12 @@ render();
   }
   function familySummaryRows(month){
     const groupsMap=new Map();
-    (State.data.students||[]).forEach(s=>{ const key=studentFamilyKey(s); if(!key) return; if(!groupsMap.has(key.toLowerCase())) groupsMap.set(key.toLowerCase(), {label:s.family_name||key, members:[]}); groupsMap.get(key.toLowerCase()).members.push(s); });
+    ta280FinanceStudents(month).forEach(s=>{ const key=studentFamilyKey(s); if(!key) return; if(!groupsMap.has(key.toLowerCase())) groupsMap.set(key.toLowerCase(), {label:s.family_name||key, members:[]}); groupsMap.get(key.toLowerCase()).members.push(s); });
     return [...groupsMap.values()].filter(g=>g.members.length>1).map(g=>{ const total=g.members.reduce((sum,s)=>{ const calc=calculatePaymentAmount(s.id,month); return sum+(paymentPausedForMonth(s.id,month)?0:paymentFinancialAmountV222(s.id,month,calc)); },0); return `<tr><td>${safe(g.label)}</td><td>${g.members.map(displayName).map(safe).join('<br>')}</td><td>${money(total)}</td></tr>`; }).join('');
   }
 
   function paymentSummary(month){
-    const students=State.data.students||[];
+    const students=ta280FinanceStudents(month);
     let total=0, paidCount=0, pendingCount=0, lateCount=0, pausedCount=0;
     const rows=students.map(s=>{
       const bill=(State.data.billing||[]).find(b=>b.user_id===s.id)||{};
@@ -9618,7 +9632,7 @@ function classroomCard(c,i=0){
 
   async function saveSubjectOverride(form){ const status=form.querySelector('[data-t31-subject-status]'); const setStatus=(m,k='info')=>{ if(status){ status.textContent=m; status.className='form-status '+(k==='ok'?'is-ok':k==='error'?'is-error':'is-info'); } if(m) toast(m); }; const fd=new FormData(form); const custom=String(fd.get('courseCustom')||'').trim(); const previousId=fd.get('id')||null; const before=previousId ? (State.data.subjects||[]).find(x=>x.id===previousId) : null; const payload={id:previousId,stage:fd.get('stage'),course:custom||fd.get('course'),subject:String(fd.get('subject')||'').trim(),active:!!fd.get('active')}; if(!payload.subject) return setStatus('Escribe el nombre de la materia.','error'); setStatus('Guardando materia…'); const rpc=await State.client.rpc('tribeca_save_subject_override_v30',{p_payload:payload}); if(rpc.error) throw rpc.error; const saved=rpc.data?.subject || rpc.data?.row || payload; if(before){ pushUndo('edición de materia', async()=>{ await State.client.rpc('tribeca_save_subject_override_v30',{p_payload:before}); }); } else if(saved?.id){ pushUndo('creación de materia', async()=>{ await State.client.rpc('tribeca_delete_subject_override_v30',{p_id:saved.id}); }); } await loadData(true); State.selectedSubjectStage=payload.stage; State.selectedSubjectCourse=payload.course; State.pendingSubjectEdit=null; setStatus('Materia guardada correctamente.','ok'); rerender(); }
   async function deleteSubjectOverride(id){ if(!confirm('¿Eliminar esta materia personalizada?')) return; const before=(State.data.subjects||[]).find(x=>x.id===id); const rpc=await State.client.rpc('tribeca_delete_subject_override_v30',{p_id:id}); if(rpc.error) throw rpc.error; if(before){ pushUndo('eliminación de materia', async()=>{ await State.client.rpc('tribeca_save_subject_override_v30',{p_payload:before}); }); } await loadData(true); toast('Materia eliminada.'); rerender(); }
-  function studentName(id){ const s=(State.data.students||[]).find(x=>x.id===id); if(s) return displayName(s); if(id===State.profile?.id) return displayName(State.profile); return 'Usuario'; }
+  function studentName(id){ const s=ta280All().find(x=>x.id===id); if(s) return displayName(s); if(id===State.profile?.id) return displayName(State.profile); return 'Usuario'; }
   function badgeName(code){ return badges.find(b=>b.code===code)?.name || code || 'Insignia'; } function badgeIcon(code){ return badges.find(b=>b.code===code)?.icon || '🏅'; }
   function isIzamProfile(p={}){
     const txt=normalizeLooseText([p.full_name,p.username,p.first_name,p.last_name].filter(Boolean).join(' '));
@@ -10098,12 +10112,12 @@ function classroomCard(c,i=0){
     return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safe(title)}</title><style>@page{size:A4;margin:10mm}*{box-sizing:border-box}body{margin:0;background:#f7f5ee;color:#172018;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}.actions{position:sticky;top:0;z-index:2;padding:8px;text-align:right;background:#f7f5ee}.actions button{border:0;border-radius:999px;background:#0b3d22;color:#fffdf8;font-weight:900;padding:8px 12px}.receipt-sheet{display:grid;gap:8mm;align-content:start}.receipt-slip{width:190mm;min-height:86mm;margin:0 auto;background:#fffdf8;border:1px solid #d9cfb7;border-left:5px solid #0b3d22;border-radius:10px;padding:8mm;break-inside:avoid;page-break-inside:avoid}.receipt-head{display:flex;justify-content:space-between;gap:10px;border-bottom:1.5px solid #b99a3b;padding-bottom:6px}.receipt-brand{display:flex;align-items:center;gap:9px}.receipt-brand img{width:34px;height:34px;object-fit:contain}.receipt-brand strong{display:block;font-family:Georgia,serif;font-size:15px;color:#0b3d22}.receipt-brand span,.receipt-code span{display:block;color:#6f6658;font-size:9px;font-weight:750}.receipt-code{text-align:right;font-size:9px;color:#4b443b}.receipt-title{display:flex;align-items:end;justify-content:space-between;margin:8px 0}.receipt-title h1{font-family:Georgia,serif;font-size:22px;letter-spacing:.16em;color:#0b3d22;margin:0}.receipt-title p{margin:0;color:#6f6658;font-weight:850;font-size:10px}.receipt-grid{display:grid;grid-template-columns:1.15fr .85fr 1.15fr .85fr;gap:6px}.receipt-grid div{border:1px solid #e2d8c2;border-radius:8px;padding:7px;background:#fff}.receipt-grid small,.receipt-sign small{display:block;text-transform:uppercase;letter-spacing:.08em;color:#8a753b;font-size:8px;font-weight:900;margin-bottom:3px}.receipt-grid strong{display:block;font-size:11px}.receipt-grid span{display:block;color:#6f6658;font-size:9px;margin-top:2px}.receipt-amount{font-size:16px!important;color:#0b3d22}.receipt-concept{border-left:3px solid #b99a3b;margin:8px 0;padding:5px 0 5px 8px;font-size:10px}.receipt-sign{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid #e2d8c2;padding-top:6px}.receipt-sign strong{font-family:Georgia,serif;font-size:12px}@media print{body{background:white}.actions{display:none}.receipt-slip{margin:0 auto 5mm}}</style></head><body><div class="actions"><button onclick="window.print()">Descargar o guardar como PDF</button></div><section class="receipt-sheet">${body}</section><script>setTimeout(()=>window.print(),350)</script></body></html>`;
   }
   window.TribecaPrintPaymentReceipt = function(userId, month){
-    const s=(State.data.students||[]).find(x=>String(x.id)===String(userId)); if(!s) return toast('Selecciona un alumno para generar el recibí.');
+    const s=ta280All().find(x=>String(x.id)===String(userId)); if(!s) return toast('Selecciona un alumno para generar el recibí.');
     const html=paymentReceiptMarkup(userId, month); const w=window.open('', '_blank'); if(!w) return toast('No se pudo abrir la ventana de impresión.');
     w.document.write(receiptPrintDocument(`Recibí ${displayName(s)} ${monthLabel(month)}`, html)); w.document.close();
   };
   window.TribecaPrintQuarterReceipts = function(userId, month){
-    const s=(State.data.students||[]).find(x=>String(x.id)===String(userId)); if(!s) return toast('Selecciona un alumno para generar los recibís.');
+    const s=ta280All().find(x=>String(x.id)===String(userId)); if(!s) return toast('Selecciona un alumno para generar los recibís.');
     const months=quarterMonthsFor(month).filter(m=>{ const calc=calculatePaymentAmount(userId,m); return paymentMonthRecord(userId,m).paid || paymentFinancialAmountV222(userId,m,calc)>0; });
     const html=months.map(m=>paymentReceiptMarkup(userId,m)).join(''); const w=window.open('', '_blank'); if(!w) return toast('No se pudo abrir la ventana de impresión.');
     w.document.write(receiptPrintDocument(`Recibís trimestrales ${displayName(s)}`, html || '<p>No hay recibís disponibles para este trimestre.</p>')); w.document.close();
@@ -10111,7 +10125,7 @@ function classroomCard(c,i=0){
 
   function wireManagedForms(root=document){
     root.querySelectorAll('form').forEach(form=>{
-      if(form.matches?.('.native-exam-form, .native-quiz-form, [data-t130-quiz-form]')) return;
+      if(form.matches?.('.native-exam-form, .native-quiz-form, [data-t130-quiz-form], [data-ta280-form], [data-ta280-schedule]')) return;
       if(form.dataset.tribecaWired) return;
       form.dataset.tribecaWired='1';
       form.setAttribute('method','post');
@@ -10777,5 +10791,6 @@ function classroomCard(c,i=0){
     setInterval(async()=>{ if(!State.profile) return; await updatePresence(); updateBadges(); }, 45000);
   }
   ta279Bind();
+  ta280Bind();
   document.addEventListener('DOMContentLoaded', boot);
 })();
