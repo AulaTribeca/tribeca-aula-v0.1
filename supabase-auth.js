@@ -493,14 +493,7 @@
     if(type === 'material') return State.currentClassSubjectId ? 'classSubjectDetail' : 'subjects';
     return 'home';
   }
-  function tribecaAppBadgeCount(){
-    if(!State.profile) return 0;
-    return 0; // Retired communication and alert tools must not create inaccessible badge counts.
-    const unreadMessages = (State.data.messages||[]).filter(m=>m.recipient_id===State.profile?.id && !m.read_at && !m.archived && !m.deleted_by_recipient).length;
-    const unreadAnnouncements = (typeof visibleAnnouncements === 'function') ? visibleAnnouncements().filter(a=>!announcementIsRead(a)).length : 0;
-    const teacherAlerts = roleTeacher() ? Math.max(0, teacherAlertCount() - Number(localStorage.getItem(`tribeca-alerts-seen-${State.profile.id}`)||0)) : 0;
-    return Math.max(0, unreadMessages + unreadAnnouncements + teacherAlerts);
-  }
+  function tribecaAppBadgeCount(){ return 0; }
   async function syncTribecaAppBadge(forcedCount=null){
     const count = forcedCount === null ? tribecaAppBadgeCount() : Number(forcedCount||0);
     try{
@@ -1274,14 +1267,7 @@
     Object.keys(sessionStorage).forEach(k=>{ if(k.includes('supabase') || k.includes('tribeca')) sessionStorage.removeItem(k); });
     location.replace(location.href.split('?')[0].split('#')[0] + '?logout=' + Date.now());
   }
-  async function requestReset(form) {
-    toast('Si no recuerdas tu contraseña, contacta directamente con tu profesora.'); return;
-    const fd = new FormData(form); const username = String(fd.get('username')||'').trim().toLowerCase();
-    if(!username) return;
-    await maybe(table('password_reset_requests').insert({ username, display_name: fd.get('displayName') || username, status:'pending' }));
-    await maybe(table('notifications').insert({target_role:'teacher', tool:'passwordRequests', title:'Solicitud de recuperación', body:`Solicitud de recuperación para ${username}`}));
-    toast('Solicitud enviada a la profesora.'); form.reset();
-  }
+  async function requestReset(form) { toast('Si no recuerdas tu contraseña, contacta directamente con tu profesora.'); }
 
   async function refreshSelfPause() {
     State.selfPause = null;
@@ -2303,21 +2289,7 @@
   function classroomThemeClass(c={}){
     return `classroom-color-${safe(classColorFor(c).key)}`;
   }
-  function renderTeacherHomeWithTasks(scroll=true){
-    return; // Personal task manager retired from the teacher interface.
-    if(!roleTeacher()) return;
-    State.teacherTasksOpen=true;
-    State.activeInlineSection=null;
-    State.activeInlineOptions={};
-    State.windows.forEach(w=>w?.remove?.());
-    State.windows.clear();
-    renderApp();
-    setTimeout(()=>{
-      const target=document.getElementById('teacherTasksManager') || document.querySelector('[data-t114-open-tasks]');
-      if(scroll) target?.scrollIntoView?.({behavior:'smooth', block:'start'});
-      document.querySelector('#teacherTasksManager input[name="title"]')?.focus?.();
-    },80);
-  }
+  function renderTeacherHomeWithTasks(scroll=true){ State.teacherTasksOpen=false; }
   function refreshTeacherTasksArea(scroll=false){
     if(roleTeacher() && State.teacherTasksOpen){ renderTeacherHomeWithTasks(scroll); return; }
     rerender();
@@ -2669,15 +2641,7 @@
     const url=v.meet_url || v.url || v.link_url || '';
     return `<article class="video-class-card-v173 ${v.hidden?'is-hidden-item':''}"><div class="video-class-icon-v173">🎥</div><div><p class="eyebrow">${safe(videoClassDateText(v))}</p><h3>${safe(v.title||'Videoclase')}</h3><p>${safe(v.description||v.body||'Videoclase por Google Meet.')}</p><small>${safe(videoClassVisibilityLabel(v))}${v.hidden?' · Oculta':''}</small><div class="inline-actions">${url?`<a class="primary-btn" href="${safe(url)}" target="_blank" rel="noopener">Entrar en Google Meet</a>`:''}${teacher?`<button type="button" class="secondary-btn" data-t173-toggle-video-class="${safe(v.id)}">${v.hidden?'Amosar':'Ocultar'}</button><button type="button" class="danger-btn" data-t173-delete-video-class="${safe(v.id)}">Eliminar</button>`:''}</div></div></article>`;
   }
-  function videoClassesHomePanel(){
-    return '';
-    const rows=upcomingVideoClasses(roleTeacher()?4:2);
-    if(!roleTeacher() && !rows.length){
-      return `<section class="video-classes-home-v173 video-classes-home-v232 is-compact-empty window-panel" aria-label="Videoclases"><div class="video-home-compact-copy-v232"><span class="video-home-icon-v232" aria-hidden="true">🎥</span><div><strong>Videoclases</strong><small>Non hai ningunha videoclase programada.</small></div></div><button type="button" class="ghost-btn video-home-open-v232" data-t16-tool="videoclasses">Ver videoclases</button></section>`;
-    }
-    const emptyText=roleTeacher() ? 'No tienes videoclases próximas programadas.' : 'Aínda non hai videoclases programadas para ti.';
-    return `<section class="video-classes-home-v173 video-classes-home-v175 video-classes-home-v232 window-panel ${rows.length?'has-upcoming':''}"><div><p class="eyebrow">Videoclases</p><h2>${roleTeacher()?'Próximas videoclases':'Próxima videoclase'}</h2><p class="meta">${roleTeacher()?'Enlaces de Google Meet disponibles desde el aula virtual.':'Ligazóns de Google Meet dispoñibles desde a aula virtual.'}</p></div><div class="video-class-grid-v173">${rows.length?rows.map(v=>videoClassCard(v, roleTeacher())).join(''):`<article class="video-class-card-v173 video-class-empty-card-v175"><div class="video-class-icon-v173">🎥</div><div><p class="eyebrow">Google Meet</p><h3>${roleTeacher()?'Sin videoclases próximas':'Sen videoclases próximas'}</h3><p>${safe(emptyText)}</p></div></article>`}</div><button type="button" class="secondary-btn" data-t16-tool="videoclasses">Abrir videoclases</button></section>`;
-  }
+  function videoClassesHomePanel(){ return ''; }
   function videoClassTargetSelector(v=null){
     const classes=(State.data.classrooms||[]).filter(c=>c && c.active!==false && !c.hidden).sort((a,b)=>classroomLabel(a).localeCompare(classroomLabel(b),'es'));
     const selected=new Set(targetClassIds(v));
@@ -5767,7 +5731,7 @@ render();
   }
 
   function renderInlineSection(target, opts={}) {
-    if(State.profile&&ta275RetiredTool(target)){history.replaceState({tribeca:true,id:'home',opts:{}},'',baseAppUrl());return showHomePage();}
+    if(State.profile&&ta275RetiredTool(target)){history.replaceState({tribeca:true,id:'home',opts:{}},'',baseAppUrl());target='home';opts={};}
     if(String(target)==='classOverview') target='home';
     const main = $('#inicio');
     if(!main || !State.profile) return;
