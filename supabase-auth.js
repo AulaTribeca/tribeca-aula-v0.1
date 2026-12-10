@@ -1965,7 +1965,13 @@
     const mobile=window.matchMedia?.('(max-width: 720px)')?.matches || vw <= 720;
     menu.style.position='fixed';
     menu.style.zIndex='2147483647';
-    if(mobile){
+    if(document.body.classList.contains('ta275-sidebar-shell')&&vw>1000){
+      const width=Math.min(300,vw-rect.right-24),left=rect.right+10,top=Math.max(12,Math.min(rect.top, vh-menu.scrollHeight-18));
+      Object.assign(menu.style,{left:left+'px',right:'auto',top:top+'px',bottom:'auto',width:width+'px',minWidth:'0',maxWidth:width+'px',maxHeight:(vh-top-12)+'px'});
+      menu.style.setProperty('--tribeca-profile-menu-left',left+'px');menu.style.setProperty('--tribeca-profile-menu-top',top+'px');menu.style.setProperty('--tribeca-profile-menu-right','auto');
+      return;
+    }
+    if(mobile||document.body.classList.contains('ta275-sidebar-shell')){
       menu.style.left='14px';
       menu.style.right='14px';
       menu.style.top='14px';
@@ -2051,6 +2057,9 @@
       header.querySelector('.header-inner')?.prepend(toggle);
       toggle.addEventListener('click',()=>{const open=!document.body.classList.contains('ta275-sidebar-open');document.body.classList.toggle('ta275-sidebar-open',open);toggle.setAttribute('aria-expanded',String(open));});
       document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.body.classList.contains('ta275-sidebar-open')&&!document.body.classList.contains('tribeca-account-menu-open')){ta275CloseSidebar();toggle.focus();}});
+      document.addEventListener('click',ev=>{if(document.body.classList.contains('ta275-sidebar-open')&&!ev.target.closest?.('#appHeader,#profileMenu'))ta275CloseSidebar();});
+      header.querySelector('.brand')?.addEventListener('click',ev=>{if(!State.profile)return;ev.preventDefault();showHomePage();});
+
     }
   }
   function setActiveMainNav(id='home') {
@@ -2614,7 +2623,6 @@
   }
   // v270: isolated compact desktop workspace; no legacy card/theme classes.
   function teacherHome() {
-    const students=State.data.students||[];
     const rows=(State.data.classrooms||[]).filter(c=>c&&c.active!==false&&!c.hidden).sort((a,b)=>String(a.center||'').localeCompare(String(b.center||''),'es')||String(a.course||'').localeCompare(String(b.course||''),'es',{numeric:true})||String(a.name||'').localeCompare(String(b.name||''),'es'));
     const groups=new Map(),materialCounts=new Map();for(const m of State.data.materials||[]){const k=String(m.class_id||'');materialCounts.set(k,(materialCounts.get(k)||0)+1);}
     for(const c of rows){const center=c.center||'Sin centro asignado';if(!groups.has(center))groups.set(center,[]);groups.get(center).push(c);}
@@ -10015,8 +10023,8 @@ function classroomCard(c,i=0){
       const markMsg=ev.target.closest?.('[data-t16-mark-read],[data-t28-mark-read]'); if(markMsg){ const id=markMsg.dataset.t16MarkRead||markMsg.dataset.t28MarkRead; const rpc=await State.client.rpc('tribeca_mark_private_message_read_v28',{p_message_id:id}); if(rpc.error) toast(rpc.error.message||'No se pudo marcar como leído.'); await loadData(true); updateBadges(); rerender(); return; }
       const archMsg=ev.target.closest?.('[data-t16-archive-message]'); if(archMsg){ const rpc=await State.client.rpc('tribeca_archive_private_message_v28',{p_message_id:archMsg.dataset.t16ArchiveMessage}); if(rpc.error) toast(rpc.error.message||'No se pudo archivar.'); await loadData(true); updateBadges(); rerender(); return; }
       const delMsg=ev.target.closest?.('[data-t28-delete-message]'); if(delMsg){ if(confirm('¿Eliminar este mensaje de tu bandeja?')){ const rpc=await State.client.rpc('tribeca_delete_private_message_v28',{p_message_id:delMsg.dataset.t28DeleteMessage}); if(rpc.error) toast(rpc.error.message||'No se pudo eliminar.'); await loadData(true); updateBadges(); rerender(); } return; }
-      if(ev.target.closest?.('[data-t16-forgot]')){ $('#t16LoginForm').hidden=true; $('#t16ResetForm').hidden=false; return; }
-      if(ev.target.closest?.('[data-t16-login]')){ $('#t16ResetForm').hidden=true; $('#t16LoginForm').hidden=false; return; }
+      if(ev.target.closest?.('[data-t16-forgot]')){ toast('Contacta directamente con tu profesora.'); return; }
+      if(ev.target.closest?.('[data-t16-login]')){ const form=$('#t16LoginForm');if(form)form.hidden=false;return; }
     }, true);
     document.addEventListener('click', ev=>{ const btn=ev.target.closest?.('.native-exam-form [data-t129-grade-exam]'); if(btn){ ev.preventDefault(); ev.stopPropagation(); const form=btn.closest('form'); form?.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})); } }, true);
     document.addEventListener('submit', async ev=>{ const f=ev.target; const ids=['t16LoginForm','t16ResetForm','t16PublicationForm','t16EventForm','t16AssignBadgeForm','t16StudentProfileForm','t24StudentProfileForm','t16StudentMessageForm','t16TeacherMessageForm','t16ProfileIconForm','t16ProfileNotificationsForm','t16PasswordForm','t16OwnResetForm','t16DifficultyForm','t16GradeForm','t16BillingForm','t50PauseForm','t18GuidanceForm','t24GuidanceForm','t27SubjectForm','t78RepoMaterialForm','t80ClassroomForm','contactForm']; if(!ids.includes(f.id)) return; ev.preventDefault(); ev.stopImmediatePropagation(); await handleManagedSubmit(f); }, true);
