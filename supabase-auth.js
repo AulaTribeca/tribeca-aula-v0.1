@@ -2071,7 +2071,7 @@
     const L=workspaceLabelV267;
     return roleTeacher()?
       [['home','Panel docente','home'],['newPublication','Nueva publicación','plus'],['activityAnalytics','Actividad y resultados','chart'],['studentProfiles','Alumnado','users'],['attendance','Asistencia','check'],['payments','Mensualidades','wallet'],['calendar','Calendario','calendar'],['teacherDocuments','Documentación','file'],['guidance','Orientación académica','book']]:
-      [['home',L('Inicio','Inicio','Home'),'home'],['subjects',uiLabel('mySubjects'),'book'],['calendar',L('Calendario','Calendario','Calendar'),'calendar'],['guidance',L('Orientación académica','Orientación académica','Academic guidance'),'book'],['grades',L('Calificaciones','Cualificacións','Grades'),'chart'],['difficulties',L('Materias con dificultades','Materias con dificultades','Subjects with difficulties'),'alert'],['myPayments',L('Mis mensualidades','As miñas mensualidades','My payments'),'wallet']];
+      [['home',L('Inicio','Inicio','Home'),'home'],['subjects',uiLabel('mySubjects'),'book'],['calendar',L('Calendario','Calendario','Calendar'),'calendar'],['guidance',L('Orientación académica','Orientación académica','Academic guidance'),'book'],['grades',L('Notas del centro','Notas do centro','School grades'),'chart'],['difficulties',L('Materias con dificultades','Materias con dificultades','Subjects with difficulties'),'alert'],['myPayments',L('Mis mensualidades','As miñas mensualidades','My payments'),'wallet']];
   }
   function ta276NavIcon(name){
     if(name==='home')return '<svg class="ta274-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3z M9 20v-7h6v7"/></svg>';
@@ -5759,7 +5759,7 @@ render();
     w.document.close();
   }
 
-  const titleMap = {newPublication:'Nova publicación',newDate:'Nova data',activityLog:'Que ocorreu na aula',teacherAlerts:'Alertas docentes',teacherDocuments:'Documentos PDF',activityAnalytics:'Actividad del alumnado',passwordRequests:'Solicitudes de recuperación',studentProfiles:'Perfís do alumnado',classrooms:'Clases',classroomDetail:'Clase',studentClassDetail:'Aula',payments:'Pagos',attendance:'Asistencia e pausas',myPayments:'Mis mensualidades',teacherSubjects:'Materias e materiais',videoclasses:'Videoclases',guidance:'Orientación académica',calendar:'Calendario',messages:'Mensaxes',announcements:'Anuncios',profile:'O meu perfil',difficulties:'Materias con dificultades',grades:'As miñas cualificacións',subjectDetail:'Materia',aboutTribeca:'Detrás de Tribeca',legal:'Aviso legal',support:'Soporte',contact:'Contacto'};
+  const titleMap = {newPublication:'Nova publicación',newDate:'Nova data',activityLog:'Que ocorreu na aula',teacherAlerts:'Alertas docentes',teacherDocuments:'Documentos PDF',activityAnalytics:'Actividad del alumnado',passwordRequests:'Solicitudes de recuperación',studentProfiles:'Perfís do alumnado',classrooms:'Clases',classroomDetail:'Clase',studentClassDetail:'Aula',payments:'Pagos',attendance:'Asistencia e pausas',myPayments:'Mis mensualidades',teacherSubjects:'Materias e materiais',videoclasses:'Videoclases',guidance:'Orientación académica',calendar:'Calendario',messages:'Mensaxes',announcements:'Anuncios',profile:'O meu perfil',difficulties:'Materias con dificultades',grades:'Notas do centro',subjectDetail:'Materia',aboutTribeca:'Detrás de Tribeca',legal:'Aviso legal',support:'Soporte',contact:'Contacto'};
   function openTool(id, opts={}) {
     ta275CloseSidebar();
     if(ta275RetiredTool(id)) return showHomePage();
@@ -5921,6 +5921,7 @@ render();
     main.innerHTML = `${headHtml}${teacherNav}<section class="t52-inline-tool ${safe(id)}-inline teacher-section-clean-v147" data-section-title="${safe(title)}">${bodyHtml}</section>`;
 
     wireManagedForms(main);
+    if(id==='grades'){const root=main.querySelector('.ta290-grades');if(root){root.addEventListener('click',ev=>{const button=ev.target.closest('button');if(!button)return;if(button.hasAttribute('data-ta290-new')){ta290ResetGradeForm(root);ta290GradeFormOpen(root,true);}else if(button.hasAttribute('data-ta290-cancel')){ta290ResetGradeForm(root);ta290GradeFormOpen(root,false);root.querySelector('[data-ta290-new]').focus();}else if(button.hasAttribute('data-ta290-clear')){const st=ta290GradesViewState();st.evaluation=st.subject=st.query='';root.querySelector('[data-ta290-evaluation]').value='';root.querySelector('[data-ta290-subject]').value='';root.querySelector('[data-ta290-search]').value='';ta290RefreshGrades(root);}});root.addEventListener('change',ev=>{const st=ta290GradesViewState();if(ev.target.matches('[data-ta290-evaluation]'))st.evaluation=ev.target.value;else if(ev.target.matches('[data-ta290-subject]'))st.subject=ev.target.value;else return;ta290RefreshGrades(root);});root.addEventListener('input',ev=>{if(ev.target.matches('[data-ta290-search]')){ta290GradesViewState().query=ev.target.value;ta290RefreshGrades(root);}});}}
     managementSummaryV269(main.querySelector('.ta269-publisher'));
     bindSubjectCards();
     if(id === 'announcements') visibleAnnouncements().forEach(a => localStorage.setItem(`tribeca-ann-seen-${a.id}`, '1'));
@@ -9647,20 +9648,90 @@ function classroomCard(c,i=0){
     const legacy=[...new Set([...(rows||[]).map(g=>String(g.subject||'').trim()), ...subjectList()])].filter(x=>x&&!seen.has(x));
     return groups + (legacy.length?'<optgroup label="Materias ya utilizadas o propias">'+legacy.map(x=>'<option value="'+safe(x)+'">'+safe(x)+'</option>').join('')+'</optgroup>':'');
   }
+
+  // v290: school marks are independent of Tribeca activity attempts.
+  function ta290GradeRows(){
+    const uid=String(State.profile?.id||'');
+    return uid&&!roleTeacher()?(State.data.grades||[]).filter(g=>String(g.user_id||g.student_id||'')===uid):[];
+  }
+  function ta290GradeEstimate(rows){
+    const valid=(rows||[]).filter(r=>r.grade!==null&&r.grade!==undefined&&String(r.grade).trim()!==''&&Number.isFinite(Number(r.grade))&&Number(r.grade)>=0&&Number(r.grade)<=10);
+    if(!valid.length)return {value:null,avg:'—',mode:'empty',cls:'is-empty'};
+    const weighted=valid.filter(r=>r.weight!==null&&r.weight!==undefined&&String(r.weight).trim()!==''&&Number.isFinite(Number(r.weight))&&Number(r.weight)>=0&&Number(r.weight)<=100);
+    const total=weighted.reduce((a,r)=>a+Number(r.weight),0);
+    const mode=weighted.length===valid.length&&total>0?'weighted':weighted.length?'mixed':'simple';
+    const value=mode==='weighted'?weighted.reduce((a,r)=>a+Number(r.grade)*Number(r.weight),0)/total:valid.reduce((a,r)=>a+Number(r.grade),0)/valid.length;
+    return {value,avg:value.toFixed(2).replace('.',','),mode,cls:value<5?'is-fail':value>=9?'is-excellent':value>=7?'is-notable':'is-pass'};
+  }
+  function ta290GradesViewState(){
+    const uid=String(State.profile?.id||'');
+    if(State.ta290Grades?.uid!==uid)State.ta290Grades={uid,evaluation:'',subject:'',query:'',formOpen:false};
+    return State.ta290Grades;
+  }
+  function ta290GradeFiltered(root){
+    const st=ta290GradesViewState(),q=normalizeLooseText(st.query||'');
+    return ta290GradeRows().filter(g=>(!st.evaluation||String(g.evaluation||'')===st.evaluation)&&(!st.subject||String(g.subject||'')===st.subject)&&(!q||normalizeLooseText([g.subject,g.unit||g.didactic_unit,g.type||g.assessment_type||g.test_type].join(' ')).includes(q)));
+  }
+  function ta290GradeOverview(rows){
+    const evaluations=['Primera evaluación','Segunda evaluación','Tercera evaluación'];
+    const subjects=[...new Set(rows.map(g=>String(g.subject||'Sin materia')))].sort((a,b)=>a.localeCompare(b,'es'));
+    const termEstimate=(items,term)=>ta290GradeEstimate(items.filter(g=>String(g.evaluation||'')===term));
+    const means=[];
+    for(const subject of subjects){
+      const items=rows.filter(g=>String(g.subject||'Sin materia')===subject);
+      const estimates=[...new Set(items.map(g=>String(g.evaluation||'')))].map(t=>termEstimate(items,t)).filter(x=>x.value!==null);
+      if(estimates.length)means.push(estimates.reduce((sum,e)=>sum+e.value,0)/estimates.length);
+    }
+    const avg=means.length?(means.reduce((a,b)=>a+b,0)/means.length).toFixed(2).replace('.',','):'—';
+    const needs=subjects.filter(subject=>{const items=rows.filter(g=>String(g.subject||'Sin materia')===subject);const estimates=[...new Set(items.map(g=>String(g.evaluation||'')))].map(t=>termEstimate(items,t)).filter(e=>e.value!==null);return estimates.some(e=>e.value<5);}).length;
+    const mixed=subjects.some(subject=>[...new Set(rows.filter(g=>String(g.subject||'Sin materia')===subject).map(g=>String(g.evaluation||'')))].some(t=>termEstimate(rows.filter(g=>String(g.subject||'Sin materia')===subject),t).mode==='mixed'));
+    const stats='<div class="ta290-stats"><div><small>Media orientativa</small><strong>'+avg+'</strong></div><div><small>Notas registradas</small><strong>'+rows.length+'</strong></div><div><small>Materias con notas</small><strong>'+subjects.length+'</strong></div><div><small>Materias con alguna media inferior a 5</small><strong>'+needs+'</strong></div></div>';
+    const st=ta290GradesViewState();
+    const terms=st.evaluation?[st.evaluation]:[...evaluations,...new Set(rows.map(g=>String(g.evaluation||'')).filter(x=>x&&!evaluations.includes(x)))];
+    const short=t=>evaluations.includes(t)?(evaluations.indexOf(t)+1)+'.ª eval.':t;
+    const summary=subjects.map(subject=>{
+      const items=rows.filter(g=>String(g.subject||'Sin materia')===subject);
+      return '<article class="ta290-subject"><div><strong>'+safe(subject)+'</strong><small>'+items.length+' nota'+(items.length===1?'':'s')+'</small></div><div class="ta290-term-grid">'+terms.map(t=>{const e=termEstimate(items,t);return '<div class="ta290-term '+e.cls+'"><small>'+safe(short(t))+'</small><strong>'+e.avg+'</strong><span>'+ (e.mode==='weighted'?'Ponderada':e.mode==='mixed'?'Simple provisional':e.mode==='simple'?'Simple':'Sin notas')+'</span></div>';}).join('')+'</div></article>';
+    }).join('');
+    return stats+'<section class="ta290-summary"><h2>Medias por materia y evaluación</h2>'+ (summary||'<p class="ta290-empty">Todavía no hay notas para esta selección.</p>') +'<p class="ta290-note">Estimaciones a partir de las notas registradas; no sustituyen al boletín del centro. La media general da el mismo peso a cada materia y a sus evaluaciones registradas.'+(mixed?' Si hay ponderaciones incompletas o todas son cero, se muestra una media simple provisional que incluye todas las notas.':'')+'</p></section>';
+  }
+  function ta290GradeHistory(rows){
+    if(!rows.length)return '<p class="ta290-empty">No hay calificaciones que coincidan con esta selección.</p>';
+    return rows.map(g=>{
+      const e=ta290GradeEstimate([g]),weight=g.weight===null||g.weight===undefined||String(g.weight)===''?'Sin ponderación':safe(String(g.weight))+' %';
+      return '<article class="ta290-record"><div class="ta290-mark '+e.cls+'"><strong>'+e.avg+'</strong><small>/ 10</small></div><div class="ta290-record-copy"><strong>'+safe(g.subject||'Sin materia')+'</strong><span>'+safe(g.unit||g.didactic_unit||'')+'</span><small>'+safe([g.evaluation,g.type||g.assessment_type||g.test_type].filter(Boolean).join(' · '))+' · '+weight+'</small></div><div class="ta290-record-actions"><button type="button" data-t16-edit-grade="'+safe(g.id)+'">Editar</button><button type="button" data-t16-delete-grade="'+safe(g.id)+'">Eliminar</button></div></article>';
+    }).join('');
+  }
+  function ta290RefreshGrades(root){
+    const rows=ta290GradeFiltered(root);
+    root.querySelector('[data-ta290-overview]').innerHTML=ta290GradeOverview(rows);
+    root.querySelector('[data-ta290-history]').innerHTML=ta290GradeHistory(rows);
+    root.querySelector('[data-ta290-count]').textContent=String(rows.length);
+  }
+  function ta290GradeFormOpen(root,open){
+    const st=ta290GradesViewState(),panel=root.querySelector('.grade-form-panel'),button=root.querySelector('[data-ta290-new]');
+    st.formOpen=open;panel.hidden=!open;button.setAttribute('aria-expanded',String(open));
+    if(open){panel.querySelector('select[name=subject]')?.focus({preventScroll:true});panel.scrollIntoView({block:'nearest',behavior:'auto'});}
+  }
+  function ta290ResetGradeForm(root){
+    const f=root.querySelector('#t16GradeForm');f.reset();f.elements.id.value='';
+    f.querySelector('[type=submit]').textContent='Guardar calificación';root.querySelector('[data-ta290-form-title]').textContent='Nueva calificación';
+    f.querySelector('#gradeSaveStatus').textContent='';
+    if(ta290GradesViewState().evaluation&&[...f.elements.evaluation.options].some(o=>o.value===ta290GradesViewState().evaluation))f.elements.evaluation.value=ta290GradesViewState().evaluation;
+    if(ta290GradesViewState().subject&&[...f.elements.subject.options].some(o=>o.value===ta290GradesViewState().subject))f.elements.subject.value=ta290GradesViewState().subject;
+  }
   function gradesContent(){
-    const rows=(State.data.grades||[]).filter(g=>String(g.user_id||g.student_id||'')===String(State.profile?.id||''));
-    const bySubject=gradeSubjectSummaries(rows);
-    const overall=gradeSummary(rows);
-    const subjectOptions=gradeCurriculumOptionsV249(rows);
-    const subjectCards=bySubject.length ? bySubject.map(s=>{
-      const evals = ['Primera evaluación','Segunda evaluación','Tercera evaluación'].map(ev=>{
-        const evSum=gradeSummary(s.items.filter(x=>String(x.evaluation||'')===ev));
-        return `<span class="eval-chip ${evSum.cls}">${ev.replace(' evaluación','')}: <strong>${evSum.avg}</strong></span>`;
-      }).join('');
-      return `<article class="grade-average-card ${s.cls}"><div><strong>${safe(s.subject)}</strong><span>${s.count} nota${s.count===1?'':'s'}</span></div><div class="grade-average-number">${s.avg}</div><small>${safe(s.label)}</small><div class="evaluation-average-row">${evals}</div></article>`;
-    }).join('') : '<div class="empty-state">Aún no hay medias por asignatura. Registra tu primera calificación.</div>';
-    const tableRows=rows.length ? rows.map(g=>{ const item=gradeSummary([g]); return `<tr><td>${safe(g.subject)}</td><td>${safe(g.unit||g.didactic_unit||'')}</td><td>${safe(g.evaluation)}</td><td>${safe(g.type||g.assessment_type||g.test_type||'')}</td><td>${g.weight?`${Number(g.weight).toFixed(0)} %`:'Normal'}</td><td><span class="grade-pill ${item.cls}">${Number(g.grade).toFixed(2)} · ${safe(item.label)}</span></td><td class="table-actions"><button type="button" data-t16-edit-grade="${g.id}">Editar</button><button type="button" data-t16-delete-grade="${g.id}">Eliminar</button></td></tr>`; }).join('') : `<tr><td colspan="7" class="empty-cell">Todavía no hay calificaciones registradas.</td></tr>`;
-    return `<div class="grades-tool"><section class="window-panel grade-form-panel"><h3>Nueva calificación</h3><p class="meta">Añade tus notas del centro escolar. La media se calcula automáticamente por asignatura y por evaluación.</p><form id="t16GradeForm" method="post" action="javascript:void(0)" onsubmit="return window.TribecaSubmitForm ? window.TribecaSubmitForm(this,event) : false;" class="form-grid grade-form"><input type="hidden" name="id"><label>Materia<select name="subject" required>${subjectOptions}</select></label><label>Unidad didáctica<input name="unit" maxlength="80" required placeholder="Ej.: Unidade 5"></label><label>Evaluación<select name="evaluation" required><option>Primera evaluación</option><option>Segunda evaluación</option><option>Tercera evaluación</option></select></label><label>Tipo de prueba<select name="type" required><option>Examen</option><option>Trabajo</option><option>Presentación</option><option>Examen oral</option></select></label><label>Nota<input name="grade" type="number" step="0.01" min="0" max="10" required placeholder="0-10"></label><label class="grade-weight-field">Ponderación opcional (%)<input name="weight" type="number" step="1" min="0" max="100" placeholder="Vacío = media normal"><small>La ponderación sirve para indicar cuánto pesa una prueba en la media. Por ejemplo, un examen puede valer el 70 % y un trabajo el 30 %. Si lo dejas en blanco, la plataforma calcula una media normal con el mismo valor para todas las notas.</small></label><button class="primary-btn" type="button" data-t29-save-grade onclick="return window.TribecaSaveGradeDirect(this,event)">Guardar calificación</button><div id="gradeSaveStatus" class="form-status" aria-live="polite"></div></form></section><section class="window-panel grade-summary-panel"><h3>Media total de todas las evaluaciones</h3><div class="t16-grade-summary ${overall.cls}"><strong>${overall.avg}</strong><span>${safe(overall.label)}</span></div><h3>Media por asignatura y evaluación</h3><div class="grade-average-grid">${subjectCards}</div></section><section class="window-panel grade-table-panel"><h3>Tabla de calificaciones</h3><div class="table-wrap"><table class="grades-table"><thead><tr><th>Materia</th><th>Unidad</th><th>Evaluación</th><th>Tipo</th><th>Ponderación</th><th>Nota</th><th>Acciones</th></tr></thead><tbody>${tableRows}</tbody></table></div></section></div>`;
+    if(roleTeacher())return '<p>Registro personal del alumnado.</p>';
+    const rows=ta290GradeRows(),st=ta290GradesViewState();
+    const subjects=[...new Set(rows.map(g=>String(g.subject||'')).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+    const terms=['Primera evaluación','Segunda evaluación','Tercera evaluación',...new Set(rows.map(g=>String(g.evaluation||'')).filter(t=>t&&!['Primera evaluación','Segunda evaluación','Tercera evaluación'].includes(t)))];
+    const types=['Examen','Trabajo','Presentación','Examen oral',...new Set(rows.map(g=>String(g.type||g.assessment_type||g.test_type||'')).filter(t=>t&&!['Examen','Trabajo','Presentación','Examen oral'].includes(t)))];
+    const opts=(items,selected)=>items.map(t=>'<option value="'+safe(t)+'" '+(t===selected?'selected':'')+'>'+safe(t)+'</option>').join('');
+    const formSubjectOptions='<option value="">Selecciona una materia</option>'+gradeCurriculumOptionsV249(rows);
+    return '<div class="ta290-grades"><header class="ta290-head"><div><p class="eyebrow">Seguimiento escolar</p><h1>Notas del centro</h1><p>Registra las calificaciones de tu colegio o instituto, no los resultados de Tribeca Aula.</p></div><button type="button" class="primary-btn" data-ta290-new aria-expanded="'+String(st.formOpen)+'" aria-controls="ta290-grade-form">+ Registrar nota</button></header>'+
+      '<section class="grade-form-panel" id="ta290-grade-form" '+(st.formOpen?'':'hidden')+'><header><h2 data-ta290-form-title>Nueva calificación</h2><button type="button" class="secondary-btn" data-ta290-cancel>Cancelar</button></header><form id="t16GradeForm" class="form-grid grade-form" method="post" action="javascript:void(0)"><input type="hidden" name="id"><label>Materia<select name="subject" required>'+formSubjectOptions+'</select></label><label>Evaluación<select name="evaluation" required>'+opts(terms,st.evaluation||terms[0])+'</select></label><label>Unidad o unidades<input name="unit" maxlength="80" required placeholder="Ej.: 3 y 4"></label><label>Tipo de prueba<select name="type" required>'+opts(types,'Examen')+'</select></label><label>Nota sobre 10<input name="grade" type="number" step="0.01" min="0" max="10" inputmode="decimal" required placeholder="Ej.: 7,5"></label><label>Ponderación opcional (%)<input name="weight" type="number" step="1" min="0" max="100" inputmode="numeric" placeholder="Sin ponderación"><small>Solo si conoces el peso de la prueba.</small></label><button class="primary-btn" type="submit">Guardar calificación</button><div id="gradeSaveStatus" class="form-status" role="status" aria-live="polite"></div></form></section>'+
+      '<section class="ta290-filter" aria-label="Filtrar calificaciones"><label>Evaluación<select data-ta290-evaluation><option value="">Todas las evaluaciones</option>'+opts(terms,st.evaluation)+'</select></label><label>Materia<select data-ta290-subject><option value="">Todas las materias</option>'+opts(subjects,st.subject)+'</select></label><label>Buscar<input type="search" data-ta290-search value="'+safe(st.query)+'" placeholder="Unidad, materia o prueba"></label><button type="button" class="secondary-btn" data-ta290-clear>Limpiar filtros</button></section>'+
+      '<div data-ta290-overview>'+ta290GradeOverview(ta290GradeFiltered())+'</div><section class="ta290-history"><header><h2>Registro de calificaciones</h2><small data-ta290-count>'+ta290GradeFiltered().length+'</small></header><div data-ta290-history>'+ta290GradeHistory(ta290GradeFiltered())+'</div></section></div>';
   }
   function gradeSubjectSummaries(rows){
     const map=new Map();
@@ -9681,9 +9752,11 @@ function classroomCard(c,i=0){
     const status = form?.querySelector?.('#gradeSaveStatus');
     const setStatus=(msg,kind='info')=>{ if(status){ status.textContent=msg; status.className=`form-status ${kind}`; } };
     try{
-      if(!State.client || !State.profile?.id) throw new Error('No se detecta sesión activa. Cierra sesión y vuelve a entrar.');
+      if(!State.client || !State.profile?.id || roleTeacher()) throw new Error('No se detecta sesión de estudiante activa.');
       const fd=new FormData(form);
-      const gradeValue=Number(String(fd.get('grade')||'').replace(',','.'));
+      const gradeRaw=String(fd.get('grade')??'').trim();
+      if(!gradeRaw)throw new Error('Introduce una nota.');
+      const gradeValue=Number(gradeRaw.replace(',','.'));
       const weightRaw=String(fd.get('weight')||'').trim();
       const rec={ id:fd.get('id')||null, user_id:State.profile.id, student_id:State.profile.id, subject:String(fd.get('subject')||'').trim(), unit:String(fd.get('unit')||'').trim(), didactic_unit:String(fd.get('unit')||'').trim(), evaluation:String(fd.get('evaluation')||'').trim(), type:String(fd.get('type')||'').trim(), assessment_type:String(fd.get('type')||'').trim(), test_type:String(fd.get('type')||'').trim(), grade:gradeValue, weight:weightRaw!==''?Number(weightRaw):null };
       if(!rec.subject || !rec.unit || !rec.evaluation || !rec.type) throw new Error('Completa materia, unidad didáctica, evaluación y tipo de prueba.');
@@ -9694,7 +9767,7 @@ function classroomCard(c,i=0){
       if(error) throw error;
       if(!data || data.ok===false) throw new Error(data?.message || 'Supabase no confirmó el guardado de la calificación.');
       try{ await log('grade','Calificación registrada',rec); }catch(_e){}
-      await loadData(true); setStatus('Calificación guardada correctamente.', 'success'); toast('Calificación guardada correctamente.'); form.reset(); renderApp(); rerender();
+      await loadData(true); setStatus('Calificación guardada correctamente.', 'success'); toast('Calificación guardada correctamente.'); form.reset(); ta290GradesViewState().formOpen=false; renderApp(); rerender();
     }catch(e){ console.error('Error al guardar calificación', e); const msg=e?.message || 'No se pudo guardar la calificación.'; setStatus(`Error: ${msg}`, 'error'); toast(`No se pudo guardar la calificación: ${msg}`); }
     return false;
   }
@@ -10349,8 +10422,8 @@ function classroomCard(c,i=0){
       const passDone=ev.target.closest?.('[data-t16-pass-done]'); if(passDone){ await maybe(table('password_reset_requests').update({status:'attended',consulted_at:new Date().toISOString()}).eq('id',passDone.dataset.t16PassDone)); await loadData(true); rerender(); return; }
       const diffE=ev.target.closest?.('[data-t16-edit-diff]'); if(diffE){ const d=(State.data.difficulties||[]).find(x=>x.id===diffE.dataset.t16EditDiff); const f=$('#t16DifficultyForm'); if(d&&f){f.elements.id.value=d.id;f.elements.subject.value=d.subject;f.elements.level.value=d.level;f.elements.notes.value=d.notes||'';} return; }
       const diffD=ev.target.closest?.('[data-t16-delete-diff]'); if(diffD){ await maybe(table('difficult_subjects').delete().eq('id',diffD.dataset.t16DeleteDiff)); await loadData(true); renderApp(); rerender(); return; }
-      const gradeE=ev.target.closest?.('[data-t16-edit-grade]'); if(gradeE){ const g=(State.data.grades||[]).find(x=>x.id===gradeE.dataset.t16EditGrade); const f=$('#t16GradeForm'); if(g&&f){f.elements.id.value=g.id;f.elements.subject.value=g.subject;f.elements.unit.value=g.unit||g.didactic_unit||'';f.elements.evaluation.value=g.evaluation;f.elements.type.value=g.type||g.assessment_type||g.test_type||'';f.elements.grade.value=g.grade;f.elements.weight.value=g.weight||'';} return; }
-      const gradeD=ev.target.closest?.('[data-t16-delete-grade]'); if(gradeD){ const rpc=await State.client.rpc('tribeca_delete_student_grade_v29',{p_grade_id:gradeD.dataset.t16DeleteGrade}); if(rpc.error) toast(rpc.error.message||'No se pudo eliminar.'); await loadData(true); renderApp(); rerender(); return; }
+      const gradeE=ev.target.closest?.('[data-t16-edit-grade]'); if(gradeE){ const g=ta290GradeRows().find(x=>String(x.id)===gradeE.dataset.t16EditGrade); const f=$('#t16GradeForm'),root=f?.closest('.ta290-grades'); if(g&&f&&root){ta290GradeFormOpen(root,true);f.elements.id.value=g.id;f.elements.subject.value=g.subject;f.elements.unit.value=g.unit||g.didactic_unit||'';f.elements.evaluation.value=g.evaluation;f.elements.type.value=g.type||g.assessment_type||g.test_type||'';f.elements.grade.value=g.grade;f.elements.weight.value=g.weight??'';root.querySelector('[data-ta290-form-title]').textContent='Editar calificación';f.querySelector('[type=submit]').textContent='Guardar cambios';} return; }
+      const gradeD=ev.target.closest?.('[data-t16-delete-grade]'); if(gradeD){ const g=ta290GradeRows().find(x=>String(x.id)===gradeD.dataset.t16DeleteGrade);if(!g||gradeD.disabled||!confirm('¿Eliminar esta calificación de '+g.subject+'?'))return;gradeD.disabled=true;try{const rpc=await State.client.rpc('tribeca_delete_student_grade_v29',{p_grade_id:g.id});if(rpc.error)throw rpc.error;if(rpc.data?.ok===false)throw new Error(rpc.data.message||'No se pudo eliminar.');await loadData(true);renderApp();rerender();}catch(e){toast(e.message||'No se pudo eliminar.');}finally{gradeD.disabled=false;}return; }
       const claim=ev.target.closest?.('[data-t16-claim]'); if(claim){ claimBadge(claim.dataset.t16Claim); return; }
       const toggleAnn=ev.target.closest?.('[data-t16-toggle-ann]'); if(toggleAnn){ const a=(State.data.announcements||[]).find(x=>x.id===toggleAnn.dataset.t16ToggleAnn); await maybe(table('announcements').update({hidden:!a?.hidden}).eq('id',toggleAnn.dataset.t16ToggleAnn)); await loadData(true); rerender(); return; }
       const delAnn=ev.target.closest?.('[data-t16-delete-ann]'); if(delAnn){ await maybe(table('announcements').delete().eq('id',delAnn.dataset.t16DeleteAnn)); await loadData(true); rerender(); return; }
