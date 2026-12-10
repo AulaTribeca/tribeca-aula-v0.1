@@ -174,7 +174,9 @@
       calendar: raw.calendar !== false,
       announcements: raw.announcements !== false,
       materials: raw.materials !== false,
-      activity: raw.activity !== false
+      activity: raw.activity !== false,
+      requests: raw.requests !== false,
+      drafts: raw.drafts !== false
     };
   }
   function tribecaAllAppNotificationPrefs(){
@@ -501,7 +503,7 @@
     if(type === 'material') return State.currentClassSubjectId ? 'classSubjectDetail' : 'subjects';
     return 'home';
   }
-  function tribecaAppBadgeCount(){ return 0; }
+  function tribecaAppBadgeCount(){const s=State.ta294;return roleTeacher()&&s?.uid===String(State.profile?.id||'')?s.requests.filter(x=>x.status==='new').length+s.drafts.filter(x=>x.status==='pending').length:0;}
   async function syncTribecaAppBadge(forcedCount=null){
     const count = forcedCount === null ? tribecaAppBadgeCount() : Number(forcedCount||0);
     try{
@@ -1917,6 +1919,7 @@
       const homeKey=ta273ViewKey('home'),sameHome=main.dataset.ta273ViewKey===homeKey;
       ta273RememberView(main);
       if(roleTeacher()) main.innerHTML = teacherHome(); else main.innerHTML = studentHome();
+      ta294MountHome();
       wireWorkspaceV267(main);
       bindSubjectCards(); updateBadges(); scrubZeroBadges(); setActiveMainNav('home'); applyTranslations(); ensureAccessibilityWidget(); ensureMathCalculatorWidget(); syncFocusModeClass();
       ta273RestoreView(main,homeKey,sameHome||State.historyNavigating,!sameHome&&!!State.ta273FocusHome);
@@ -2072,8 +2075,8 @@
   function ta276Routes(){
     const L=workspaceLabelV267;
     return roleTeacher()?
-      [['home','Panel docente','home'],['newPublication','Nueva publicación','plus'],['activityAnalytics','Actividad y resultados','chart'],['studentProfiles','Alumnado','users'],['attendance','Asistencia','check'],['payments','Mensualidades','wallet'],['calendar','Calendario','calendar'],['teacherDocuments','Documentación','file']]:
-      [['home',L('Inicio','Inicio','Home'),'home'],['subjects',uiLabel('mySubjects'),'book'],['calendar',L('Calendario','Calendario','Calendar'),'calendar'],['guidance',L('Orientación académica','Orientación académica','Academic guidance'),'book'],['grades',L('Notas del centro','Notas do centro','School grades'),'chart'],['myPayments',L('Mis mensualidades','As miñas mensualidades','My payments'),'wallet']];
+      [['home','Panel docente','home'],['newPublication','Nueva publicación','plus'],['activityAnalytics','Actividad y resultados','chart'],['studentProfiles','Alumnado','users'],['attendance','Asistencia','check'],['payments','Mensualidades','wallet'],['calendar','Calendario','calendar'],['teacherDocuments','Documentación','file'],['resourceRequests','Solicitudes y recursos','file']]:
+      [['home',L('Inicio','Inicio','Home'),'home'],['subjects',uiLabel('mySubjects'),'book'],['calendar',L('Calendario','Calendario','Calendar'),'calendar'],['guidance',L('Orientación académica','Orientación académica','Academic guidance'),'book'],['grades',L('Notas del centro','Notas do centro','School grades'),'chart'],['myPayments',L('Mis mensualidades','As miñas mensualidades','My payments'),'wallet'],['requestHelp','Pedir ayuda a la profesora','mail']];
   }
   function ta276NavIcon(name){
     if(name==='home')return '<svg class="ta274-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3z M9 20v-7h6v7"/></svg>';
@@ -5761,7 +5764,7 @@ render();
     w.document.close();
   }
 
-  const titleMap = {newPublication:'Nueva publicación',newDate:'Nueva fecha',activityLog:'Actividad del aula',teacherAlerts:'Alertas docentes',teacherDocuments:'Documentación',activityAnalytics:'Actividad del alumnado',passwordRequests:'Solicitudes de recuperación',studentProfiles:'Alumnado',classrooms:'Clases',classroomDetail:'Clase',studentClassDetail:'Aula',payments:'Mensualidades',attendance:'Asistencia y pausas',myPayments:'Mis mensualidades',teacherSubjects:'Materias y materiales',videoclasses:'Videoclases',guidance:'Orientación académica',calendar:'Calendario',messages:'Mensajes',announcements:'Anuncios',profile:'Mi cuenta',difficulties:'Materias con dificultades',grades:'Notas del centro',subjectDetail:'Materia',aboutTribeca:'Detrás de Tribeca',legal:'Aviso legal',support:'Soporte',contact:'Contacto'};
+  const titleMap = {resourceRequests:'Solicitudes y recursos',requestHelp:'Pedir ayuda a la profesora',homeNotices:'Tablón de anuncios',newPublication:'Nueva publicación',newDate:'Nueva fecha',activityLog:'Actividad del aula',teacherAlerts:'Alertas docentes',teacherDocuments:'Documentación',activityAnalytics:'Actividad del alumnado',passwordRequests:'Solicitudes de recuperación',studentProfiles:'Alumnado',classrooms:'Clases',classroomDetail:'Clase',studentClassDetail:'Aula',payments:'Mensualidades',attendance:'Asistencia y pausas',myPayments:'Mis mensualidades',teacherSubjects:'Materias y materiales',videoclasses:'Videoclases',guidance:'Orientación académica',calendar:'Calendario',messages:'Mensajes',announcements:'Anuncios',profile:'Mi cuenta',difficulties:'Materias con dificultades',grades:'Notas del centro',subjectDetail:'Materia',aboutTribeca:'Detrás de Tribeca',legal:'Aviso legal',support:'Soporte',contact:'Contacto'};
   function openTool(id, opts={}) {
     ta275CloseSidebar();
     if(ta275RetiredTool(id)) return showHomePage();
@@ -5923,6 +5926,7 @@ render();
     main.innerHTML = `${headHtml}${teacherNav}<section class="t52-inline-tool ${safe(id)}-inline teacher-section-clean-v147" data-section-title="${safe(title)}">${bodyHtml}</section>`;
 
     wireManagedForms(main);
+    if(['resourceRequests','requestHelp','homeNotices'].includes(id))ta294Load(false);
     if(id==='grades'){const root=main.querySelector('.ta290-grades');if(root){root.addEventListener('click',ev=>{const button=ev.target.closest('button');if(!button)return;if(button.hasAttribute('data-ta290-new')){ta290ResetGradeForm(root);ta290GradeFormOpen(root,true);}else if(button.hasAttribute('data-ta290-cancel')){ta290ResetGradeForm(root);ta290GradeFormOpen(root,false);root.querySelector('[data-ta290-new]').focus();}else if(button.hasAttribute('data-ta290-clear')){const st=ta290GradesViewState();st.evaluation=st.subject=st.query='';root.querySelector('[data-ta290-evaluation]').value='';root.querySelector('[data-ta290-subject]').value='';root.querySelector('[data-ta290-search]').value='';ta290RefreshGrades(root);}});root.addEventListener('change',ev=>{const st=ta290GradesViewState();if(ev.target.matches('[data-ta290-evaluation]'))st.evaluation=ev.target.value;else if(ev.target.matches('[data-ta290-subject]'))st.subject=ev.target.value;else return;ta290RefreshGrades(root);});root.addEventListener('input',ev=>{if(ev.target.matches('[data-ta290-search]')){ta290GradesViewState().query=ev.target.value;ta290RefreshGrades(root);}});}}
     managementSummaryV269(main.querySelector('.ta269-publisher'));
     bindSubjectCards();
@@ -5981,7 +5985,162 @@ render();
   }
   window.rerenderOpenWindows = rerender;
   function enableDrag(win){ const bar=$('.window-titlebar',win); if(!bar || bar.dataset.dragReady) return; bar.dataset.dragReady='1'; bar.addEventListener('pointerdown', e=>{ if(e.target.closest('button')||win.classList.contains('is-maximized')) return; const r=win.getBoundingClientRect(); const ox=e.clientX-r.left, oy=e.clientY-r.top; win.style.transform='none'; const move=me=>{win.style.left=`${me.clientX-ox}px`;win.style.top=`${me.clientY-oy}px`;}; const up=()=>{document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);}; document.addEventListener('pointermove',move); document.addEventListener('pointerup',up); }); }
+
+  // v294 - Solicitudes, tablón y revisión docente. Los borradores nunca se consultan desde el alumnado.
+  function ta294State(){
+    const uid=String(State.profile?.id||'');
+    if(State.ta294?.uid!==uid)State.ta294={uid,notices:[],requests:[],drafts:[],loaded:false,loading:false,error:'',busy:false,tab:'requests',last:0};
+    return State.ta294;
+  }
+  function ta294Today(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
+  function ta294Count(){const x=ta294State();return x.requests.filter(r=>r.status==='new').length+x.drafts.filter(d=>d.status==='pending').length;}
+  function ta294Badge(){
+    const b=document.querySelector('[data-ta276-route="resourceRequests"]');if(!b)return;
+    let badge=b.querySelector('.ta294-nav-badge');const count=ta294Count();
+    if(!badge){badge=document.createElement('span');badge.className='ta276-badge ta294-nav-badge';b.append(badge);}
+    badge.hidden=!count;badge.textContent=String(count);scheduleTribecaAppBadgeSync(count);
+  }
+  function ta294MountHome(){
+    const main=document.getElementById('inicio');if(!main||!State.profile||document.body.classList.contains('auth-locked'))return;
+    if(!main.querySelector('.ta283-home,.hero-welcome-card,.focus-hero-card'))return;
+    const s=ta294State();let block=main.querySelector('#ta294-home-notices');
+    if(!block){block=document.createElement('section');block.id='ta294-home-notices';main.prepend(block);}
+    const now=ta294Today(),visible=s.notices.filter(n=>n.active&&n.starts_on<=now&&(!n.ends_on||n.ends_on>=now));
+    const mark='<svg viewBox="0 0 56 56" aria-hidden="true"><rect x="11" y="12" width="35" height="36" rx="3" fill="#e1c686" transform="rotate(-7 28 28)"/><rect x="8" y="8" width="35" height="38" rx="3" fill="#fffdf5" stroke="#ad995f"/><path d="M15 20h20M15 26h20M15 32h14" stroke="#587260" stroke-width="2" stroke-linecap="round"/><path d="M18 5h17v9H18z" fill="#d2a65f" opacity=".8"/><path d="m38 37 6-7 6 7-6 7z" fill="#b86258"/></svg>';
+    block.innerHTML=(roleTeacher()?'<div class="ta294-board-head"><span>Tablón del aula</span><button type="button" data-ta294-action="notices">Gestionar avisos</button></div>':'')+visible.map(n=>'<article class="ta294-paper"><div class="ta294-paper-art">'+mark+'</div><div class="ta294-paper-copy"><small>AVISO DE TRIBECA</small><h2>'+safe(n.title)+'</h2><p>'+safe(n.body)+'</p></div></article>').join('')+(roleTeacher()&&ta294Count()?'<button type="button" class="ta294-inbox-link" data-ta294-action="inbox">'+ta294Count()+' solicitudes o borradores pendientes · Revisar</button>':'');
+    block.hidden=!roleTeacher()&&!visible.length;
+    ta294Badge();if(!s.loaded&&!s.loading)ta294Load(false);
+  }
+  async function ta294Load(force=false){
+    if(!State.profile||!State.client)return;const s=ta294State();
+    if(s.loading||(!force&&s.loaded&&Date.now()-s.last<30000))return;
+    s.loading=true;s.error='';
+    try{
+      const jobs=[table('tribeca_home_notices').select('*').order('created_at',{ascending:false}),table('tribeca_resource_requests').select('id,requester_id,class_subject_id,subject,request_type,textbook,edition,units,exam_date,description,status,created_at').order('created_at',{ascending:false})];
+      if(roleTeacher())jobs.push(table('tribeca_resource_drafts').select('id,source_kind,request_id,class_subject_id,title,units,summary,status,created_at,reviewed_at,published_material_id').order('created_at',{ascending:false}));
+      const results=await Promise.all(jobs);for(const r of results)if(r.error)throw r.error;
+      if(State.ta294!==s||String(State.profile?.id||'')!==s.uid)return;
+      s.notices=results[0].data||[];s.requests=results[1].data||[];s.drafts=results[2]?.data||[];s.loaded=true;s.last=Date.now();
+    }catch(e){if(State.ta294===s){s.error='No se han podido consultar los avisos o solicitudes. Pulsa Actualizar.';s.loaded=true;}}
+    finally{if(State.ta294===s){s.loading=false;ta294Badge();ta294MountHome();const id=State.activeInlineSection;if(['resourceRequests','requestHelp','homeNotices'].includes(id)&&!s.busy){const root=document.querySelector('.'+id+'-inline .ta294-live');if(root)root.innerHTML=ta294Live(id);}}}
+  }
+  function ta294Status(status){return ({new:'Recibida',reviewed:'En revisión',completed:'Atendida',pending:'Pendiente de autorización',approved:'Autorizado',rejected:'Devuelto para revisión',published:'Publicado'})[status]||status;}
+  function ta294ClassLabel(id){const sub=classSubjectById(id);return sub?classroomLabel(classById(sub.class_id)||{})+' · '+sub.subject:'';}
+  function ta294Live(id){
+    const s=ta294State();const loading=!s.loaded?'<p role="status">Cargando…</p>':'';
+    const error=s.error?'<p role="alert">'+safe(s.error)+'</p>':'';
+    if(id==='homeNotices')return error+loading+s.notices.map(n=>'<article class="ta294-list-row"><div><strong>'+safe(n.title)+'</strong><p>'+safe(n.body)+'</p><small>'+safe(n.starts_on)+' · '+safe(n.ends_on||'Sin fecha de fin')+' · '+(n.active?'Habilitado':'Desactivado')+'</small></div><div class="ta294-actions"><button type="button" data-ta294-action="edit-notice" data-id="'+safe(n.id)+'">Editar</button><button type="button" data-ta294-action="toggle-notice" data-id="'+safe(n.id)+'">'+(n.active?'Desactivar':'Activar')+'</button></div></article>').join('');
+    if(id==='requestHelp')return error+loading+'<h2>Mis peticiones</h2>'+(s.requests.map(r=>'<article class="ta294-list-row"><div><strong>'+safe(r.subject)+' · '+safe(r.units)+'</strong><p>'+safe(r.request_type)+' · '+safe(fmtDate(String(r.created_at).slice(0,10)))+'</p></div><small>'+safe(ta294Status(r.status))+'</small></article>').join('')||'<p class="meta">Aún no has enviado ninguna petición.</p>');
+    if(!roleTeacher())return '';
+    const counts=[['requests','Solicitudes nuevas',s.requests.filter(x=>x.status==='new').length],['drafts','Borradores pendientes',s.drafts.filter(x=>x.status==='pending').length]];
+    const tabs='<div class="ta294-tabs">'+counts.map(([k,label,n])=>'<button type="button" data-ta294-action="tab" data-id="'+k+'" aria-pressed="'+(s.tab===k)+'">'+label+' <strong>'+n+'</strong></button>').join('')+'</div>';
+    const rows=s.tab==='requests'?s.requests.map(r=>{
+      const student=(State.data.students||[]).find(p=>String(p.id)===String(r.requester_id));
+      return '<article class="ta294-list-row"><div><small>'+safe(student?displayName(student):'Alumno/a')+' · '+safe(ta294ClassLabel(r.class_subject_id))+'</small><h3>'+safe(r.subject)+' · '+safe(r.units)+'</h3><span class="ta294-status">'+safe(ta294Status(r.status))+'</span><p>'+safe(r.request_type)+' · '+safe(r.textbook)+(r.edition?' · '+safe(r.edition):'')+'</p>'+(r.exam_date?'<p>Examen: '+safe(fmtDate(r.exam_date))+'</p>':'')+'<p class="ta294-message">'+safe(r.description)+'</p></div><div class="ta294-actions"><button type="button" data-ta294-action="attachments" data-id="'+safe(r.id)+'">Ver adjuntos</button>'+(r.status==='new'?'<button type="button" data-ta294-action="review-request" data-id="'+safe(r.id)+'">Marcar en revisión</button>':'')+(r.status!=='completed'?'<button type="button" data-ta294-action="complete-request" data-id="'+safe(r.id)+'">Marcar atendida</button>':'')+'</div></article>';
+    }):s.drafts.map(d=>'<article class="ta294-list-row"><div><small>'+safe(ta294ClassLabel(d.class_subject_id)||'Destino por confirmar')+' · '+safe(d.units)+'</small><h3>'+safe(d.title)+'</h3><span class="ta294-status">'+safe(ta294Status(d.status))+'</span><p class="ta294-message">'+safe(d.summary)+'</p></div><div class="ta294-actions"><button type="button" data-ta294-action="preview" data-id="'+safe(d.id)+'">Revisar material</button><button type="button" data-ta294-action="download" data-id="'+safe(d.id)+'">Descargar HTML</button>'+(['pending','approved'].includes(d.status)?'<button type="button" data-ta294-action="reject" data-id="'+safe(d.id)+'">Devolver</button>':'')+'</div></article>');
+    return error+loading+tabs+(rows.join('')||'<p class="ta294-empty">No hay elementos en este apartado.</p>');
+  }
+  function ta294Content(id){
+    if((id==='resourceRequests'||id==='homeNotices')&&!roleTeacher())return '<p>Sección no disponible.</p>';
+    if(id==='requestHelp'&&roleTeacher())return '<p>Sección del alumnado.</p>';
+    let head='',form='';
+    if(id==='requestHelp'){
+      head='<h1>Pedir ayuda a la profesora</h1><p>Cuéntame qué necesitas y adjunta el temario, si lo tienes. Tu petición es privada.</p>';
+      const options=studentAssignedClasses().flatMap(c=>classSubjectsForStudentClass(c.id).map(sub=>'<option value="'+safe(sub.id)+'">'+safe(classroomLabel(c)+' · '+sub.subject)+'</option>')).join('');
+      form='<form data-ta294-form="request" class="ta294-form"><label>¿Qué necesitas?<select name="request_type" required><option>Repaso</option><option>Preparación de examen</option><option>Explicación</option><option>Ejercicios</option><option>Simulacro</option><option>Otro</option></select></label><label>Asignatura<select name="class_subject_id" required><option value="">Selecciona la asignatura</option>'+options+'<option value="other">Otra asignatura</option></select></label><label data-ta294-other hidden>Nombre de la asignatura<input name="subject" maxlength="150"></label><label>Libro de texto<input name="textbook" required maxlength="250" placeholder="Título o No utilizamos libro"></label><label>Editorial y edición (si la sabes)<input name="edition" maxlength="200"></label><label>Unidad o unidades<input name="units" required maxlength="200" placeholder="Ej.: 3 y 4"></label><label>Fecha del examen (si procede)<input name="exam_date" type="date"></label><label class="ta294-wide">¿Qué entra exactamente o qué quieres practicar?<textarea name="description" rows="4" required maxlength="4000" placeholder="Contenidos, páginas, dudas y ejercicios…"></textarea></label><div class="ta294-wide ta294-upload"><strong>Adjuntar temario o fotografías</strong><small>PDF o imágenes. Hasta 5 archivos y 10 MB en total. No adjuntes información personal innecesaria.</small><label>Elegir archivos o fotos de la galería<input name="files" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif" multiple></label><label>Hacer una foto<input name="camera" type="file" accept="image/*" capture="environment"></label><small data-ta294-files></small></div><div class="ta294-wide"><button type="submit" class="primary-btn">Enviar a la profesora</button><p data-ta294-status role="status" aria-live="polite"></p></div></form>';
+    }else if(id==='homeNotices'){
+      head='<h1>Tablón de anuncios</h1><p>Los avisos activos se muestran en la portada del alumnado y en tu panel.</p>';
+      form='<form data-ta294-form="notice" class="ta294-form"><input type="hidden" name="id"><label class="ta294-wide">Título<input name="title" required maxlength="120"></label><label>Desde<input type="date" name="starts_on" required value="'+ta294Today()+'"></label><label>Hasta (opcional)<input type="date" name="ends_on"></label><label class="ta294-wide">Texto<textarea name="body" required rows="4" maxlength="3000"></textarea></label><div class="ta294-wide"><button type="submit" class="primary-btn">Guardar aviso</button><button type="reset" class="secondary-btn">Nuevo aviso</button><p data-ta294-status role="status"></p></div></form>';
+    }else head='<h1>Solicitudes y recursos</h1><p>Revisa las peticiones del alumnado y autoriza los materiales antes de publicarlos.</p>';
+    return '<div class="ta294-section"><header class="ta294-section-head"><div>'+head+'</div><button type="button" class="secondary-btn" data-ta294-action="refresh">Actualizar</button></header>'+form+'<div class="ta294-live">'+ta294Live(id)+'</div></div>';
+  }
+  function ta294ReadFile(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(Error('No se pudo leer '+file.name));reader.onload=()=>resolve({name:file.name.slice(0,180),mime:file.type,size:file.size,data:String(reader.result).split(',')[1]});reader.readAsDataURL(file);});}
+  function ta294Files(form){return [...form.elements.files.files,...form.elements.camera.files];}
+  async function ta294Send(form){
+    if(!State.profile||!form.reportValidity())return;const s=ta294State(),kind=form.dataset.ta294Form,status=form.querySelector('[data-ta294-status]'),button=form.querySelector('[type=submit]');
+    if(s.busy)return;s.busy=true;button.disabled=true;status.textContent='Guardando…';
+    try{
+      const fd=new FormData(form),v=k=>String(fd.get(k)||'').trim();
+      if(kind==='request'){
+        if(roleTeacher())throw Error('Solo el alumnado puede enviar peticiones.');
+        const cid=v('class_subject_id'),sub=classSubjectById(cid),subject=cid==='other'?v('subject'):sub?.subject;
+        if(!subject)throw Error('Selecciona o escribe la asignatura.');
+        const files=ta294Files(form);if(files.length>5||files.reduce((n,f)=>n+f.size,0)>10*1024*1024)throw Error('Máximo 5 archivos y 10 MB en total.');
+        const allowed=/^(application\/pdf|image\/(jpeg|png|webp|heic|heif))$/i;
+        const attachments=[];for(const f of files){if(!allowed.test(f.type)||!f.size)throw Error('Formato de archivo no admitido: '+f.name);attachments.push(await ta294ReadFile(f));}
+        const requestId=form.dataset.requestId||(form.dataset.requestId=crypto.randomUUID());
+        const row={id:requestId,class_subject_id:cid==='other'?null:cid,subject,request_type:v('request_type'),textbook:v('textbook'),edition:v('edition'),units:v('units'),exam_date:v('exam_date')||null,description:v('description'),attachments};
+        const result=await table('tribeca_resource_requests').insert(row).select('id').single();
+        if(result.error){if(result.error.code!=='23505')throw result.error;const check=await table('tribeca_resource_requests').select('id').eq('id',requestId).single();if(check.error||!check.data)throw result.error;}
+        form.reset();delete form.dataset.requestId;form.querySelector('[data-ta294-other]').hidden=true;form.elements.subject.required=false;form.querySelector('[data-ta294-files]').textContent='';status.textContent='Petición enviada a la profesora correctamente.';
+      }else if(kind==='notice'){
+        if(!roleTeacher())throw Error('Acceso reservado.');
+        const row={title:v('title'),body:v('body'),starts_on:v('starts_on'),ends_on:v('ends_on')||null};
+        if(row.ends_on&&row.ends_on<row.starts_on)throw Error('La fecha final no puede ser anterior a la inicial.');
+        const result=await (v('id')?table('tribeca_home_notices').update(row).eq('id',v('id')):table('tribeca_home_notices').insert(row)).select('id').single();
+        if(result.error)throw result.error;form.reset();form.elements.id.value='';status.textContent='Aviso guardado.';
+      }
+      s.busy=false;await ta294Load(true);
+    }catch(e){status.textContent=e?.message||'No se pudo guardar.';}finally{s.busy=false;button.disabled=false;}
+  }
+  function ta294Download(data,name,mime){const blob=data instanceof Blob?data:new Blob([data],{type:mime});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
+  async function ta294Draft(id){const r=await table('tribeca_resource_drafts').select('*').eq('id',id).single();if(r.error||!r.data)throw Error('No se ha podido abrir el borrador.');return r.data;}
+  async function ta294Preview(id){
+    const d=await ta294Draft(id),sub=classSubjectById(d.class_subject_id),units=(State.data.classUnits||[]).filter(u=>String(u.class_subject_id)===String(d.class_subject_id)&&u.active!==false&&!u.hidden);
+    const dialog=document.createElement('dialog');dialog.className='ta294-preview';const approved=['pending','approved'].includes(d.status);
+    dialog.innerHTML='<header><div><h2>'+safe(d.title)+'</h2><small>'+safe(ta294ClassLabel(d.class_subject_id))+' · '+safe(d.units)+'</small></div><button type="button" data-ta294-close aria-label="Cerrar">×</button></header><iframe title="Vista previa del material" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe><footer>'+(approved?'<label>Unidad de destino<select data-ta294-unit><option value="">Selecciona la unidad</option>'+units.map(u=>'<option value="'+safe(u.id)+'">'+safe(u.title)+'</option>').join('')+'</select></label><label class="ta294-check"><input type="checkbox" data-ta294-confirm> He revisado el material, sus respuestas y que no contiene datos personales.</label><button type="button" class="primary-btn" data-ta294-publish '+(!units.length?'disabled':'')+'>Autorizar y publicar</button>'+(!units.length?'<p>No hay una unidad de destino válida. Créala antes de publicar.</p>':''):'')+'<p data-ta294-preview-status role="status"></p></footer>';
+    const frame=dialog.querySelector('iframe');
+    const policy='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">';
+    const html=d.html;frame.srcdoc=/<head\b[^>]*>/i.test(html)?html.replace(/<head\b[^>]*>/i,m=>m+policy):policy+html;
+    dialog.querySelector('[data-ta294-close]').onclick=()=>dialog.close();dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+    const publish=dialog.querySelector('[data-ta294-publish]');if(publish)publish.onclick=async()=>{
+      const unit=dialog.querySelector('[data-ta294-unit]').value,status=dialog.querySelector('[data-ta294-preview-status]');
+      if(!unit||!dialog.querySelector('[data-ta294-confirm]').checked){status.textContent='Selecciona la unidad y confirma la revisión.';return;}
+      if(!confirm('¿Publicar este material para toda la clase? El archivo educativo se alojará en el servidor habitual de materiales.'))return;
+      publish.disabled=true;status.textContent='Publicando…';
+      try{
+        const current=await ta294Draft(id);if(current.status==='published'){status.textContent='Ya está publicado.';return;}if(!['pending','approved'].includes(current.status)||current.html!==d.html)throw Error('El borrador ha cambiado. Ábrelo de nuevo.');
+        const path='interactive-packages/'+State.profile.id+'/draft-'+id+'/index.html';
+        await tribecaUploadPublicAssetV197(path,new Blob([d.html],{type:'text/html'}),{contentType:'text/html'});
+        const r=await State.client.rpc('tribeca_publish_resource_draft_v294',{p_draft_id:id,p_unit_id:unit});if(r.error||!r.data)throw Error(r.error?.message||'No se confirmó la publicación.');
+        status.textContent='Material publicado correctamente.';publish.hidden=true;
+        await tribecaDispatchPushNotification('material',{title:'Nuevo material de repaso',body:'Tienes un nuevo recurso en tu asignatura.',targetScope:'class',classIds:[sub.class_id],section:'classSubjectDetail',opts:{classSubjectId:sub.id,classId:sub.class_id,subject:sub.subject}});
+        await loadData(true);await ta294Load(true);
+      }catch(e){status.textContent=e?.message||'No se pudo publicar.';}finally{publish.disabled=false;}
+    };
+    document.body.append(dialog);dialog.showModal();
+  }
+  async function ta294Action(b){
+    const action=b.dataset.ta294Action,id=b.dataset.id,s=ta294State();
+    if(action==='notices'){openTool('homeNotices');return;}if(action==='inbox'){openTool('resourceRequests');return;}if(action==='refresh'){await ta294Load(true);return;}if(!roleTeacher())return;
+    if(action==='tab'){s.tab=id;document.querySelector('.resourceRequests-inline .ta294-live').innerHTML=ta294Live('resourceRequests');return;}
+    if(action==='edit-notice'){const r=s.notices.find(n=>n.id===id),f=document.querySelector('[data-ta294-form=notice]');if(r&&f){for(const k of ['id','title','body','starts_on','ends_on'])f.elements[k].value=r[k]||'';f.scrollIntoView({block:'nearest'});}return;}
+    if(action==='preview'){await ta294Preview(id);return;}
+    if(action==='download'){const d=await ta294Draft(id);ta294Download(d.html,'recurso-'+id+'.html','text/html');return;}
+    if(action==='attachments'){
+      const r=await table('tribeca_resource_requests').select('attachments').eq('id',id).single();if(r.error)throw r.error;
+      const files=r.data?.attachments||[];if(!files.length){toast('Esta petición no tiene adjuntos.');return;}
+      const dialog=document.createElement('dialog');dialog.className='ta294-files-dialog';dialog.innerHTML='<h2>Archivos adjuntos</h2><div class="ta294-files-list"></div><button type="button" data-close>Cerrar</button>';
+      for(const f of files){const item=document.createElement('button');item.type='button';item.textContent='Descargar '+String(f.name);item.onclick=()=>{try{if(!/^(application\/pdf|image\/(jpeg|png|webp|heic|heif))$/i.test(f.mime))throw Error('Formato no admitido');const bytes=Uint8Array.from(atob(f.data),c=>c.charCodeAt(0));ta294Download(new Blob([bytes],{type:f.mime}),f.name,f.mime);}catch(e){toast('No se pudo abrir el archivo.');}};dialog.querySelector('.ta294-files-list').append(item);}
+      dialog.querySelector('[data-close]').onclick=()=>dialog.close();dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();return;
+    }
+    let r;
+    if(action==='toggle-notice'){const n=s.notices.find(x=>x.id===id);if(!n)return;r=await table('tribeca_home_notices').update({active:!n.active}).eq('id',id).select('id').single();}
+    else if(action==='review-request'||action==='complete-request')r=await table('tribeca_resource_requests').update({status:action==='review-request'?'reviewed':'completed'}).eq('id',id).select('id').single();
+    else if(action==='reject'){if(!confirm('¿Devolver este borrador para revisión? No se publicará.'))return;r=await table('tribeca_resource_drafts').update({status:'rejected',reviewed_at:new Date().toISOString()}).eq('id',id).in('status',['pending','approved']).select('id').single();}
+    if(r?.error)throw r.error;if(r)await ta294Load(true);
+  }
+  function ta294Bind(){
+    if(window.__ta294Bound)return;window.__ta294Bound=true;
+    document.addEventListener('submit',ev=>{const f=ev.target;if(!f.matches?.('[data-ta294-form]'))return;ev.preventDefault();ev.stopImmediatePropagation();ta294Send(f);},true);
+    document.addEventListener('change',ev=>{const f=ev.target.closest?.('[data-ta294-form=request]');if(!f)return;if(ev.target.name==='class_subject_id'){const other=ev.target.value==='other';f.querySelector('[data-ta294-other]').hidden=!other;f.elements.subject.required=other;}if(['files','camera'].includes(ev.target.name))f.querySelector('[data-ta294-files]').textContent=ta294Files(f).map(x=>x.name).join(' · ');});
+    document.addEventListener('click',ev=>{const b=ev.target.closest?.('[data-ta294-action]');if(!b)return;ev.preventDefault();if(b.disabled)return;ta294Action(b).catch(e=>toast(e?.message||'No se pudo completar la acción.'));});
+    const refresh=()=>{if(State.profile&&!document.hidden)ta294Load(true);};window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);setInterval(refresh,45000);
+    navigator.serviceWorker?.addEventListener('message',ev=>{if(ev.data?.type==='TRIBECA_PUSH_RECEIVED')refresh();});
+  }
+
   function toolContent(id) {
+    if(['resourceRequests','requestHelp','homeNotices'].includes(id))return ta294Content(id);
     if(id==='badges' || id==='assignBadge') return '<div class="empty-state">Este apartado ya no está disponible en Tribeca Aula.</div>';
     if(id==='myPayments') return roleTeacher()?'<div class="empty-state">Apartado exclusivo del alumnado.</div>':(window.TribecaStudentPaymentsV263?.detail(State.data.studentPaymentSummaryV263)||'');
     if(id==='newPublication') return newPublicationContent(); if(id==='newDate') return calendarContent(true); if(id==='calendar') return calendarContent(false); if(id==='activityLog') return activityContent(); if(id==='teacherAlerts') return alertsContent(); if(id==='activityAnalytics') return activityAnalyticsContent(); if(id==='teacherDocuments') return teacherDocumentsContent(); if(id==='passwordRequests') return passwordRequestsContent(); if(id==='studentProfiles') return studentProfilesContent(); if(id==='classrooms') return classroomsContent(); if(id==='classroomDetail') return classroomDetailContent(State.currentClassId); if(id==='studentClassDetail') return studentClassDetailContent(State.currentClassId); if(id==='teacherSubjects') return teacherSubjectsContent(); if(id==='videoclasses') return videoclassesContent(); if(id==='materialRepository') return materialRepositoryContent(); if(id==='guidance') return guidanceContent(); if(id==='payments') return paymentsContent(); if(id==='attendance') return attendanceContent(); if(id==='messages') return messagesContent(); if(id==='announcements') return announcementsContent(); if(id==='profile') return profileContent(); if(id==='difficulties') return roleTeacher()?difficultiesContent():'<p>Este apartado ya no está disponible.</p>'; if(id==='grades') return gradesContent(); if(id==='subjectDetail') return subjectDetailContent(State.currentSubject); if(id==='classSubjectDetail') return classSubjectDetailContent(State.currentClassSubjectId); if(id==='aboutTribeca') return aboutTribecaContent(); if(id==='legal') return legalContent(); if(id==='support') return supportContent(); if(id==='contact') return contactContent(); return '<div class="empty-state">Herramienta sin contenido.</div>';
@@ -9524,7 +9683,7 @@ function classroomCard(c,i=0){
     const resetLink = pushEnabled ? '<button type="button" class="tribeca-inline-reset-v155" data-t151-disable-push>Desactivar en este dispositivo</button>' : '';
     const supportWarning = tribecaPushSupported() ? '' : `<p class="tribeca-push-feedback-v154 is-error">${safe(teacherAccount ? 'Este dispositivo no permite completar la activación push web. Comprueba que estés usando la PWA o Chrome/Android con permisos del sitio.' : 'Este dispositivo no permite activar notificaciones de la app.')}</p>`;
     const prefs=tribecaNotificationPrefs();
-    const choices=teacherAccount?[['calendar','Calendario y exámenes','Fechas nuevas y cambios en el calendario.'],['activity','Resultados que requieren atención','Avisos de actividades con nota baja.'],['materials','Materiales nuevos','Publicaciones dirigidas a tu cuenta.'],['announcements','Anuncios','Avisos generales dirigidos a tu cuenta.'],['messages','Mensajes','Mensajes dirigidos a tu cuenta.']]:[['calendar','Calendario y exámenes','Fechas nuevas y cambios en el calendario.'],['materials','Materiales nuevos','Recursos y publicaciones de tus asignaturas.'],['announcements','Anuncios','Avisos generales dirigidos a tu cuenta.'],['messages','Mensajes','Mensajes dirigidos a tu cuenta.']];
+    const choices=teacherAccount?[['requests','Solicitudes del alumnado','Nuevas peticiones privadas.'],['drafts','Materiales pendientes de autorización','Borradores disponibles para revisar.'],['calendar','Calendario y exámenes','Fechas nuevas y cambios en el calendario.'],['activity','Resultados que requieren atención','Avisos de actividades con nota baja.'],['materials','Materiales nuevos','Publicaciones dirigidas a tu cuenta.'],['announcements','Anuncios','Avisos generales dirigidos a tu cuenta.'],['messages','Mensajes','Mensajes dirigidos a tu cuenta.']]:[['calendar','Calendario y exámenes','Fechas nuevas y cambios en el calendario.'],['materials','Materiales nuevos','Recursos y publicaciones de tus asignaturas.'],['announcements','Anuncios','Avisos generales dirigidos a tu cuenta.'],['messages','Mensajes','Mensajes dirigidos a tu cuenta.']];
     const prefForm=`<form id="t16ProfileNotificationsForm" class="ta289-notification-prefs form-grid" method="post" action="javascript:void(0)" onsubmit="return window.TribecaSubmitForm ? window.TribecaSubmitForm(this,event) : false;"><h4>Qué avisos quieres recibir</h4><p>Elige las categorías y guarda tus preferencias. Después activa las notificaciones en el dispositivo si aún no lo has hecho.</p>${choices.map(([key,label,desc])=>`<label class="ta289-pref-row"><span><strong>${safe(label)}</strong><small>${safe(desc)}</small></span><input type="checkbox" name="pref_${safe(key)}" ${prefs[key]?'checked':''}></label>`).join('')}<button type="submit" class="primary-btn">Guardar preferencias</button></form>`;
     const notificationsCard = `<section class="profile-tool-card">
         <header class="profile-tool-head">
@@ -10283,7 +10442,7 @@ function classroomCard(c,i=0){
 
   function wireManagedForms(root=document){
     root.querySelectorAll('form').forEach(form=>{
-      if(form.matches?.('.native-exam-form, .native-quiz-form, [data-t130-quiz-form], [data-ta280-form], [data-ta280-schedule], [data-ta282-form]')) return;
+      if(form.matches?.('.native-exam-form, .native-quiz-form, [data-t130-quiz-form], [data-ta280-form], [data-ta280-schedule], [data-ta282-form], [data-ta294-form]')) return;
       if(form.dataset.tribecaWired) return;
       form.dataset.tribecaWired='1';
       form.setAttribute('method','post');
@@ -10292,6 +10451,7 @@ function classroomCard(c,i=0){
     });
   }
   function bindGlobal() {
+    ta294Bind();
     window.addEventListener('resize', () => { if(document.body.classList.contains('tribeca-account-menu-open')) positionAccountMenu(); }, { passive:true });
     window.addEventListener('orientationchange', () => setTimeout(positionAccountMenu, 180), { passive:true });
     window.addEventListener('scroll', () => { if(document.body.classList.contains('tribeca-account-menu-open')) positionAccountMenu(); }, { passive:true });
