@@ -30,3 +30,6 @@ HTML/CSS/JS autónomo, sin secretos, datos personales ni dependencias externas n
 
 ## 7. Puerta de calidad
 Antes de entregar: confirmar destino y temario; revisar cobertura y pertinencia de formatos; revisar títulos, iconos y orden; validar respuestas y puntuación; revisar experiencias de práctica y examen; comprobar responsividad y funcionamiento; verificar archivos y multimedia; controlar privacidad, autoría y accesibilidad; registrar pendientes y no confundir borrador, autorización y publicación.
+
+## 8. Selección de encargos a partir de exámenes
+Los registros del calendario se conservan íntegros, independientemente de que generen recursos. Excluir las pruebas orales como desencadenantes automáticos de desarrollo y los exámenes de Música si no se ha recibido material de referencia suficiente. Respetar el ámbito individual de apoyo fijado por la docente (por ejemplo, alumnado con apoyo exclusivo en Matemáticas); consultar las instrucciones privadas vigentes, nunca incluir nombres de estudiantes en repositorios públicos. Aplicar estas exclusiones sin impedir el desarrollo de materiales de la misma materia para otros alumnos cuando exista un encargo válido independiente. En la planificación docente identificar siempre centro, curso y, en registros individuales, el alumno; no inventar asignaciones si los datos son ambiguos.
