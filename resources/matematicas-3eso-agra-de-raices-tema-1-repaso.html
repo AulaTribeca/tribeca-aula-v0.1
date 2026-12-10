@@ -118,6 +118,23 @@ button{cursor:pointer}
   .review-body{display:block!important}
   .solution{background:#fff;border-left:2px solid #000}
 }
+
+/* v287 · material a pantalla completa, sin modificar la prueba. */
+@media screen{
+ #tribeca-mates-t1{width:100%;max-width:none;padding:10px clamp(8px,1.3vw,16px) 18px}
+ #tribeca-mates-t1 .head{gap:8px;flex-wrap:wrap;padding-bottom:8px;margin-bottom:8px}
+ #tribeca-mates-t1 .card{padding:clamp(10px,1.5vw,18px);border:0;border-radius:0;min-width:0}
+ #tribeca-mates-t1 .progress{margin-bottom:8px;height:5px}
+ #tribeca-mates-t1 .prompt{margin:12px 0;overflow-wrap:anywhere}
+ #tribeca-mates-t1 .actions{margin-top:12px;gap:6px}
+ #tribeca-mates-t1 .qtop,#tribeca-mates-t1 .option,#tribeca-mates-t1 .review-summary{min-width:0;overflow-wrap:anywhere}
+ #tribeca-mates-t1 .option>*,#tribeca-mates-t1 .review-summary>*{min-width:0}
+ #tribeca-mates-t1 .option .letter{min-width:32px}
+ #tribeca-mates-t1 .answer-display{flex-wrap:wrap;max-width:100%}
+ #tribeca-mates-t1 .mathline{max-width:100%}
+ #tribeca-mates-t1 .result-stats,#tribeca-mates-t1 .block-results{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+ @media(max-width:420px){#tribeca-mates-t1 .head{gap:5px}#tribeca-mates-t1 .qtop{flex-wrap:wrap}#tribeca-mates-t1 .actions .btn{flex:1 1 120px;padding:7px 8px;white-space:normal}}
+}
 </style>
 </head>
 <body>
