@@ -1221,6 +1221,7 @@
     return `<div class="auth-card t16-auth"><div class="auth-brand"><img src="assets/logo-tribeca.png" alt=""><div><strong>Tribeca Aula</strong><span>Acceso seguro</span></div></div>${publicToolLinksMarkup()}${!configured?`<div class="auth-warning">Supabase aún no está configurado. Revisa supabase-config.js.</div>`:''}<form id="t16LoginForm" method="post" action="javascript:void(0)" onsubmit="return window.TribecaSubmitForm ? window.TribecaSubmitForm(this,event) : false;" class="auth-form"><h1>Acceso a Tribeca Aula</h1><p>Introduce tu nombre de usuario y contraseña.</p><label><span>Usuario</span><input name="username" placeholder="nombre_apellido" autocomplete="username" required ${configured?'':'disabled'}></label><label><span>Contraseña</span><input name="password" type="password" autocomplete="current-password" required ${configured?'':'disabled'}></label><button class="primary-btn" type="submit" ${configured?'':'disabled'}>Entrar</button><div class="form-status auth-login-status" id="loginStatus" aria-live="polite"></div><p class="login-note ta275-password-help">Si no recuerdas tu contraseña, contacta directamente con tu profesora.</p></form></div>`;
   }
   function showLogin() {
+    ta275CloseSidebar();
     let overlay = $('#tribecaAuthOverlay');
     if(!overlay) { overlay = document.createElement('div'); overlay.id='tribecaAuthOverlay'; overlay.className='auth-overlay'; document.body.appendChild(overlay); }
     overlay.innerHTML = loginMarkup(); overlay.hidden = false; document.body.classList.add('auth-locked');
@@ -1965,13 +1966,13 @@
     const mobile=window.matchMedia?.('(max-width: 720px)')?.matches || vw <= 720;
     menu.style.position='fixed';
     menu.style.zIndex='2147483647';
-    if(document.body.classList.contains('ta275-sidebar-shell')&&vw>1000){
+    if(document.body.classList.contains('ta276-shell')&&vw>900){
       const width=Math.min(300,vw-rect.right-24),left=rect.right+10,top=Math.max(12,Math.min(rect.top, vh-menu.scrollHeight-18));
       Object.assign(menu.style,{left:left+'px',right:'auto',top:top+'px',bottom:'auto',width:width+'px',minWidth:'0',maxWidth:width+'px',maxHeight:(vh-top-12)+'px'});
       menu.style.setProperty('--tribeca-profile-menu-left',left+'px');menu.style.setProperty('--tribeca-profile-menu-top',top+'px');menu.style.setProperty('--tribeca-profile-menu-right','auto');
       return;
     }
-    if(mobile||document.body.classList.contains('ta275-sidebar-shell')){
+    if(mobile||document.body.classList.contains('ta276-shell')){
       menu.style.left='14px';
       menu.style.right='14px';
       menu.style.top='14px';
@@ -2005,6 +2006,7 @@
     if(!menu.innerHTML.trim()) menu.innerHTML=accountMenuMarkup();
     const hidden=menu.hasAttribute('hidden');
     if(hidden){
+      document.getElementById('profileButton')?.setAttribute('aria-expanded','true');
       menu.removeAttribute('hidden');
       menu.setAttribute('aria-hidden','false');
       document.body.classList.add('tribeca-account-menu-open');
@@ -2014,10 +2016,12 @@
     else {
       menu.setAttribute('hidden','');
       menu.setAttribute('aria-hidden','true');
+      document.getElementById('profileButton')?.setAttribute('aria-expanded','false');
       document.body.classList.remove('tribeca-account-menu-open');
     }
   }
   function closeAccountMenu(){
+    document.getElementById('profileButton')?.setAttribute('aria-expanded','false');
     const menu=accountMenuElement();
     if(menu){ menu.setAttribute('hidden',''); menu.setAttribute('aria-hidden','true'); }
     document.body.classList.remove('tribeca-account-menu-open');
@@ -2037,36 +2041,92 @@
       if(/texto|tamano|tamanho|tamaño|zoom|lectura|leitura|reading|idioma|language|lingua/.test(txt)) (sel.closest('label,.control-field,.select-wrap')||sel).remove?.();
     });
   }
-  function ta275CloseSidebar(){
-    document.body.classList.remove('ta275-sidebar-open');
-    document.getElementById('ta275-sidebar-toggle')?.setAttribute('aria-expanded','false');
+  // v276: independent navigation. Never mount inside #appHeader or use .main-nav/.nav-btn.
+  function ta276Mobile(){return window.matchMedia('(max-width: 900px)').matches;}
+  function ta275CloseSidebar(restoreFocus=false){
+    const wasOpen=document.body.classList.contains('ta276-drawer-open');
+    document.body.classList.remove('ta276-drawer-open','ta275-sidebar-open');
+    const toggle=document.getElementById('ta276-toggle'),rail=document.getElementById('ta276-sidebar');
+    toggle?.setAttribute('aria-expanded','false');
+    if(rail){rail.inert=ta276Mobile();rail.removeAttribute('aria-modal');}
+    const main=document.getElementById('inicio');if(main&&wasOpen)main.inert=false;
+    if(wasOpen&&restoreFocus&&ta276Mobile())toggle?.focus();
   }
-  function ensureMainNavHomeButton() {
-    const nav=document.querySelector('.main-nav'),header=document.getElementById('appHeader');
-    if(!nav||!header||!State.profile)return;
-    document.body.classList.add('ta275-sidebar-shell');
-    const teacher=roleTeacher(),L=workspaceLabelV267,role=teacher?'teacher':'student';
-    const rows=teacher?[['home','Panel docente','book'],['newPublication','Nueva publicación','plus'],['activityAnalytics','Actividad y resultados','chart'],['studentProfiles','Alumnado','users'],['attendance','Asistencia','check'],['payments','Mensualidades','wallet'],['calendar','Calendario','calendar'],['teacherDocuments','Documentación','file']]:[['home',L('Inicio','Inicio','Home'),'book'],['subjects',uiLabel('mySubjects'),'book'],['calendar',L('Calendario','Calendario','Calendar'),'calendar']];
-    const signature=role+':'+currentLangCode();
-    if(nav.dataset.ta275Signature!==signature){
-      nav.id='ta275-main-nav';nav.dataset.ta275Signature=signature;
-      nav.innerHTML=rows.map(([id,label,icon])=>'<button type="button" class="nav-btn" '+(['home','subjects'].includes(id)?'data-route':'data-tool')+'="'+id+'">'+ta274Icon(icon)+'<span>'+safe(label)+'</span>'+(id==='calendar'?'<em class="badge" id="calendarBadge" hidden></em>':'')+'</button>').join('');
+  function ta276OpenSidebar(){
+    if(!ta276Mobile())return;
+    const rail=document.getElementById('ta276-sidebar'),toggle=document.getElementById('ta276-toggle');
+    if(!rail||!toggle)return;
+    document.body.classList.add('ta276-drawer-open');toggle.setAttribute('aria-expanded','true');rail.inert=false;
+    const main=document.getElementById('inicio');if(main)main.inert=true;
+    rail.querySelector('[aria-current="page"],[data-ta276-route]')?.focus();
+  }
+  function ta276Routes(){
+    const L=workspaceLabelV267;
+    return roleTeacher()?
+      [['home','Panel docente','home'],['newPublication','Nueva publicación','plus'],['activityAnalytics','Actividad y resultados','chart'],['studentProfiles','Alumnado','users'],['attendance','Asistencia','check'],['payments','Mensualidades','wallet'],['calendar','Calendario','calendar'],['teacherDocuments','Documentación','file']]:
+      [['home',L('Inicio','Inicio','Home'),'home'],['subjects',uiLabel('mySubjects'),'book'],['calendar',L('Calendario','Calendario','Calendar'),'calendar']];
+  }
+  function ta276NavIcon(name){
+    if(name==='home')return '<svg class="ta274-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3z M9 20v-7h6v7"/></svg>';
+    return ta274Icon(name);
+  }
+  function ensureMainNavHomeButton(){
+    if(!State.profile)return;
+    const body=document.body,legacy=document.getElementById('appHeader'),profile=document.getElementById('profileButton'),main=document.getElementById('inicio');
+    if(!legacy||!profile||!main)return;
+    let rail=document.getElementById('ta276-sidebar');
+    if(!rail){
+      rail=document.createElement('aside');rail.id='ta276-sidebar';rail.setAttribute('aria-label','Barra lateral');
+      rail.innerHTML='<div class="ta276-brand"><button type="button" class="ta276-brand-home" aria-label="Tribeca Aula, inicio"><img src="assets/logo-tribeca.png" alt="" width="43" height="43"><span><strong>Tribeca Aula</strong><small>Curso 2026–2027</small></span></button><button type="button" id="ta276-close" aria-label="Cerrar menú">×</button></div><p class="ta276-role"></p><nav id="ta276-nav" aria-label="Navegación principal"></nav><div class="ta276-account"></div>';
+      const bar=document.createElement('div');bar.id='ta276-mobile-bar';bar.innerHTML='<button type="button" id="ta276-toggle" aria-label="Abrir menú" aria-controls="ta276-sidebar" aria-expanded="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><button type="button" class="ta276-mobile-brand" aria-label="Tribeca Aula, inicio"><img src="assets/logo-tribeca.png" alt="" width="32" height="32"><span>Tribeca Aula</span></button>';
+      const backdrop=document.createElement('div');backdrop.id='ta276-backdrop';backdrop.setAttribute('aria-hidden','true');
+      body.insertBefore(rail,main);body.insertBefore(bar,rail);body.insertBefore(backdrop,rail);
+      rail.querySelector('.ta276-brand-home').addEventListener('click',showHomePage);
+      rail.querySelector('#ta276-close').addEventListener('click',()=>ta275CloseSidebar(true));
+      bar.querySelector('.ta276-mobile-brand').addEventListener('click',showHomePage);
+      bar.querySelector('#ta276-toggle').addEventListener('click',()=>body.classList.contains('ta276-drawer-open')?ta275CloseSidebar(true):ta276OpenSidebar());
+      backdrop.addEventListener('click',()=>ta275CloseSidebar(true));
+      rail.querySelector('#ta276-nav').addEventListener('click',ev=>{
+        const route=ev.target.closest?.('[data-ta276-route]');if(!route)return;
+        closeAccountMenu();
+        const id=route.dataset.ta276Route;ta275CloseSidebar();
+        if(id==='home')showHomePage();else openTool(id);
+      });
+      window.matchMedia('(max-width: 900px)').addEventListener('change',()=>ta275CloseSidebar());
+      document.addEventListener('keydown',ev=>{
+        if(!body.classList.contains('ta276-drawer-open'))return;
+        if(body.classList.contains('tribeca-account-menu-open'))return;
+        if(ev.key==='Escape'){ev.preventDefault();ta275CloseSidebar(true);return;}
+        if(ev.key==='Tab'){
+          const items=[...rail.querySelectorAll('button:not([disabled])')].filter(el=>el.getClientRects().length);
+          if(!items.length)return;
+          if(ev.shiftKey&&document.activeElement===items[0]){ev.preventDefault();items[items.length-1].focus();}
+          else if(!ev.shiftKey&&document.activeElement===items[items.length-1]){ev.preventDefault();items[0].focus();}
+        }
+      });
+      const oldBadge=legacy.querySelector('#calendarBadge');if(oldBadge)oldBadge.remove();
+      profile.classList.remove('profile-button');profile.classList.add('ta276-account-button');profile.setAttribute('aria-controls','profileMenu');profile.setAttribute('aria-expanded','false');
+      rail.querySelector('.ta276-account').append(profile);
     }
-    if(!document.getElementById('ta275-sidebar-toggle')){
-      const toggle=document.createElement('button');toggle.type='button';toggle.id='ta275-sidebar-toggle';toggle.className='ta275-sidebar-toggle';toggle.setAttribute('aria-label','Abrir o cerrar menú');toggle.setAttribute('aria-controls','ta275-main-nav');toggle.setAttribute('aria-expanded','false');toggle.textContent='☰';
-      header.querySelector('.header-inner')?.prepend(toggle);
-      toggle.addEventListener('click',()=>{const open=!document.body.classList.contains('ta275-sidebar-open');document.body.classList.toggle('ta275-sidebar-open',open);toggle.setAttribute('aria-expanded',String(open));});
-      document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.body.classList.contains('ta275-sidebar-open')&&!document.body.classList.contains('tribeca-account-menu-open')){ta275CloseSidebar();toggle.focus();}});
-      document.addEventListener('click',ev=>{if(document.body.classList.contains('ta275-sidebar-open')&&!ev.target.closest?.('#appHeader,#profileMenu'))ta275CloseSidebar();});
-      header.querySelector('.brand')?.addEventListener('click',ev=>{if(!State.profile)return;ev.preventDefault();showHomePage();});
-
+    const nav=rail.querySelector('#ta276-nav'),signature=(roleTeacher()?'teacher':'student')+':'+currentLangCode();
+    if(nav.dataset.signature!==signature||!nav.children.length){
+      nav.dataset.signature=signature;
+      rail.querySelector('.ta276-role').textContent=roleTeacher()?'ESPACIO DOCENTE':workspaceLabelV267('MI ESPACIO','O MEU ESPAZO','MY SPACE');
+      nav.innerHTML=ta276Routes().map(([id,label,icon])=>'<button type="button" class="ta276-nav-item" data-ta276-route="'+id+'">'+ta276NavIcon(icon)+'<span>'+safe(label)+'</span>'+(id==='calendar'?'<span class="ta276-badge" id="calendarBadge" hidden></span>':'')+'</button>').join('');
+    }
+    // Hide the obsolete header only after a populated sidebar and the account control exist.
+    if(nav.children.length&&rail.contains(profile)){
+      body.classList.remove('ta275-sidebar-shell','ta275-sidebar-open');body.classList.add('ta276-shell');
+      legacy.setAttribute('aria-hidden','true');legacy.inert=true;
+      rail.inert=ta276Mobile()&&!body.classList.contains('ta276-drawer-open');
     }
   }
-  function setActiveMainNav(id='home') {
+  function setActiveMainNav(id='home'){
     ensureMainNavHomeButton();
-    document.querySelectorAll('.main-nav .nav-btn').forEach(b => {b.classList.remove('is-active');b.removeAttribute('aria-current');});
-    const selector = id === 'home' ? '.main-nav .nav-btn[data-route="home"]' : `.main-nav .nav-btn[data-tool="${CSS.escape(id)}"], .main-nav .nav-btn[data-route="${CSS.escape(id)}"]`;
-    const active=document.querySelector(selector);active?.classList.add('is-active');active?.setAttribute('aria-current','page');
+    const activeId=roleTeacher()&&['classroomDetail','classSubjectDetail','subjectDetail'].includes(id)?'home':id==='newDate'?'calendar':id;
+    document.querySelectorAll('#ta276-nav [data-ta276-route]').forEach(btn=>{
+      if(btn.dataset.ta276Route===activeId)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');
+    });
   }
   function showHomePage() {
     ta275CloseSidebar();
