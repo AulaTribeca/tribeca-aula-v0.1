@@ -90,3 +90,33 @@ body.tribeca-preserve-v253 #inicio .ta268-studio .ta268-unit-section{min-width:0
  body.tribeca-preserve-v253 #inicio :is(.ta274-text-link,.ta274-all-tools button,.ta274-all-tools summary,.td270-menu-link){min-height:44px}
 }
 }
+
+/* v275: restore the welcoming character of the student home without warm cream backgrounds. */
+@media screen{
+ body.tribeca-preserve-v253 #inicio .hero-card.hero-welcome-card.ta275-student-welcome{
+  display:block!important;min-height:0!important;padding:clamp(17px,2.4vw,30px)!important;
+  margin-bottom:clamp(12px,1.8vw,22px)!important;border-radius:9px!important;
+  background:var(--panel-solid)!important;border:1px solid var(--line)!important;box-shadow:none!important;
+ }
+ body.tribeca-preserve-v253 #inicio .ta275-student-welcome .hero-main{max-width:none;padding:0!important}
+ body.tribeca-preserve-v253 #inicio .ta275-student-welcome h1{
+  color:var(--text)!important;font-size:clamp(max(29px,3rem),3.7vw,max(44px,4.6rem))!important;
+  line-height:1.15!important;letter-spacing:-.025em;margin:8px 0!important;overflow-wrap:anywhere
+ }
+ body.font-default #inicio .ta275-student-welcome h1{font-family:Georgia,"Times New Roman",serif}
+ body.tribeca-preserve-v253 #inicio .ta275-student-welcome p{color:var(--muted)!important;font-size:max(14px,1.45rem)!important;margin:3px 0!important;line-height:1.45}
+ body.tribeca-preserve-v253 #inicio .ta275-student-welcome .eyebrow{font-size:max(11px,1.1rem)!important;color:var(--green)!important;letter-spacing:.065em}
+ body.tribeca-preserve-v253 #inicio .ta275-student-welcome .hero-wave{display:inline-block;transform-origin:70% 70%;animation:tribeca-wave 2.8s ease-in-out 2}
+ body.tribeca-preserve-v253 #inicio .ta275-agenda{gap:4px;padding:10px 12px}
+ body.tribeca-preserve-v253 #inicio .ta275-agenda .ta274-agenda-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:4px 12px}
+ body.tribeca-preserve-v253 #inicio .ta275-agenda .ta274-agenda-list li{grid-template-columns:58px minmax(0,1fr);gap:7px;padding:6px 0}
+ body.tribeca-preserve-v253 #inicio .ta275-agenda .ta274-agenda-list li>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+ body.tribeca-preserve-v253 #inicio .ta275-agenda .ta274-text-link{min-height:30px}
+ body.tribeca-preserve-v253:is(.is-teacher,.is-student) .main-nav :is([data-tool="messages"],[data-tool="announcements"],[data-tool="videoclasses"]){display:none!important}
+ body.tribeca-preserve-v253.is-teacher #inicio :is([data-t16-tool="classrooms"],[data-t16-tool="teacherAlerts"],[data-t16-tool="passwordRequests"],[data-t114-open-tasks],.teacher-tasks-summary,.teacher-tasks-manager,[data-t127-new-video]){display:none!important}
+ @media(max-width:560px){
+  body.tribeca-preserve-v253 #inicio .ta275-agenda .ta274-agenda-list{grid-template-columns:minmax(0,1fr)}
+ }
+ @media(pointer:coarse){body.tribeca-preserve-v253 #inicio .ta275-agenda .ta274-text-link{min-height:44px}}
+ @media(prefers-reduced-motion:reduce){body.tribeca-preserve-v253 #inicio .hero-wave{animation:none!important;transform:none!important}}
+}
