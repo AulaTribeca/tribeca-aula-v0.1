@@ -801,7 +801,37 @@ body.tribeca-preserve-v253 #inicio .ta269-classroom :is(.classroom-unit-form-v92
 body.tribeca-preserve-v253 #inicio .ta269-classroom :is(input,select){min-width:0;max-width:100%;box-sizing:border-box}
 @media(max-width:1050px){body.tribeca-preserve-v253 #inicio .ta269-classroom .classroom-clean-layout-v92{grid-template-columns:minmax(0,1fr)!important}}
 }
-</style></head>
+</style>
+<style id="tribeca-dark-shared-v304">
+/* The teacher shares the student learning UI, never an individual student's progress. */
+#inicio.ta303-pupil-preview :is(.ta274-subject-progress,.ta268-subject-progress,.ta268-unit-count,.ta268-unit-summary,.ta268-status,.ta268-pending){display:none!important}
+#inicio.ta303-pupil-preview .ta268-material-row{grid-template-columns:26px minmax(0,1fr) 18px!important}
+#inicio.ta303-pupil-preview .ta268-material-row .ta268-open-label{grid-column:3!important;grid-row:auto!important}
+#inicio.ta303-pupil-preview .ta303-viewbar{padding:5px 0;margin:0 0 8px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+#inicio.ta303-pupil-preview .ta303-viewbar small{color:var(--muted)}
+/* Dark dashboard surfaces: explicit semantic color pairs, not inversion. */
+html.ta291-dark body.tribeca-preserve-v253 #inicio .ta283-home{--h-green:#b8dfc9;--h-ink:#edf3ef;--h-muted:#b8c8bf;--h-line:#405047}
+html.ta291-dark body.tribeca-preserve-v253 #inicio .ta283-home :is(.ta283-event,.ta283-class,.ta283-day-note,.ta283-person,.ta283-empty,.ta283-center,.ta283-search input,.teacher-birthday-notice){background:#26352d!important;color:#edf3ef!important;border-color:#405047!important;box-shadow:none!important}
+html.ta291-dark body.tribeca-preserve-v253 #inicio .ta283-home :is(.ta283-event-copy>strong,.ta283-class-info strong,.ta283-person>span:last-child,.ta283-slot-top strong,.ta283-day-note strong,.ta283-empty strong){color:#edf3ef!important}
+html.ta291-dark body.tribeca-preserve-v253 #inicio .ta283-home :is(.ta283-event-copy>small,.ta283-class-info small,.ta283-class-info>span,.ta283-slot-top small,.ta283-slot-time small,.ta283-day-note small,.ta283-panel-head p:not(.ta283-kicker),.ta283-search output){color:#b8c8bf!important}
+html.ta291-dark body.tribeca-preserve-v253 #inicio .ta283-home :is(.ta283-link,.ta283-event-copy>span,.ta283-arrow,.ta283-center-icon){color:#b8dfc9!important}
+html.ta291-dark body.tribeca-preserve-v253 #inicio .ta283-home :is(.ta283-date,.ta283-avatar){background:#37483e!important;color:#e3f0e7!important}
+html.ta291-dark body.tribeca-preserve-v253 #inicio .ta283-home .ta283-event.is-exam .ta283-date{background:#315744!important;color:#d4f0dc!important}
+html.ta291-dark body.tribeca-preserve-v253 #inicio .ta283-home .ta283-person.is-individual{background:#423c2c!important;border-color:#76694c!important;color:#f5e8c9!important}
+html.ta291-dark body.tribeca-preserve-v253 #inicio .ta283-home .ta283-welcome{background:#103f30!important}
+html.ta291-dark body.tribeca-preserve-v253 #inicio .ta283-home .ta283-welcome :is(h1,strong){color:#f7faf7!important}
+html.ta291-dark body.tribeca-preserve-v253 #inicio .ta283-home .ta283-welcome :is(p,small){color:#dcece3!important}
+html.ta291-dark body.tribeca-preserve-v253 #inicio #ta294-home-notices :is(.ta296-notice-strip,.ta294-paper){background:#302e23!important;color:#f2e8d1!important;border-color:#716347!important;box-shadow:none!important}
+html.ta291-dark body.tribeca-preserve-v253 #inicio #ta294-home-notices :is(.ta296-notice-strip,.ta294-paper) :is(p,span,strong,small,h2){color:#f2e8d1!important}
+html.ta291-dark body.tribeca-preserve-v253 #inicio #ta294-home-notices :is(.ta296-notice-controls button,.ta294-board-head button){background:#403b2b!important;color:#f2e8d1!important;border-color:#716347!important}
+html.ta291-dark body.tribeca-preserve-v253 #inicio :is(.ta268-studio-toolbar,.ta268-material-row,.ta268-unit-nav button,.ta268-unit-pager button,.ta274-subject-row,.ta296-material,.ta296-unit-nav button,.ta296-material-more>div,.ta303-viewbar,.ta286-filters summary){background:#26352d!important;color:#edf3ef!important;border-color:#405047!important}
+html.ta291-dark body.tribeca-preserve-v253 #inicio :is(.ta268-material-symbol,.ta274-subject-icon,.ta268-open-label,.ta274-chevron,.ta268-unit-nav button strong,.ta268-unit-pager button,.ta296-symbol){color:#b8dfc9!important}
+html.ta291-dark body.tribeca-preserve-v253 #inicio :is(.ta268-unit-nav button[aria-current=true],.ta296-unit-nav button[aria-current=true]){background:#365b46!important;color:#f0f8f2!important;border-color:#6a9c7d!important}
+html.ta291-dark body.tribeca-preserve-v253 #inicio :is(.ta268-studio-toolbar,.ta268-unit-nav,.ta268-material-row,.ta296-material,.ta303-viewbar) :is(label,small,.meta){color:#b8c8bf!important}
+html.ta291-dark #ta267MaterialViewer :is(.ta267-viewer-head,.ta267-viewer-body,.ta267-viewer-content){background:#1e2b23!important;color:#edf3ef!important;border-color:#405047!important}
+html.ta291-dark #ta267MaterialViewer :is(.ta267-viewer-head button,.ta267-viewer-links a){background:#2c4034!important;color:#edf3ef!important;border-color:#567360!important}
+</style>
+</head>
 <body class="font-default tribeca-preserve-v253" data-ui-version="297">
   <div id="tribecaBoot" aria-label="Tribeca Aula">
     <div class="tb278-inner">
@@ -926,7 +956,7 @@ body.tribeca-preserve-v253 #inicio .ta269-classroom :is(input,select){min-width:
   <script src="resource-progress.js?v=303.1"></script>
   <script src="tribeca-publisher-v262.js?v=263.2"></script>
   <script src="tribeca-student-payments-v263.js?v=264"></script>
-  <script src="supabase-auth.js?v=303.1"></script>
+  <script src="supabase-auth.js?v=304"></script>
   <script src="profile-ui.js?v=229"></script>
   <script src="tribeca-ui-accessibility-v253.js?v=263.2"></script>
   <script src="tribeca-material-toggle-v254.js?v=254.1"></script>
