@@ -433,3 +433,63 @@ body.font-default #inicio .ta277-heading h1{font-family:Georgia,"Times New Roman
 #inicio .ta279-chart-legend span:nth-child(2)::before{background:#b89a56}
 #inicio .ta279-chart-legend span:nth-child(3)::before{background:#103f30}
 @media(max-width:500px){#inicio .ta279-chart-bars>div:nth-child(even) small{visibility:hidden}#inicio .ta279-chart-bars>div:last-child small{visibility:visible}}
+
+
+/* v280: expediente docente privado, directorio alfabético */
+#inicio .ta280-directory{--d-green:#103f30;--d-ink:#19251f;--d-muted:#596761;--d-line:#dfe5e1;display:grid;gap:14px;min-width:0;color:var(--d-ink);font-size:14px;line-height:1.45}
+#inicio .ta280-directory *{box-sizing:border-box;min-width:0}
+#inicio .ta280-heading,#inicio .ta280-person{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#inicio .ta280-heading h2{margin:4px 0;font:700 clamp(25px,3vw,34px)/1.15 Georgia,serif;letter-spacing:-.03em;color:var(--d-green)}
+#inicio .ta280-heading p,#inicio .ta280-person p,#inicio .ta280-block p{margin:0;color:var(--d-muted);font-size:12px}
+#inicio .ta280-private{font-size:11px;color:var(--d-green);border:1px solid #cddbd2;background:#edf3ef;border-radius:4px;padding:7px 10px;white-space:normal}
+#inicio .ta280-layout{display:grid;grid-template-columns:minmax(210px,250px) minmax(0,1fr);align-items:start;gap:14px}
+#inicio .ta280-roster,#inicio .ta280-detail{display:grid;gap:12px;background:#fff;border:1px solid var(--d-line);border-radius:8px;padding:14px}
+#inicio .ta280-roster h3{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--d-green);margin:0}
+#inicio .ta280-roster h3 span{color:var(--d-muted);font-size:12px}
+#inicio .ta280-directory label{display:grid;gap:5px;font-weight:600;font-size:12px;color:var(--d-muted)}
+#inicio .ta280-directory input:not([type=checkbox]):not([type=radio]),#inicio .ta280-directory select,#inicio .ta280-directory textarea{width:100%;max-width:100%;min-height:40px;padding:9px 10px!important;border:1px solid var(--d-line)!important;background:#fff!important;color:var(--d-ink)!important;border-radius:5px!important;font:400 13px/1.45 system-ui,sans-serif!important;box-shadow:none!important}
+#inicio .ta280-directory textarea{resize:vertical;min-height:76px}
+#inicio .ta280-directory button{font-size:12px!important;letter-spacing:normal!important;text-transform:none!important;min-height:40px;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
+#inicio .ta280-directory button:focus-visible,#inicio .ta280-directory input:focus-visible,#inicio .ta280-directory select:focus-visible,#inicio .ta280-directory textarea:focus-visible{outline:2px solid #ac8b45!important;outline-offset:2px}
+#inicio .ta280-roster-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#f3f6f4;border-radius:5px;padding:3px}
+#inicio .ta280-roster-switch button{background:transparent!important;color:var(--d-muted)!important;border:0!important;box-shadow:none!important;border-radius:4px!important;min-height:34px}
+#inicio .ta280-roster-switch button[aria-pressed=true]{background:white!important;color:var(--d-green)!important;font-weight:700;box-shadow:0 1px 3px #102d281a!important}
+#inicio .ta280-roster-list{display:grid;gap:8px;max-height:68vh;overflow-y:auto;overscroll-behavior:contain}
+#inicio .ta280-letter-group h4{margin:0 0 3px 4px;color:#7a6842;font-size:11px;letter-spacing:.1em;border-bottom:1px solid var(--d-line);padding:4px 0}
+#inicio .ta280-letter-group button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#fff!important;border:1px solid transparent!important;box-shadow:none!important;padding:8px 7px!important;border-radius:5px!important;color:var(--d-ink)!important}
+#inicio .ta280-letter-group button[aria-pressed=true]{background:#edf3ef!important;border-color:#cddbd2!important;border-left:3px solid var(--d-green)!important}
+#inicio .ta280-letter-group button[hidden],#inicio .ta280-letter-group[hidden]{display:none!important}
+#inicio .ta280-letter-group button>span:last-child{display:grid;gap:3px}
+#inicio .ta280-letter-group button strong{font-size:12px;line-height:1.3}
+#inicio .ta280-letter-group button small{font-size:10px;color:var(--d-muted);line-height:1.3}
+#inicio .ta280-avatar{display:grid;place-items:center;width:32px!important;height:32px!important;min-width:32px!important;max-width:32px!important;border-radius:50%!important;overflow:hidden;background:#e8efea;color:var(--d-green);font-weight:650;flex:none}
+#inicio .ta280-avatar img{width:100%;height:100%;object-fit:cover}
+#inicio .ta280-large{width:50px!important;height:50px!important;min-width:50px!important;max-width:50px!important;font-size:18px}
+#inicio .ta280-person{justify-content:flex-start}
+#inicio .ta280-person>div{flex:1}
+#inicio .ta280-person h3{font:700 clamp(20px,2.4vw,25px)/1.15 Georgia,serif;color:var(--d-green);margin:0 0 4px}
+#inicio .ta280-person small{font-size:10px;color:var(--d-muted)}
+#inicio .ta280-tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--d-line)}
+#inicio .ta280-tabs button{border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--d-muted)!important;padding:9px 12px!important;font-weight:650}
+#inicio .ta280-tabs button[aria-pressed=true]{color:var(--d-green)!important;border-bottom-color:var(--d-green)!important}
+#inicio .ta280-form-body,#inicio .ta280-directory form{display:grid;gap:12px}
+#inicio .ta280-block{border:1px solid var(--d-line);border-radius:7px;padding:12px;display:grid;gap:10px}
+#inicio .ta280-block h4{margin:0;font:700 16px/1.3 Georgia,serif;color:var(--d-green)}
+#inicio .ta280-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#inicio .ta280-wide{grid-column:1/-1}
+#inicio .ta280-fields .ta280-check,#inicio .ta280-checklist label,#inicio .ta280-schedule-season label{display:flex;gap:7px;align-items:center}
+#inicio .ta280-directory input[type=checkbox],#inicio .ta280-directory input[type=radio]{flex:none;width:17px!important;height:17px!important;accent-color:var(--d-green)}
+#inicio .ta280-checklist{border:1px solid var(--d-line);border-radius:5px;padding:9px;min-width:0}
+#inicio .ta280-checklist legend{padding:0 4px;font-size:12px;color:var(--d-green);font-weight:650}
+#inicio .ta280-checklist>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#inicio .ta280-savebar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0 0;border-top:1px solid var(--d-line)}
+#inicio .ta280-savebar span{font-size:11px;color:var(--d-muted)}
+#inicio .ta280-password{display:flex;align-items:end;gap:8px}
+#inicio .ta280-password label{flex:1}
+#inicio .ta280-schedule-season{display:flex;gap:12px;flex-wrap:wrap}
+#inicio .ta280-sched-details{border:1px solid var(--d-line);border-radius:5px;padding:8px}
+#inicio .ta280-sched-details summary{cursor:pointer;color:var(--d-green);font-size:13px;font-weight:650;padding:5px}
+#inicio .ta280-sched-details .schedule-row{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px;margin:6px 0}
+#inicio .ta280-sched-details .schedule-row label:last-child{grid-column:1/-1}
+#inicio .ta280-directory footer{font-size:11px;color:var(--d-muted);line-height:1.5}
+@media(max-width:760px){#inicio .ta280-layout{grid-template-columns:1fr}#inicio .ta280-roster-list{max-height:250px}#inicio .ta280-roster,#inicio .ta280-detail{padding:10px}#inicio .ta280-fields,#inicio .ta280-checklist>div{grid-template-columns:1fr}#inicio .ta280-heading{align-items:flex-start}#inicio .ta280-person{flex-wrap:wrap}#inicio .ta280-tabs button{padding:8px 10px!important}#inicio .ta280-directory button{min-height:44px}#inicio .ta280-sched-details .schedule-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
