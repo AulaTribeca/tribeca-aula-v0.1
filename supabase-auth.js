@@ -2133,6 +2133,7 @@
     });
   }
   function showHomePage() {
+    if(State.activeInlineSection==='studentProfiles'&&State.ta280?.dirty){if(!confirm('Hay cambios sin guardar. ¿Salir de la ficha?'))return;State.ta280.dirty=false;State.ta280.draft=null;}
     ta275CloseSidebar();
     document.body.classList.remove('is-standalone-page','is-inline-section');
     State.activeInlineSection = null;
@@ -5921,6 +5922,7 @@ render();
   }
   function rerender(){
     if(State.activeInlineSection) {
+      if(State.activeInlineSection==='studentProfiles'&&State.ta280?.dirty&&State.ta280.section==='management')return;
       renderInlineSection(State.activeInlineSection, State.activeInlineOptions || {});
       return;
     }
@@ -7661,13 +7663,13 @@ return '';
   function studentFamilyKey(s={}){
     return String(s.family_group_id || s.family_name || '').trim();
   }
-  function familyGroupForStudent(s={}){
+  function familyGroupForStudent(s={},month=defaultBillingMonth()){
     const key=studentFamilyKey(s);
     if(!key) return [];
-    return (State.data.students||[]).filter(x=>studentFamilyKey(x) && studentFamilyKey(x).toLowerCase()===key.toLowerCase()).sort((a,b)=>displayName(a).localeCompare(displayName(b),'es'));
+    return ta280FinanceStudents(month).filter(x=>studentFamilyKey(x) && studentFamilyKey(x).toLowerCase()===key.toLowerCase()).sort((a,b)=>displayName(a).localeCompare(displayName(b),'es'));
   }
   function familyPaymentCard(s={}, month=defaultBillingMonth()){
-    const members=familyGroupForStudent(s);
+    const members=familyGroupForStudent(s,month);
     if(members.length<2) return '';
     const rows=members.map(st=>{ const calc=calculatePaymentAmount(st.id, month); const pay=paymentMonthRecord(st.id,month); const amount=paymentFinancialAmountV222(st.id,month,calc); return {st,calc,pay,amount,paused:paymentPausedForMonth(st.id,month)}; });
     const total=rows.reduce((sum,r)=>sum+(r.paused?0:Number(r.amount||0)),0);
