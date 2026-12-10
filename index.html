@@ -571,8 +571,46 @@ body.tribeca-preserve-v253 #inicio .profile-hub .profile-tool-card{
 @media(max-width:480px){#inicio .profile-hub .profile-tool-card{padding:10px!important}#inicio .profile-hub .profile-account-tabs button{flex-basis:100px}}
 }
 </style>
+<style id="tribeca-account-v289">
+@media screen{
+#ta276-sidebar .ta276-account{gap:3px;padding-top:10px}
+#ta276-sidebar .ta276-account .ta289-utility{width:100%;min-height:44px!important;margin:0!important;flex-shrink:0}
+#ta276-sidebar .ta276-account #ta289-logout{color:#dce7df!important}
+#ta276-sidebar #ta289-theme[aria-pressed=true] svg{color:#e4c881}
+#inicio .profile-hub .ta289-notification-prefs{border-top:1px solid var(--line,#dfe5e1);margin-top:14px;padding-top:12px;display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-width:0}
+#inicio .profile-hub .ta289-notification-prefs h4{font-size:16px;margin:0 0 5px}
+#inicio .profile-hub .ta289-notification-prefs>p{margin:0 0 9px;color:var(--muted,#596761);font-size:13px;line-height:1.45}
+body.tribeca-preserve-v253 #inicio .profile-hub .ta289-pref-row{display:flex!important;align-items:center!important;justify-content:space-between;gap:12px;min-height:55px;min-width:0;padding:9px 0!important;border-bottom:1px solid var(--line,#dfe5e1);cursor:pointer}
+#inicio .profile-hub .ta289-pref-row span{min-width:0;flex:1;display:grid;gap:3px}
+#inicio .profile-hub .ta289-pref-row strong{font-size:14px;font-weight:650;overflow-wrap:anywhere}
+#inicio .profile-hub .ta289-pref-row small{font-size:12px;font-weight:400;color:var(--muted,#596761);overflow-wrap:anywhere;line-height:1.4}
+#inicio .profile-hub .ta289-pref-row input[type=checkbox]{appearance:auto;width:22px!important;height:22px!important;min-height:22px!important;flex:0 0 22px;accent-color:#39735b;margin:0}
+#inicio .profile-hub .ta289-notification-prefs>button{margin-top:12px;min-height:44px;justify-self:start;max-width:100%;white-space:normal}
+#inicio .profile-hub #t16PasswordForm{max-width:640px}
+@media(min-width:901px){
+  html body > #profileMenu.profile-menu.tribeca-account-menu-portal.ta288-account:not([hidden]){width:300px!important;max-width:calc(100vw - var(--tribeca-profile-menu-left,0px) - 12px)!important}
+}
+@media(max-width:900px){
+  html body > #profileMenu.profile-menu.tribeca-account-menu-portal.ta288-account:not([hidden]){max-width:420px!important;margin:0 auto!important;right:8px!important;left:8px!important}
+}
+/* Dark palette for the common learning shell, not a filter on educational media. */
+html[data-theme=dark]{color-scheme:dark;background:#151c19}
+body.tribeca-preserve-v253.is-dark{
+ --bg:#151c19;--bg-soft:#19221e;--panel:#202b25;--panel-solid:#202b25;
+ --text:#edf1ee;--muted:#b7c5bc;--muted-2:#a9b9af;--line:#3a4b41;--header-blur:#19221e;
+ --green:#9dc9ac;--green-2:#76ae8d;--gold:#ddc17e;
+ color:var(--text);background:var(--bg)!important;
+}
+body.tribeca-preserve-v253.is-dark #inicio .profile-hub .profile-account-tabs button.is-active{background:#38684c!important;color:#fff!important}
+body.tribeca-preserve-v253.is-dark #inicio .profile-hub .profile-tool-icon{background:#304237}
+body.tribeca-preserve-v253.is-dark #inicio .profile-hub .profile-tool-icon svg{color:#b4d6be}
+body.tribeca-preserve-v253.is-dark #inicio .profile-hub .ta289-pref-row input{accent-color:#9dc9ac}
+body.is-dark #profileMenu.ta288-account .ta288-avatar{background:#304237;background-size:cover;background-position:center;color:#e8f0ea}
+body.is-dark #profileMenu.ta288-account .ta288-item:hover{background:#304237!important}
+}
+</style>
 </head>
-<body class="font-default tribeca-preserve-v253" data-ui-version="283">
+<body class="font-default tribeca-preserve-v253" data-ui-version="289">
   <div id="tribecaBoot" aria-label="Tribeca Aula">
     <div class="tb278-inner">
       <img src="assets/logo-tribeca.png" alt="" width="68" height="68" fetchpriority="high" />
@@ -694,11 +732,11 @@ body.tribeca-preserve-v253 #inicio .profile-hub .profile-tool-card{
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script src="seeded-auth-bootstrap.js?v=226"></script>
-  <script src="app.js?v=263.2"></script>
+  <script src="app.js?v=289"></script>
   <script src="resource-progress.js?v=287"></script>
   <script src="tribeca-publisher-v262.js?v=263.2"></script>
   <script src="tribeca-student-payments-v263.js?v=264"></script>
-  <script src="supabase-auth.js?v=283"></script>
+  <script src="supabase-auth.js?v=289"></script>
   <script src="profile-ui.js?v=229"></script>
   <script src="tribeca-ui-accessibility-v253.js?v=263.2"></script>
   <script src="tribeca-material-toggle-v254.js?v=254.1"></script>
@@ -980,31 +1018,16 @@ body.tribeca-preserve-v253 #inicio .profile-hub .profile-tool-card{
  }
  function enhanceMenu(){
    if(menu.querySelector(':scope > .ta288-head'))return;
-   const profile=menu.querySelector('[data-t73-account-panel="profile"]');
-   if(!profile)return;
+   const password=menu.querySelector('[data-t73-account-panel="password"]');
+   if(!password)return;
    const p=window.TribecaAuth?.profile||{};
    const groups=[];
    const makeGroup=(name,buttons)=>{const actual=buttons.filter(Boolean);if(!actual.length)return;const g=el('section','ta288-group');g.append(el('h3','',name),...actual);groups.push(g);};
    const find=key=>menu.querySelector('[data-t73-account-panel="'+key+'"]');
    const tool=key=>menu.querySelector('[data-t141-account-tool="'+key+'"]');
-   const access=!document.body.classList.contains('is-focus-mode')?accessButton():null;
-   makeGroup(tr('Cuenta y seguridad','Conta e seguridade','Account & security'),[
-     decorate(profile,'user',tr('Imagen de perfil','Imaxe de perfil','Profile image'),tr('Mi perfil','O meu perfil','My profile')),
-     decorate(find('password'),'lock','',tr('Contraseña','Contrasinal','Password'))
-   ]);
-   makeGroup(tr('Preferencias','Preferencias','Preferences'),[
-     decorate(find('notifications'),'bell',tr('Avisos en este dispositivo','Avisos neste dispositivo','Alerts on this device'),tr('Notificaciones','Notificacións','Notifications')),
-     decorate(access,'access',tr('Lectura, texto y lenguaje','Lectura, texto e lingua','Reading, text and language'))
-   ]);
-   makeGroup(tr('Área académica','Área académica','Academic area'),[
-     decorate(tool('guidance'),'guide','',tr('Orientación académica','Orientación académica','Academic guidance')),
-     decorate(tool('grades'),'grades','',tr('Calificaciones','Cualificacións','Grades')),
-     decorate(tool('difficulties'),'book','',tr('Materias con dificultades','Materias con dificultades','Subjects with difficulties')),
-     decorate(tool('myPayments'),'wallet','',tr('Mis mensualidades','As miñas mensualidades','My payments'))
-   ]);
-   makeGroup(tr('Aplicación y sesión','Aplicación e sesión','App & session'),[
-     decorate(menu.querySelector('[data-pwa-install]'),'device',''),
-     decorate(menu.querySelector('[data-action="logout"]'),'logout','',tr('Cerrar sesión','Pechar sesión','Sign out'))
+   makeGroup(tr('Ajustes','Axustes','Settings'),[
+     decorate(password,'lock','',tr('Cambiar contraseña','Cambiar contrasinal','Change password')),
+     decorate(find('notifications'),'bell',tr('Activación y preferencias','Activación e preferencias','Activation and preferences'),tr('Notificaciones','Notificacións','Notifications'))
    ]);
    const head=el('header','ta288-head'),avatar=el('span','ta288-avatar');
    const source=document.getElementById('profileAvatar');avatar.textContent=source?.textContent||'';
@@ -1019,7 +1042,7 @@ body.tribeca-preserve-v253 #inicio .profile-hub .profile-tool-card{
  function enhanceProfile(){
    const hub=main.querySelector('.profile-hub');if(!hub||hub.dataset.ta288Ready)return;hub.dataset.ta288Ready='1';
    const tabs=hub.querySelector('.profile-account-tabs');
-   if(tabs){const labels={profile:tr('Perfil','Perfil','Profile'),password:tr('Contraseña','Contrasinal','Password'),notifications:tr('Notificaciones','Notificacións','Notifications')};tabs.querySelectorAll('[data-t74-profile-tab]').forEach(b=>{b.textContent=labels[b.dataset.t74ProfileTab]||b.textContent;if(b.classList.contains('is-active'))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(!document.body.classList.contains('is-focus-mode'))tabs.append(accessButton());}
+   if(tabs){const labels={profile:tr('Perfil','Perfil','Profile'),password:tr('Cambiar contraseña','Cambiar contrasinal','Change password'),notifications:tr('Notificaciones','Notificacións','Notifications')};tabs.querySelectorAll('[data-t74-profile-tab]').forEach(b=>{b.textContent=labels[b.dataset.t74ProfileTab]||b.textContent;if(b.classList.contains('is-active'))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
    const form=hub.querySelector('#t16PasswordForm');if(form){
      const hint=el('p','ta288-password-hint',tr('La contraseña debe tener al menos 6 caracteres.','O contrasinal debe ter polo menos 6 caracteres.','Use at least 6 characters.'));
      form.prepend(hint);
