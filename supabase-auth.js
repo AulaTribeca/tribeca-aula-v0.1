@@ -1928,6 +1928,7 @@
       }
     }
     const name=$('.profile-name'); if(name) name.textContent = 'Mi cuenta';
+    document.getElementById('profileButton')?.setAttribute('aria-expanded','false');
     simplifyTribecaNavigation();
     updatePwaInstallCta();
     const menu=$('#profileMenu');
@@ -2117,7 +2118,7 @@
     // Hide the obsolete header only after a populated sidebar and the account control exist.
     if(nav.children.length&&rail.contains(profile)){
       body.classList.remove('ta275-sidebar-shell','ta275-sidebar-open');body.classList.add('ta276-shell');
-      legacy.setAttribute('aria-hidden','true');legacy.inert=true;
+      legacy.setAttribute('aria-hidden','true');legacy.inert=true;legacy.style.setProperty('display','none','important');
       rail.inert=ta276Mobile()&&!body.classList.contains('ta276-drawer-open');
     }
   }
