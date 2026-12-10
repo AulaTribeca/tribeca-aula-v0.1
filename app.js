@@ -92,7 +92,7 @@ Object.assign(I18N.de, { assignedCenter:'Keine Bildungseinrichtung zugewiesen', 
 Object.assign(I18N.pt, { assignedCenter:'Centro não atribuído', classmate:'Aluno/a da minha turma', eventPlaceholder:'Ex.: Não vou à aula', unitPlaceholder:'Unidade 1' });
 
 function tr(key) {
-  const lang = $('#languageSelect')?.value || 'es';
+  const lang = 'es';
   return I18N[lang]?.[key] || I18N.es[key] || key;
 }
 
@@ -186,7 +186,7 @@ function getUserEvents() { return JSON.parse(localStorage.getItem('tribeca-user-
 function setUserEvents(items) { localStorage.setItem('tribeca-user-events', JSON.stringify(items)); }
 
 function applyTranslations() {
-  const lang = $('#languageSelect').value;
+  const lang = 'es';
   document.documentElement.lang = lang;
   $$('[data-i18n]').forEach(el => { el.textContent = tr(el.dataset.i18n); });
   $('#themeText').textContent = document.body.classList.contains('is-dark') ? tr('themeDark') : tr('themeLight');
@@ -1120,7 +1120,7 @@ function renderStaticUserTexts() {
 }
 
 function applyTranslations() {
-  const lang = $('#languageSelect').value;
+  const lang = 'es';
   document.documentElement.lang = lang;
   $$('[data-i18n]').forEach(el => { el.textContent = tr(el.dataset.i18n); });
   $('#themeText').textContent = document.body.classList.contains('is-dark') ? tr('themeDark') : tr('themeLight');
