@@ -6055,7 +6055,7 @@ render();
     if(id==='requestHelp'){
       head='<h1>Pedir ejercicios a Patri</h1><p>Cuéntame qué necesitas y adjunta el temario, si lo tienes. Tu petición es privada.</p>';
       const classes=studentAssignedClasses(),options=classes.map(c=>'<option value="'+safe(c.id)+'">'+safe(classroomLabel(c))+'</option>').join('');const suggestions=[...new Set(classes.flatMap(c=>classSubjectsForStudentClass(c.id).map(sub=>sub.subject)))].map(n=>'<option value="'+safe(n)+'"></option>').join('');
-      form='<form data-ta294-form="request" class="ta294-form"><label>¿Qué necesitas?<select name="request_type" required><option>Repaso</option><option>Preparación de examen</option><option>Explicación</option><option>Ejercicios</option><option>Simulacro</option><option>Otro</option></select></label><label>Clase<select name="class_id" '+(classes.length?'required':'')+'>'+(classes.length>1?'<option value="">Selecciona tu clase</option>':'')+options+'</select></label><label>Asignatura<input name="subject" list="ta296-request-subjects" required maxlength="150" placeholder="Escribe el nombre de la asignatura"><datalist id="ta296-request-subjects">'+suggestions+'</datalist><small>También puedes indicar una materia que aún no tenemos registrada.</small></label><label>Libro de texto<input name="textbook" required maxlength="250" placeholder="Título o No utilizamos libro"></label><label>Editorial y edición (si la sabes)<input name="edition" maxlength="200"></label><label>Unidad o unidades<input name="units" required maxlength="200" placeholder="Ej.: 3 y 4"></label><label>Fecha del examen (si procede)<input name="exam_date" type="date"></label><label class="ta294-wide">¿Qué entra exactamente o qué quieres practicar?<textarea name="description" rows="4" required maxlength="4000" placeholder="Contenidos, páginas, dudas y ejercicios…"></textarea></label><div class="ta294-wide ta294-upload"><strong>Adjuntar temario o fotografías</strong><small>PDF o imágenes. Hasta 5 archivos y 10 MB en total. No adjuntes información personal innecesaria.</small><label>Elegir archivos o fotos de la galería<input name="files" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif" multiple></label><label>Hacer una foto<input name="camera" type="file" accept="image/*" capture="environment"></label><small data-ta294-files></small></div><div class="ta294-wide"><button type="submit" class="primary-btn">Enviar a Patri</button><p data-ta294-status role="status" aria-live="polite"></p></div></form>';
+      form='<form data-ta294-form="request" class="ta294-form"><label>¿Qué necesitas?<select name="request_type" required><option>Repaso</option><option>Preparación de examen</option><option>Explicación</option><option>Ejercicios</option><option>Simulacro</option><option>Otro</option></select></label><label>Clase<select name="class_id" '+(classes.length?'required':'')+'>'+(classes.length>1?'<option value="">Selecciona tu clase</option>':'')+options+'</select></label><label>Asignatura<input name="subject" list="ta296-request-subjects" required maxlength="150" placeholder="Escribe el nombre de la asignatura"><datalist id="ta296-request-subjects">'+suggestions+'</datalist><small>También puedes indicar una materia que aún no tenemos registrada.</small></label><label>Libro de texto<input name="textbook" required maxlength="250" placeholder="Título o No utilizamos libro"></label><label>Editorial y edición (si la sabes)<input name="edition" maxlength="200"></label><label>Unidad o unidades<input name="units" required maxlength="200" placeholder="Ej.: 3 y 4"></label><label>Fecha del examen (si procede)<input name="exam_date" type="date"></label><label class="ta294-wide">¿Qué entra exactamente o qué quieres practicar?<textarea name="description" rows="4" required maxlength="4000" placeholder="Contenidos, páginas, dudas y ejercicios…"></textarea></label><div class="ta294-wide ta294-upload"><strong>Adjuntar temario o fotografías</strong><small>PDF o imágenes. Hasta 20 archivos y 30 MB en total. Puedes añadir fotos o documentos en varias tandas. No adjuntes información personal innecesaria.</small><label>Elegir archivos o fotos de la galería<input name="files" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif" multiple></label><label>Hacer una foto<input name="camera" type="file" accept="image/*" capture="environment"></label><div data-ta294-files aria-live="polite"></div></div><div class="ta294-wide"><button type="submit" class="primary-btn">Enviar a Patri</button><p data-ta294-status role="status" aria-live="polite"></p></div></form>';
     }else if(id==='homeNotices'){
       head='<h1>Tablón de anuncios</h1><p>Los avisos activos se muestran en la portada del alumnado y en tu panel.</p>';
       form='<form data-ta294-form="notice" class="ta294-form"><input type="hidden" name="id"><label class="ta294-wide">Título<input name="title" required maxlength="120"></label><label>Desde<input type="date" name="starts_on" required value="'+ta294Today()+'"></label><label>Hasta (opcional)<input type="date" name="ends_on"></label><label class="ta294-wide">Texto<textarea name="body" required rows="4" maxlength="3000"></textarea></label><div class="ta294-wide"><button type="submit" class="primary-btn">Guardar aviso</button><button type="reset" class="secondary-btn">Nuevo aviso</button><p data-ta294-status role="status"></p></div></form>';
@@ -6063,7 +6063,33 @@ render();
     return '<div class="ta294-section"><header class="ta294-section-head"><div>'+head+'</div><button type="button" class="secondary-btn" data-ta294-action="refresh">Actualizar</button></header>'+form+'<div class="ta294-live">'+ta294Live(id)+'</div></div>';
   }
   function ta294ReadFile(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(Error('No se pudo leer '+file.name));reader.onload=()=>resolve({name:file.name.slice(0,180),mime:file.type,size:file.size,data:String(reader.result).split(',')[1]});reader.readAsDataURL(file);});}
-  function ta294Files(form){return [...form.elements.files.files,...form.elements.camera.files];}
+  const ta299RequestFiles=new WeakMap();
+  const ta299MaxCount=20,ta299MaxBytes=30*1024*1024;
+  function ta294Files(form){return ta299RequestFiles.get(form)||[];}
+  function ta299ValidateFiles(files){
+    if(files.length>ta299MaxCount||files.reduce((n,f)=>n+f.size,0)>ta299MaxBytes)throw Error('Máximo 20 archivos y 30 MB en total.');
+    for(const f of files){if(!/^(application\/pdf|image\/(jpeg|png|webp|heic|heif))$/i.test(f.type)||!f.size)throw Error('Formato de archivo no admitido: '+f.name);}
+  }
+  function ta299RenderFiles(form,message=''){
+    const root=form.querySelector('[data-ta294-files]'),files=ta294Files(form);if(!root)return;
+    const total=files.reduce((n,f)=>n+f.size,0);
+    root.replaceChildren();
+    const count=document.createElement('p');count.textContent=files.length+' / 20 archivos · '+(total/1024/1024).toFixed(1)+' / 30 MB';root.append(count);
+    if(message){const notice=document.createElement('p');notice.setAttribute('role','alert');notice.textContent=message;root.append(notice);}
+    files.forEach((f,i)=>{
+      const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:8px;margin:6px 0;min-width:0';
+      const name=document.createElement('span');name.style.cssText='flex:1;min-width:0;overflow-wrap:anywhere';name.textContent=f.name+' · '+(f.size/1024/1024).toFixed(1)+' MB';
+      const btn=document.createElement('button');btn.type='button';btn.className='secondary-btn';btn.textContent='Quitar';btn.setAttribute('aria-label','Quitar '+f.name);
+      btn.onclick=()=>{if(ta294State().busy)return;ta299RequestFiles.set(form,ta294Files(form).filter((_,j)=>j!==i));ta299RenderFiles(form);};
+      row.append(name,btn);root.append(row);
+    });
+  }
+  function ta299AddFiles(form,input){
+    if(ta294State().busy){input.value='';return;}
+    const files=[...ta294Files(form),...Array.from(input.files||[])];input.value='';
+    try{ta299ValidateFiles(files);ta299RequestFiles.set(form,files);ta299RenderFiles(form);}
+    catch(e){ta299RenderFiles(form,e.message);}
+  }
   async function ta294Send(form){
     if(!State.profile||!form.reportValidity())return;const s=ta294State(),kind=form.dataset.ta294Form,status=form.querySelector('[data-ta294-status]'),button=form.querySelector('[type=submit]');
     if(s.busy)return;s.busy=true;button.disabled=true;status.textContent='Guardando…';
@@ -6072,14 +6098,14 @@ render();
       if(kind==='request'){
         if(roleTeacher())throw Error('Solo el alumnado puede enviar peticiones.');
         const cid=v('class_id'),subject=v('subject'),classes=studentAssignedClasses();if(!subject||subject.length>150|| (classes.length&&!classes.some(c=>String(c.id)===cid)))throw Error('Indica tu clase y asignatura.');const sub=ta296SubjectMatch(subject,classSubjectsForStudentClass(cid));
-        const files=ta294Files(form);if(files.length>5||files.reduce((n,f)=>n+f.size,0)>10*1024*1024)throw Error('Máximo 5 archivos y 10 MB en total.');
+        const files=ta294Files(form);ta299ValidateFiles(files);
         const allowed=/^(application\/pdf|image\/(jpeg|png|webp|heic|heif))$/i;
         const attachments=[];for(const f of files){if(!allowed.test(f.type)||!f.size)throw Error('Formato de archivo no admitido: '+f.name);attachments.push(await ta294ReadFile(f));}
         const requestId=form.dataset.requestId||(form.dataset.requestId=crypto.randomUUID());
         const row={id:requestId,class_subject_id:sub?.id||null,class_id:cid||null,subject,request_type:v('request_type'),textbook:v('textbook'),edition:v('edition'),units:v('units'),exam_date:v('exam_date')||null,description:v('description'),attachments};
         const result=await table('tribeca_resource_requests').insert(row).select('id').single();
         if(result.error){if(result.error.code!=='23505')throw result.error;const check=await table('tribeca_resource_requests').select('id').eq('id',requestId).single();if(check.error||!check.data)throw result.error;}
-        form.reset();delete form.dataset.requestId;form.querySelector('[data-ta294-files]').textContent='';status.textContent='Petición enviada a Patri correctamente.';
+        form.reset();ta299RequestFiles.delete(form);delete form.dataset.requestId;ta299RenderFiles(form);status.textContent='Petición enviada a Patri correctamente.';
       }else if(kind==='notice'){
         if(!roleTeacher())throw Error('Acceso reservado.');
         const row={title:v('title'),body:v('body'),starts_on:v('starts_on'),ends_on:v('ends_on')||null};
@@ -6140,7 +6166,7 @@ render();
   function ta294Bind(){
     if(window.__ta294Bound)return;window.__ta294Bound=true;
     document.addEventListener('submit',ev=>{const f=ev.target;if(!f.matches?.('[data-ta294-form]'))return;ev.preventDefault();ev.stopImmediatePropagation();ta294Send(f);},true);
-    document.addEventListener('change',ev=>{const f=ev.target.closest?.('[data-ta294-form=request]');if(!f)return;if(['files','camera'].includes(ev.target.name))f.querySelector('[data-ta294-files]').textContent=ta294Files(f).map(x=>x.name).join(' · ');});
+    document.addEventListener('change',ev=>{const f=ev.target.closest?.('[data-ta294-form=request]');if(!f)return;if(['files','camera'].includes(ev.target.name))ta299AddFiles(f,ev.target);});
     document.addEventListener('click',ev=>{const p=ev.target.closest?.('[data-ta296-notice-pause]'),d=ev.target.closest?.('[data-ta296-notice-details]');if(p||d){const st=ta294State();if(p){st.noticePaused=!st.noticePaused;p.setAttribute('aria-pressed',String(st.noticePaused));p.setAttribute('aria-label',st.noticePaused?'Reanudar movimiento':'Pausar movimiento');p.textContent=st.noticePaused?'▶':'Ⅱ';p.closest('.ta296-notice-strip').classList.toggle('is-paused',st.noticePaused);}else{st.noticeOpen=!st.noticeOpen;d.setAttribute('aria-expanded',String(st.noticeOpen));document.getElementById('ta296-full-notices').hidden=!st.noticeOpen;}return;}const b=ev.target.closest?.('[data-ta294-action]');if(!b)return;ev.preventDefault();if(b.disabled)return;ta294Action(b).catch(e=>toast(e?.message||'No se pudo completar la acción.'));});
     const refresh=()=>{if(State.profile&&!document.hidden)ta294Load(true);};window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);setInterval(refresh,45000);
     navigator.serviceWorker?.addEventListener('message',ev=>{if(ev.data?.type==='TRIBECA_PUSH_RECEIVED')refresh();});
