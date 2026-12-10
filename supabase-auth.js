@@ -1461,7 +1461,7 @@
     // El resto se procesa por tandas para no saturar PostgREST.
     const common = [
       ()=>maybe(table('announcements').select('*').order('created_at',{ascending:false}), []).then(d=>State.data.announcements=d||[]),
-      ()=>maybe(table('calendar_events').select('*').order('event_date',{ascending:true}), []).then(d=>State.data.events=d||[]),
+      ()=>ta279Read('calendar_events','*',['event_date','id']).then(d=>State.data.events=d).catch(e=>console.warn('[Tribeca Aula] Calendario no actualizado',e?.message||e)),
       ()=>maybe(table('private_messages').select('*').order('created_at',{ascending:false}).limit(500), []).then(d=>State.data.messages=d||[]),
       ()=>maybe(table('user_badges').select('*').order('created_at',{ascending:false}), []).then(d=>State.data.userBadges=d||[]),
       ()=>maybe(table('badge_claim_requests').select('*').order('created_at',{ascending:false}), []).then(d=>State.data.badgeClaims=d||[]),
@@ -6496,7 +6496,7 @@ render();
     const can=!e||canEditEvent(e);
     const teacher = roleTeacher();
     const typeOptions = teacher
-      ? [['teacher','Profesora'],['closed','Tribeca cerrado'],['personal','Personal'],['class','Clase'],['exam','Examen'],['delivery','Entrega'],['presentation','Presentación'],['excursion','Excursión'],['school','Escolar']]
+      ? [['teacher','Profesora'],['closed','Tribeca cerrado'],['personal','Personal'],['class','Clase'],['delivery','Entrega'],['presentation','Presentación'],['excursion','Excursión'],['school','Escolar']]
       : [['exam','Examen'],['delivery','Entrega de trabajo'],['presentation','Presentación'],['excursion','Excursión'],['student_absence','No asistiré este día a clases']];
     const scopeOptions = teacher
       ? [['user','Solo para mí'],['all','Todo el alumnado'],['classes','Por clases concretas']]
@@ -6637,6 +6637,7 @@ render();
       }
       await loadData(true);
       State.selectedDate=rec.event_date;
+      if(State.ta282){State.ta282.compose='';State.ta282.editing='';State.ta282.draft=null;}
       State.selectedEventId=null;
       toast(rec.id?'Fecha actualizada.':'Fecha creada.');
       setStatus(rec.id?'Fecha actualizada.':'Fecha creada.','ok');
