@@ -1575,7 +1575,7 @@
     return parseArrayField(item.target_class_ids || item.class_ids || item.classIds || []);
   }
   // v303: teacher-only preview; authentication and write permissions remain unchanged.
-  function ta303Pupils(cid){return roleTeacher()?classroomStudents(cid).filter(p=>p.active!==false&&!p.archived&&activeClassAssignmentFor(p.id,cid)):[];}
+  function ta303Pupils(cid){const c=classById(cid);return roleTeacher()&&c&&!c.hidden&&c.active!==false?classroomStudents(cid).filter(p=>p.active!==false&&!p.archived&&activeClassAssignmentFor(p.id,cid)):[];}
   function ta303Pupil(cid=State.currentClassId){const o=State.activeInlineOptions||{};return roleTeacher()&&['classroomDetail','classSubjectDetail'].includes(State.activeInlineSection)&&String(o.classId)===String(cid)&&o.previewStudentId?ta303Pupils(cid).find(p=>String(p.id)===String(o.previewStudentId))||null:null;}
   function ta303Visible(m){const p=ta303Pupil();return p?visibleForProfile(m,p,true):visibleForProfile(m);}
   function ta303Done(id){return isMaterialCompleted(id,ta303Pupil()?.id||State.profile?.id);}
@@ -5723,6 +5723,19 @@ render();
       if(reusedShell)body.querySelector('[data-ta267-reuse]').replaceWith(reusedShell);
       if(materialIsMath(m))body.setAttribute('data-math-material','1');
       body.querySelectorAll('.material-embed-block:has(iframe)').forEach(el=>{el.classList.add('ta303-immersive');});
+      // Same-origin/publicly hosted HTML is fetched by the parent and injected into an opaque sandbox.
+      // Never give an untrusted resource same-origin access to the authenticated aula.
+      if(source?.src && source.mode==='presentation' && tribecaProgressInjectableHtmlV234(source.src) && !roleTeacher() && window.TribecaProgress){
+        try{
+          const url=new URL(source.src,location.href),response=await fetch(url.href,{mode:'cors',credentials:'omit'});
+          if(!response.ok)throw Error('HTTP '+response.status);
+          let raw=await response.text();
+          if(!d.open||State.profile?.id!==userId)return;
+          if(!/<base\b/i.test(raw)){const base='<base href="'+safe(new URL('.',url).href)+'">';raw=/<head\b[^>]*>/i.test(raw)?raw.replace(/<head\b[^>]*>/i,m=>m+base):'<head>'+base+'</head>'+raw;}
+          const frame=body.querySelector('.material-presentation-block iframe');
+          if(frame){frame.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-downloads');frame.setAttribute('data-tribeca-progress-material',id);frame.removeAttribute('src');frame.removeAttribute('data-t203-package-html');frame.srcdoc=window.TribecaProgress.injectBridgeIntoHtml(raw,id);}
+        }catch(e){console.warn('No se pudo activar el guardado en el HTML alojado; se conserva el visor original.',e);}
+      }
       hydrateInteractiveEmbeds(body);
       if(!roleTeacher())log('resource_open','Apertura de recurso',{material_id:id,title:m.title||'',subject:m.subject||'',unit_title:m.unit_title||m.unit||''}).catch(()=>{});
       if(materialIsMath(m)){calculator=document.getElementById('tribecaMathCalculator');if(calculator){d.append(calculator);calculator.hidden=false;}}
