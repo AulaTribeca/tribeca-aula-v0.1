@@ -238,10 +238,21 @@ document.addEventListener('DOMContentLoaded',function(){restore();setTimeout(res
 try{new MutationObserver(schedule).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['class','hidden','open','aria-pressed','aria-selected','aria-expanded']});}catch(e){}
 })();`;
   }
-  function injectBridgeIntoHtml(html,materialId,pageKey=''){
-    const p=profile();
-    if(!p?.id || p.role==='teacher' || !materialId) return String(html||'');
+  // v287: presentation-only responsive guard, independent of login and progress.
+  function responsiveResourceHtmlV287(html){
     const raw=String(html||'');
+    if(!raw.trim() || raw.includes('id="tribeca-responsive-resource-v287"')) return raw;
+    const style="<style id=\"tribeca-responsive-resource-v287\">@media screen {\nhtml{max-width:100%}\nbody{max-width:100%;min-width:0}\nbody > :where(main,section,article,.app,.wrap,.wrapper,.container,.content,#app,#root){box-sizing:border-box;min-width:0;max-width:100%}\n:where(img,video,iframe){max-width:100%;box-sizing:border-box}\n:where(input:not([type=checkbox]):not([type=radio]),select,textarea,fieldset){min-width:0;max-width:100%;box-sizing:border-box}\n:where(h1,h2,h3,h4,h5,p,li,label,figcaption,td,th,button,a){overflow-wrap:anywhere}\n:where(pre){white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}\n:where(.toolbar,.controls,.actions,.tabnav,.tabs,.button-row,.btn-row,.pagination,.lesson-head,.practice-head){min-width:0;max-width:100%;flex-wrap:wrap}\n@media(max-width:720px){\n  :where(.toolbar,.controls,.actions,.tabnav,.tabs,.button-row,.btn-row,.pagination) > :where(button,a,select){min-width:0;max-width:100%;white-space:normal}\n  :where(.tabnav,.tabs) {width:auto}\n}\n}</style>";
+    const viewport=/<meta\b[^>]*\bname\s*=\s*["']?viewport\b/i.test(raw)?'':'<meta name="viewport" content="width=device-width, initial-scale=1">';
+    if(/<\/head\s*>/i.test(raw)) return raw.replace(/<\/head\s*>/i,m=>viewport+style+m);
+    if(/<head\b[^>]*>/i.test(raw)) return raw.replace(/<head\b[^>]*>/i,m=>m+viewport+style);
+    if(/<html\b[^>]*>/i.test(raw)) return raw.replace(/<html\b[^>]*>/i,m=>m+'<head>'+viewport+style+'</head>');
+    return '<!doctype html><html><head><meta charset="utf-8">'+viewport+style+'</head><body>'+raw+'</body></html>';
+  }
+  function injectBridgeIntoHtml(html,materialId,pageKey=''){
+    const raw=responsiveResourceHtmlV287(html);
+    const p=profile();
+    if(!p?.id || p.role==='teacher' || !materialId) return raw;
     const saved=pageSnapshots.get(p.id+':'+String(materialId)) || getState(materialId);
     const initial=pageKey ? {bridge:saved.pages?.[pageKey] || {}} : saved;
     const script='<script>'+childBridgeSource(materialId,initial,p.id).replace(/<\/script/gi,'<\\/script')+'</script>';
