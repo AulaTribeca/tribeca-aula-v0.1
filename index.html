@@ -283,18 +283,18 @@ body.is-student.tribeca-preserve-v253:not(.is-focus-mode):not(.is-summer-mode) #
   min-height:84px!important;height:auto!important;min-width:0!important;max-width:100%!important;
   border-left:3px solid var(--subject-color,var(--green))!important;border-radius:6px!important;
 }
-body.is-student #inicio .ta274-subject-icon {
+body.is-student #inicio .ta274-subject-icon,body #inicio.ta303-pupil-preview .ta274-subject-icon {
   width:30px;height:30px;background:color-mix(in srgb,var(--subject-color,var(--green)) 12%,var(--panel-solid,#fff));
   color:var(--subject-color,var(--green));
 }
-body.is-student #inicio .ta274-subject-copy {min-width:0;gap:4px}
+body.is-student #inicio .ta274-subject-copy,body #inicio.ta303-pupil-preview .ta274-subject-copy {min-width:0;gap:4px}
 body.is-student.tribeca-preserve-v253:not(.is-focus-mode):not(.is-summer-mode) #inicio .subject-card.ta274-subject-row h3 {
   font-size:max(15px,1.5rem)!important;line-height:1.28!important;
 }
-body.is-student #inicio .ta274-subject-progress {flex-wrap:wrap;gap:3px 6px}
-body.is-student #inicio .ta274-subject-progress .ta267-meter {flex:1 1 36px;background:color-mix(in srgb,var(--subject-color,var(--green)) 15%,transparent)}
-body.is-student #inicio .ta274-subject-progress .ta267-meter>span {background:var(--subject-color,var(--green))}
-body.is-student #inicio .ta274-subject-progress small {white-space:normal;overflow-wrap:anywhere}
+body.is-student #inicio .ta274-subject-progress,body #inicio.ta303-pupil-preview .ta274-subject-progress {flex-wrap:wrap;gap:3px 6px}
+body.is-student #inicio .ta274-subject-progress .ta267-meter,body #inicio.ta303-pupil-preview .ta274-subject-progress .ta267-meter {flex:1 1 36px;background:color-mix(in srgb,var(--subject-color,var(--green)) 15%,transparent)}
+body.is-student #inicio .ta274-subject-progress .ta267-meter>span,body #inicio.ta303-pupil-preview .ta274-subject-progress .ta267-meter>span {background:var(--subject-color,var(--green))}
+body.is-student #inicio .ta274-subject-progress small,body #inicio.ta303-pupil-preview .ta274-subject-progress small {white-space:normal;overflow-wrap:anywhere}
 body.is-student #inicio .ta267-aside .ta267-panel {padding:10px 12px;min-width:0}
 body.is-student #inicio .ta267-aside .ta267-panel h2 {font-size:16px;margin-bottom:6px}
 body.is-student #inicio .ta267-continue {padding:9px 12px}
@@ -312,81 +312,81 @@ body.is-student #inicio .ta267-progress-value strong {font-size:27px}
   body.is-student.tribeca-preserve-v253:not(.is-focus-mode):not(.is-summer-mode) #inicio :is(.ta267-class-group,.student-class-detail-v232,.t36-standalone-subjects) .subject-card.ta274-subject-row{min-height:68px!important}
 }
 /* Subject studio: compact navigation, one unit at a time, filter controls in one disclosure. */
-body.is-student #inicio .ta268-studio{container:ta286-studio / inline-size;min-width:0;max-width:100%}
-body.is-student.tribeca-preserve-v253 #inicio .ta268-studio .ta268-subject-head{
+body.is-student #inicio .ta268-studio,body #inicio.ta303-pupil-preview .ta268-studio{container:ta286-studio / inline-size;min-width:0;max-width:100%}
+body.is-student.tribeca-preserve-v253 #inicio .ta268-studio .ta268-subject-head,body.tribeca-preserve-v253 #inicio.ta303-pupil-preview .ta268-studio .ta268-subject-head{
   grid-template-columns:minmax(0,1fr) minmax(100px,155px) minmax(0,200px);align-items:center;gap:10px;
   padding:9px 0 11px;margin:0 0 12px;border-top-width:2px;
 }
-body.is-student.tribeca-preserve-v253 #inicio .ta268-studio .ta268-subject-head h1{font-size:clamp(max(22px,2.2rem),2.3vw,max(30px,3rem));margin:1px 0 3px}
-body.is-student #inicio .ta268-subject-head .eyebrow{margin:0 0 3px;font-size:11px}
-body.is-student #inicio .ta268-subject-progress {gap:2px}
-body.is-student #inicio .ta268-subject-progress strong{font-size:clamp(18px,2vw,24px)}
-body.is-student #inicio .ta268-subject-switch {max-width:100%;grid-column:auto}
-body.is-student #inicio .ta268-studio-grid {grid-template-columns:minmax(155px,205px) minmax(0,1fr);gap:14px}
-body.is-student #inicio .ta268-unit-nav {display:block;padding-right:8px;min-width:0}
-body.is-student #inicio .ta268-mobile-unit{display:none}
-body.is-student #inicio .ta268-unit-nav h2 {font-size:15px;margin:0 0 6px}
-body.is-student.tribeca-preserve-v253 #inicio .ta268-unit-nav button {
+body.is-student.tribeca-preserve-v253 #inicio .ta268-studio .ta268-subject-head h1,body.tribeca-preserve-v253 #inicio.ta303-pupil-preview .ta268-studio .ta268-subject-head h1{font-size:clamp(max(22px,2.2rem),2.3vw,max(30px,3rem));margin:1px 0 3px}
+body.is-student #inicio .ta268-subject-head .eyebrow,body #inicio.ta303-pupil-preview .ta268-subject-head .eyebrow{margin:0 0 3px;font-size:11px}
+body.is-student #inicio .ta268-subject-progress,body #inicio.ta303-pupil-preview .ta268-subject-progress {gap:2px}
+body.is-student #inicio .ta268-subject-progress strong,body #inicio.ta303-pupil-preview .ta268-subject-progress strong{font-size:clamp(18px,2vw,24px)}
+body.is-student #inicio .ta268-subject-switch,body #inicio.ta303-pupil-preview .ta268-subject-switch {max-width:100%;grid-column:auto}
+body.is-student #inicio .ta268-studio-grid,body #inicio.ta303-pupil-preview .ta268-studio-grid {grid-template-columns:minmax(155px,205px) minmax(0,1fr);gap:14px}
+body.is-student #inicio .ta268-unit-nav,body #inicio.ta303-pupil-preview .ta268-unit-nav {display:block;padding-right:8px;min-width:0}
+body.is-student #inicio .ta268-mobile-unit,body #inicio.ta303-pupil-preview .ta268-mobile-unit{display:none}
+body.is-student #inicio .ta268-unit-nav h2,body #inicio.ta303-pupil-preview .ta268-unit-nav h2 {font-size:15px;margin:0 0 6px}
+body.is-student.tribeca-preserve-v253 #inicio .ta268-unit-nav button,body.tribeca-preserve-v253 #inicio.ta303-pupil-preview .ta268-unit-nav button {
   min-height:44px;padding:7px 5px;gap:5px;white-space:normal;overflow-wrap:anywhere;
 }
-body.is-student #inicio .ta268-unit-nav button strong {font-size:max(12px,1.2rem)}
-body.is-student #inicio .ta268-unit-nav button small {margin-top:2px}
-body.is-student #inicio .ta268-unit-count {font-size:10px}
-body.is-student #inicio .ta268-studio-main {min-width:0;max-width:100%}
-body.is-student.tribeca-preserve-v253 #inicio .ta268-studio .ta268-studio-toolbar {
+body.is-student #inicio .ta268-unit-nav button strong,body #inicio.ta303-pupil-preview .ta268-unit-nav button strong {font-size:max(12px,1.2rem)}
+body.is-student #inicio .ta268-unit-nav button small,body #inicio.ta303-pupil-preview .ta268-unit-nav button small {margin-top:2px}
+body.is-student #inicio .ta268-unit-count,body #inicio.ta303-pupil-preview .ta268-unit-count {font-size:10px}
+body.is-student #inicio .ta268-studio-main,body #inicio.ta303-pupil-preview .ta268-studio-main {min-width:0;max-width:100%}
+body.is-student.tribeca-preserve-v253 #inicio .ta268-studio .ta268-studio-toolbar,body.tribeca-preserve-v253 #inicio.ta303-pupil-preview .ta268-studio .ta268-studio-toolbar {
   display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);align-items:start;gap:8px;padding:0 0 8px;
 }
-body.is-student #inicio .ta286-filters {min-width:0;max-width:100%;align-self:end}
-body.is-student #inicio .ta286-filters summary {
+body.is-student #inicio .ta286-filters,body #inicio.ta303-pupil-preview .ta286-filters {min-width:0;max-width:100%;align-self:end}
+body.is-student #inicio .ta286-filters summary,body #inicio.ta303-pupil-preview .ta286-filters summary {
   list-style:none;min-height:44px;display:flex;align-items:center;justify-content:center;gap:5px;
   border:1px solid var(--line,#dfe5e1);border-radius:5px;padding:8px 10px;
   color:var(--green,#103f30);background:var(--panel-solid,#fff);cursor:pointer;font-size:13px;font-weight:650;
 }
-body.is-student #inicio .ta286-filters summary::-webkit-details-marker{display:none}
-body.is-student #inicio .ta286-filters summary::after{content:"▾"}
-body.is-student #inicio .ta286-filters[open] {grid-column:1/-1}
-body.is-student #inicio .ta286-filter-options{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end;padding:8px 0}
-body.is-student #inicio .ta286-filter-options .ta268-pending{grid-column:auto}
-body.is-student #inicio .ta286-filter-options button{min-height:44px;white-space:normal}
-body.is-student #inicio .ta286-filters summary:focus-visible{outline:2px solid #ac8b45;outline-offset:2px}
-body.is-student #inicio .ta268-unit-section {border:0;border-radius:0;background:transparent;margin:0 0 10px}
-body.is-student #inicio .ta268-unit-section>header {padding:8px 0 9px;gap:6px;align-items:center;flex-wrap:wrap}
-body.is-student #inicio .ta268-unit-section>header .eyebrow {display:none}
-body.is-student #inicio .ta268-unit-section>header h2{font-size:clamp(max(17px,1.7rem),1.9vw,max(24px,2.4rem))}
-body.is-student #inicio .ta268-unit-summary{flex-shrink:1;overflow-wrap:anywhere}
-body.is-student #inicio .ta268-material-list{padding:0;display:grid;gap:0;min-width:0}
-body.is-student.tribeca-preserve-v253 #inicio .ta268-studio .ta268-material-row{
+body.is-student #inicio .ta286-filters summary::-webkit-details-marker,body #inicio.ta303-pupil-preview .ta286-filters summary::-webkit-details-marker{display:none}
+body.is-student #inicio .ta286-filters summary::after,body #inicio.ta303-pupil-preview .ta286-filters summary::after{content:"▾"}
+body.is-student #inicio .ta286-filters[open],body #inicio.ta303-pupil-preview .ta286-filters[open] {grid-column:1/-1}
+body.is-student #inicio .ta286-filter-options,body #inicio.ta303-pupil-preview .ta286-filter-options{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end;padding:8px 0}
+body.is-student #inicio .ta286-filter-options .ta268-pending,body #inicio.ta303-pupil-preview .ta286-filter-options .ta268-pending{grid-column:auto}
+body.is-student #inicio .ta286-filter-options button,body #inicio.ta303-pupil-preview .ta286-filter-options button{min-height:44px;white-space:normal}
+body.is-student #inicio .ta286-filters summary:focus-visible,body #inicio.ta303-pupil-preview .ta286-filters summary:focus-visible{outline:2px solid #ac8b45;outline-offset:2px}
+body.is-student #inicio .ta268-unit-section,body #inicio.ta303-pupil-preview .ta268-unit-section {border:0;border-radius:0;background:transparent;margin:0 0 10px}
+body.is-student #inicio .ta268-unit-section>header,body #inicio.ta303-pupil-preview .ta268-unit-section>header {padding:8px 0 9px;gap:6px;align-items:center;flex-wrap:wrap}
+body.is-student #inicio .ta268-unit-section>header .eyebrow,body #inicio.ta303-pupil-preview .ta268-unit-section>header .eyebrow {display:none}
+body.is-student #inicio .ta268-unit-section>header h2,body #inicio.ta303-pupil-preview .ta268-unit-section>header h2{font-size:clamp(max(17px,1.7rem),1.9vw,max(24px,2.4rem))}
+body.is-student #inicio .ta268-unit-summary,body #inicio.ta303-pupil-preview .ta268-unit-summary{flex-shrink:1;overflow-wrap:anywhere}
+body.is-student #inicio .ta268-material-list,body #inicio.ta303-pupil-preview .ta268-material-list{padding:0;display:grid;gap:0;min-width:0}
+body.is-student.tribeca-preserve-v253 #inicio .ta268-studio .ta268-material-row,body.tribeca-preserve-v253 #inicio.ta303-pupil-preview .ta268-studio .ta268-material-row{
   min-height:54px;padding:8px 5px;gap:7px 9px;grid-template-columns:28px minmax(0,1fr) minmax(0,100px) 18px;
   min-width:0;max-width:100%;border-radius:0;white-space:normal;
 }
-body.is-student #inicio .ta268-material-symbol{width:26px;height:26px}
-body.is-student #inicio .ta268-material-symbol svg{width:22px;height:22px}
-body.is-student #inicio .ta268-material-text{gap:2px;min-width:0}
-body.is-student #inicio .ta268-material-text strong{font-size:max(14px,1.4rem);line-height:1.35}
-body.is-student #inicio .ta268-material-text small{font-size:max(11px,1.1rem)}
-body.is-student #inicio .ta268-status{overflow-wrap:anywhere}
-body.is-student #inicio .ta268-open-label{font-size:0}
-body.is-student #inicio .ta268-open-label span{font-size:17px}
-body.is-student #inicio .ta268-unit-pager{margin:3px 0 10px;gap:7px;flex-wrap:nowrap}
-body.is-student #inicio .ta268-unit-pager button{min-height:44px;padding:6px 12px}
+body.is-student #inicio .ta268-material-symbol,body #inicio.ta303-pupil-preview .ta268-material-symbol{width:26px;height:26px}
+body.is-student #inicio .ta268-material-symbol svg,body #inicio.ta303-pupil-preview .ta268-material-symbol svg{width:22px;height:22px}
+body.is-student #inicio .ta268-material-text,body #inicio.ta303-pupil-preview .ta268-material-text{gap:2px;min-width:0}
+body.is-student #inicio .ta268-material-text strong,body #inicio.ta303-pupil-preview .ta268-material-text strong{font-size:max(14px,1.4rem);line-height:1.35}
+body.is-student #inicio .ta268-material-text small,body #inicio.ta303-pupil-preview .ta268-material-text small{font-size:max(11px,1.1rem)}
+body.is-student #inicio .ta268-status,body #inicio.ta303-pupil-preview .ta268-status{overflow-wrap:anywhere}
+body.is-student #inicio .ta268-open-label,body #inicio.ta303-pupil-preview .ta268-open-label{font-size:0}
+body.is-student #inicio .ta268-open-label span,body #inicio.ta303-pupil-preview .ta268-open-label span{font-size:17px}
+body.is-student #inicio .ta268-unit-pager,body #inicio.ta303-pupil-preview .ta268-unit-pager{margin:3px 0 10px;gap:7px;flex-wrap:nowrap}
+body.is-student #inicio .ta268-unit-pager button,body #inicio.ta303-pupil-preview .ta268-unit-pager button{min-height:44px;padding:6px 12px}
 @container ta286-studio (max-width:760px){
-  body.is-student #inicio .ta268-studio-grid{grid-template-columns:minmax(0,1fr);gap:8px}
-  body.is-student #inicio .ta268-unit-nav{display:none}
-  body.is-student #inicio .ta268-mobile-unit{display:grid;margin:0 0 8px}
-  body.is-student.tribeca-preserve-v253 #inicio .ta268-studio .ta268-subject-head{grid-template-columns:minmax(0,1fr) minmax(0,120px)}
-  body.is-student #inicio .ta268-subject-switch{grid-column:1/-1}
+  body.is-student #inicio .ta268-studio-grid,body #inicio.ta303-pupil-preview .ta268-studio-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+  body.is-student #inicio .ta268-unit-nav,body #inicio.ta303-pupil-preview .ta268-unit-nav{display:none}
+  body.is-student #inicio .ta268-mobile-unit,body #inicio.ta303-pupil-preview .ta268-mobile-unit{display:grid;margin:0 0 8px}
+  body.is-student.tribeca-preserve-v253 #inicio .ta268-studio .ta268-subject-head,body.tribeca-preserve-v253 #inicio.ta303-pupil-preview .ta268-studio .ta268-subject-head{grid-template-columns:minmax(0,1fr) minmax(0,120px)}
+  body.is-student #inicio .ta268-subject-switch,body #inicio.ta303-pupil-preview .ta268-subject-switch{grid-column:1/-1}
 }
 @container ta286-studio (max-width:480px){
-  body.is-student.tribeca-preserve-v253 #inicio .ta268-studio .ta268-subject-head{grid-template-columns:minmax(0,1fr);gap:7px}
-  body.is-student #inicio .ta268-subject-progress{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:3px 8px}
-  body.is-student #inicio .ta268-subject-progress .ta267-meter{grid-column:1/-1}
-  body.is-student #inicio .ta286-filter-options{grid-template-columns:minmax(0,1fr)}
-  body.is-student.tribeca-preserve-v253 #inicio .ta268-studio .ta268-material-row{grid-template-columns:25px minmax(0,1fr) 16px;gap:3px 7px}
-  body.is-student #inicio .ta268-material-symbol{grid-column:1;grid-row:1/3;align-self:start;margin:3px 0 0}
-  body.is-student #inicio .ta268-material-text{grid-column:2;grid-row:1}
-  body.is-student #inicio .ta268-status{grid-column:2;grid-row:2}
-  body.is-student #inicio .ta268-status:empty{display:none}
-  body.is-student #inicio .ta268-open-label{grid-column:3;grid-row:1/3}
+  body.is-student.tribeca-preserve-v253 #inicio .ta268-studio .ta268-subject-head,body.tribeca-preserve-v253 #inicio.ta303-pupil-preview .ta268-studio .ta268-subject-head{grid-template-columns:minmax(0,1fr);gap:7px}
+  body.is-student #inicio .ta268-subject-progress,body #inicio.ta303-pupil-preview .ta268-subject-progress{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:3px 8px}
+  body.is-student #inicio .ta268-subject-progress .ta267-meter,body #inicio.ta303-pupil-preview .ta268-subject-progress .ta267-meter{grid-column:1/-1}
+  body.is-student #inicio .ta286-filter-options,body #inicio.ta303-pupil-preview .ta286-filter-options{grid-template-columns:minmax(0,1fr)}
+  body.is-student.tribeca-preserve-v253 #inicio .ta268-studio .ta268-material-row,body.tribeca-preserve-v253 #inicio.ta303-pupil-preview .ta268-studio .ta268-material-row{grid-template-columns:25px minmax(0,1fr) 16px;gap:3px 7px}
+  body.is-student #inicio .ta268-material-symbol,body #inicio.ta303-pupil-preview .ta268-material-symbol{grid-column:1;grid-row:1/3;align-self:start;margin:3px 0 0}
+  body.is-student #inicio .ta268-material-text,body #inicio.ta303-pupil-preview .ta268-material-text{grid-column:2;grid-row:1}
+  body.is-student #inicio .ta268-status,body #inicio.ta303-pupil-preview .ta268-status{grid-column:2;grid-row:2}
+  body.is-student #inicio .ta268-status:empty,body #inicio.ta303-pupil-preview .ta268-status:empty{display:none}
+  body.is-student #inicio .ta268-open-label,body #inicio.ta303-pupil-preview .ta268-open-label{grid-column:3;grid-row:1/3}
 }
 /* Full-viewport viewer: no enclosing card, no extra navigation chrome, no lost content. */
 body.tribeca-preserve-v253 #ta267MaterialViewer[open] {
