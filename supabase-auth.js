@@ -2046,7 +2046,7 @@
     if(menu){ menu.setAttribute('hidden',''); menu.setAttribute('aria-hidden','true'); }
     document.body.classList.remove('tribeca-account-menu-open');
   }
-  function ta275RetiredTool(id){return ['messages','announcements','videoclasses','teacherAlerts','passwordRequests','classrooms'].includes(String(id))||(!roleTeacher()&&String(id)==='difficulties');}
+  function ta275RetiredTool(id){return (!roleTeacher()&&String(id)==='workshops')||['messages','announcements','videoclasses','teacherAlerts','passwordRequests','classrooms'].includes(String(id))||(!roleTeacher()&&String(id)==='difficulties');}
   function simplifyTribecaNavigation(){
     document.querySelectorAll('.main-nav [data-tool="messages"], .main-nav [data-tool="announcements"], .main-nav [data-tool="videoclasses"]').forEach(el=>el.remove());
     document.querySelectorAll('[data-public-tool-link], .public-tool-lumen, .public-tool-itinera, .main-nav [data-tool="guidance"], .main-nav [data-tool="badges"], .main-nav [data-tool="difficulties"], .main-nav [data-tool="grades"], .main-nav [data-tool="assignBadge"], [data-t16-tool="assignBadge"], [data-tool="badges"]').forEach(el=>el.remove?.());
@@ -2083,10 +2083,11 @@
   function ta276Routes(){
     const L=workspaceLabelV267;
     return roleTeacher()?
-      [['home','Panel docente','home'],['newPublication','Nueva publicación','plus'],['activityAnalytics','Actividad y resultados','chart'],['studentProfiles','Alumnado','users'],['attendance','Asistencia','check'],['payments','Mensualidades','wallet'],['calendar','Calendario','calendar'],['teacherDocuments','Documentación','file'],['resourceRequests','Solicitudes y recursos','file']]:
+      [['home','Panel docente','home'],['newPublication','Nueva publicación','plus'],['activityAnalytics','Actividad y resultados','chart'],['studentProfiles','Alumnado','users'],['attendance','Asistencia','check'],['payments','Mensualidades','wallet'],['calendar','Calendario','calendar'],['teacherDocuments','Documentación','file'],['workshops','Talleres','lab'],['resourceRequests','Solicitudes y recursos','file']]:
       [['home',L('Inicio','Inicio','Home'),'home'],['subjects',uiLabel('mySubjects'),'book'],['calendar',L('Calendario','Calendario','Calendar'),'calendar'],['guidance',L('Orientación académica','Orientación académica','Academic guidance'),'book'],['grades',L('Notas del centro','Notas do centro','School grades'),'chart'],['myPayments',L('Mis mensualidades','As miñas mensualidades','My payments'),'wallet'],['requestHelp','Pedir ejercicios a Patri','mail']];
   }
   function ta276NavIcon(name){
+    if(name==='lab')return '<svg class="ta274-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6m-5 0v7l-6 10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1l-6-10V3M7 15h10"/></svg>';
     if(name==='home')return '<svg class="ta274-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3z M9 20v-7h6v7"/></svg>';
     return ta274Icon(name);
   }
@@ -5787,7 +5788,7 @@ render();
     w.document.close();
   }
 
-  const titleMap = {resourceRequests:'Solicitudes y recursos',requestHelp:'Pedir ejercicios a Patri',homeNotices:'Tablón de anuncios',newPublication:'Nueva publicación',newDate:'Nueva fecha',activityLog:'Actividad del aula',teacherAlerts:'Alertas docentes',teacherDocuments:'Documentación',activityAnalytics:'Actividad del alumnado',passwordRequests:'Solicitudes de recuperación',studentProfiles:'Alumnado',classrooms:'Clases',classroomDetail:'Clase',studentClassDetail:'Aula',payments:'Mensualidades',attendance:'Asistencia y pausas',myPayments:'Mis mensualidades',teacherSubjects:'Materias y materiales',videoclasses:'Videoclases',guidance:'Orientación académica',calendar:'Calendario',messages:'Mensajes',announcements:'Anuncios',profile:'Mi cuenta',difficulties:'Materias con dificultades',grades:'Notas del centro',subjectDetail:'Materia',aboutTribeca:'Detrás de Tribeca',legal:'Aviso legal',support:'Soporte',contact:'Contacto'};
+  const titleMap = {workshops:'Talleres',resourceRequests:'Solicitudes y recursos',requestHelp:'Pedir ejercicios a Patri',homeNotices:'Tablón de anuncios',newPublication:'Nueva publicación',newDate:'Nueva fecha',activityLog:'Actividad del aula',teacherAlerts:'Alertas docentes',teacherDocuments:'Documentación',activityAnalytics:'Actividad del alumnado',passwordRequests:'Solicitudes de recuperación',studentProfiles:'Alumnado',classrooms:'Clases',classroomDetail:'Clase',studentClassDetail:'Aula',payments:'Mensualidades',attendance:'Asistencia y pausas',myPayments:'Mis mensualidades',teacherSubjects:'Materias y materiales',videoclasses:'Videoclases',guidance:'Orientación académica',calendar:'Calendario',messages:'Mensajes',announcements:'Anuncios',profile:'Mi cuenta',difficulties:'Materias con dificultades',grades:'Notas del centro',subjectDetail:'Materia',aboutTribeca:'Detrás de Tribeca',legal:'Aviso legal',support:'Soporte',contact:'Contacto'};
   function openTool(id, opts={}) {
     ta275CloseSidebar();
     if(ta275RetiredTool(id)) return showHomePage();
@@ -5952,6 +5953,7 @@ render();
     wireManagedForms(main);
     ta296TeacherWire(main);
     if(['resourceRequests','requestHelp','homeNotices'].includes(id))ta294Load(false);
+    if(id==='workshops'&&roleTeacher())ta309LoadWorkshops(main.querySelector('#ta309-workshops'),opts);
     if(id==='grades'){const root=main.querySelector('.ta290-grades');if(root){root.addEventListener('click',ev=>{const button=ev.target.closest('button');if(!button)return;if(button.hasAttribute('data-ta290-new')){ta290ResetGradeForm(root);ta290GradeFormOpen(root,true);}else if(button.hasAttribute('data-ta290-cancel')){ta290ResetGradeForm(root);ta290GradeFormOpen(root,false);root.querySelector('[data-ta290-new]').focus();}else if(button.hasAttribute('data-ta290-clear')){const st=ta290GradesViewState();st.evaluation=st.subject=st.query='';root.querySelector('[data-ta290-evaluation]').value='';root.querySelector('[data-ta290-subject]').value='';root.querySelector('[data-ta290-search]').value='';ta290RefreshGrades(root);}});root.addEventListener('change',ev=>{const st=ta290GradesViewState();if(ev.target.matches('[data-ta290-evaluation]'))st.evaluation=ev.target.value;else if(ev.target.matches('[data-ta290-subject]'))st.subject=ev.target.value;else return;ta290RefreshGrades(root);});root.addEventListener('input',ev=>{if(ev.target.matches('[data-ta290-search]')){ta290GradesViewState().query=ev.target.value;ta290RefreshGrades(root);}});}}
     managementSummaryV269(main.querySelector('.ta269-publisher'));
     bindSubjectCards();
@@ -6246,7 +6248,47 @@ render();
     navigator.serviceWorker?.addEventListener('message',ev=>{if(ev.data?.type==='TRIBECA_PUSH_RECEIVED')refresh();});
   }
 
+
+  // Talleres docentes: el HTML se recupera exclusivamente tras autorización de Supabase.
+  let ta309Frame=null;
+  window.addEventListener('message',ev=>{
+    const f=ta309Frame;if(!f||!roleTeacher()||String(State.profile?.id)!==f.uid||!f.node.isConnected||ev.source!==f.node.contentWindow)return;
+    const d=ev.data;if(!d||typeof d!=='object')return;
+    if(d.type==='tribeca-workshop-ready-v1'){
+      let state=null;try{state=JSON.parse(localStorage.getItem(f.key)||'null')}catch(_){}
+      f.node.contentWindow.postMessage({type:'tribeca-workshop-init-v1',state},'*');
+    }else if(d.type==='tribeca-workshop-state-v1'){
+      try{const json=JSON.stringify(d.state);if(json.length<500000)localStorage.setItem(f.key,json)}catch(_){}
+    }else if(d.type==='tribeca-workshop-height-v1'){
+      const h=Number(d.height);if(Number.isFinite(h)&&h>0){const next=Math.max(360,Math.min(8000,Math.ceil(h)));if(Math.abs(f.node.height-next)>3)f.node.height=String(next);}
+    }
+  });
+  async function ta309LoadWorkshops(root,opts={}){
+    if(!root||!roleTeacher())return;const uid=String(State.profile.id);
+    const valid=()=>root.isConnected&&roleTeacher()&&String(State.profile?.id)===uid&&State.activeInlineSection==='workshops';
+    try{
+      const {data,error}=await table('tribeca_workshops').select('slug,title,description,sort_order,hidden,version').order('sort_order');
+      if(!valid())return;if(error)throw error;
+      const rows=data||[],active=rows.find(x=>x.slug===opts.workshop);
+      if(active&&active.version){
+        root.innerHTML='<div class="ta309-top"><button class="secondary-btn" data-ta309-back type="button">← Talleres</button><span class="ta309-state">Borrador privado · '+safe(active.version)+'</span></div><p class="meta">Cargando laboratorio…</p>';
+        root.querySelector('[data-ta309-back]').onclick=()=>openTool('workshops');
+        const result=await table('tribeca_workshops').select('html').eq('slug',active.slug).single();
+        if(!valid())return;if(result.error||!result.data?.html)throw result.error||new Error('No hay contenido disponible');
+        const frame=document.createElement('iframe');frame.title=active.title;frame.className='ta309-frame';frame.height='600';frame.setAttribute('sandbox','allow-scripts allow-modals');frame.setAttribute('referrerpolicy','no-referrer');
+        ta309Frame={node:frame,uid,key:'tribeca-workshop-draft-v1:'+uid+':'+active.slug};
+        const status=root.querySelector('p.meta');status.replaceWith(frame);
+        frame.srcdoc=result.data.html;
+        return;
+      }
+      ta309Frame=null;
+      root.innerHTML='<div class="ta309-catalog-head"><h1>Talleres</h1><p>Espacio de desarrollo docente. Ningún laboratorio está visible para el alumnado.</p></div><div class="ta309-catalog">'+rows.map(row=>'<article class="ta309-workshop-row"><span class="ta309-workshop-icon">'+ta276NavIcon(row.slug==='syntagma'?'book':row.slug==='atlas'?'file':'lab')+'</span><div><h2>'+safe(row.title)+'</h2><p>'+safe(row.description)+'</p><small>'+safe(row.version?'En desarrollo · '+row.version:'Pendiente de desarrollo')+' · Oculto</small></div>'+(row.version?'<button type="button" class="secondary-btn" data-ta309-open="'+safe(row.slug)+'">Abrir</button>':'')+'</article>').join('')+'</div>';
+      root.querySelectorAll('[data-ta309-open]').forEach(b=>b.onclick=()=>openTool('workshops',{workshop:b.dataset.ta309Open}));
+    }catch(error){if(valid())root.innerHTML='<div class="empty-state"><p>No se pudo cargar el espacio docente: '+safe(error?.message||'Error de conexión')+'</p><button class="secondary-btn" type="button" data-ta309-retry>Reintentar</button></div>';root.querySelector('[data-ta309-retry]')?.addEventListener('click',()=>ta309LoadWorkshops(root,opts));}
+  }
+
   function toolContent(id) {
+    if(id==='workshops')return roleTeacher()?'<section id="ta309-workshops" class="ta309-workshops"><p class="meta">Cargando talleres…</p></section>':'<div class="empty-state">Apartado no disponible.</div>';
     if(['resourceRequests','requestHelp','homeNotices'].includes(id))return ta294Content(id);
     if(id==='badges' || id==='assignBadge') return '<div class="empty-state">Este apartado ya no está disponible en Tribeca Aula.</div>';
     if(id==='myPayments') return roleTeacher()?'<div class="empty-state">Apartado exclusivo del alumnado.</div>':(window.TribecaStudentPaymentsV263?.detail(State.data.studentPaymentSummaryV263)||'');
