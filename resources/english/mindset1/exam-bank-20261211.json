@@ -1,0 +1,2115 @@
+[
+  {
+    "n": 1,
+    "title": "Learning beyond the timetable",
+    "text": "A secondary school in a coastal town introduced an optional study club last September. It had originally planned to run compulsory sessions, but students persuaded the head teacher to change the proposal. The club meets twice a week after lessons. It is not designed exclusively for pupils who are struggling; anyone who wants to revise or explore a subject can attend. During its first month, attendance was modest, even though several teachers had volunteered to help.\n\nRather than ask pupils to learn every definition by heart, the teachers encourage them to explain ideas to one another. A student who understands a mathematical method may still have difficulty explaining why it works. Preparing an explanation exposes gaps in knowledge that might otherwise remain unnoticed. The organisers also want students to develop a more positive attitude towards mistakes. They argue that an incorrect answer can be valuable if it leads to a better question. There are no marks for participation in the club.\n\nSome parents initially worried that the new programme would put additional pressure on teenagers. Others feared that pupils who already had extra-curricular commitments would be excluded. In response, the school made resources available online and introduced short, independent activities that students could complete at home. The materials are accessible to anyone with a school account. However, the teachers insist that online practice should complement, rather than replace, discussion with other learners. They have noticed that students who ask precise questions tend to make progress more quickly.\n\nThe head teacher says the club should not be judged solely by examination results. Her main aim is to help students become more independent and confident. This does not mean lowering expectations: pupils are expected to justify their answers, correct their own work and return to difficult tasks. The school will examine the results at the end of the academic year before deciding whether to expand the scheme. Although the initial response was slow, the team is optimistic that the benefits will become clearer over time. One particularly useful change has been to give students a chance to explain how their study strategies have evolved since they joined the club.",
+    "tf": [
+      [
+        "The club started in September.",
+        "T",
+        "introduced an optional study club last September"
+      ],
+      [
+        "The sessions are compulsory.",
+        "F",
+        "introduced an optional study club"
+      ],
+      [
+        "Only pupils who are struggling may attend.",
+        "F",
+        "anyone who wants to revise or explore a subject can attend"
+      ],
+      [
+        "Marks are awarded for participation.",
+        "F",
+        "There are no marks for participation in the club"
+      ],
+      [
+        "Materials can be accessed from home.",
+        "T",
+        "activities that students could complete at home"
+      ],
+      [
+        "The school spent £4,000 on the project.",
+        "NG",
+        ""
+      ]
+    ],
+    "syn": [
+      [
+        "mandatory (A)",
+        "optional"
+      ],
+      [
+        "solely (S)",
+        "exclusively"
+      ],
+      [
+        "worthless (A)",
+        "valuable"
+      ],
+      [
+        "autonomous (S)",
+        "independent"
+      ],
+      [
+        "pessimistic (A)",
+        "optimistic"
+      ]
+    ],
+    "rp": [
+      [
+        "I started revising three hours ago and I am still revising. (FOR)",
+        "I have been revising for three hours.",
+        "Present perfect continuous: an activity continuing until now."
+      ],
+      [
+        "The last time I saw my tutor was in October. (SINCE)",
+        "I have not seen my tutor since October.",
+        "Present perfect with a starting point."
+      ],
+      [
+        "This is my first visit to the library. (NEVER)",
+        "I have never visited the library before.",
+        "Present perfect for experience."
+      ],
+      [
+        "I finished the assignment before the teacher arrived. (BY THE TIME)",
+        "By the time the teacher arrived, I had finished the assignment.",
+        "Past perfect marks the earlier past."
+      ],
+      [
+        "While I was taking notes, the bell rang. (WHEN)",
+        "I was taking notes when the bell rang.",
+        "Past continuous gives the background."
+      ],
+      [
+        "I intend to apply for a scholarship. (GOING)",
+        "I am going to apply for a scholarship.",
+        "Be going to expresses an intention."
+      ]
+    ],
+    "normal": "Mia had never enjoyed science until she joined a practical workshop. At first, she found the instructions confusing and often failed to pay attention. She has now completed three assignments and is helping younger pupils revise. Next month, she is meeting a careers adviser to discuss her options.",
+    "ntf": [
+      [
+        "Mia used to enjoy science.",
+        "F",
+        "had never enjoyed science"
+      ],
+      [
+        "She found the instructions confusing.",
+        "T",
+        "she found the instructions confusing"
+      ],
+      [
+        "She has finished three assignments.",
+        "T",
+        "has now completed three assignments"
+      ],
+      [
+        "She has already met the careers adviser.",
+        "F",
+        "Next month, she is meeting a careers adviser"
+      ],
+      [
+        "She wants to become a doctor.",
+        "NG",
+        ""
+      ]
+    ],
+    "v": [
+      [
+        "pay attention",
+        "prestar atención"
+      ],
+      [
+        "learn by heart",
+        "aprender de memoria"
+      ],
+      [
+        "drop out",
+        "abandonar los estudios"
+      ],
+      [
+        "compulsory",
+        "obligatorio"
+      ],
+      [
+        "revise",
+        "repasar"
+      ],
+      [
+        "assignment",
+        "tarea académica"
+      ],
+      [
+        "skip classes",
+        "faltar a clase"
+      ],
+      [
+        "attitude",
+        "actitud"
+      ],
+      [
+        "behaviour",
+        "comportamiento"
+      ],
+      [
+        "cheat",
+        "hacer trampas"
+      ],
+      [
+        "challenge",
+        "reto"
+      ],
+      [
+        "confusing",
+        "que causa confusión"
+      ],
+      [
+        "detention",
+        "castigo escolar"
+      ],
+      [
+        "obey",
+        "obedecer"
+      ],
+      [
+        "extra-curricular activities",
+        "actividades extraescolares"
+      ],
+      [
+        "punish",
+        "castigar"
+      ]
+    ],
+    "g": [
+      [
+        "She usually ___ (revise) in the evening.",
+        "revises",
+        "Habit: present simple."
+      ],
+      [
+        "Listen! The pupils ___ (discuss) the assignment.",
+        "are discussing",
+        "Action in progress."
+      ],
+      [
+        "Yesterday I ___ (forget) my notebook.",
+        "forgot",
+        "Finished past."
+      ],
+      [
+        "At nine last night I ___ (write) my essay.",
+        "was writing",
+        "Past action in progress."
+      ],
+      [
+        "I ___ (not finish) my project yet.",
+        "have not finished",
+        "Present perfect with yet."
+      ],
+      [
+        "When I arrived, the lesson ___ (already start).",
+        "had already started",
+        "Earlier past action."
+      ],
+      [
+        "We ___ (meet) our tutor tomorrow; the appointment is confirmed.",
+        "are meeting",
+        "Fixed arrangement."
+      ],
+      [
+        "I think you ___ (pass) the test.",
+        "will pass",
+        "Prediction."
+      ]
+    ],
+    "writing": [
+      "Should schools offer more optional activities? Write an opinion essay.",
+      "Write an email to your head teacher suggesting how students could study independently."
+    ],
+    "cloze": "Our teacher gave us an {assignment} on learning habits. We had to {revise} our notes and {pay attention} to the instructions. The task was not {compulsory}, but most students took part. I found the first section {confusing}; nevertheless, my positive {attitude} helped me face the {challenge}. Some pupils prefer to {learn by heart}, whereas others explain ideas aloud. Nobody wanted to {cheat} or {skip classes}. The school expects pupils to {obey} its rules, and good {behaviour} matters. Teachers may {punish} serious misconduct; a pupil might receive {detention}. However, the purpose of education is to prevent students from having to {drop out}. We discussed {extra-curricular activities} and agreed that everyone should {have} a chance to join. I {had} completed the survey before lunch, and I {am} preparing a presentation now. I think our class {will} learn from it.",
+    "extra": [
+      "was",
+      "has",
+      "must",
+      "been",
+      "were"
+    ],
+    "unitId": "9aa16393-d7cb-4955-ba9d-927af1d1659f",
+    "unitTitle": "Unit 1: GREAT EXPECTATIONS",
+    "teacher": "622c9a46-320d-4027-b82d-f4d5304e78fe",
+    "words": [
+      "assignment",
+      "revise",
+      "pay attention",
+      "compulsory",
+      "confusing",
+      "attitude",
+      "challenge",
+      "learn by heart",
+      "cheat",
+      "skip classes",
+      "obey",
+      "behaviour",
+      "punish",
+      "detention",
+      "drop out",
+      "extra-curricular activities",
+      "have",
+      "had",
+      "am",
+      "will"
+    ]
+  },
+  {
+    "n": 2,
+    "title": "A smarter town, not just smarter devices",
+    "text": "A small town has begun testing a new digital service for its public library. Instead of requiring residents to download an app, the council has installed several user-friendly terminals inside the building. They allow people to reserve books, access local information and request help with online forms. The project is due to finish in June, when the council will publish an independent assessment of the trial. It has not yet decided whether to introduce the system in other public buildings.\n\nThe developers originally assumed that younger residents would use the technology more frequently than older ones. Their early observations, however, suggest a more complicated picture. Some pensioners have become enthusiastic users, while several teenagers prefer to ask a librarian directly. According to the project manager, the most reliable way to design a service is to listen to the people who actually use it. A technical breakthrough is pointless if it makes an ordinary task unnecessarily complicated.\n\nPrivacy has been an important concern from the beginning. Before the trial started, the team carried out a security review and changed the default privacy settings. The terminals do not store passwords after a session ends. Library staff also remind users to log out rather than simply close a window. A recent data breach at an unrelated organisation has made many residents more aware of the risks. The council has promised to back up essential information and to explain its policies in clear language.\n\nNext month, the team will be interviewing visitors about their experiences. By the end of the trial, researchers will have collected enough information to compare different methods of providing assistance. The aim is not to allow machines to take over every aspect of library work. Instead, the council hopes to free staff from repetitive tasks so that they can devote more time to difficult enquiries. If the results are positive, the technology may become a permanent feature of the library, although personal help will remain available for those who need it. For the council, success means that residents can complete everyday tasks with greater confidence, regardless of their age or previous experience with digital services.",
+    "tf": [
+      [
+        "Residents must download an app.",
+        "F",
+        "Instead of requiring residents to download an app"
+      ],
+      [
+        "The terminals are inside the library.",
+        "T",
+        "installed several user-friendly terminals inside the building"
+      ],
+      [
+        "The council has decided to extend the trial.",
+        "F",
+        "It has not yet decided whether to introduce the system in other public buildings"
+      ],
+      [
+        "Privacy settings changed before the trial.",
+        "T",
+        "Before the trial started, the team carried out a security review and changed the default privacy settings"
+      ],
+      [
+        "Passwords are stored after each session.",
+        "F",
+        "The terminals do not store passwords after a session ends"
+      ],
+      [
+        "The trial cost £12,000.",
+        "NG",
+        ""
+      ]
+    ],
+    "syn": [
+      [
+        "easy to use (S)",
+        "user-friendly"
+      ],
+      [
+        "untrustworthy (A)",
+        "reliable"
+      ],
+      [
+        "advancement (S)",
+        "breakthrough"
+      ],
+      [
+        "conscious (S)",
+        "aware"
+      ],
+      [
+        "temporary (A)",
+        "permanent"
+      ]
+    ],
+    "rp": [
+      [
+        "The trial will end before June is over. (HAVE)",
+        "By the end of June, the trial will have ended.",
+        "Future perfect: completion by a deadline."
+      ],
+      [
+        "At 10 tomorrow, the team will be in the middle of testing the device. (TESTING)",
+        "At 10 tomorrow, the team will be testing the device.",
+        "Future continuous."
+      ],
+      [
+        "The engineer intends to upgrade the system. (GOING)",
+        "The engineer is going to upgrade the system.",
+        "Intention."
+      ],
+      [
+        "I promise to back up the files. (WILL)",
+        "I will back up the files.",
+        "Will expresses a promise."
+      ],
+      [
+        "We have arranged a meeting for Monday. (MEETING)",
+        "We are meeting on Monday.",
+        "Present continuous for an arrangement."
+      ],
+      [
+        "The report will be finished before Friday ends. (HAVE)",
+        "By the end of Friday, the report will have been finished.",
+        "Future perfect passive; completion by a deadline."
+      ]
+    ],
+    "normal": "A local museum is developing a virtual exhibition. Its team is going to test the software on Friday. By next month, the designers will have uploaded all the photographs. Visitors will still be able to speak to staff, and the museum has promised not to store personal details unnecessarily.",
+    "ntf": [
+      [
+        "The exhibition uses digital technology.",
+        "T",
+        "developing a virtual exhibition"
+      ],
+      [
+        "The software will be tested on Friday.",
+        "T",
+        "going to test the software on Friday"
+      ],
+      [
+        "All photographs have already been uploaded.",
+        "F",
+        "By next month, the designers will have uploaded all the photographs"
+      ],
+      [
+        "Visitors will no longer be able to speak to staff.",
+        "F",
+        "Visitors will still be able to speak to staff"
+      ],
+      [
+        "The exhibition will cost €5.",
+        "NG",
+        ""
+      ]
+    ],
+    "g": [
+      [
+        "By Sunday, we ___ (install) the software.",
+        "will have installed",
+        "Completion by future deadline."
+      ],
+      [
+        "At 6 tomorrow, I ___ (test) the device.",
+        "will be testing",
+        "Future action in progress."
+      ],
+      [
+        "Look at the smoke! The machine ___ (break down).",
+        "is going to break down",
+        "Present evidence."
+      ],
+      [
+        "Don't worry; I ___ (send) you the file.",
+        "will send",
+        "Spontaneous offer."
+      ],
+      [
+        "The bus ___ (leave) at 8 tomorrow, according to the timetable.",
+        "leaves",
+        "Scheduled event."
+      ],
+      [
+        "We ___ (visit) the lab tomorrow; tickets are booked.",
+        "are visiting",
+        "Arrangement."
+      ],
+      [
+        "By noon, the technician ___ (not finish) the repair.",
+        "will not have finished",
+        "Future perfect negative."
+      ],
+      [
+        "This time next week, they ___ (work) remotely.",
+        "will be working",
+        "Future continuous."
+      ]
+    ],
+    "writing": [
+      "Will digital technology improve education in the future? Write an opinion essay.",
+      "Write an email to a company suggesting improvements to a digital service."
+    ],
+    "cloze": "Our school bought a new {device} and planned an {upgrade}. The engineer called it a {breakthrough} because it used {cutting-edge} technology. The interface was {user-friendly} and surprisingly {reliable}. After a {data breach}, we checked the {privacy settings}. Everyone had to {log in} safely and {back up} essential files. We decided to {carry out} a survey rather than let machines {take over}. Students must {keep up with} changes, but should not become {dependent on} technology. They need to be {aware of} privacy risks. One video might {go viral}. By Friday, we will {have} finished the tests. At noon tomorrow, we will {be} collecting feedback. The team is {going} to publish a report. I think the service {will} improve.",
+    "extra": [
+      "had",
+      "are",
+      "did",
+      "would",
+      "was"
+    ],
+    "unitId": "4c1b78e4-fea3-4814-8e9c-8fa6e84b4e43",
+    "unitTitle": "Unit 2: Into the Future",
+    "teacher": "622c9a46-320d-4027-b82d-f4d5304e78fe",
+    "v": [
+      [
+        "device",
+        "dispositivo"
+      ],
+      [
+        "upgrade",
+        "actualizar / mejora"
+      ],
+      [
+        "breakthrough",
+        "avance decisivo"
+      ],
+      [
+        "cutting-edge",
+        "de vanguardia"
+      ],
+      [
+        "data breach",
+        "filtración de datos"
+      ],
+      [
+        "privacy settings",
+        "ajustes de privacidad"
+      ],
+      [
+        "reliable",
+        "fiable"
+      ],
+      [
+        "user-friendly",
+        "fácil de usar"
+      ],
+      [
+        "take over",
+        "hacerse con el control"
+      ],
+      [
+        "keep up with",
+        "mantenerse al día con"
+      ],
+      [
+        "back up",
+        "hacer una copia de seguridad"
+      ],
+      [
+        "log in",
+        "iniciar sesión"
+      ],
+      [
+        "carry out",
+        "llevar a cabo"
+      ],
+      [
+        "go viral",
+        "hacerse viral"
+      ],
+      [
+        "aware of",
+        "consciente de"
+      ],
+      [
+        "dependent on",
+        "dependiente de"
+      ]
+    ],
+    "words": [
+      "device",
+      "upgrade",
+      "breakthrough",
+      "cutting-edge",
+      "user-friendly",
+      "reliable",
+      "data breach",
+      "privacy settings",
+      "log in",
+      "back up",
+      "carry out",
+      "take over",
+      "keep up with",
+      "dependent on",
+      "aware of",
+      "go viral",
+      "have",
+      "be",
+      "going",
+      "will"
+    ]
+  },
+  {
+    "n": 3,
+    "title": "What does a bargain really cost?",
+    "text": "Last winter, a group of young people in a university town organised a clothing exchange. Participants could bring unwanted garments and choose items that other visitors had donated. The organisers did not charge an entrance fee, and no money changed hands during the exchange. Their aim was to challenge the assumption that a new outfit must always come from a shop. More than a hundred people attended the first event, including families who had never bought second-hand clothing before.\n\nThe project began after one of the organisers noticed how often friends made purchases that they later regretted. Advertising campaigns create brand awareness and can encourage impulse buying, especially when they claim that a product is about to sell out. Consumers may believe that a low price represents good value for money even when they have no real need for the item. The organisers argue that it is worth considering how frequently a garment will be worn before buying it. A genuine bargain is not necessarily the cheapest option.\n\nThe volunteers also invited a local tailor, who showed visitors how to repair small holes and replace buttons. People whose clothes were unsuitable for swapping could still learn how to look after them. A receipt is usually needed when someone requests a refund from a shop, but the exchange operates differently: there is no formal guarantee and participants are encouraged to examine each garment carefully. The volunteers check the condition of donations, although they cannot promise that every item will fit every person.\n\nThe exchange has attracted the attention of several shops, which have offered to display posters for future events. Some retailers are concerned that customers may cut down on purchases, but others believe that more sustainable habits could encourage people to invest in durable products. The volunteers want consumers to shop around, live within their means and avoid wasteful spending. They are planning another event in spring. Their long-term ambition is to create a community in which borrowing, repairing and sharing are normal, rather than exceptional, activities. They are also considering workshops where young people can learn basic sewing skills and discuss the environmental impact of the products they choose.",
+    "tf": [
+      [
+        "Participants paid to enter.",
+        "F",
+        "The organisers did not charge an entrance fee"
+      ],
+      [
+        "Visitors could exchange unwanted clothes.",
+        "T",
+        "Participants could bring unwanted garments and choose items that other visitors had donated"
+      ],
+      [
+        "Fewer than 100 people attended the first event.",
+        "F",
+        "More than a hundred people attended the first event"
+      ],
+      [
+        "A tailor taught people to repair garments.",
+        "T",
+        "a local tailor, who showed visitors how to repair small holes and replace buttons"
+      ],
+      [
+        "Every garment is guaranteed to fit.",
+        "F",
+        "they cannot promise that every item will fit every person"
+      ],
+      [
+        "The next event will take place on 12 April.",
+        "NG",
+        ""
+      ]
+    ],
+    "syn": [
+      [
+        "unplanned purchases (S)",
+        "impulse buying"
+      ],
+      [
+        "used (S)",
+        "second-hand"
+      ],
+      [
+        "unfit (S)",
+        "unsuitable"
+      ],
+      [
+        "short-lived (A)",
+        "durable"
+      ],
+      [
+        "ordinary (A)",
+        "exceptional"
+      ]
+    ],
+    "rp": [
+      [
+        "The woman runs the exchange. She is my neighbour. (WHO)",
+        "The woman who runs the exchange is my neighbour.",
+        "Defining relative clause."
+      ],
+      [
+        "This is the shop. I bought my jacket there. (WHERE)",
+        "This is the shop where I bought my jacket.",
+        "Where refers to a place."
+      ],
+      [
+        "The customer lost his receipt. He asked for a refund. (WHOSE)",
+        "The customer whose receipt was lost asked for a refund.",
+        "Whose expresses possession."
+      ],
+      [
+        "My coat was made locally. It is ten years old. (WHICH)",
+        "My coat, which was made locally, is ten years old.",
+        "Non-defining clause requires commas."
+      ],
+      [
+        "She returned the dress. This surprised me. (WHICH)",
+        "She returned the dress, which surprised me.",
+        "Which refers to a whole clause."
+      ],
+      [
+        "I spoke to a woman yesterday. She is the manager. (WHOM)",
+        "The woman to whom I spoke yesterday is the manager.",
+        "Formal relative with preposition."
+      ]
+    ],
+    "normal": "A shop in Cardiff sells repaired electronic equipment. The customers who visit it can compare prices and test each device. The owner, whose family used to run a repair business, offers a six-month guarantee. Last week the shop ran out of laptops, which disappointed several customers.",
+    "ntf": [
+      [
+        "The shop sells repaired electronics.",
+        "T",
+        "sells repaired electronic equipment"
+      ],
+      [
+        "Customers cannot test devices.",
+        "F",
+        "can compare prices and test each device"
+      ],
+      [
+        "The guarantee lasts six months.",
+        "T",
+        "offers a six-month guarantee"
+      ],
+      [
+        "The shop had plenty of laptops last week.",
+        "F",
+        "Last week the shop ran out of laptops"
+      ],
+      [
+        "The owner is 35 years old.",
+        "NG",
+        ""
+      ]
+    ],
+    "g": [
+      [
+        "The assistant ___ helped us was friendly.",
+        "who",
+        "People: who or that."
+      ],
+      [
+        "The shoes ___ I bought yesterday are too small.",
+        "which",
+        "Things: which or that; object can be omitted."
+      ],
+      [
+        "The woman ___ son owns the shop is here.",
+        "whose",
+        "Possession."
+      ],
+      [
+        "This is the market ___ we found the bargain.",
+        "where",
+        "Place."
+      ],
+      [
+        "My bicycle, ___ I bought second-hand, is reliable.",
+        "which",
+        "Non-defining clause."
+      ],
+      [
+        "He missed the sale, ___ annoyed him.",
+        "which",
+        "Whole-clause relative."
+      ],
+      [
+        "The year ___ we met was unforgettable.",
+        "when",
+        "Time."
+      ],
+      [
+        "The shop ___ I work closes at six.",
+        "where",
+        "Place."
+      ]
+    ],
+    "writing": [
+      "Should young people buy fewer new clothes? Write an opinion essay.",
+      "Write a formal email requesting a refund for a faulty product."
+    ],
+    "cloze": "The modern {consumer} often sees an {advertising campaign} designed to increase {brand awareness}. This can encourage {impulse buying}. Before purchasing, I {shop around} to find a genuine {bargain} and good {value for money}. If I cannot {afford} something, I try to {live within my means}. I sometimes buy {second-hand} clothes because that is more {sustainable}. I want to {cut down on} {wasteful} purchases. A shop {where} I buy shoes was recently {out of stock}. I kept my {receipt} to request a {refund} for another item. The assistant {who} served me was helpful. The manager, {whose} office was upstairs, approved the request. The product, {which} was damaged, could not be repaired.",
+    "extra": [
+      "what",
+      "whom",
+      "when",
+      "because",
+      "although"
+    ],
+    "unitId": "16797201-75d7-4868-be5a-f3161efa78e5",
+    "unitTitle": "Unit 3: Making Choices",
+    "teacher": "622c9a46-320d-4027-b82d-f4d5304e78fe",
+    "v": [
+      [
+        "bargain",
+        "ganga"
+      ],
+      [
+        "refund",
+        "reembolso"
+      ],
+      [
+        "receipt",
+        "recibo"
+      ],
+      [
+        "afford",
+        "permitirse económicamente"
+      ],
+      [
+        "brand awareness",
+        "reconocimiento de marca"
+      ],
+      [
+        "advertising campaign",
+        "campaña publicitaria"
+      ],
+      [
+        "impulse buying",
+        "compra impulsiva"
+      ],
+      [
+        "second-hand",
+        "de segunda mano"
+      ],
+      [
+        "shop around",
+        "comparar precios"
+      ],
+      [
+        "cut down on",
+        "reducir"
+      ],
+      [
+        "live within your means",
+        "vivir dentro de tus posibilidades"
+      ],
+      [
+        "consumer",
+        "consumidor"
+      ],
+      [
+        "wasteful",
+        "derrochador"
+      ],
+      [
+        "sustainable",
+        "sostenible"
+      ],
+      [
+        "out of stock",
+        "agotado"
+      ],
+      [
+        "value for money",
+        "buena relación calidad-precio"
+      ]
+    ],
+    "words": [
+      "consumer",
+      "advertising campaign",
+      "brand awareness",
+      "impulse buying",
+      "shop around",
+      "bargain",
+      "value for money",
+      "afford",
+      "live within my means",
+      "second-hand",
+      "sustainable",
+      "cut down on",
+      "wasteful",
+      "where",
+      "out of stock",
+      "receipt",
+      "refund",
+      "who",
+      "whose",
+      "which"
+    ]
+  },
+  {
+    "n": 4,
+    "title": "An evening worth more than a ticket",
+    "text": "A community theatre has launched a programme aimed at making live performances accessible to younger audiences. Its first production was a modern adaptation of a nineteenth-century novel. Tickets for the opening night sold out two weeks in advance, although places for the remaining performances were still available. The venue can hold just over two hundred people, and the management deliberately reserved some seats for students who could not afford full-price tickets.\n\nThe director believes that a successful performance depends on more than a famous cast or a spectacular soundtrack. A gripping plot may attract attention, but the actors must also establish a connection with the audience. Before the opening night, the team spent several weeks rehearsing difficult scenes. Visitors who attended a behind-the-scenes tour were surprised by how much preparation was required. One student said she had never considered the amount of work involved in changing scenery between scenes or arranging lighting to create a particular atmosphere.\n\nThere was some disagreement about whether the production should be live-streamed. Several organisers felt that a recording might persuade people to stay at home rather than visit the theatre. Others argued that a live stream could allow people with limited mobility or those living far away to enjoy the show. The management eventually decided to broadcast one performance free of charge. It also offered a short discussion after the broadcast in which viewers could ask the director questions.\n\nReviews were generally positive, although one critic found the ending predictable and another thought the soundtrack was overrated. The director welcomed these comments because they might help the team improve future productions. She pointed out that audiences do not have to agree about every creative decision. A theatre can be a place where people encounter unfamiliar ideas and discuss them afterwards. The organisers are now considering a sequel to the production as well as a series of workshops. They believe the experience has been worth the effort, even if not everyone will agree that the play was worth seeing. The theatre hopes that the new programme will give students the confidence to explore unfamiliar forms of entertainment and form their own opinions instead of relying exclusively on professional reviews.",
+    "tf": [
+      [
+        "The opening night sold out in advance.",
+        "T",
+        "Tickets for the opening night sold out two weeks in advance"
+      ],
+      [
+        "All performances sold out.",
+        "F",
+        "places for the remaining performances were still available"
+      ],
+      [
+        "Some seats were reserved for students unable to pay full price.",
+        "T",
+        "reserved some seats for students who could not afford full-price tickets"
+      ],
+      [
+        "The theatre broadcast every performance.",
+        "F",
+        "decided to broadcast one performance free of charge"
+      ],
+      [
+        "Every critic praised every aspect.",
+        "F",
+        "one critic found the ending predictable"
+      ],
+      [
+        "The director was born in London.",
+        "NG",
+        ""
+      ]
+    ],
+    "syn": [
+      [
+        "exciting (S)",
+        "gripping"
+      ],
+      [
+        "unexpected (A)",
+        "predictable"
+      ],
+      [
+        "place for an event (S)",
+        "venue"
+      ],
+      [
+        "spectators (S)",
+        "audience"
+      ],
+      [
+        "underappreciated (A)",
+        "overrated"
+      ]
+    ],
+    "rp": [
+      [
+        "It is forbidden to take photographs during the show. (MUST)",
+        "You must not take photographs during the show.",
+        "Prohibition."
+      ],
+      [
+        "It was unnecessary for us to buy tickets, but we did. (NEEDN'T)",
+        "We needn't have bought tickets.",
+        "Unnecessary past action."
+      ],
+      [
+        "I am certain the actors are exhausted. (MUST)",
+        "The actors must be exhausted.",
+        "Strong present deduction."
+      ],
+      [
+        "Perhaps the director forgot the rehearsal. (MIGHT)",
+        "The director might have forgotten the rehearsal.",
+        "Possible past deduction."
+      ],
+      [
+        "You were wrong to leave early. (SHOULDN'T)",
+        "You shouldn't have left early.",
+        "Criticism of past action."
+      ],
+      [
+        "I am sure she did not attend the performance. (CAN'T)",
+        "She can't have attended the performance.",
+        "Negative past deduction."
+      ]
+    ],
+    "normal": "A cinema is showing a documentary followed by a discussion. Admission is free, but visitors must book a seat online. The director might attend in person, although nobody has confirmed this. Last night, the audience was so large that some visitors had to wait outside.",
+    "ntf": [
+      [
+        "A discussion follows the documentary.",
+        "T",
+        "followed by a discussion"
+      ],
+      [
+        "Visitors have to pay.",
+        "F",
+        "Admission is free"
+      ],
+      [
+        "Booking is compulsory.",
+        "T",
+        "visitors must book a seat online"
+      ],
+      [
+        "The director's attendance is confirmed.",
+        "F",
+        "nobody has confirmed this"
+      ],
+      [
+        "The documentary lasts 90 minutes.",
+        "NG",
+        ""
+      ]
+    ],
+    "g": [
+      [
+        "You ___ use a flash; it is forbidden. (must)",
+        "must not",
+        "Prohibition."
+      ],
+      [
+        "You ___ pay; the event is free. (have to)",
+        "do not have to",
+        "No obligation."
+      ],
+      [
+        "He has rehearsed for hours. He ___ be tired. (strong deduction)",
+        "must",
+        "Strong deduction."
+      ],
+      [
+        "She is abroad, so she ___ be in the theatre. (negative deduction)",
+        "cannot",
+        "Negative deduction."
+      ],
+      [
+        "We missed the start. We ___ (leave) earlier. (should)",
+        "should have left",
+        "Unfulfilled advice."
+      ],
+      [
+        "Perhaps he ___ (lose) the ticket. (might)",
+        "might have lost",
+        "Past possibility."
+      ],
+      [
+        "The entry was free, but I paid. I ___ (pay). (needn't)",
+        "need not have paid",
+        "Unnecessary action."
+      ],
+      [
+        "You ___ (interrupt) the actor yesterday. (shouldn't)",
+        "should not have interrupted",
+        "Criticism."
+      ]
+    ],
+    "writing": [
+      "Is watching a live performance better than watching a recording? Write an opinion essay.",
+      "Write a review of a film, play or concert that you have seen."
+    ],
+    "cloze": "We arrived at the {venue} and went to the {box office}. The show was almost {sold out}, but we obtained two seats. The {cast} gave an excellent {performance}. The {plot} was {gripping}, although a few scenes were {predictable}. I liked the {soundtrack}, but my friend thought it was {overrated}. The {audience} applauded loudly. Afterwards, a guide took us {behind the scenes}. I wrote a {review} explaining why the play was {worth seeing}. A {sequel} may appear next year, and there might be a {live stream}. We {must} remember to book early. We {should} have arrived sooner. We {needn't} have bought a programme, as it was free. The director {might} have planned another tour.",
+    "extra": [
+      "would",
+      "shall",
+      "did",
+      "had",
+      "were"
+    ],
+    "unitId": "f2313697-ee90-4d48-92e0-098aaf96a8f5",
+    "unitTitle": "Unit 4: Time Out",
+    "teacher": "622c9a46-320d-4027-b82d-f4d5304e78fe",
+    "v": [
+      [
+        "cast",
+        "reparto"
+      ],
+      [
+        "plot",
+        "argumento"
+      ],
+      [
+        "soundtrack",
+        "banda sonora"
+      ],
+      [
+        "venue",
+        "recinto"
+      ],
+      [
+        "box office",
+        "taquilla"
+      ],
+      [
+        "sold out",
+        "entradas agotadas"
+      ],
+      [
+        "performance",
+        "actuación"
+      ],
+      [
+        "gripping",
+        "apasionante"
+      ],
+      [
+        "predictable",
+        "predecible"
+      ],
+      [
+        "overrated",
+        "sobrevalorado"
+      ],
+      [
+        "sequel",
+        "secuela"
+      ],
+      [
+        "review",
+        "crítica / reseña"
+      ],
+      [
+        "audience",
+        "público"
+      ],
+      [
+        "behind the scenes",
+        "entre bastidores"
+      ],
+      [
+        "worth seeing",
+        "que merece la pena ver"
+      ],
+      [
+        "live stream",
+        "retransmisión en directo"
+      ]
+    ],
+    "words": [
+      "venue",
+      "box office",
+      "sold out",
+      "cast",
+      "performance",
+      "plot",
+      "gripping",
+      "predictable",
+      "soundtrack",
+      "overrated",
+      "audience",
+      "behind the scenes",
+      "review",
+      "worth seeing",
+      "sequel",
+      "live stream",
+      "must",
+      "should",
+      "needn't",
+      "might"
+    ]
+  },
+  {
+    "n": 5,
+    "title": "A campaign that listens first",
+    "text": "A group of sixth-form students recently launched a campaign to improve access to affordable activities in their neighbourhood. Their first proposal was to organise a fundraising concert, but they decided to speak to local residents before making any final decisions. They discovered that several families were concerned about transport rather than the cost of activities alone. The students therefore abandoned their original plan and began discussing practical solutions with a community organisation.\n\nThe group wants to raise awareness of inequality without making assumptions about the people it hopes to support. One volunteer explained that a well-intentioned campaign may fail if its organisers do not listen to those affected. Instead of publishing photographs of families without permission, the students asked residents which experiences they wanted to share. Some described difficulties caused by unemployment, while others discussed discrimination or problems finding suitable housing. The team realised that different issues often require different responses.\n\nAfter collecting suggestions, the students started a petition asking the council to improve evening bus services. They also organised a workshop where participants could learn about human rights and discuss ways to stand up for people who face unfair treatment. The event was free, and visitors could contribute ideas anonymously. The organisers did not ask attendees to donate money. They wanted the project to make a difference through cooperation rather than simply measure success in pounds collected.\n\nThe council has agreed to review its transport timetable, although it has not promised to introduce any new routes. If the students receive a positive response, they will continue to get involved in community projects. If they had ignored the initial conversations, their campaign might have focused on the wrong problem. The experience has also taught them that speaking out is only one part of taking action. Effective social change requires accurate information, patience and a willingness to reconsider one's own ideas. The group hopes its next project will involve residents from the very beginning. In particular, it intends to invite people who rarely attend public meetings, since their absence does not necessarily mean they have nothing to contribute. The students will use the feedback to decide whether their proposals have addressed the real difficulties.",
+    "tf": [
+      [
+        "The original proposal involved a concert.",
+        "T",
+        "Their first proposal was to organise a fundraising concert"
+      ],
+      [
+        "Families were concerned only about activity costs.",
+        "F",
+        "several families were concerned about transport rather than the cost of activities alone"
+      ],
+      [
+        "Students published photos without permission.",
+        "F",
+        "Instead of publishing photographs of families without permission"
+      ],
+      [
+        "The workshop charged a fee.",
+        "F",
+        "The event was free"
+      ],
+      [
+        "The council agreed to review the timetable.",
+        "T",
+        "The council has agreed to review its transport timetable"
+      ],
+      [
+        "The petition collected 1,500 signatures.",
+        "NG",
+        ""
+      ]
+    ],
+    "syn": [
+      [
+        "unjust (S)",
+        "unfair"
+      ],
+      [
+        "namelessly (S)",
+        "anonymously"
+      ],
+      [
+        "collaboration (S)",
+        "cooperation"
+      ],
+      [
+        "negative (A)",
+        "positive"
+      ],
+      [
+        "inaccurate (A)",
+        "accurate"
+      ]
+    ],
+    "rp": [
+      [
+        "You won't make a difference if you don't take action. (UNLESS)",
+        "You won't make a difference unless you take action.",
+        "Unless means if not."
+      ],
+      [
+        "I don't have enough time, so I cannot volunteer. (IF)",
+        "If I had enough time, I could volunteer.",
+        "Second conditional."
+      ],
+      [
+        "We ignored the advice, so we failed. (IF)",
+        "If we had not ignored the advice, we would not have failed.",
+        "Third conditional."
+      ],
+      [
+        "You should speak to the organiser. (WERE)",
+        "If I were you, I would speak to the organiser.",
+        "Hypothetical advice."
+      ],
+      [
+        "We will begin immediately after the council approves the plan. (AS SOON AS)",
+        "We will begin as soon as the council approves the plan.",
+        "Present simple in future time clauses."
+      ],
+      [
+        "Without your help yesterday, we would have failed. (IF)",
+        "If you had not helped us yesterday, we would have failed.",
+        "Third conditional."
+      ]
+    ],
+    "normal": "A youth group is trying to raise money for a local shelter. If it reaches its target, it will organise a training course for volunteers. Last year the group failed to advertise its event, so few people attended. This time the organisers have asked residents to help spread the word.",
+    "ntf": [
+      [
+        "The group wants to help a shelter.",
+        "T",
+        "raise money for a local shelter"
+      ],
+      [
+        "The course will take place regardless of fundraising.",
+        "F",
+        "If it reaches its target, it will organise a training course"
+      ],
+      [
+        "Last year's event was poorly advertised.",
+        "T",
+        "failed to advertise its event"
+      ],
+      [
+        "Many people attended last year.",
+        "F",
+        "few people attended"
+      ],
+      [
+        "The target is €2,000.",
+        "NG",
+        ""
+      ]
+    ],
+    "g": [
+      [
+        "If we ___ (reach) the target, we will open the shelter.",
+        "reach",
+        "First conditional."
+      ],
+      [
+        "If I had more money, I ___ (donate) some.",
+        "would donate",
+        "Second conditional."
+      ],
+      [
+        "If they had arrived earlier, they ___ (meet) the speaker.",
+        "would have met",
+        "Third conditional."
+      ],
+      [
+        "Unless you ___ (sign) the form, you cannot take part.",
+        "sign",
+        "Unless + present."
+      ],
+      [
+        "As soon as the meeting ___ (end), I will call.",
+        "ends",
+        "Future time clause."
+      ],
+      [
+        "If I ___ (be) you, I would speak out. (formal)",
+        "were",
+        "Hypothetical were."
+      ],
+      [
+        "If you mix red and blue, you ___ (get) purple.",
+        "get",
+        "Zero conditional."
+      ],
+      [
+        "We won't leave until everyone ___ (arrive).",
+        "arrives",
+        "Present in future time clause."
+      ]
+    ],
+    "writing": [
+      "Can young people make a real difference to their communities? Write an opinion essay.",
+      "Write a formal letter to your council proposing a solution to a local social problem."
+    ],
+    "cloze": "Our school launched a {campaign} to {raise awareness} of {inequality}. We started a {petition} about {homelessness} and discussed {unemployment}. A {volunteer} organised a {fundraising} event. We wanted to {stand up for} people affected by {discrimination} and protect {human rights}. Some workers asked for {fair wages}. We encouraged everyone to {speak out}, {take action}, {make a difference} and {get involved in} the project. {If} we reach our goal, we will run more workshops. {Unless} we receive support, the plan will fail. If I had more time, I {would} volunteer daily. If we had advertised earlier, we would {have} attracted more people. We will celebrate as soon {as} the campaign ends.",
+    "extra": [
+      "while",
+      "had",
+      "must",
+      "were",
+      "although"
+    ],
+    "unitId": "5c69c1c7-3722-4bd9-93e3-4bcfceeb9c88",
+    "unitTitle": "Unit 5: Take a Stand!",
+    "teacher": "622c9a46-320d-4027-b82d-f4d5304e78fe",
+    "v": [
+      [
+        "raise awareness",
+        "sensibilizar"
+      ],
+      [
+        "campaign",
+        "campaña"
+      ],
+      [
+        "petition",
+        "petición colectiva"
+      ],
+      [
+        "inequality",
+        "desigualdad"
+      ],
+      [
+        "homelessness",
+        "falta de vivienda"
+      ],
+      [
+        "unemployment",
+        "desempleo"
+      ],
+      [
+        "fundraising",
+        "recaudación de fondos"
+      ],
+      [
+        "volunteer",
+        "voluntario / ofrecerse"
+      ],
+      [
+        "stand up for",
+        "defender"
+      ],
+      [
+        "speak out",
+        "alzar la voz"
+      ],
+      [
+        "human rights",
+        "derechos humanos"
+      ],
+      [
+        "fair wages",
+        "salarios justos"
+      ],
+      [
+        "discrimination",
+        "discriminación"
+      ],
+      [
+        "take action",
+        "actuar"
+      ],
+      [
+        "make a difference",
+        "marcar la diferencia"
+      ],
+      [
+        "get involved in",
+        "implicarse en"
+      ]
+    ],
+    "words": [
+      "campaign",
+      "raise awareness",
+      "inequality",
+      "petition",
+      "homelessness",
+      "unemployment",
+      "volunteer",
+      "fundraising",
+      "stand up for",
+      "discrimination",
+      "human rights",
+      "fair wages",
+      "speak out",
+      "take action",
+      "make a difference",
+      "get involved in",
+      "If",
+      "Unless",
+      "would",
+      "have",
+      "as"
+    ]
+  },
+  {
+    "n": 6,
+    "title": "Restoring a river after the flood",
+    "text": "Following severe flooding in a rural valley, a conservation group has begun restoring a damaged river habitat. The work is being carried out by trained staff and local volunteers. Some footpaths were closed after the flood, and a temporary shelter was built for injured wildlife. The group has asked members of the public not to enter the closed areas until the paths have been inspected. No visitors have been allowed into the shelter because the animals need a quiet environment.\n\nThe project is not limited to rescuing individual animals. A river is part of an ecosystem, and damage to one area can threaten many species. During the summer, the valley had suffered a prolonged drought, which had left the ground extremely dry. When heavy rain arrived, water ran quickly over the surface and contributed to landslides. Scientists are now studying how plants can be used to reduce erosion and improve the condition of the riverbanks. Native vegetation will be planted in several locations over the coming months.\n\nThe group has also installed cameras to monitor endangered species. It is important that the information collected should not reveal the precise locations of vulnerable animals to poachers. Volunteers are taught how to recognise signs of wildlife without disturbing it. Their reports are checked by specialists before being added to a database. All the cameras have been donated by a local business, and the conservation team has had damaged batteries replaced by a technician. It expects to publish a summary of the results once the first year of monitoring is complete.\n\nOne of the biggest challenges is explaining why recovery takes time. Some residents would like all the paths to be reopened immediately. Others are worried that another wildfire or flood could undo months of work. The group says it will release healthy animals into the wild when specialists consider them ready to survive independently. It hopes that local people will continue to support the restoration even after the visible damage has disappeared. Protecting wildlife, the volunteers argue, is not a single action but a continuing responsibility shared by the whole community. A healthy river can benefit farmers, walkers and animals alike, provided that decisions are based on careful observation rather than short-term convenience.",
+    "tf": [
+      [
+        "Only trained staff are involved.",
+        "F",
+        "The work is being carried out by trained staff and local volunteers"
+      ],
+      [
+        "The shelter is open to visitors.",
+        "F",
+        "No visitors have been allowed into the shelter"
+      ],
+      [
+        "The valley suffered a drought before the flood.",
+        "T",
+        "the valley had suffered a prolonged drought"
+      ],
+      [
+        "Native plants will be planted.",
+        "T",
+        "Native vegetation will be planted"
+      ],
+      [
+        "The volunteers purchased all the cameras.",
+        "F",
+        "All the cameras have been donated by a local business"
+      ],
+      [
+        "Three otters were rescued.",
+        "NG",
+        ""
+      ]
+    ],
+    "syn": [
+      [
+        "extended (S)",
+        "prolonged"
+      ],
+      [
+        "protected (A)",
+        "vulnerable"
+      ],
+      [
+        "permanent (A)",
+        "temporary"
+      ],
+      [
+        "without help (S)",
+        "independently"
+      ],
+      [
+        "harmed (S)",
+        "damaged"
+      ]
+    ],
+    "rp": [
+      [
+        "Volunteers are restoring the habitat. (BEING)",
+        "The habitat is being restored by volunteers.",
+        "Present continuous passive."
+      ],
+      [
+        "The team had rescued the bird before noon. (BEEN)",
+        "The bird had been rescued by the team before noon.",
+        "Past perfect passive."
+      ],
+      [
+        "They will inspect the bridge tomorrow. (BE)",
+        "The bridge will be inspected tomorrow.",
+        "Future passive."
+      ],
+      [
+        "Visitors must obey the rules. (FOLLOWED)",
+        "The rules must be followed by visitors.",
+        "Modal passive."
+      ],
+      [
+        "A technician repaired my camera for me. (HAD)",
+        "I had my camera repaired by a technician.",
+        "Causative have."
+      ],
+      [
+        "They gave the volunteer a prize. (GIVEN)",
+        "The volunteer was given a prize.",
+        "Passive with two objects."
+      ]
+    ],
+    "normal": "A nature reserve is being restored after a wildfire. Workers have planted native trees, and damaged fences will be replaced next week. Visitors must stay on the paths. The reserve manager has had several warning signs printed, and volunteers are monitoring the new plants.",
+    "ntf": [
+      [
+        "A wildfire damaged the reserve.",
+        "T",
+        "being restored after a wildfire"
+      ],
+      [
+        "Native trees have been planted.",
+        "T",
+        "Workers have planted native trees"
+      ],
+      [
+        "The fences have already been replaced.",
+        "F",
+        "damaged fences will be replaced next week"
+      ],
+      [
+        "Visitors can walk anywhere.",
+        "F",
+        "Visitors must stay on the paths"
+      ],
+      [
+        "The reserve contains wolves.",
+        "NG",
+        ""
+      ]
+    ],
+    "g": [
+      [
+        "They clean the shelter every day. (passive)",
+        "The shelter is cleaned every day.",
+        "Present simple passive."
+      ],
+      [
+        "They rescued the animal yesterday. (passive)",
+        "The animal was rescued yesterday.",
+        "Past simple passive."
+      ],
+      [
+        "They are repairing the path. (passive)",
+        "The path is being repaired.",
+        "Present continuous passive."
+      ],
+      [
+        "They have restored the wetland. (passive)",
+        "The wetland has been restored.",
+        "Present perfect passive."
+      ],
+      [
+        "They will release the birds tomorrow. (passive)",
+        "The birds will be released tomorrow.",
+        "Future passive."
+      ],
+      [
+        "Someone cut my hair for me. (have)",
+        "I had my hair cut.",
+        "Causative."
+      ],
+      [
+        "They must protect the habitat. (passive)",
+        "The habitat must be protected.",
+        "Modal passive."
+      ],
+      [
+        "They had closed the road before the storm. (passive)",
+        "The road had been closed before the storm.",
+        "Past perfect passive."
+      ]
+    ],
+    "writing": [
+      "Should governments spend more money on wildlife conservation? Write an opinion essay.",
+      "Write a report for your school about a local environmental problem and possible solutions."
+    ],
+    "cloze": "A {wildfire} destroyed part of a forest and threatened local {wildlife}. A severe {drought} had already damaged the {habitat}. Heavy rain then caused a {flood} and a {landslide}. Several {endangered species} were at risk. The {ecosystem} faced a serious {threat}. A {conservation} group built a {shelter} to {rescue} injured animals and help them {survive}. A {poacher} was reported near the reserve. Volunteers helped {restore} the riverbanks. Healthy animals will be {released} into the wild. The paths are {being} inspected. New trees have {been} planted. A technician will {be} asked to check the cameras. The group {had} its equipment repaired.",
+    "extra": [
+      "has",
+      "were",
+      "did",
+      "was",
+      "would"
+    ],
+    "unitId": "641d1a0e-c4b0-4537-b5dd-75ee18cea39b",
+    "unitTitle": "Unit 6: Extreme Nature",
+    "teacher": "622c9a46-320d-4027-b82d-f4d5304e78fe",
+    "v": [
+      [
+        "wildlife",
+        "fauna silvestre"
+      ],
+      [
+        "habitat",
+        "hábitat"
+      ],
+      [
+        "endangered species",
+        "especie amenazada"
+      ],
+      [
+        "poacher",
+        "cazador furtivo"
+      ],
+      [
+        "drought",
+        "sequía"
+      ],
+      [
+        "flood",
+        "inundación"
+      ],
+      [
+        "wildfire",
+        "incendio forestal"
+      ],
+      [
+        "landslide",
+        "deslizamiento de tierra"
+      ],
+      [
+        "conservation",
+        "conservación"
+      ],
+      [
+        "ecosystem",
+        "ecosistema"
+      ],
+      [
+        "shelter",
+        "refugio"
+      ],
+      [
+        "rescue",
+        "rescatar / rescate"
+      ],
+      [
+        "survive",
+        "sobrevivir"
+      ],
+      [
+        "threat",
+        "amenaza"
+      ],
+      [
+        "restore",
+        "restaurar"
+      ],
+      [
+        "release into the wild",
+        "liberar en la naturaleza"
+      ]
+    ],
+    "words": [
+      "wildfire",
+      "wildlife",
+      "drought",
+      "habitat",
+      "flood",
+      "landslide",
+      "endangered species",
+      "ecosystem",
+      "threat",
+      "conservation",
+      "shelter",
+      "rescue",
+      "survive",
+      "poacher",
+      "restore",
+      "released",
+      "being",
+      "been",
+      "be",
+      "had"
+    ]
+  },
+  {
+    "n": 7,
+    "title": "Courage is not the absence of caution",
+    "text": "A youth climbing club recently organised a weekend course for beginners. Before participants attempted their first climb, instructors explained how to assess hazards and use safety equipment. The course was open to teenagers with no previous experience, and nobody was expected to attempt a difficult route on the first day. The instructors stressed that the aim was to develop confidence rather than encourage reckless behaviour. Each participant was free to decide when they felt ready to progress.\n\nOne student admitted that he had almost given up before the course began. He had watched videos of experienced climbers and assumed that he would never be able to achieve anything similar. His instructor advised him to concentrate on small, achievable goals. At first, the student practised movements close to the ground while wearing a safety harness. Gradually, he learned to cope with uncertainty and became more comfortable asking for help. His eventual achievement was modest by professional standards, but it represented a considerable personal improvement.\n\nAnother participant asked whether taking a risk was always necessary for personal development. The instructor replied that the answer depended on the situation. He explained that a sensible challenge should have a clear purpose and that people should take appropriate precautions. He warned students not to put themselves at risk simply because their friends dared them to do something. The group discussed how determination differs from stubbornness: someone who continues despite exhaustion may actually be making a poor decision rather than showing courage.\n\nAt the end of the weekend, the club invited participants to reflect on their experiences. Some were surprised to discover that their main achievement had been overcoming a fear of failure. Others said they had learned how to communicate more clearly under pressure. The instructors suggested keeping a short record of each challenge and reviewing it before moving on to a more demanding activity. The club hopes that these habits will be useful in other areas of life, from exams to job interviews. It plans to offer a further course next spring, but participation will remain entirely voluntary. The instructors believe that choosing to stop when conditions are unsafe can demonstrate just as much maturity as choosing to continue when a challenge seems difficult.",
+    "tf": [
+      [
+        "Previous climbing experience was compulsory.",
+        "F",
+        "The course was open to teenagers with no previous experience"
+      ],
+      [
+        "Participants had to attempt a difficult route on the first day.",
+        "F",
+        "nobody was expected to attempt a difficult route on the first day"
+      ],
+      [
+        "An instructor advised a student to focus on small goals.",
+        "T",
+        "His instructor advised him to concentrate on small, achievable goals"
+      ],
+      [
+        "The instructor said that all risks were necessary.",
+        "F",
+        "the answer depended on the situation"
+      ],
+      [
+        "The club suggested recording challenges.",
+        "T",
+        "suggested keeping a short record of each challenge"
+      ],
+      [
+        "Exactly 24 teenagers attended.",
+        "NG",
+        ""
+      ]
+    ],
+    "syn": [
+      [
+        "careless (S)",
+        "reckless"
+      ],
+      [
+        "dangers (S)",
+        "hazards"
+      ],
+      [
+        "impossible (A)",
+        "achievable"
+      ],
+      [
+        "extreme tiredness (S)",
+        "exhaustion"
+      ],
+      [
+        "compulsory (A)",
+        "voluntary"
+      ]
+    ],
+    "rp": [
+      [
+        "\"I am nervous,\" Alex said. Report it later. (SAID)",
+        "Alex said that he was nervous.",
+        "Reported statement: backshift."
+      ],
+      [
+        "\"Have you checked the equipment?\" she asked me. (WHETHER)",
+        "She asked me whether I had checked the equipment.",
+        "Reported yes/no question."
+      ],
+      [
+        "\"Where are you going?\" he asked me. (ASKED)",
+        "He asked me where I was going.",
+        "Reported wh-question."
+      ],
+      [
+        "\"Don't touch the rope,\" the instructor told us. (WARNED)",
+        "The instructor warned us not to touch the rope.",
+        "Warn + object + not to."
+      ],
+      [
+        "\"Let's rest for a while,\" Mia said. (SUGGESTED)",
+        "Mia suggested resting for a while.",
+        "Suggest + gerund."
+      ],
+      [
+        "\"I damaged the helmet,\" Tom said. (ADMITTED)",
+        "Tom admitted damaging the helmet.",
+        "Admit + gerund."
+      ]
+    ],
+    "normal": "A group of students completed a difficult charity walk last weekend. Their guide warned them not to leave the marked path and suggested taking regular breaks. One student admitted feeling exhausted, but the group decided to continue at a slower pace. Everyone finished before sunset.",
+    "ntf": [
+      [
+        "The walk happened last weekend.",
+        "T",
+        "completed a difficult charity walk last weekend"
+      ],
+      [
+        "The guide encouraged them to leave the path.",
+        "F",
+        "warned them not to leave the marked path"
+      ],
+      [
+        "One student felt exhausted.",
+        "T",
+        "admitted feeling exhausted"
+      ],
+      [
+        "The group increased its pace.",
+        "F",
+        "continue at a slower pace"
+      ],
+      [
+        "They raised €800.",
+        "NG",
+        ""
+      ]
+    ],
+    "g": [
+      [
+        "\"I have finished,\" said Emma. Report it later.",
+        "Emma said that she had finished.",
+        "Backshift."
+      ],
+      [
+        "\"Do you need a break?\" he asked me.",
+        "He asked me if I needed a break.",
+        "Yes/no reported question."
+      ],
+      [
+        "\"Why did you leave?\" she asked me.",
+        "She asked me why I had left.",
+        "Reported question."
+      ],
+      [
+        "\"Please wait outside,\" he said to me. Use asked.",
+        "He asked me to wait outside.",
+        "Ask + object + infinitive."
+      ],
+      [
+        "\"Don't run,\" she said to us. Use warned.",
+        "She warned us not to run.",
+        "Negative command."
+      ],
+      [
+        "\"Let's stop,\" he said. Use suggested.",
+        "He suggested stopping.",
+        "Suggest + gerund."
+      ],
+      [
+        "\"I broke it,\" she said. Use admitted.",
+        "She admitted breaking it.",
+        "Admit + gerund."
+      ],
+      [
+        "\"I will return tomorrow,\" he said. Use promised; report later.",
+        "He promised to return the next day.",
+        "Promise + infinitive."
+      ]
+    ],
+    "writing": [
+      "Is taking risks essential for personal growth? Write an opinion essay.",
+      "Write a narrative about a challenge you faced and what you learnt from it."
+    ],
+    "cloze": "I decided to {take a risk} and attempt a new {challenge}. I did not {dare} to climb at first. The instructor helped me {assess} each {hazard} and take every {precaution}. Wearing a {safety harness}, I learned to {cope with} uncertainty and {overcome} my fear. I needed {courage} and {determination}, but being {reckless} would not help. Never {put yourself at risk} just to impress friends. I was {exhausted} but did not {give up}. Finishing was an important {achievement}. The instructor {said} that I had improved. He {asked} whether I needed a break. He {warned} me not to rush and {suggested} taking a rest.",
+    "extra": [
+      "told",
+      "says",
+      "ask",
+      "warning",
+      "suggest"
+    ],
+    "unitId": "604bcd17-0b70-4b5b-817f-e126526e4eb4",
+    "unitTitle": "Unit 7: Risk-Takers",
+    "teacher": "622c9a46-320d-4027-b82d-f4d5304e78fe",
+    "v": [
+      [
+        "dare",
+        "atreverse"
+      ],
+      [
+        "reckless",
+        "temerario"
+      ],
+      [
+        "courage",
+        "valor"
+      ],
+      [
+        "challenge",
+        "desafío"
+      ],
+      [
+        "take a risk",
+        "correr un riesgo"
+      ],
+      [
+        "precaution",
+        "precaución"
+      ],
+      [
+        "hazard",
+        "peligro"
+      ],
+      [
+        "assess",
+        "evaluar"
+      ],
+      [
+        "overcome",
+        "superar"
+      ],
+      [
+        "determination",
+        "determinación"
+      ],
+      [
+        "give up",
+        "rendirse"
+      ],
+      [
+        "cope with",
+        "afrontar"
+      ],
+      [
+        "safety harness",
+        "arnés de seguridad"
+      ],
+      [
+        "exhausted",
+        "agotado"
+      ],
+      [
+        "achievement",
+        "logro"
+      ],
+      [
+        "put yourself at risk",
+        "ponerte en peligro"
+      ]
+    ],
+    "words": [
+      "take a risk",
+      "challenge",
+      "dare",
+      "assess",
+      "hazard",
+      "precaution",
+      "safety harness",
+      "cope with",
+      "overcome",
+      "courage",
+      "determination",
+      "reckless",
+      "put yourself at risk",
+      "exhausted",
+      "give up",
+      "achievement",
+      "said",
+      "asked",
+      "warned",
+      "suggested"
+    ]
+  },
+  {
+    "n": 8,
+    "title": "Why remembering is not the same as recognising",
+    "text": "A school has introduced a short project to help students understand how memory works. During the first session, pupils studied a list of unfamiliar words and then completed two different activities. In the first, they selected words that they recognised from a longer list. In the second, they tried to recall the original words without any prompts. Many students performed better on the recognition task than on the recall task. The teacher explained that recognising information is not always evidence that we can produce it independently.\n\nThe pupils then investigated how attention affects learning. Some tried to memorise a short text while answering messages on their phones, while others worked without interruptions. The experiment was deliberately informal and was not intended to establish a scientific conclusion. Nevertheless, several students noticed that they had difficulty remembering details after repeatedly switching between tasks. They decided to try putting their phones away during revision and using brief pauses to check whether they could explain what they had read.\n\nAnother activity explored perception. The teacher displayed an optical illusion which appeared to show two lines of different lengths. After measuring the lines, the pupils discovered that they were identical. They enjoyed discussing why visual information can sometimes mislead us. The teacher reminded them to bear in mind that memory and perception are different processes, even though both can be influenced by expectations. She encouraged students to give someone the benefit of the doubt when two people remembered an event differently.\n\nAt the end of the project, the class created a guide to effective revision. Some students chose to make a mind map; others preferred to write questions and test themselves later. They agreed that learning to figure out an answer is often more useful than repeatedly reading a familiar page. The teacher suggested avoiding the temptation to judge progress solely by how easy a task feels. A confusing exercise may become manageable after careful practice, and getting something wrong can reveal precisely what needs further attention. The aim was to help pupils make up their own minds about which strategies work for them. The class also agreed to revisit the same material after a few days to discover whether they could still recall it without assistance.",
+    "tf": [
+      [
+        "The first activity required recognition.",
+        "T",
+        "they selected words that they recognised from a longer list"
+      ],
+      [
+        "All students did better at recall.",
+        "F",
+        "Many students performed better on the recognition task than on the recall task"
+      ],
+      [
+        "The phone experiment was designed to establish a scientific conclusion.",
+        "F",
+        "was not intended to establish a scientific conclusion"
+      ],
+      [
+        "The lines in the illusion were identical.",
+        "T",
+        "the pupils discovered that they were identical"
+      ],
+      [
+        "Everyone chose to make a mind map.",
+        "F",
+        "Some students chose to make a mind map; others preferred to write questions"
+      ],
+      [
+        "The word list contained 30 words.",
+        "NG",
+        ""
+      ]
+    ],
+    "syn": [
+      [
+        "different (A)",
+        "identical"
+      ],
+      [
+        "remember (S)",
+        "recall"
+      ],
+      [
+        "breaks (S)",
+        "pauses"
+      ],
+      [
+        "deceive (S)",
+        "mislead"
+      ],
+      [
+        "unfamiliar (A)",
+        "familiar"
+      ]
+    ],
+    "rp": [
+      [
+        "She no longer checks her phone during lessons. (STOPPED)",
+        "She stopped checking her phone during lessons.",
+        "Stop + gerund."
+      ],
+      [
+        "He did not forget to lock the door. (REMEMBERED)",
+        "He remembered to lock the door.",
+        "Remember + infinitive."
+      ],
+      [
+        "I recall visiting that museum. (REMEMBER)",
+        "I remember visiting that museum.",
+        "Remember + gerund."
+      ],
+      [
+        "Why don't you restart the app to see if it helps? (TRY)",
+        "Try restarting the app to see if it helps.",
+        "Try + gerund."
+      ],
+      [
+        "The teacher forced me to repeat the answer. (MADE)",
+        "The teacher made me repeat the answer.",
+        "Make + bare infinitive."
+      ],
+      [
+        "She found the instructions difficult to understand. (CONFUSING)",
+        "She found the instructions confusing.",
+        "-ing adjective describes the cause."
+      ]
+    ],
+    "normal": "A psychology teacher asked pupils to solve a puzzle without consulting their notes. Many remembered seeing a similar puzzle before but struggled to explain their answers. The teacher suggested trying a different method and encouraged pupils to compare their reasoning. Several said the instructions were confusing at first.",
+    "ntf": [
+      [
+        "Pupils were allowed to consult their notes.",
+        "F",
+        "without consulting their notes"
+      ],
+      [
+        "Many remembered a similar puzzle.",
+        "T",
+        "Many remembered seeing a similar puzzle before"
+      ],
+      [
+        "The teacher suggested a different method.",
+        "T",
+        "suggested trying a different method"
+      ],
+      [
+        "Everyone found the instructions clear immediately.",
+        "F",
+        "Several said the instructions were confusing at first"
+      ],
+      [
+        "The puzzle contained ten questions.",
+        "NG",
+        ""
+      ]
+    ],
+    "g": [
+      [
+        "He enjoys ___ (solve) riddles.",
+        "solving",
+        "Enjoy + gerund."
+      ],
+      [
+        "I decided ___ (try) a new strategy.",
+        "to try",
+        "Decide + infinitive."
+      ],
+      [
+        "Remember ___ (send) the email before noon.",
+        "to send",
+        "Remember a future task."
+      ],
+      [
+        "I remember ___ (meet) her in 2020.",
+        "meeting",
+        "Memory of past event."
+      ],
+      [
+        "We stopped ___ (buy) water during the walk.",
+        "to buy",
+        "Pause in order to do something."
+      ],
+      [
+        "She stopped ___ (smoke) years ago.",
+        "smoking",
+        "Cease an activity."
+      ],
+      [
+        "They made us ___ (repeat) the task.",
+        "repeat",
+        "Bare infinitive."
+      ],
+      [
+        "The lecture was ___ (confuse), so I was ___. Write both adjectives.",
+        "confusing, confused",
+        "-ing cause, -ed feeling."
+      ]
+    ],
+    "writing": [
+      "Is technology making it harder for students to concentrate? Write an opinion essay.",
+      "Write an article for your school magazine explaining how to improve revision habits."
+    ],
+    "cloze": "Our teacher gave us a {puzzle} about {memory} and asked us to {recall} several details. A {mind map} helped us organise ideas. We had to {focus} and consider our {attention span}. An optical {illusion} showed how {perception} can {mislead} us. We were {confused} because the instructions were {confusing}. You should {bear in mind} that appearances can be deceptive. Don't let someone {play a trick on} you. Try to {figure out} what happened before you {make up your mind}. Sometimes it is fair to {give someone the benefit of the doubt}. I enjoy {solving} problems. I decided {to} try another method. My teacher made me {repeat} the task. I remembered {meeting} her before.",
+    "extra": [
+      "solve",
+      "repeatable",
+      "met",
+      "for",
+      "doing"
+    ],
+    "unitId": "8602bf01-5e74-4daa-a410-f90b2068f51d",
+    "unitTitle": "Unit 8: Mind Games",
+    "teacher": "622c9a46-320d-4027-b82d-f4d5304e78fe",
+    "v": [
+      [
+        "memory",
+        "memoria"
+      ],
+      [
+        "recall",
+        "recordar"
+      ],
+      [
+        "mind map",
+        "mapa mental"
+      ],
+      [
+        "puzzle",
+        "acertijo"
+      ],
+      [
+        "mislead",
+        "inducir a error"
+      ],
+      [
+        "focus",
+        "concentrarse / concentración"
+      ],
+      [
+        "attention span",
+        "capacidad de mantener la atención"
+      ],
+      [
+        "perception",
+        "percepción"
+      ],
+      [
+        "illusion",
+        "ilusión"
+      ],
+      [
+        "make up your mind",
+        "decidirse"
+      ],
+      [
+        "bear in mind",
+        "tener en cuenta"
+      ],
+      [
+        "give someone the benefit of the doubt",
+        "conceder el beneficio de la duda"
+      ],
+      [
+        "play a trick on",
+        "gastar una broma a"
+      ],
+      [
+        "figure out",
+        "averiguar / resolver"
+      ],
+      [
+        "confused",
+        "confuso"
+      ],
+      [
+        "confusing",
+        "que causa confusión"
+      ]
+    ],
+    "words": [
+      "puzzle",
+      "memory",
+      "recall",
+      "mind map",
+      "focus",
+      "attention span",
+      "illusion",
+      "perception",
+      "mislead",
+      "confused",
+      "confusing",
+      "bear in mind",
+      "play a trick on",
+      "figure out",
+      "make up your mind",
+      "give someone the benefit of the doubt",
+      "solving",
+      "to",
+      "repeat",
+      "meeting"
+    ]
+  }
+]
