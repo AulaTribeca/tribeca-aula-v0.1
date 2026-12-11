@@ -41,7 +41,7 @@
         "optional"
       ],
       [
-        "solely (S)",
+        "only (S)",
         "exclusively"
       ],
       [
@@ -89,7 +89,7 @@
         "Be going to expresses an intention."
       ]
     ],
-    "normal": "Mia had never enjoyed science until she joined a practical workshop. At first, she found the instructions confusing and often failed to pay attention. She has now completed three assignments and is helping younger pupils revise. Next month, she is meeting a careers adviser to discuss her options.",
+    "normal": "Mia had never enjoyed science until she joined a practical workshop. At first, she found the instructions confusing and often failed to pay attention. She has now completed three assignments and is helping younger pupils revise. Next month, she is meeting a careers adviser to discuss her options.\n\nShe says that the most useful change was learning to ask questions when she did not understand a procedure. Her teacher used to give pupils detailed instructions for every experiment, but now asks them to predict the results first and explain their reasoning. Mia keeps a notebook in which she records mistakes and the steps she takes to correct them. She is planning to use the same method in other subjects. Her friend has suggested forming a revision group before the end-of-term exams. Although Mia still finds some topics difficult, she no longer believes that doing well in science depends entirely on natural talent. She hopes to become more independent as a learner.",
     "ntf": [
       [
         "Mia used to enjoy science.",
@@ -239,7 +239,6 @@
     ],
     "unitId": "9aa16393-d7cb-4955-ba9d-927af1d1659f",
     "unitTitle": "Unit 1: GREAT EXPECTATIONS",
-    "teacher": "622c9a46-320d-4027-b82d-f4d5304e78fe",
     "words": [
       "assignment",
       "revise",
@@ -348,12 +347,12 @@
         "Present continuous for an arrangement."
       ],
       [
-        "The report will be finished before Friday ends. (HAVE)",
-        "By the end of Friday, the report will have been finished.",
-        "Future perfect passive; completion by a deadline."
+        "The report will be ready by Friday because the researchers will finish it before then. (HAVE)",
+        "By Friday, the researchers will have finished the report.",
+        "Future perfect: completion by a deadline."
       ]
     ],
-    "normal": "A local museum is developing a virtual exhibition. Its team is going to test the software on Friday. By next month, the designers will have uploaded all the photographs. Visitors will still be able to speak to staff, and the museum has promised not to store personal details unnecessarily.",
+    "normal": "A local museum is developing a virtual exhibition. Its team is going to test the software on Friday. By next month, the designers will have uploaded all the photographs. Visitors will still be able to speak to staff, and the museum has promised not to store personal details unnecessarily.\n\nThe exhibition is intended for residents who cannot easily travel to the museum. Its designers have interviewed several visitors about their experience of other websites and have deliberately avoided adding features that would make navigation confusing. A small group will be exploring the exhibition during a trial session next week, and their comments will help the museum identify problems. The director believes that digital access should complement visits to the building rather than replace them. The museum will publish a short guide explaining how to use the service. It has not yet announced whether it will offer similar exhibitions for other collections.",
     "ntf": [
       [
         "The exhibition uses digital technology.",
@@ -437,7 +436,6 @@
     ],
     "unitId": "4c1b78e4-fea3-4814-8e9c-8fa6e84b4e43",
     "unitTitle": "Unit 2: Into the Future",
-    "teacher": "622c9a46-320d-4027-b82d-f4d5304e78fe",
     "v": [
       [
         "device",
@@ -597,7 +595,7 @@
         "Where refers to a place."
       ],
       [
-        "The customer lost his receipt. He asked for a refund. (WHOSE)",
+        "The customer's receipt was lost. He asked for a refund. (WHOSE)",
         "The customer whose receipt was lost asked for a refund.",
         "Whose expresses possession."
       ],
@@ -617,7 +615,7 @@
         "Formal relative with preposition."
       ]
     ],
-    "normal": "A shop in Cardiff sells repaired electronic equipment. The customers who visit it can compare prices and test each device. The owner, whose family used to run a repair business, offers a six-month guarantee. Last week the shop ran out of laptops, which disappointed several customers.",
+    "normal": "A shop in Cardiff sells repaired electronic equipment. The customers who visit it can compare prices and test each device. The owner, whose family used to run a repair business, offers a six-month guarantee. Last week the shop ran out of laptops, which disappointed several customers.\n\nMany of the items arrive from people who have replaced perfectly usable equipment with newer models. The staff examine each product before putting it on sale. Customers can ask questions about battery life, replacement parts and the expected cost of future repairs. The owner believes that the cheapest device is not always the best bargain, especially if it is difficult to maintain. A local college has offered to organise a workshop on responsible shopping. The shop will also collect unwanted equipment from residents who would otherwise throw it away. Its aim is to make repaired products a realistic alternative to buying something new.",
     "ntf": [
       [
         "The shop sells repaired electronics.",
@@ -648,12 +646,12 @@
     "g": [
       [
         "The assistant ___ helped us was friendly.",
-        "who",
+        "who|that",
         "People: who or that."
       ],
       [
         "The shoes ___ I bought yesterday are too small.",
-        "which",
+        "which|that",
         "Things: which or that; object can be omitted."
       ],
       [
@@ -678,7 +676,7 @@
       ],
       [
         "The year ___ we met was unforgettable.",
-        "when",
+        "when|that",
         "Time."
       ],
       [
@@ -701,7 +699,6 @@
     ],
     "unitId": "16797201-75d7-4868-be5a-f3161efa78e5",
     "unitTitle": "Unit 3: Making Choices",
-    "teacher": "622c9a46-320d-4027-b82d-f4d5304e78fe",
     "v": [
       [
         "bargain",
@@ -881,7 +878,7 @@
         "Negative past deduction."
       ]
     ],
-    "normal": "A cinema is showing a documentary followed by a discussion. Admission is free, but visitors must book a seat online. The director might attend in person, although nobody has confirmed this. Last night, the audience was so large that some visitors had to wait outside.",
+    "normal": "A cinema is showing a documentary followed by a discussion. Admission is free, but visitors must book a seat online. The director might attend in person, although nobody has confirmed this. Last night, the audience was so large that some visitors had to wait outside.\n\nThe cinema has introduced these sessions to encourage young people to discuss films rather than simply rate them online. Participants do not need to agree with the director, but they should be able to explain their opinions. Last week's discussion focused on the soundtrack and the way the film presented its main character. Several students admitted that they had expected the ending to be predictable and were surprised when it was not. The organisers might offer similar events in the future. They have asked visitors to suggest films from countries that are rarely represented in commercial cinemas. Anyone wishing to attend should check the website in advance.",
     "ntf": [
       [
         "A discussion follows the documentary.",
@@ -965,7 +962,6 @@
     ],
     "unitId": "f2313697-ee90-4d48-92e0-098aaf96a8f5",
     "unitTitle": "Unit 4: Time Out",
-    "teacher": "622c9a46-320d-4027-b82d-f4d5304e78fe",
     "v": [
       [
         "cast",
@@ -1145,7 +1141,7 @@
         "Third conditional."
       ]
     ],
-    "normal": "A youth group is trying to raise money for a local shelter. If it reaches its target, it will organise a training course for volunteers. Last year the group failed to advertise its event, so few people attended. This time the organisers have asked residents to help spread the word.",
+    "normal": "A youth group is trying to raise money for a local shelter. If it reaches its target, it will organise a training course for volunteers. Last year the group failed to advertise its event, so few people attended. This time the organisers have asked residents to help spread the word.\n\nThe project began when students visited the shelter and discovered that the volunteers needed more training and practical equipment. Instead of making decisions on their own, the students asked what would be most useful. The shelter manager explained that regular support could be more valuable than a single large donation. The group has therefore decided to organise a series of smaller events. Unless enough people help with publicity, the organisers may struggle to reach new audiences. They will evaluate their progress after each event and change their plans if necessary. Several local organisations have agreed to share information about the campaign through their newsletters.",
     "ntf": [
       [
         "The group wants to help a shelter.",
@@ -1219,7 +1215,7 @@
       "Can young people make a real difference to their communities? Write an opinion essay.",
       "Write a formal letter to your council proposing a solution to a local social problem."
     ],
-    "cloze": "Our school launched a {campaign} to {raise awareness} of {inequality}. We started a {petition} about {homelessness} and discussed {unemployment}. A {volunteer} organised a {fundraising} event. We wanted to {stand up for} people affected by {discrimination} and protect {human rights}. Some workers asked for {fair wages}. We encouraged everyone to {speak out}, {take action}, {make a difference} and {get involved in} the project. {If} we reach our goal, we will run more workshops. {Unless} we receive support, the plan will fail. If I had more time, I {would} volunteer daily. If we had advertised earlier, we would {have} attracted more people. We will celebrate as soon {as} the campaign ends.",
+    "cloze": "Our school launched a {campaign} to {raise awareness} of {inequality}. We started a {petition} about {homelessness} and discussed {unemployment}. A {volunteer} organised a {fundraising} event. We wanted to {stand up for} people affected by {discrimination} and protect {human rights}. Some workers asked for {fair wages}. We encouraged everyone to {speak out}, {take action}, {make a difference} and {get involved in} the project. {If} we reach our goal, we will run more workshops. {Unless} we receive support, the plan will fail. If I had more time, I {would} volunteer daily. If we had advertised earlier, we would {have} attracted more people. We will celebrate as soon as the campaign ends.",
     "extra": [
       "while",
       "had",
@@ -1229,7 +1225,6 @@
     ],
     "unitId": "5c69c1c7-3722-4bd9-93e3-4bcfceeb9c88",
     "unitTitle": "Unit 5: Take a Stand!",
-    "teacher": "622c9a46-320d-4027-b82d-f4d5304e78fe",
     "v": [
       [
         "raise awareness",
@@ -1316,8 +1311,7 @@
       "If",
       "Unless",
       "would",
-      "have",
-      "as"
+      "have"
     ]
   },
   {
@@ -1391,7 +1385,7 @@
       ],
       [
         "They will inspect the bridge tomorrow. (BE)",
-        "The bridge will be inspected tomorrow.",
+        "The bridge will be inspected tomorrow.|The bridge will be inspected by them tomorrow.",
         "Future passive."
       ],
       [
@@ -1410,7 +1404,7 @@
         "Passive with two objects."
       ]
     ],
-    "normal": "A nature reserve is being restored after a wildfire. Workers have planted native trees, and damaged fences will be replaced next week. Visitors must stay on the paths. The reserve manager has had several warning signs printed, and volunteers are monitoring the new plants.",
+    "normal": "A nature reserve is being restored after a wildfire. Workers have planted native trees, and damaged fences will be replaced next week. Visitors must stay on the paths. The reserve manager has had several warning signs printed, and volunteers are monitoring the new plants.\n\nThe reserve manager explains that some areas will remain inaccessible while the soil recovers. Several species depend on plants that take years to become established, so volunteers have been asked not to remove unfamiliar seedlings. The trees are being monitored to discover which varieties survive best in the damaged ground. Information about the restoration will be published online, and local schools have been invited to take part in educational visits. The manager hopes that visitors will understand why some restrictions are necessary. The reserve will not reopen every area at once; each route will be checked carefully before members of the public are admitted.",
     "ntf": [
       [
         "A wildfire damaged the reserve.",
@@ -1494,7 +1488,6 @@
     ],
     "unitId": "641d1a0e-c4b0-4537-b5dd-75ee18cea39b",
     "unitTitle": "Unit 6: Extreme Nature",
-    "teacher": "622c9a46-320d-4027-b82d-f4d5304e78fe",
     "v": [
       [
         "wildlife",
@@ -1674,7 +1667,7 @@
         "Admit + gerund."
       ]
     ],
-    "normal": "A group of students completed a difficult charity walk last weekend. Their guide warned them not to leave the marked path and suggested taking regular breaks. One student admitted feeling exhausted, but the group decided to continue at a slower pace. Everyone finished before sunset.",
+    "normal": "A group of students completed a difficult charity walk last weekend. Their guide warned them not to leave the marked path and suggested taking regular breaks. One student admitted feeling exhausted, but the group decided to continue at a slower pace. Everyone finished before sunset.\n\nThe organisers had reminded participants that the aim was to complete the walk safely rather than arrive first. Before setting off, students were asked to check the weather forecast and make sure they had enough water. When one member of the group began to feel tired, the others offered to carry some of the equipment. Afterwards, the guide explained that changing a plan in response to new information can be a sensible decision. Several students said they had learnt more from helping one another than from reaching the final checkpoint. The organisers hope that next year's event will attract people who have never attempted a long-distance walk.",
     "ntf": [
       [
         "The walk happened last weekend.",
@@ -1758,7 +1751,6 @@
     ],
     "unitId": "604bcd17-0b70-4b5b-817f-e126526e4eb4",
     "unitTitle": "Unit 7: Risk-Takers",
-    "teacher": "622c9a46-320d-4027-b82d-f4d5304e78fe",
     "v": [
       [
         "dare",
@@ -1938,7 +1930,7 @@
         "-ing adjective describes the cause."
       ]
     ],
-    "normal": "A psychology teacher asked pupils to solve a puzzle without consulting their notes. Many remembered seeing a similar puzzle before but struggled to explain their answers. The teacher suggested trying a different method and encouraged pupils to compare their reasoning. Several said the instructions were confusing at first.",
+    "normal": "A psychology teacher asked pupils to solve a puzzle without consulting their notes. Many remembered seeing a similar puzzle before but struggled to explain their answers. The teacher suggested trying a different method and encouraged pupils to compare their reasoning. Several said the instructions were confusing at first.\n\nThe exercise was part of a series of activities designed to help students distinguish between recognising an answer and understanding how it was obtained. After discussing the puzzle, pupils wrote a short explanation of their chosen strategy. The teacher asked them to return to the same problem a few days later without looking at their previous answers. Some students discovered that they had forgotten important steps even though the solution looked familiar. Others tried drawing a diagram or explaining the problem aloud. The class agreed to use more than one revision technique and to judge their progress by what they could explain independently.",
     "ntf": [
       [
         "Pupils were allowed to consult their notes.",
@@ -2022,7 +2014,6 @@
     ],
     "unitId": "8602bf01-5e74-4daa-a410-f90b2068f51d",
     "unitTitle": "Unit 8: Mind Games",
-    "teacher": "622c9a46-320d-4027-b82d-f4d5304e78fe",
     "v": [
       [
         "memory",
