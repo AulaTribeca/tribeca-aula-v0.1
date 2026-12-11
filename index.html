@@ -968,6 +968,25 @@ body.tribeca-preserve-v253 #ta267MaterialViewer .ta286-viewer-actions{justify-co
 body.tribeca-preserve-v253 #ta267MaterialViewer .ta308-viewer-more:not([open])>summary{min-height:44px!important;font-size:11px!important;padding:2px 6px!important}
 }
 </style>
+<style id="tribeca-workshops-v309">
+#inicio .ta309-workshops{width:100%;max-width:1180px;min-width:0;margin:0 auto}
+#inicio .ta309-catalog-head{margin:4px 0 16px}
+#inicio .ta309-catalog-head h1{font-size:clamp(23px,3vw,32px);margin:0 0 5px}
+#inicio .ta309-catalog-head p{font-size:13px;color:var(--muted);margin:0}
+#inicio .ta309-catalog{display:grid;gap:0}
+#inicio .ta309-workshop-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);min-width:0}
+#inicio .ta309-workshop-row h2{font-size:16px;line-height:1.35;margin:0 0 4px;overflow-wrap:anywhere}
+#inicio .ta309-workshop-row p{font-size:13px;line-height:1.4;margin:0 0 4px;overflow-wrap:anywhere}
+#inicio .ta309-workshop-row small,#inicio .ta309-state{font-size:11px;color:var(--muted)}
+#inicio .ta309-workshop-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:8px;background:color-mix(in srgb,#45805c 12%,transparent);color:var(--text)}
+#inicio .ta309-workshop-icon svg{width:24px;height:24px}
+#inicio .ta309-workshop-row button,#inicio .ta309-top button{min-height:44px;padding:7px 10px;font-size:13px}
+#inicio .ta309-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 5px}
+#inicio .ta309-frame{display:block;width:100%;max-width:100%;border:0;background:transparent;overflow:hidden}
+body.tribeca-preserve-v253 #inicio:has(.ta309-frame) .ta267-breadcrumb{display:none!important}
+body.tribeca-preserve-v253 #inicio:has(.ta309-frame) .workshops-inline{padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important}
+@media(max-width:760px){#inicio .ta309-workshop-row{grid-template-columns:34px minmax(0,1fr) auto;gap:7px;padding:10px 0}#inicio .ta309-workshop-icon{width:32px;height:32px}#inicio .ta309-workshop-row h2{font-size:14px}#inicio .ta309-workshop-row p{font-size:12px}#inicio .ta309-top button{font-size:12px}}
+</style>
 </head>
 <body class="font-default tribeca-preserve-v253" data-ui-version="297">
   <div id="tribecaBoot" aria-label="Tribeca Aula">
@@ -1093,7 +1112,7 @@ body.tribeca-preserve-v253 #ta267MaterialViewer .ta308-viewer-more:not([open])>s
   <script src="resource-progress.js?v=305"></script>
   <script src="tribeca-publisher-v262.js?v=263.2"></script>
   <script src="tribeca-student-payments-v263.js?v=264"></script>
-  <script src="supabase-auth.js?v=307"></script>
+  <script src="supabase-auth.js?v=309"></script>
   <script src="profile-ui.js?v=229"></script>
   <script src="tribeca-ui-accessibility-v253.js?v=263.2"></script>
   <script src="tribeca-material-toggle-v254.js?v=254.1"></script>
