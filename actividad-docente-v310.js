@@ -1,0 +1,273 @@
+/* Tribeca Aula · Actividad docente y tramos visibles */
+(()=>{
+'use strict';
+if(window.__ta310)return;window.__ta310=true;
+const state=()=>window.TribecaAuth, profile=()=>state()?.profile, teacher=()=>profile()?.role==='teacher', student=()=>profile()?.role==='student',db=()=>state()?.client;
+const table='tribeca_study_intervals', uuid=()=>crypto.randomUUID(), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mat=()=>document.querySelector('#ta267MaterialViewer[open]')?.dataset.materialId||null;
+const valid=x=>/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(x||'');
+const DAY=86400000,clock=new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit',second:'2-digit'}),date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid'}),day=x=>date.format(new Date(x)),time=x=>clock.format(new Date(x)),label=k=>new Date(k+'T12:00Z').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Madrid'});
+function duration(ms){if(ms==null)return 'Sin duración registrada';let n=Math.floor(ms/1000);return [Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(t=>String(t).padStart(2,'0')).join(':')}
+function span(rows){if(!rows.length)return null;let end=0,sum=0;for(let [a,b] of rows.slice().sort((x,y)=>x[0]-y[0])){sum+=Math.max(0,b-Math.max(a,end));end=Math.max(end,b)}return sum}
+let uid='',sid='',last=Date.now(),tickAt=0,part=null,busy=false,queue=[],lastMarks=new WeakMap(),backoff=0;
+function cache(){try{if(uid)sessionStorage.setItem('ta310:'+uid,JSON.stringify(queue.slice(-240)))}catch{}}
+async function send(){
+ if(busy||!db()||!student()||profile().id!==uid||!queue.length||!navigator.onLine||Date.now()<backoff)return;
+ busy=true;let head=queue[0];
+ try{let {error}=await db().from(table).insert(head);if(error&&error.code!=='23505')throw error;
+ if(queue[0]===head){queue.shift();cache()}}
+ catch(e){backoff=Date.now()+15000;if(['23514','22P02'].includes(e?.code)&&queue[0]===head){queue.shift();cache()}}
+ finally{busy=false;if(queue.length)setTimeout(send,300)}
+}
+function close(t){
+ if(!part)return;
+ let p=part;part=null;
+ if(t<p.a||t-p.a>90000)return;
+ if(t-p.a<100&&!p.checks.length)return;
+ queue.push({id:uuid(),user_id:p.u,session_id:p.s,material_id:p.m,started_at:new Date(p.a).toISOString(),ended_at:new Date(t).toISOString(),checks:p.checks});cache();send()
+}
+function track(input=false,stop=false){
+ let t=Date.now(),id=student()?profile().id:'';
+ if(id!==uid){close(Math.min(t,tickAt||t,last+120000));uid=id;sid='';last=t;queue=[];lastMarks=new WeakMap();if(id)try{queue=JSON.parse(sessionStorage.getItem('ta310:'+id)||'[]').filter(p=>p.user_id===id&&Date.parse(p.started_at)>t-DAY)}catch{}}
+ if(!id)return;
+ let m=mat();if(!valid(m))m=null;
+ let visible=!stop&&!document.hidden&&document.hasFocus();
+ if(part&&(t-tickAt>16000||t<tickAt))close(tickAt);
+ if(part&&t>=last+120000)close(last+120000);
+ if(!sid||t-last>=1800000)sid=uuid();
+ if(input)last=t;
+ if(part&&day(part.a)!==day(t)){let lo=part.a,hi=t;while(hi-lo>1){let mid=Math.floor((lo+hi)/2);if(day(mid)===day(lo))lo=mid;else hi=mid}close(hi);if(visible)part={a:hi,u:id,s:sid,m,checks:[]}}
+ if(part&&(!visible||part.m!==m||t-part.a>=30000||part.checks.length>=70))close(t);
+ if(visible&&t-last<120000&&!part)part={a:t,u:id,m,s:sid,checks:[]};
+ tickAt=t;if(queue.length)send()
+}
+function marksOf(a){
+ let out={};if(!a||typeof a!=='object')return out;
+ for(let obj of [a,...Object.values(a).filter(v=>v&&typeof v==='object'&&v.marks)]){
+ for(let [k,v] of Object.entries(obj.marks||{})){
+ if(!/^\d{1,4}[-:]\d{1,4}$/.test(k))continue;
+ let status=({ok:'ok',correct:'ok',wrong:'wrong',form:'form','paper-ok':'paper-ok','paper-no':'paper-no',shown:'shown'})[v];
+ if(typeof status==='string')out[k]={status,help:!!(obj.open?.[k]||obj.assisted?.[k])}
+ }}return out
+}
+function code(k){let [a,b]=k.split(/[-:]/).map(Number);return (a+1)+' · '+(b<26?String.fromCharCode(97+b):b+1)}
+window.addEventListener('message',e=>{
+ let d=e.data;if(!student()||d?.type!=='TRIBECA_RESOURCE_PROGRESS_SAVE'||!d.materialId||d.materialId!==mat())return;
+ let f=Array.from(document.querySelectorAll('iframe[data-tribeca-progress-material]')).find(el=>el.contentWindow===e.source&&el.dataset.tribecaProgressMaterial===d.materialId);if(!f)return;
+ let current=marksOf(d.state?.activity),prev=lastMarks.get(f);lastMarks.set(f,current);
+ if(!prev)return;
+ let changes=Object.entries(current).filter(([k,v])=>v.status!==prev[k]?.status);
+ if(changes.length)track(true);
+ if(!part||part.m!==d.materialId)return;
+ for(let [k,v] of changes.slice(0,80-part.checks.length))part.checks.push({k,status:v.status,help:v.help,at:Date.now()})
+});
+for(let ev of ['pointerdown','keydown','wheel','touchstart','input'])document.addEventListener(ev,e=>{if(e.isTrusted&&student())track(true)},{passive:true,capture:true});
+window.addEventListener('message',e=>{if(e.data?.type!=='TA310_TOUCH'||!student())return;
+ if(Array.from(document.querySelectorAll('#ta267MaterialViewer[open] iframe')).some(f=>f.contentWindow===e.source))track(true)
+});
+window.addEventListener('focus',()=>track(true));window.addEventListener('blur',()=>setTimeout(()=>track(),0));
+document.addEventListener('visibilitychange',()=>track(!document.hidden));window.addEventListener('pagehide',()=>track(false,true));window.addEventListener('pageshow',()=>track(true));
+setInterval(()=>track(),4000);
+const style=document.createElement('style');style.textContent=[
+'[data-ta276-route="newPublication"],[data-t29-new-material],[data-t82-new-material],[data-t29-tool="newPublication"],[data-tool="newPublication"]{display:none!important}',
+'.ta279-analytics.ta310current>:not(.ta310):not(.ta310switch){display:none!important}',
+'.ta310[hidden]{display:none!important}',
+'.ta310switch,.ta310top,.ta310tools,.ta310row,.ta310legend{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
+'.ta310switch{margin:0 0 12px}.ta310switch button,.ta310 button,.ta310 select,.ta310 input{font:inherit;color:inherit;background:transparent;border:1px solid #8794aa77;border-radius:10px;min-height:44px;padding:8px 12px;max-width:100%;min-width:0}',
+'.ta310switch button[aria-pressed=true],.ta310 button[aria-pressed=true]{color:white;background:#2256b6;border-color:#2256b6}',
+'.ta310,.ta310switch{grid-column:1/-1;width:100%;min-width:0}.ta310{font:inherit;line-height:1.45;overflow-wrap:anywhere;--blue:#2763c4;--teal:#007863;--gold:#a34406;--purple:#7650be;--line:#8395b54a}',
+'.ta310 *{box-sizing:border-box;min-width:0}.ta310 h2,.ta310 h3,.ta310 p{margin:0}.ta310 h2{font-size:clamp(20px,3vw,26px)}.ta310 h3{font-size:16px;margin:18px 0 8px}.ta310top,.ta310row{justify-content:space-between}.ta310 small,.ta310label{font-size:13px}.ta310tools{margin:12px 0}.ta310tools label{display:grid;gap:3px;flex:1 1 145px;font-size:13px}.ta310 select{width:100%;font-size:15px}.ta310 option{color:#152944;background:white}',
+'.ta310kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,45%),1fr));gap:12px;margin:16px 0}.ta310kpi div{padding:0 8px;border-left:3px solid var(--tone)}.ta310kpi b{display:block;font-size:clamp(17px,2.4vw,25px);font-variant-numeric:tabular-nums}',
+'.ta310bars{display:grid;gap:5px;margin:10px 0}.ta310bar{display:grid;grid-template-columns:minmax(65px,1fr) 2fr auto;align-items:center;gap:9px;font-size:13px}.ta310rail{background:#8492ac20;border-radius:6px;overflow:hidden;height:10px;display:flex}.ta310rail i{background:var(--tone);display:block;height:100%}.ta310legend{font-size:12px;gap:14px}.ta310legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--tone)}',
+'.ta310 details{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0;background:transparent}.ta310 summary{cursor:pointer;min-height:44px;padding:10px 0}.ta310 summary:focus-visible,.ta310 button:focus-visible,.ta310switch button:focus-visible{outline:3px solid #408afb}.ta310 summary::marker{color:var(--blue)}.ta310time{font-variant-numeric:tabular-nums;font-size:13px}.ta310item{margin:6px 0 12px;padding-left:12px;border-left:3px solid var(--tone)}.ta310tag{font-size:13px;font-weight:650;color:var(--tone)}.ta310note{padding:10px 12px;background:#819be315;border-radius:8px;font-size:13px;margin:9px 0}.ta310 button{cursor:pointer}.ta310 [hidden]{display:none!important}',
+'@media(prefers-color-scheme:dark){.ta310{--blue:#689ef6;--teal:#44c7ac;--gold:#ffaf72;--purple:#b99af7}}.ta310.dark{--blue:#8eb8ff;--teal:#63d8b8;--gold:#ffb37a;--purple:#cfafff}.ta310.light{--blue:#2256ad;--teal:#006859;--gold:#993e06;--purple:#6340a6}'
+].join('\n');document.head.append(style);
+
+function installBridge(){
+ let b=window.TribecaProgress;if(!b||b.ta310)return;
+ let raw=b.injectBridgeIntoHtml;if(typeof raw!=='function')return;
+ b.injectBridgeIntoHtml=function(...args){
+  const html=raw.apply(this,args);if(!student()||typeof html!=='string')return html;
+  return html.replace('function schedule(){clearTimeout(timer);timer=setTimeout(send,70);}',function(match){return match+"var lastTouch310=0;['pointerdown','keydown','input','scroll','touchstart'].forEach(function(ev){document.addEventListener(ev,function(e){if(e.isTrusted&&Date.now()-lastTouch310>1500){lastTouch310=Date.now();parent.postMessage({type:'TA310_TOUCH'},'*')}},{capture:true,passive:true})});"});
+ };b.ta310=true
+}
+installBridge();
+let opt={},panel=null,owner='',generation=0,loaded=null,watch='',lastMaterial='',tab='sessions';
+const group=p=>[p.center,p.course].filter(Boolean).join(' · '),name=p=>p.full_name||[p.first_name,p.last_name].filter(Boolean).join(' ')||p.preferred_name||p.username||'Alumno';
+const number=x=>Number(x).toLocaleString('es-ES',{maximumFractionDigits:2});
+const score=a=>a.score!=null&&a.score!==''&&Number.isFinite(+a.score)&&Number(a.max_score??10)>0&&!a.correction?.manual_pending?10*a.score/(a.max_score??10):null;
+const statusLabel={ok:'Acierto',correct:'Acierto',wrong:'Revisar',form:'Revisar formato','paper-ok':'Bien en papel','paper-no':'Repasar en papel',shown:'Solución consultada'};
+const tone=s=>['ok','correct'].includes(s)?'teal':['wrong','form'].includes(s)?'gold':'purple';
+function dayFrom(days){const d=new Date(day(Date.now())+'T12:00Z');d.setUTCDate(d.getUTCDate()-days);return day(d)}
+async function rows(tableName,fields,stamp,from,to,filter){
+ let out=[];for(let i=0;;i+=250){
+  if(!teacher()||profile().id!==owner)throw Error('Sesión finalizada');
+  let q=db().from(tableName).select(fields).gte(stamp,new Date(Date.parse(from+'T00:00Z')-3*3600000).toISOString()).lt(stamp,new Date(Date.parse(to+'T00:00Z')+DAY).toISOString()).order(stamp,{ascending:false}).order('id').range(i,i+249);
+  if(filter)q=filter(q);let r=await q;if(r.error)throw r.error;
+  out.push(...r.data);if(r.data.length<250)break;
+ }return out
+}
+async function refresh(){
+ if(!teacher()||!panel?.isConnected)return;
+ if(!opt.from||!opt.to||opt.to<opt.from||!Number.isFinite(Date.parse(opt.to))||!Number.isFinite(Date.parse(opt.from))){panel.querySelector('.ta310body').textContent='Revisa el intervalo de fechas.';return}
+ const gen=++generation,id=owner,from=opt.from,to=opt.to;
+ panel.querySelector('.ta310body').textContent='Consultando sesiones y resultados…';
+ let queries=[
+ ['Tiempo',table,'id,user_id,session_id,material_id,started_at,ended_at,checks','ended_at'],
+ ['Accesos','teacher_activity_log','id,actor_id,created_at,action_type,session_id,details','created_at',q=>q.eq('actor_role','student').in('action_type',['login','resource_open','aula_access'])],
+ ['Exámenes','exam_attempts','id,user_id,material_id,subject,unit_title,title,created_at,completed_at,score,max_score,answers,correction,hidden,deleted_at','created_at'],
+ ['Progreso','student_resource_progress','id,user_id,material_id,progress_percent,last_seen_at,updated_at,completed','updated_at'],
+ ['Finalizaciones','material_completions','id,user_id,material_id,completed,completed_at,updated_at,subject','updated_at',q=>q.eq('completed',true)]
+ ];
+ const results=await Promise.allSettled(queries.map(([,t,f,k,fn])=>rows(t,f,k,from,to,fn)));
+ if(gen!==generation||!teacher()||profile().id!==id||!panel?.isConnected)return;
+ loaded={data:results.map(x=>x.value||[]),errors:results.flatMap((x,i)=>x.status==='rejected'?[queries[i][0]]:[]),at:Date.now(),from,to};
+ draw()
+}
+function model(){
+ const people=new Map((state().data.students||[]).map(p=>[String(p.id),p])),materials=new Map((state().data.materials||[]).map(m=>[String(m.id),m]));
+ const events=[],subjects=new Set(),[intervals,logs,attempts,progress,done]=loaded.data;
+ function push(r,kind,t,extra={}){
+ let id=r.user_id||r.actor_id,p=people.get(id);if(!p||opt.person&&id!==opt.person||opt.group&&group(p)!==opt.group)return;
+ let ts=Date.parse(t);if(!Number.isFinite(ts)||day(ts)<loaded.from||day(ts)>loaded.to)return;
+ let mid=r.material_id||r.details?.material_id,m=materials.get(mid)||{},sub=m.subject||r.subject||r.details?.subject||'',unit=m.unit_title||r.unit_title||r.details?.unit_title||'',title=m.title||r.title||r.details?.title||(mid?'Material sin título':'Aula');
+ if(sub)subjects.add(sub);
+ if(opt.subject&&opt.subject!==sub)return;
+ events.push({id,p,mid,sub,unit,title,kind,ts,key:day(ts),...extra})
+ }
+ for(const r of intervals){let a=Date.parse(r.started_at),b=Date.parse(r.ended_at);if(!Number.isFinite(a)||b<a||!Number.isFinite(b)||b-a>90000)continue;
+ push(r,'time',new Date(Math.max(a,b-1)).toISOString(),{sid:r.session_id,range:[a,b],checks:(Array.isArray(r.checks)?r.checks:[]).filter(v=>v&&/^\d{1,4}[-:]\d{1,4}$/.test(v.k)&&Object.hasOwn(statusLabel,v.status))})}
+ for(const r of logs)push(r,r.action_type==='resource_open'?'open':'access',r.created_at,{access:r.action_type==='login'?'Inicio de sesión':'Acceso al aula'});
+ for(const r of attempts)if(!r.hidden&&!r.deleted_at)push(r,'exam',r.completed_at||r.created_at,{mark:score(r),answers:Array.isArray(r.answers)?r.answers:Array.isArray(r.correction?.answers)?r.correction.answers:[],pending:!!r.correction?.manual_pending});
+ for(const r of progress)push(r,'progress',r.updated_at,{pct:r.progress_percent});
+ for(const r of done)push(r,'done',r.completed_at||r.updated_at);
+ events.sort((a,b)=>b.ts-a.ts);return {events,subjects}
+}
+function grouped(rows,get){let out=new Map;for(const x of rows){let k=get(x);if(!out.has(k))out.set(k,[]);out.get(k).push(x)}return [...out.values()]}
+function stats(es){
+ let measured=es.filter(e=>e.range),total=0,has=!!measured.length;
+ for(let a of grouped(measured,x=>x.id))total+=span(a.map(e=>e.range));
+ let marks=es.filter(e=>e.kind==='exam'&&e.mark!=null).map(e=>e.mark),checks=measured.flatMap(x=>x.checks),ok=checks.filter(x=>x.status==='ok').length,bad=checks.filter(x=>x.status==='wrong'||x.status==='form').length;
+ return {total:has?total:null,marks,checks,ok,bad,opens:es.filter(x=>x.kind==='open').length,average:marks.length?marks.reduce((a,b)=>a+b)/marks.length:null,sessions:new Set(measured.map(x=>x.id+x.sid)).size}
+}
+function rail(parts,max){return '<span class="ta310rail" aria-hidden="true">'+parts.map(([color,n])=>'<i style="--tone:var(--'+color+');width:'+Math.min(100,Math.max(0,100*n/Math.max(1,max)))+'%"></i>').join('')+'</span>'}
+function bar(label,parts,max,right){return '<div class="ta310bar"><span>'+esc(label)+'</span>'+rail(parts,max)+'<b>'+esc(right)+'</b></div>'}
+function tag(color,v){return '<span class="ta310tag" style="--tone:var(--'+color+')">'+esc(v)+'</span>'}
+function detail(e){
+ let txt='',more='',color='blue';
+ if(e.kind==='exam'){
+ color='purple';txt=e.pending?'Pendiente de corrección':e.mark==null?'Sin calificación':number(e.mark)+' / 10';
+ more='<div class="ta310bars">'+(e.mark==null?'':bar('Nota',[[color,e.mark]],10,number(e.mark)))+'</div>';
+ if(e.answers.length)more+='<details><summary>Ejercicios del intento · '+e.answers.length+'</summary>'+e.answers.map((x,i)=>{
+ x=x||{};let q=typeof x.question==='string'?x.question:x.question?.text||x.question?.prompt||x.prompt||'',fraction=x.fraction==null?null:Number(x.fraction),label=x.manual_pending?'Revisión manual':fraction!=null&&Number.isFinite(fraction)?number(100*fraction)+' %':x.correct===true?'Correcto':x.correct===false?'Revisar':'Sin corrección';
+ return '<p><b>'+(i+1)+'.</b> '+esc(q.replace(/<[^>]*>/g,' ').slice(0,400))+' · '+tag(x.manual_pending?'purple':fraction===1||x.correct===true?'teal':'gold',label)+'</p>'
+ }).join('')+'</details>'
+ }else if(e.kind==='open')txt='Apertura';
+ else if(e.kind==='access')txt=e.access;
+ else if(e.kind==='done'){txt='Tarea marcada como realizada';color='teal'}
+ else if(e.kind==='progress'){txt='Último guardado'+(e.pct==null?'':' · '+number(e.pct)+' % de avance');color='blue'}
+ return '<div class="ta310item" style="--tone:var(--'+color+')"><div class="ta310row"><small>'+time(e.ts)+' · '+esc(name(e.p))+'</small>'+tag(color,txt)+'</div>'+(e.kind==='access'?'':'<b>'+esc(e.title)+'</b><br><small>'+esc([e.sub,e.unit].filter(Boolean).join(' · '))+'</small>')+more+'</div>'
+}
+const parsed=new WeakMap;
+function exercise(m,k){
+ if(!m||typeof m.embed_code!=='string')return '';
+ if(!parsed.has(m)){
+  let text=m.embed_code,d=null;
+  try{let start=text.lastIndexOf('})({"title":');if(start>=0)d=JSON.parse(text.slice(start+3).split(');</script>')[0]);
+  else if(text.includes('const DATA=')){let x=text.split('const DATA=')[1],end=x.indexOf('};');if(end>0)d=JSON.parse(x.slice(0,end+1))}}catch{}
+  parsed.set(m,d)
+ }
+ let d=parsed.get(m),[a,b]=k.split(/[-:]/).map(Number),g=d?.l?.[a]||d?.groups?.[a],q=g?.q?.[b]||g?.items?.[b];
+ return [g?.t||g?.title,q?.p].filter(x=>typeof x==='string').join(' · ').slice(0,320)
+}
+function session(es){
+ let s=stats(es),a=Math.min(...es.map(e=>e.range[0])),b=Math.max(...es.map(e=>e.range[1]));
+ let pieces=grouped(es,e=>e.mid||'aula').map(set=>{
+ let e=set[0],m=stats(set);
+ let material=(state().data.materials||[]).find(x=>x.id===e.mid);let checks=m.checks.slice().sort((x,y)=>Number(y.at)-Number(x.at)).map(c=>'<div class="ta310row"><small>'+time(Number.isFinite(c.at)&&c.at>=a&&c.at<=b?c.at:e.ts)+' · Apartado '+esc(code(c.k))+' '+esc(exercise(material,c.k))+'</small>'+tag(tone(c.status),statusLabel[c.status]+(c.help?' · con ayuda':''))+'</div>').join('');
+ return '<div class="ta310item" style="--tone:var(--blue)"><div class="ta310row"><b>'+esc(e.mid?e.title:'Navegación por el aula')+'</b><span class="ta310time">'+duration(m.total)+'</span></div><small>'+esc([e.sub,e.unit].filter(Boolean).join(' · '))+'</small>'+rail([['blue',m.total]],s.total)+(checks?'<details><summary>'+m.checks.length+' comprobaciones · '+m.ok+' aciertos · '+m.bad+' para revisar</summary>'+checks+'</details>':'')+'</div>'
+ }).join('');
+ return '<details><summary><b>'+esc(name(es[0].p))+'</b> · '+time(a)+' – '+time(b)+' · '+tag('blue',duration(s.total))+' en primer plano</summary>'+pieces+'</details>'
+}
+function advice(events){
+ let signals=[];
+ for(let set of grouped(events.filter(e=>e.mid&&(e.kind==='exam'||e.checks?.length)),e=>e.id+'|'+e.mid)){
+ let e=set[0],s=stats(set),marks=s.marks,prefix='<b>'+esc(name(e.p))+'</b> · '+esc(e.title)+'<br>';
+ if(set.some(x=>x.pending))signals.push(prefix+'Hay corrección manual pendiente. Revísala antes de interpretar el resultado.');
+ if(marks.length>=2&&marks[0]<5&&marks[1]<5)signals.push(prefix+'Dos últimas notas de '+number(marks[1])+' y '+number(marks[0])+' sobre 10. Contrasta los errores de ambos intentos y prepara un ejemplo guiado antes de repetir.');
+ else if(marks.length>=2&&marks[0]-marks[1]>=2)signals.push(prefix+'La nota ha pasado de '+number(marks[1])+' a '+number(marks[0])+' sobre 10. Comprueba la transferencia con un problema nuevo sin ayuda.');
+ for(let checks of grouped(s.checks.filter(c=>['ok','wrong','form'].includes(c.status)),c=>c.k)){
+ checks.sort((x,y)=>y.at-x.at);let mistakes=checks.filter(c=>c.status!=='ok').length;
+ if(mistakes>=2&&checks[0].status!=='ok')signals.push(prefix+'Apartado '+esc(code(checks[0].k))+' · '+mistakes+' comprobaciones pendientes o fallidas. '+(checks[0].status==='form'?'Revisa la forma de introducir el resultado antes de atribuirlo a un error conceptual.':'Pide que explique el primer paso y comprueba el prerrequisito con un ejemplo distinto.'));
+ }
+ if(s.ok>=3&&s.checks.filter(c=>c.status==='ok'&&c.help).length>=3)signals.push(prefix+'Hay al menos tres aciertos con ayuda registrada. Prueba un ejercicio equivalente retirando una pista cada vez.');
+ }
+ return signals.length?'<details open><summary><b>Seguimiento · '+signals.length+' observaciones</b></summary>'+signals.map(x=>'<div class="ta310note">'+x+'</div>').join('')+'</details>':'<p class="ta310note">Sin señales repetidas en este periodo. Los registros disponibles no permiten deducir por sí solos si hace falta una adaptación.</p>'
+}
+
+
+function options(items,current,all){return '<option value="">'+esc(all)+'</option>'+items.map(([id,text])=>'<option value="'+esc(id)+'" '+(id===current?'selected':'')+'>'+esc(text)+'</option>').join('')}
+function draw(){
+ if(!teacher()||profile().id!==owner||!panel||!loaded)return;
+ let {events,subjects}=model(),s=stats(events),el=panel.querySelector('.ta310body');
+ let select=panel.querySelector('[data-f="subject"]');select.innerHTML=options([...subjects].sort().map(v=>[v,v]),opt.subject,'Todas');
+ let byP=opt.by==='person',sections=grouped(events,e=>byP?e.id:e.key);
+ let agg=sections.slice(0,10).map(set=>({label:byP?name(set[0].p):set[0].key.slice(5).split('-').reverse().join('/'),...stats(set)}));
+ let max=Math.max(1,...agg.map(x=>x.total||0)),mx=Math.max(1,...agg.map(x=>x.ok+x.bad+x.opens));
+ let kpi=(title,v,c)=>'<div style="--tone:var(--'+c+')"><small>'+title+'</small><b>'+esc(v)+'</b></div>';
+ let head=(loaded.errors.length?'<p role="alert">Datos parciales · '+esc(loaded.errors.join(', '))+' sin cargar. Vuelve a actualizar.</p>':'')+'<div class="ta310kpi">'+kpi('Tiempo medido',s.total===null?'—':duration(s.total),'blue')+kpi('Sesiones medidas',s.sessions||'—','blue')+kpi('Aperturas',s.opens,'blue')+kpi('Aciertos digitales',s.ok+s.bad?s.ok+' de '+(s.ok+s.bad):'—','teal')+kpi('Media · '+s.marks.length+' notas',s.average===null?'—':number(s.average)+' / 10','purple')+'</div>';
+ let legend=[['blue','Aperturas'],['teal','Aciertos'],['gold','Revisar'],['purple','Calificaciones']].map(([c,v])=>'<span><i style="--tone:var(--'+c+')"></i>'+v+'</span>').join('');
+ let charts='<div class="ta310legend">'+legend+'</div><h3>Actividad por '+(byP?'alumno':'día')+(sections.length>10?' · 10 más recientes':'')+'</h3><div class="ta310bars">'+agg.map(x=>bar(x.label,[['blue',x.opens],['teal',x.ok],['gold',x.bad]],mx,[x.opens,x.ok,x.bad].join(' · '))).join('')+'</div>';
+ if(s.total!==null)charts+='<h3>Tiempo en primer plano</h3><div class="ta310bars">'+agg.filter(x=>x.total!==null).map(x=>bar(x.label,[['blue',x.total]],max,duration(x.total))).join('')+'</div>';
+ if(s.marks.length)charts+='<h3>Resultados recientes · sobre 10</h3><div class="ta310bars">'+events.filter(x=>x.mark!=null).slice(0,6).map(x=>bar(name(x.p)+' · '+x.title,[['purple',x.mark]],10,number(x.mark))).join('')+'</div>';
+ let cards=sections.slice(0,opt.limit).map((set,i)=>{
+ let e=set[0],x=stats(set);
+ let subgroups=grouped(set,r=>byP?r.key:r.id);
+ let log=subgroups.map(sub=>{
+ let parts=grouped(sub,r=>r.sid?'s'+r.sid:r).map(items=>items[0].sid?session(items):detail(items[0])).join('');
+ return '<h3>'+esc(byP?label(sub[0].key):name(sub[0].p))+'</h3>'+parts
+ }).join('');
+ return '<details '+(i===0?'open':'')+'><summary><b>'+esc(byP?name(e.p):label(e.key))+'</b> · '+esc(duration(x.total))+' · '+x.opens+' aperturas · '+x.marks.length+' notas</summary>'+log+'</details>'
+ }).join('');
+ el.innerHTML=head+'<details><summary>Cómo interpretar los datos · actualización '+time(loaded.at)+'</summary><div class="ta310note">Horas de Madrid. El reloj suma tramos con la pestaña visible y enfocada, sin contar simultáneamente dos ventanas del mismo alumno. Se detiene tras dos minutos sin interacción y se inicia otra sesión tras treinta minutos de pausa. La duración es el tiempo registrado, no una medida de atención. Al filtrar una materia solo se suman sus materiales. Los datos antiguos, las pestañas sin conexión y los cierres bruscos pueden no tener duración o dejar tramos incompletos. El guardado recoge la última versión, no todas las visitas.<br>Las comprobaciones proceden de los recursos compatibles. Los intentos repetidos cuentan y el trabajo en papel se distingue de la autocorrección. La media incluye cada intento calificado sobre 10 y excluye correcciones pendientes. Las observaciones orientan la revisión docente sin cambiar las adaptaciones.</div></details>'+(events.length?charts+advice(events)+'<h3>Registro · más reciente primero</h3>'+cards+(sections.length>opt.limit?'<button type="button" data-more>Ver más registros</button>':''):'<p class="ta310note">No hay actividad registrada para estos filtros.</p>');
+}
+function show(root){
+ let p=root.querySelector('.ta310');if(!p)return;
+ root.classList.toggle('ta310current',tab==='sessions');p.hidden=tab!=='sessions';
+ root.querySelectorAll('[data-310tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset['310tab']===tab)))
+}
+function mount(root){
+ const newOwner=owner!==profile().id;
+ if(newOwner){owner=profile().id;opt={from:dayFrom(6),to:dayFrom(0),person:'',group:'',subject:'',by:'day',limit:14};tab='sessions';loaded=null}
+ const people=(state().data.students||[]).slice().sort((a,b)=>name(a).localeCompare(name(b),'es'));
+ const groups=[...new Set(people.map(group).filter(Boolean))].sort();
+ const list=()=>options(people.filter(p=>!opt.group||group(p)===opt.group).map(p=>[p.id,name(p)]),opt.person,'Todo el alumnado');
+ const nav=document.createElement('div');nav.className='ta310switch';nav.innerHTML='<button type="button" data-310tab="sessions">Sesiones</button><button type="button" data-310tab="detail">Detalle y corrección</button>';
+ panel=document.createElement('section');const local=panel;
+ let bg=root;let dark=matchMedia('(prefers-color-scheme: dark)').matches;
+ while(bg){let color=getComputedStyle(bg).backgroundColor.match(/[\d.]+/g);if(color&&color.length>=3&&Number(color[3]??1)>.6){dark=Number(color[0])*.3+Number(color[1])*.6+Number(color[2])*.1<125;break}bg=bg.parentElement}
+ panel.className='ta310 '+(dark?'dark':'light');panel.innerHTML='<div class="ta310top"><h2>Actividad del alumnado</h2><button type="button" data-refresh>Actualizar</button></div><div class="ta310tools"><label>Desde<input type="date" data-f="from" value="'+opt.from+'"></label><label>Hasta<input type="date" data-f="to" value="'+opt.to+'"></label><label>Grupo<select data-f="group">'+options(groups.map(g=>[g,g]),opt.group,'Todos')+'</select></label><label>Alumno/a<select data-f="person">'+list()+'</select></label><label>Asignatura<select data-f="subject"><option>Todas</option></select></label><label>Agrupar<select data-f="by"><option value="day">Por día</option><option value="person">Por alumno</option></select></label></div><div class="ta310body" aria-live="polite"></div>';
+ panel.querySelector('[data-f="by"]').value=opt.by;
+ nav.onclick=e=>{let b=e.target.closest('[data-310tab]');if(!b)return;tab=b.getAttribute('data-310tab');show(root);if(tab==='sessions'&&!loaded)refresh()};
+ panel.onchange=e=>{let k=e.target.dataset.f;if(!k||local!==panel)return;opt[k]=e.target.value;opt.limit=14;
+ if(k==='group'){opt.person='';panel.querySelector('[data-f="person"]').innerHTML=list()}
+ if(['person','group','from','to'].includes(k))opt.subject='';
+ if(['from','to'].includes(k)||!loaded){++generation;loaded=null;refresh()}else draw()};
+ panel.onclick=e=>{if(e.target.closest('[data-refresh]'))refresh();if(e.target.closest('[data-more]')){opt.limit+=14;draw()}};
+ root.prepend(nav,panel);show(root);
+ if(loaded&&Date.now()-loaded.at<30000)draw();else if(tab==='sessions')refresh();else loaded=null
+}
+function sync(){
+ installBridge();
+ let current=mat()||'',who=profile()?.id||'';
+ if(current!==lastMaterial||who!==watch){lastMaterial=current;watch=who;track(true)}
+ if(!teacher()){if(owner){++generation;loaded=null;owner='';panel?.remove();panel=null;opt={}}return}
+ for(const button of document.querySelectorAll('[data-ta276-route="newPublication"],[data-t29-new-material],[data-t82-new-material]'))button.remove();
+ let root=document.querySelector('.ta279-analytics');
+ if(root&&!root.querySelector('.ta310switch'))mount(root)
+}
+let scheduled=false;
+new MutationObserver(()=>{if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;sync()})}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','data-material-id']});
+sync();
+})();
+
