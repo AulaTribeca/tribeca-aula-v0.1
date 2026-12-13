@@ -107,6 +107,62 @@ async function rows(tableName,fields,stamp,from,to,filter){
   out.push(...r.data);if(r.data.length<250)break;
  }return out
 }
+function summarySaved(a,m){
+ if(!a||typeof a!=='object')return null;
+ const marks=Object.entries(marksOf(a)).map(([k,c])=>({q:'Apartado '+code(k)+' '+exercise(m,k),status:c.status,help:c.help}));
+ if(marks.length)return {items:marks};
+ if(a.mode==='chrono'&&a.exercise?.q){
+  const status=a.feedback==='Correcto!'?'ok':/^Revisa o cálculo/.test(a.feedback)?'wrong':/^Solución:/.test(a.feedback)?'shown':null;
+  if(status)return {items:[{q:String(a.exercise.q).slice(0,200),status}]}
+ }
+ if(!Array.isArray(a.deck)||!a.answers||typeof m?.embed_code!=='string')return null;
+ try{
+  const h=m.embed_code,j=h.lastIndexOf('})({"mode":');if(j<0)return null;
+  const bank=JSON.parse(h.slice(j+3).split(');</script>')[0]);
+  if(!Array.isArray(bank.bank))return null;
+  const items=[];
+  for(const [i,v] of a.deck.entries()){
+   if(!Object.prototype.hasOwnProperty.call(a.answers,i))continue;
+   const q=bank.bank[v?.id];
+   if(!q||!Array.isArray(v.opts)||!v.opts.includes(q.a)||!v.opts.includes(a.answers[i]))continue;
+   items.push({q:String(q.q).slice(0,300),status:a.answers[i]===q.a?'ok':'wrong',topic:bank.groups?.[q.g]?.title||''});
+  }
+  return items.length?{items,total:a.deck.length}:null
+ }catch{return null}
+}
+async function enrich(progress,intervals,gen){
+ const context=new Map(),data=new Map(),needed=new Set();
+ const alive=()=>teacher()&&gen===generation&&owner===profile().id;
+ for(let r of intervals)if(r.checks?.length&&r.material_id)needed.add(r.material_id);
+ for(let i=0;i<progress.length;i+=40){
+  if(!alive())return;
+  const result=await db().from('student_resource_progress').select('id,activity:state->bridge->activity').in('id',progress.slice(i,i+40).map(x=>x.id));
+  if(result.error)throw result.error;
+  for(let row of result.data||[]){
+   let a=row.activity;if(!a)continue;
+   let r=progress.find(x=>x.id===row.id);if(!r)continue;
+   if(a.deck?.length||Object.keys(marksOf(a)).length)needed.add(r.material_id);
+   data.set(row.id,a)
+  }
+ }
+ const ids=[...needed].filter(valid);
+ for(let i=0;i<ids.length;i+=6){
+  if(!alive())return;
+  const response=await db().from('subject_materials').select('id,embed_code').in('id',ids.slice(i,i+6));
+  if(response.error)throw response.error;
+  for(let m of response.data)context.set(m.id,m)
+ }
+ for(let r of progress)r.practice=summarySaved(data.get(r.id),context.get(r.material_id));
+ for(let row of intervals)for(let c of row.checks||[])if(c&&typeof c.k==='string')c.title=exercise(context.get(row.material_id),c.k);
+}
+function practiceCard(s){
+ const items=s.items,ok=items.filter(x=>x.status==='ok').length,bad=items.filter(x=>['wrong','form'].includes(x.status)).length;
+ const count=ok+bad;
+ return '<details><summary>Práctica guardada · '+(count?ok+(ok===1?' acierto de ':' aciertos de ')+count+(count===1?' comprobación':' comprobaciones'):items.length+' apartados')+(s.total?' · ronda de '+s.total:'')+'</summary>'+
+ (count?rail([['teal',ok],['gold',bad]],count):'')+'<small>Último estado disponible. No se suma de nuevo a los intentos ni a la nota de examen.</small>'+
+ items.map((x,i)=>'<div class="ta310item" style="--tone:var(--'+tone(x.status)+')">'+(x.topic?'<small>'+esc(x.topic)+'</small><br>':'')+esc(x.q)+' · '+tag(tone(x.status),statusLabel[x.status]+(x.help?' · con ayuda':''))+'</div>').join('')+'</details>'
+}
+
 async function refresh(){
  if(!teacher()||!panel?.isConnected)return;
  if(!opt.from||!opt.to||opt.to<opt.from||!Number.isFinite(Date.parse(opt.to))||!Number.isFinite(Date.parse(opt.from))){panel.querySelector('.ta310body').textContent='Revisa el intervalo de fechas.';return}
@@ -121,7 +177,11 @@ async function refresh(){
  ];
  const results=await Promise.allSettled(queries.map(([,t,f,k,fn])=>rows(t,f,k,from,to,fn)));
  if(gen!==generation||!teacher()||profile().id!==id||!panel?.isConnected)return;
+ let partial=false;
+ try{await enrich(results[3].value||[],results[0].value||[],gen)}catch{partial=true}
+ if(gen!==generation||!teacher()||profile().id!==id||!panel?.isConnected)return;
  loaded={data:results.map(x=>x.value||[]),errors:results.flatMap((x,i)=>x.status==='rejected'?[queries[i][0]]:[]),at:Date.now(),from,to};
+ if(partial)loaded.errors.push('Detalle de la práctica');
  draw()
 }
 function model(){
@@ -136,10 +196,10 @@ function model(){
  events.push({id,p,mid,sub,unit,title,kind,ts,key:day(ts),...extra})
  }
  for(const r of intervals){let a=Date.parse(r.started_at),b=Date.parse(r.ended_at);if(!Number.isFinite(a)||b<a||!Number.isFinite(b)||b-a>90000)continue;
- push(r,'time',new Date(Math.max(a,b-1)).toISOString(),{sid:r.session_id,range:[a,b],checks:(Array.isArray(r.checks)?r.checks:[]).filter(v=>v&&/^\d{1,4}[-:]\d{1,4}$/.test(v.k)&&Object.hasOwn(statusLabel,v.status))})}
+ push(r,'time',new Date(Math.max(a,b-1)).toISOString(),{sid:r.session_id,range:[a,b],checks:(Array.isArray(r.checks)?r.checks:[]).filter(v=>v&&/^\d{1,4}[-:]\d{1,4}$/.test(v.k)&&Object.prototype.hasOwnProperty.call(statusLabel,v.status))})}
  for(const r of logs)push(r,r.action_type==='resource_open'?'open':'access',r.created_at,{access:r.action_type==='login'?'Inicio de sesión':'Acceso al aula'});
  for(const r of attempts)if(!r.hidden&&!r.deleted_at)push(r,'exam',r.completed_at||r.created_at,{mark:score(r),answers:Array.isArray(r.answers)?r.answers:Array.isArray(r.correction?.answers)?r.correction.answers:[],pending:!!r.correction?.manual_pending});
- for(const r of progress)push(r,'progress',r.updated_at,{pct:r.progress_percent});
+ for(const r of progress)push(r,'progress',r.updated_at,{pct:r.progress_percent,practice:r.practice});
  for(const r of done)push(r,'done',r.completed_at||r.updated_at);
  events.sort((a,b)=>b.ts-a.ts);return {events,subjects}
 }
@@ -165,7 +225,7 @@ function detail(e){
  }else if(e.kind==='open')txt='Apertura';
  else if(e.kind==='access')txt=e.access;
  else if(e.kind==='done'){txt='Tarea marcada como realizada';color='teal'}
- else if(e.kind==='progress'){txt='Último guardado'+(e.pct==null?'':' · '+number(e.pct)+' % de avance');color='blue'}
+ else if(e.kind==='progress'){txt='Último guardado'+(e.pct==null?'':' · '+number(e.pct)+' % de avance');color='blue';if(e.practice)more=practiceCard(e.practice)}
  return '<div class="ta310item" style="--tone:var(--'+color+')"><div class="ta310row"><small>'+time(e.ts)+' · '+esc(name(e.p))+'</small>'+tag(color,txt)+'</div>'+(e.kind==='access'?'':'<b>'+esc(e.title)+'</b><br><small>'+esc([e.sub,e.unit].filter(Boolean).join(' · '))+'</small>')+more+'</div>'
 }
 const parsed=new WeakMap;
@@ -184,13 +244,20 @@ function session(es){
  let s=stats(es),a=Math.min(...es.map(e=>e.range[0])),b=Math.max(...es.map(e=>e.range[1]));
  let pieces=grouped(es,e=>e.mid||'aula').map(set=>{
  let e=set[0],m=stats(set);
- let material=(state().data.materials||[]).find(x=>x.id===e.mid);let checks=m.checks.slice().sort((x,y)=>Number(y.at)-Number(x.at)).map(c=>'<div class="ta310row"><small>'+time(Number.isFinite(c.at)&&c.at>=a&&c.at<=b?c.at:e.ts)+' · Apartado '+esc(code(c.k))+' '+esc(exercise(material,c.k))+'</small>'+tag(tone(c.status),statusLabel[c.status]+(c.help?' · con ayuda':''))+'</div>').join('');
+ let material=(state().data.materials||[]).find(x=>x.id===e.mid);let checks=m.checks.slice().sort((x,y)=>Number(y.at)-Number(x.at)).map(c=>'<div class="ta310row"><small>'+time(Number.isFinite(c.at)&&c.at>=a&&c.at<=b?c.at:e.ts)+' · Apartado '+esc(code(c.k))+' '+esc(c.title||exercise(material,c.k))+'</small>'+tag(tone(c.status),statusLabel[c.status]+(c.help?' · con ayuda':''))+'</div>').join('');
  return '<div class="ta310item" style="--tone:var(--blue)"><div class="ta310row"><b>'+esc(e.mid?e.title:'Navegación por el aula')+'</b><span class="ta310time">'+duration(m.total)+'</span></div><small>'+esc([e.sub,e.unit].filter(Boolean).join(' · '))+'</small>'+rail([['blue',m.total]],s.total)+(checks?'<details><summary>'+m.checks.length+' comprobaciones · '+m.ok+' aciertos · '+m.bad+' para revisar</summary>'+checks+'</details>':'')+'</div>'
  }).join('');
  return '<details><summary><b>'+esc(name(es[0].p))+'</b> · '+time(a)+' – '+time(b)+' · '+tag('blue',duration(s.total))+' en primer plano</summary>'+pieces+'</details>'
 }
 function advice(events){
  let signals=[];
+ for(let e of events.filter(x=>x.practice?.items?.length)){
+  const byTopic=grouped(e.practice.items.filter(x=>x.topic&&['wrong','ok'].includes(x.status)),x=>x.topic);
+  for(let items of byTopic){
+   const misses=items.filter(x=>x.status==='wrong').length;
+   if(misses>=2&&misses*2>=items.length)signals.push('<b>'+esc(name(e.p))+'</b> · '+esc(e.title)+'<br>'+esc(items[0].topic)+' · '+misses+' errores en '+items.length+' preguntas de la última práctica. Revisa las preguntas señaladas y comprueba el concepto con otro ejemplo antes de ajustar el apoyo.');
+  }
+ }
  for(let set of grouped(events.filter(e=>e.mid&&(e.kind==='exam'||e.checks?.length)),e=>e.id+'|'+e.mid)){
  let e=set[0],s=stats(set),marks=s.marks,prefix='<b>'+esc(name(e.p))+'</b> · '+esc(e.title)+'<br>';
  if(set.some(x=>x.pending))signals.push(prefix+'Hay corrección manual pendiente. Revísala antes de interpretar el resultado.');
@@ -218,6 +285,11 @@ function draw(){
  let head=(loaded.errors.length?'<p role="alert">Datos parciales · '+esc(loaded.errors.join(', '))+' sin cargar. Vuelve a actualizar.</p>':'')+'<div class="ta310kpi">'+kpi('Tiempo medido',s.total===null?'—':duration(s.total),'blue')+kpi('Sesiones medidas',s.sessions||'—','blue')+kpi('Aperturas',s.opens,'blue')+kpi('Aciertos digitales',s.ok+s.bad?s.ok+' de '+(s.ok+s.bad):'—','teal')+kpi('Media · '+s.marks.length+' notas',s.average===null?'—':number(s.average)+' / 10','purple')+'</div>';
  let legend=[['blue','Aperturas'],['teal','Aciertos'],['gold','Revisar'],['purple','Calificaciones']].map(([c,v])=>'<span><i style="--tone:var(--'+c+')"></i>'+v+'</span>').join('');
  let charts='<div class="ta310legend">'+legend+'</div><h3>Actividad por '+(byP?'alumno':'día')+(sections.length>10?' · 10 más recientes':'')+'</h3><div class="ta310bars">'+agg.map(x=>bar(x.label,[['blue',x.opens],['teal',x.ok],['gold',x.bad]],mx,[x.opens,x.ok,x.bad].join(' · '))).join('')+'</div>';
+ const practice=events.filter(e=>e.practice?.items?.some(x=>['ok','wrong','form'].includes(x.status)));
+ if(practice.length)charts+='<h3>Últimas prácticas guardadas</h3><div class="ta310bars">'+practice.slice(0,6).map(e=>{
+ let good=e.practice.items.filter(x=>x.status==='ok').length,bad=e.practice.items.filter(x=>['wrong','form'].includes(x.status)).length;
+ return bar(name(e.p)+' · '+e.title,[['teal',good],['gold',bad]],good+bad,good+' de '+(good+bad))
+ }).join('')+'</div><small>Aciertos digitales sobre respuestas comprobadas. Se muestra la última práctica de cada material, separada de las notas.</small>';
  if(s.total!==null)charts+='<h3>Tiempo en primer plano</h3><div class="ta310bars">'+agg.filter(x=>x.total!==null).map(x=>bar(x.label,[['blue',x.total]],max,duration(x.total))).join('')+'</div>';
  if(s.marks.length)charts+='<h3>Resultados recientes · sobre 10</h3><div class="ta310bars">'+events.filter(x=>x.mark!=null).slice(0,6).map(x=>bar(name(x.p)+' · '+x.title,[['purple',x.mark]],10,number(x.mark))).join('')+'</div>';
  let cards=sections.slice(0,opt.limit).map((set,i)=>{
