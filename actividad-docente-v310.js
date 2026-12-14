@@ -140,7 +140,7 @@ async function enrich(progress,intervals,gen){
   if(result.error)throw result.error;
   for(let row of result.data||[]){
    let a=row.activity;if(!a)continue;
-   let r=progress.find(x=>x.id===row.id);if(!r)continue;
+   let r=progress.find(x=>x.id===row.id);if(!r)continue;if(a.tool==='syntagma31'){r.syn=a.metrics;continue}
    if(a.deck?.length||Object.keys(marksOf(a)).length)needed.add(r.material_id);
    data.set(row.id,a)
   }
@@ -199,7 +199,7 @@ function model(){
  push(r,'time',new Date(Math.max(a,b-1)).toISOString(),{sid:r.session_id,range:[a,b],checks:(Array.isArray(r.checks)?r.checks:[]).filter(v=>v&&/^\d{1,4}[-:]\d{1,4}$/.test(v.k)&&Object.prototype.hasOwnProperty.call(statusLabel,v.status))})}
  for(const r of logs)push(r,r.action_type==='resource_open'?'open':'access',r.created_at,{access:r.action_type==='login'?'Inicio de sesión':'Acceso al aula'});
  for(const r of attempts)if(!r.hidden&&!r.deleted_at)push(r,'exam',r.completed_at||r.created_at,{mark:score(r),answers:Array.isArray(r.answers)?r.answers:Array.isArray(r.correction?.answers)?r.correction.answers:[],pending:!!r.correction?.manual_pending});
- for(const r of progress)push(r,'progress',r.updated_at,{pct:r.progress_percent,practice:r.practice});
+ for(const r of progress)push(r,'progress',r.updated_at,{pct:r.progress_percent,practice:r.practice,syn:r.syn});
  for(const r of done)push(r,'done',r.completed_at||r.updated_at);
  events.sort((a,b)=>b.ts-a.ts);return {events,subjects}
 }
@@ -274,6 +274,30 @@ function advice(events){
 
 
 function options(items,current,all){return '<option value="">'+esc(all)+'</option>'+items.map(([id,text])=>'<option value="'+esc(id)+'" '+(id===current?'selected':'')+'>'+esc(text)+'</option>').join('')}
+function synPanel(m){
+ const list=v=>Array.isArray(v)?v.slice(0,40).filter(x=>x&&typeof x==='object'):[],n=v=>Number.isSafeInteger(v)&&v>0?Math.min(v,9999):0,txt=v=>esc(String(v||'').slice(0,110));
+ const cases=list(m?.cases).sort((a,b)=>(Number(b.date)||0)-(Number(a.date)||0)),bank=list(m?.bank);
+ const roles=new Map;
+ for(let c of cases)for(let s of list(c.steps)){
+ const key=String(s.role||'Paso').slice(0,60),r=roles.get(key)||{ind:0,total:0,aid:0,errors:0,solved:0,topic:c.name};
+ r.total++;r.ind+=+(s.first===true&&s.done===true);r.solved+=+(s.done===true);r.aid+=+(s.aid===true);r.errors+=n(s.errors);roles.set(key,r)
+ }
+ const ranked=[...roles].sort((a,b)=>(b[1].total-b[1].ind)-(a[1].total-a[1].ind));
+ if(!ranked.length&&!bank.length)return '';
+ let html='<div class="ta310bars">'+ranked.map(([role,r])=>bar(role,[['teal',r.ind],['gold',r.solved-r.ind],['purple',r.total-r.solved]],r.total,r.ind+'/'+r.total+' autónomos · '+r.aid+' con ayuda · '+r.errors+' errores')).join('')+'</div>';
+ const warning=ranked.find(([,r])=>r.total-r.ind>=2);
+ if(warning){let [role,r]=warning;html+='<p><b>Refuerzo sugerido · '+txt(role)+'</b> En '+(r.total-r.ind)+' pasos hubo errores, ayudas o trabajo pendiente. Retoma «'+txt(r.topic)+'» y contrasta una oración nueva sin apoyo antes de decidir una adaptación.</p>'}
+ if(cases.length)html+='<details><summary>Casos y construcciones · '+cases.length+'</summary>'+cases.map(c=>'<p><b>'+txt(c.name)+'</b> · '+list(c.steps).map(s=>txt(s.role)+' ('+(s.first?'autónomo':s.done?'tras revisión':'pendiente')+')').join(' · ')+'</p>').join('')+'</details>';
+ if(bank.length)html+='<details><summary>Últimas comprobaciones del banco · '+bank.length+'</summary>'+bank.map(b=>'<p>#'+n(b.id)+' · '+txt(b.topic)+' · '+(b.phase==='syntax'?'Sintaxis':'Morfología')+' · '+n(b.correct)+'/'+n(b.total)+' coincidencias · '+n(b.extra)+' etiquetas adicionales</p>').join('')+'</details>';
+ return '<small>Último estado guardado · verde, acierto inicial sin ayuda · ámbar, resuelto tras revisión · violeta, pendiente. No es una nota.</small>'+html
+}
+function syntaxDash(events){
+ let html=events.filter(e=>e.syn).map(e=>{let body=synPanel(e.syn);return body?'<details><summary>'+esc(name(e.p))+' · '+esc(e.title)+' · '+esc(e.key)+'</summary>'+body+'</details>':''}).join('');
+ let preview='';
+ if(!opt.group&&!opt.person&&!opt.subject)try{const m=JSON.parse(localStorage.getItem('tribeca-workshop-draft-v1:'+owner+':syntagma')||'null')?.syntaxPreview31;let s=synPanel(m);if(s)preview='<details><summary>Mi prueba docente · solo en este dispositivo</summary><p>Fuera de las métricas y del periodo del alumnado.</p>'+s+'</details>'}catch{}
+ return html||preview?'<h3>Syntagma · autonomía y refuerzo</h3>'+html+preview:''
+}
+
 function draw(){
  if(!teacher()||profile().id!==owner||!panel||!loaded)return;
  let {events,subjects}=model(),s=stats(events),el=panel.querySelector('.ta310body');
@@ -301,7 +325,7 @@ function draw(){
  }).join('');
  return '<details '+(i===0?'open':'')+'><summary><b>'+esc(byP?name(e.p):label(e.key))+'</b> · '+esc(duration(x.total))+' · '+x.opens+' aperturas · '+x.marks.length+' notas</summary>'+log+'</details>'
  }).join('');
- el.innerHTML=head+'<details><summary>Cómo interpretar los datos · actualización '+time(loaded.at)+'</summary><div class="ta310note">Horas de Madrid. El reloj suma tramos con la pestaña visible y enfocada, sin contar simultáneamente dos ventanas del mismo alumno. Se detiene tras dos minutos sin interacción y se inicia otra sesión tras treinta minutos de pausa. La duración es el tiempo registrado, no una medida de atención. Al filtrar una materia solo se suman sus materiales. Los datos antiguos, las pestañas sin conexión y los cierres bruscos pueden no tener duración o dejar tramos incompletos. El guardado recoge la última versión, no todas las visitas.<br>Las comprobaciones proceden de los recursos compatibles. Los intentos repetidos cuentan y el trabajo en papel se distingue de la autocorrección. La media incluye cada intento calificado sobre 10 y excluye correcciones pendientes. Las observaciones orientan la revisión docente sin cambiar las adaptaciones.</div></details>'+(events.length?charts+advice(events)+'<h3>Registro · más reciente primero</h3>'+cards+(sections.length>opt.limit?'<button type="button" data-more>Ver más registros</button>':''):'<p class="ta310note">No hay actividad registrada para estos filtros.</p>');
+ el.innerHTML=head+syntaxDash(events)+'<details><summary>Cómo interpretar los datos · actualización '+time(loaded.at)+'</summary><div class="ta310note">Horas de Madrid. El reloj suma tramos con la pestaña visible y enfocada, sin contar simultáneamente dos ventanas del mismo alumno. Se detiene tras dos minutos sin interacción y se inicia otra sesión tras treinta minutos de pausa. La duración es el tiempo registrado, no una medida de atención. Al filtrar una materia solo se suman sus materiales. Los datos antiguos, las pestañas sin conexión y los cierres bruscos pueden no tener duración o dejar tramos incompletos. El guardado recoge la última versión, no todas las visitas.<br>Las comprobaciones proceden de los recursos compatibles. Los intentos repetidos cuentan y el trabajo en papel se distingue de la autocorrección. La media incluye cada intento calificado sobre 10 y excluye correcciones pendientes. Las observaciones orientan la revisión docente sin cambiar las adaptaciones.</div></details>'+(events.length?charts+advice(events)+'<h3>Registro · más reciente primero</h3>'+cards+(sections.length>opt.limit?'<button type="button" data-more>Ver más registros</button>':''):'<p class="ta310note">No hay actividad registrada para estos filtros.</p>');
 }
 function show(root){
  let p=root.querySelector('.ta310');if(!p)return;
@@ -342,4 +366,5 @@ let scheduled=false;
 new MutationObserver(()=>{if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;sync()})}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','data-material-id']});
 sync();
 })();
+
 
