@@ -3987,6 +3987,7 @@ function studentAssignedClasses(studentId=State.profile?.id){
     if(!questions.length) return null;
     return {
       type:'tribeca-exam',
+      ...(raw.paperLayout==='notes-v1'?{paperLayout:'notes-v1'}:{}),
       title:String(raw.title || raw.name || 'Simulacro de examen'),
       instructions:String(raw.instructions || raw.instrucciones || 'Responde todas las preguntas y pulsa finalizar para obtener tu resultado sobre 10.'),
       subject:String(raw.subject || ''),
@@ -4020,7 +4021,12 @@ function studentAssignedClasses(studentId=State.profile?.id){
   }
   function nativeExamMarkup(exam, m={}){
     if(!exam?.questions?.length) return '';
-    return `<section class="material-embed-block native-exam-shell"><div><strong>Simulacro de examen</strong><small>Autocorregible · resultado sobre 10</small></div><div class="native-exam-block" data-t103-exam="${safe(encodeBase64Utf8(JSON.stringify(exam)))}" data-material-id="${safe(m.id||'')}"><p>Cargando simulacro…</p></div></section>`;
+    const notebook=exam.paperLayout==='notes-v1';
+    if(notebook&&!document.getElementById('ta-paper-style')){
+      const style=document.createElement('link');style.id='ta-paper-style';
+      style.rel='stylesheet';style.href='tribeca-notes-v1.css';document.head.appendChild(style);
+    }
+    return `<section class="material-embed-block native-exam-shell${notebook?' ta-paper':''}"><div><strong>Simulacro de examen</strong><small>Autocorregible · resultado sobre 10</small></div><div class="native-exam-block" data-t103-exam="${safe(encodeBase64Utf8(JSON.stringify(exam)))}" data-material-id="${safe(m.id||'')}"><p>Cargando simulacro…</p></div></section>`;
   }
   function examAttemptsFor(materialId, userId=State.profile?.id){
     if(!materialId || !userId) return [];
