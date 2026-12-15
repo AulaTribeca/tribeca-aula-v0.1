@@ -5746,9 +5746,14 @@ render();
       const fallback=source?.src&&!['exam','quiz','schemaActivity'].includes(source.mode)?'<a class="ta267-external" href="'+safe(tribecaPackageViewerUrlV204(source.src,m.title||'Recurso',id))+'" target="_blank" rel="noopener noreferrer">'+L('Abrir en otra pestaña si el visor falla','Abrir noutra pestana se falla o visor','Open in another tab if viewer fails')+' ↗</a>':'';
       const nativeSelector=({exam:'.native-exam-shell',quiz:'.native-quiz-shell',schemaActivity:'.schema-activity-shell'})[source.mode];
       if(nativeSelector){const original=document.querySelector('#inicio [data-t180-material-card="'+CSS.escape(id)+'"] '+nativeSelector);if(original){reusedShell=original;reusedAnchor=document.createComment('Tribeca: resource in full-screen viewer');original.before(reusedAnchor);}}
-      const embedded=reusedShell?'<div data-ta267-reuse></div>':materialEmbedMarkup(m);
+      const paper314=source?.html?.includes('<style id="paper313">')&&!nativeSelector;
+      const embedded=paper314?'<section class="material-embed-block material-presentation-block"><iframe data-paper314 title="'+safe(m.title)+'" sandbox="allow-scripts allow-forms allow-popups allow-downloads allow-modals" data-tribeca-progress-material="'+safe(id)+'" style="width:100%;height:100%;border:0"></iframe></section>':reusedShell?'<div data-ta267-reuse></div>':materialEmbedMarkup(m);
       body.innerHTML='<article class="ta267-viewer-content">'+notes+img+embedded+attachmentList(m)+(external||fallback?'<div class="ta267-viewer-links">'+external+fallback+'</div>':'')+(!notes&&!img&&!embedded&&!normalizeAttachments(m).length&&!external?'<p>'+L('No hay contenido disponible.','Non hai contido dispoñible.','No content available.')+'</p>':'')+'</article>';
       if(reusedShell)body.querySelector('[data-ta267-reuse]').replaceWith(reusedShell);
+      if(paper314){
+        const frame=body.querySelector('iframe[data-paper314]');
+        frame.srcdoc=window.TribecaProgress?window.TribecaProgress.injectBridgeIntoHtml(source.html,id):source.html;
+      }
       if(materialIsMath(m))body.setAttribute('data-math-material','1');
       body.querySelectorAll('.material-embed-block:has(iframe)').forEach(el=>{el.classList.add('ta303-immersive');});
       // Same-origin/publicly hosted HTML is fetched by the parent and injected into an opaque sandbox.
