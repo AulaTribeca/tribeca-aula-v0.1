@@ -1272,6 +1272,7 @@
     }
   }
   async function signOut() {
+    document.getElementById('catalog312')?.remove();State.data.distribution312=null;
     try { await State.client?.auth?.signOut({scope:'global'}); } catch(_) {}
     try { await State.client?.auth?.signOut({scope:'local'}); } catch(_) {}
     Object.keys(localStorage).filter(k=>k.includes('supabase') || k.includes('tribeca')).forEach(k=>{ if(!['tribeca-zoom','tribeca-theme','tribeca-font'].includes(k)) localStorage.removeItem(k); });
@@ -1422,9 +1423,28 @@
           const classIds=visibleAssignedClassIdsV236(State.profile);
           if(classIds.length) query=query.or('class_id.in.('+classIds.join(',')+'),and(class_id.is.null,target_scope.eq.selected)');
         }
+        const teacher312=roleTeacher(),owner312=State.profile?.id;
+        if(teacher312)query=query.order('id').range(0,499);
         const response=await tribecaWithTimeout(query, 15000, 'Carga de materiales');
+        if(teacher312&&!response.error){
+          let last=response.data||[];
+          while(last.length===500){
+            const offset=response.data.length;
+            const more=await tribecaWithTimeout(table('subject_materials').select(TRIBECA_MATERIAL_META_SELECT_V237).order('created_at',{ascending:false}).order('id').range(offset,offset+499),15000,'Catálogo docente');
+            if(more.error)throw more.error;
+            last=more.data||[];response.data.push(...last);
+          }
+          if(new Set(response.data.map(r=>r.id)).size!==response.data.length)throw Error('Catálogo modificado durante la carga');
+        }
+        if(owner312!==State.profile?.id)return [];
         if(response?.error) throw response.error;
         const rows=(Array.isArray(response?.data) ? response.data : []).map(m=>({...m,_metadata_only_v237:true}));
+        State.data.distribution312=null;
+        if(roleTeacher())try{
+          const result=await tribecaWithTimeout(State.client.rpc('teacher_distribution_v312'),8000,'Distribución');
+          if(roleTeacher()&&!result.error&&Array.isArray(result.data))State.data.distribution312=result.data;
+        }catch{}
+        if(owner312!==State.profile?.id)return [];
         State.data.materials=rows;
         State.materialsLoadError='';
         return rows;
@@ -2755,7 +2775,7 @@
 }
   function teacherHome(){
  const m=ta283Model(),name=String(State.profile.preferred_name||State.profile.first_name||firstPart(displayName(State.profile))||'').trim(),hour=Number(ta281Now().slice(0,2)),greeting=hour<12?'Buenos días':hour<20?'Buenas tardes':'Buenas noches',date=parseIso(m.today).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- return `<section class="ta283-home"><header class="ta283-welcome"><div class="ta283-greeting"><p class="ta283-kicker">Tribeca Aula · Cuaderno docente</p><h1>${safe(greeting)}${name?', '+safe(name):''}</h1><p>${safe(date.charAt(0).toUpperCase()+date.slice(1))}</p></div><div class="ta283-overview" aria-label="Resumen de hoy"><div><strong>${m.closure?'—':m.attendance}</strong><small>Sesiones hoy</small></div><div><strong>${m.exams.length}</strong><small>Exámenes próximos</small></div><div><strong>${m.students.length}</strong><small>Alumnado activo</small></div></div></header>${teacherBirthdayNotice(parseIso(m.today))}<div class="ta283-top">${ta283DayPanel(m)}${ta283EventPanel(m)}</div>${ta283ClassesPanel(m)}</section>`;
+ return `<section class="ta283-home"><header class="ta283-welcome"><div class="ta283-greeting"><p class="ta283-kicker">Tribeca Aula · Cuaderno docente</p><button type="button" class="secondary-btn" data-catalog312>Materiales y destinatarios</button><h1>${safe(greeting)}${name?', '+safe(name):''}</h1><p>${safe(date.charAt(0).toUpperCase()+date.slice(1))}</p></div><div class="ta283-overview" aria-label="Resumen de hoy"><div><strong>${m.closure?'—':m.attendance}</strong><small>Sesiones hoy</small></div><div><strong>${m.exams.length}</strong><small>Exámenes próximos</small></div><div><strong>${m.students.length}</strong><small>Alumnado activo</small></div></div></header>${teacherBirthdayNotice(parseIso(m.today))}<div class="ta283-top">${ta283DayPanel(m)}${ta283EventPanel(m)}</div>${ta283ClassesPanel(m)}</section>`;
 }
   function ta283Bind(){document.addEventListener('input',ev=>{const el=ev.target;if(!el.matches?.('[data-ta283-search]'))return;const root=el.closest('.ta283-home'),q=normalizeLooseText(el.value.trim());let count=0;root.querySelectorAll('[data-ta283-search-key]').forEach(x=>{x.hidden=!!q&&!x.dataset.ta283SearchKey.includes(q);if(!x.hidden)count++;});root.querySelectorAll('.ta283-center').forEach(g=>g.hidden=!g.querySelector('[data-ta283-search-key]:not([hidden])'));root.querySelector('[data-ta283-results]').textContent=q?count+' '+(count===1?'aula':'aulas'):'';});document.addEventListener('click',ev=>{if(!ev.target.closest?.('[data-ta283-attendance]')||!roleTeacher())return;ev.preventDefault();const s=ta281State();s.day=ta277Today();s.month=s.day.slice(0,7);s.view='day';s.filter='all';s.type='all';s.query='';openTool('attendance');});}
 
@@ -8407,6 +8427,48 @@ return '';
     ];
     const hit=types.find(x=>x[0].test(t));return hit?{label:hit[1],key:hit[2],glyph:hit[3]}:null;
   }
+  function audience312(m){
+    if(!roleTeacher())return {html:'',text:''};
+    const pairs=State.data.distribution312, pair=pairs?.find(p=>p.personal_id===m.id),except=(pairs||[]).filter(p=>p.base_id===m.id&&p.live).map(p=>p.student_id);
+    const personal=['selected','user'].includes(m.target_scope),ids=personal?parseArrayField(m.target_user_ids):except;
+    const people=State.data.students||[],names=ids.map(id=>{
+      const s=people.find(p=>p.id===id);if(!s)return 'Perfil no disponible';
+      const n=studentGreetingNameV275(s);
+      return n&&people.filter(p=>studentGreetingNameV275(p)===n).length===1?n:displayName(s);
+    });
+    const kind=personal?'personal':except.length?'except':'class';
+    const text=personal?'Solo '+(names.join(', ')||'sin destinatarios'):except.length?'Toda la clase excepto '+names.join(', '):m.target_scope==='class'?'Toda la clase':'General';
+    const cid=m.class_id||classSubjectById(m.class_subject_id)?.class_id;
+    const status=m.hidden||m.active===false?'Oculto':!scheduledVisibleForStudents(m)?'Programado':!pairs?'Sin verificar':pair&&!pair.live?'En pausa':cid&&!visibleByClassHierarchy({...m,class_id:cid})?'Aula o unidad oculta':'Publicado';
+    const tag=(label,bg,fg)=>'<span style="display:inline-block!important;white-space:normal!important;overflow-wrap:anywhere;line-height:1.45!important;font:600 12px/1.45 system-ui!important;text-transform:none!important;letter-spacing:normal!important;border-radius:12px;padding:3px 9px;margin:3px 4px 3px 0;background:'+bg+'!important;color:'+fg+'!important">'+safe(label)+'</span>';
+    const palette=[['#eee6ff','#50278d'],['#ffe2ef','#88214f'],['#daedff','#134b83'],['#e2e6ff','#343a89']];
+    return {kind,status,ids,text,html:'<span class="ta312-tags" style="display:flex!important;flex-wrap:wrap;min-width:0">'+(personal&&ids.length?ids.map((id,i)=>tag('Solo '+names[i],...palette[Array.from(String(id)).reduce((a,c)=>a+c.charCodeAt(0),0)%4])).join(''):kind==='except'?tag(text,'#ffecce','#7a3900'):tag(text,'#d7f4e8','#105b42'))+(status==='Publicado'?'':tag(status,'#e7ebf0','#364255'))+'</span>'};
+  }
+  function catalog312(){
+    if(!roleTeacher())return;
+    const d=document.createElement('dialog');d.id='catalog312';
+    d.style.cssText='width:min(920px,96vw);max-width:96vw;height:88dvh;max-height:92dvh;border:0;border-radius:18px;padding:16px;background:#fcfcfa;color:#192838;box-sizing:border-box;overflow:auto';
+    d.innerHTML='<style>#catalog312::backdrop{background:#10203988}#catalog312 :is(input,select,button){border:1px solid #ccd3de;border-radius:10px;padding:9px;min-height:44px;background:white;color:#192838;font:inherit;max-width:100%;min-width:0}#catalog312 .tools312{display:flex;flex-wrap:wrap;gap:6px}#catalog312 .tools312>*{flex:1 1 155px}#catalog312 .entry312{display:block;width:100%;text-align:left;margin:6px 0;padding:12px;overflow-wrap:anywhere}#catalog312 .entry312:hover{border-color:#40668e}#catalog312 small{display:block;color:#465b70;margin:4px 0}</style><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px"><strong>Materiales y destinatarios</strong><button type="button">Cerrar</button></div><div class="tools312"><input type="search" aria-label="Buscar material o nombre" placeholder="Material o nombre"><select aria-label="Clase"><option value="">Todas las clases</option></select><select aria-label="Materia"><option value="">Todas las materias</option></select><select aria-label="Distribución"><option value="">Toda distribución</option><option value="class">Comunes sin exclusión</option><option value="except">Con exclusiones</option><option value="personal">Personales</option></select><select aria-label="Estado"><option>Publicado</option><option value="">Todos los estados</option><option>Oculto</option><option>Programado</option><option>En pausa</option><option>Aula o unidad oculta</option><option>Sin verificar</option></select></div><p role="status"></p><div class="items312"></div>';
+    const [q,c,s,t,v]=d.querySelectorAll('input,select'),box=d.querySelector('.items312');
+    const rows=(State.data.materials||[]).map(m=>{
+      const sub=classSubjectById(m.class_subject_id),cl=classById(m.class_id||sub?.class_id),a=audience312(m);
+      const group=(cl&&classroomLabel(cl))||[m.course,m.center].filter(Boolean).join(' · ')||'Sin clase',subject=sub?.subject||m.subject||'Sin materia';
+      const line=[group,subject,classUnitById(m.class_unit_id)?.title||m.unit_title||m.unit].filter(Boolean).join(' · ');
+      return {m,a,group,subject,line,key:normalizeLooseText([line,m.title,a.text].join(' '))};
+    }).sort((a,b)=>a.line.localeCompare(b.line,'es',{numeric:true})||String(a.m.title).localeCompare(String(b.m.title),'es'));
+    for(const [el,key] of [[c,'group'],[s,'subject']])for(const x of [...new Set(rows.map(r=>r[key]))].sort())el.add(new Option(x,x));
+    if(!State.data.distribution312)v.value='';
+    function update(){
+      if(!roleTeacher())return d.close();
+      const f=rows.filter(r=>(!c.value||c.value===r.group)&&(!s.value||s.value===r.subject)&&(!t.value||t.value===r.a.kind)&&(!v.value||v.value===r.a.status)&&r.key.includes(normalizeLooseText(q.value.trim())));
+      d.querySelector('[role=status]').textContent=(State.data.distribution312?'':'Distribución sin verificar. ')+f.length+' materiales · '+f.filter(r=>r.a.kind==='personal').length+' personales · '+f.filter(r=>r.a.kind==='except').length+' con exclusiones';
+      box.innerHTML=f.map(r=>'<button class="entry312" type="button" data-open312="'+safe(r.m.id)+'"><small>'+safe(r.line)+'</small><strong>'+safe(r.m.title)+'</strong>'+r.a.html+'</button>').join('')||'<p>No hay coincidencias con estos filtros.</p>';
+    }
+    d.oninput=update;d.onchange=update;d.querySelector('button').onclick=()=>d.close();
+    box.onclick=e=>{const id=e.target.closest('[data-open312]')?.dataset.open312;if(id&&roleTeacher())openWorkspaceMaterialV267(id)};
+    d.onclose=()=>d.remove();document.body.append(d);d.showModal();update();
+  }
+  document.addEventListener('click',e=>{if(e.target.closest?.('[data-catalog312]')&&roleTeacher())catalog312()});
   function studioMaterialRowV268(m){
     const L=workspaceLabelV267,meta=materialTypeMeta(m.material_type||m.type),done=ta303Done(m.id);
     const pedagogical=ta295PedagogicalType(m.title);
@@ -8414,7 +8476,7 @@ return '';
     const glyph=pedagogical?.glyph||({material:'<path d="M6 3h8l4 4v14H6z M14 3v5h5 M9 12h6 M9 16h6"/>',task:'<rect x="5" y="4" width="14" height="16" rx="2"/><path d="m8 12 3 3 5-6"/>',test:'<path d="M6 4h12v16H6z M9 9h6 M9 13h6 M9 17h3"/>',exam:'<path d="M6 4h12v16H6z M9 8h6 M9 12h6 M9 16h6"/>',video:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>',schema:'<rect x="9" y="3" width="6" height="5"/><path d="M12 8v5M5 13h14M5 13v3M19 13v3"/><rect x="2" y="16" width="6" height="5"/><rect x="16" y="16" width="6" height="5"/>',game:'<path d="M7 8h10c3 0 5 3 4 7l-1 2c-1 2-3 1-5-2H9c-2 3-4 4-5 2l-1-2c-1-4 1-7 4-7z M7 10v5 M5 12.5h4 M16 11h.1 M18 14h.1"/>',presentation:'<rect x="3" y="4" width="18" height="13" rx="1"/><path d="M12 17v4 M8 21h8 M7 13l4-4 3 3 3-5"/>',announcement:'<path d="m4 10 5 0 10-5v14l-10-5H4z M8 14l2 6"/>'})[meta.key]||'<path d="M6 3h12v18H6z M9 8h6 M9 12h6"/>';
     const progress=(State.data.resourceProgress||[]).find(p=>String(p.user_id)===String(ta303Shared()?'':State.profile.id)&&String(p.material_id)===String(m.id));
     const status=done?L('Hecho','Feito','Done'):progress?.completed?L('Actividad finalizada','Actividade finalizada','Activity finished'):Number(progress?.progress_percent)>0?L('En curso','En curso','In progress')+' · '+Math.min(100,Math.max(0,Number(progress.progress_percent)))+'%':'';
-    return '<button type="button" class="ta268-material-row '+(done?'is-completed-material':'')+'" data-t33-open-mat="'+safe(m.id)+'" data-ta268-kind="'+safe(pedagogical?.key||meta.key)+'" data-ta268-id="'+safe(m.id)+'" data-ta268-search="'+safe(normalizeLooseText([m.title,label,String(m.description||'').slice(0,400)].filter(Boolean).join(' ')))+'"><span class="ta268-material-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+glyph+'</svg></span><span class="ta268-material-text"><small>'+safe(label)+'</small><strong>'+safe(m.title||label)+'</strong></span><span class="ta268-status">'+safe(status)+'</span><span class="ta268-open-label">'+L('Abrir','Abrir','Open')+' <span aria-hidden="true">→</span></span></button>';
+    return '<button type="button" class="ta268-material-row '+(done?'is-completed-material':'')+'" data-t33-open-mat="'+safe(m.id)+'" data-ta268-kind="'+safe(pedagogical?.key||meta.key)+'" data-ta268-id="'+safe(m.id)+'" data-ta268-search="'+safe(normalizeLooseText([m.title,label,audience312(m).text,String(m.description||'').slice(0,400)].filter(Boolean).join(' ')))+'"><span class="ta268-material-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+glyph+'</svg></span><span class="ta268-material-text"><small>'+safe(label)+'</small><strong>'+safe(m.title||label)+'</strong>'+audience312(m).html+'</span><span class="ta268-status">'+safe(status)+'</span><span class="ta268-open-label">'+L('Abrir','Abrir','Open')+' <span aria-hidden="true">→</span></span></button>';
   }
   function subjectStudioV268(subject,context,groups,key,siblings=[]){
     const L=workspaceLabelV267,model=studioUnitModelV268(groups,key),vis=subjectVisual(subject);
@@ -8563,7 +8625,7 @@ ${roleTeacher()?'<div class="subject-detail-intro window-panel"><strong>Material
         <div class="material-summary-main">
           <span class="publication-type-tag publication-type-${safe(meta.key)}">${safe(meta.icon)} ${safe(meta.label)}</span>
           <h3 class="material-title-prominent">${orderLabel?`<span class="material-order-chip-v180">${safe(orderLabel)}</span>`:''}${safe(m.title)}</h3>
-          <small>${safe([m.unit_title||m.unit||'', dateLabel].filter(Boolean).join(' · '))}</small>
+          ${audience312(m).html}<small>${safe([m.unit_title||m.unit||'', dateLabel].filter(Boolean).join(' · '))}</small>
         </div>
         <div class="material-summary-flags">${m.hidden?'<span>Oculto</span>':''}${done&&!teacher?'<span class="completed-chip">Hecha</span>':''}<span class="material-expand-hint">Abrir</span></div>
       </summary>
@@ -9167,7 +9229,7 @@ function classroomCard(c,i=0){
   function classroomMaterialVisibilityRow(m){
     const meta=materialTypeMeta(materialVisualKind(m));
     return `<article class="classroom-material-row ${m.hidden?'is-hidden-material':''}">
-      <div><strong>${safe(m.title||'Material sin título')}</strong><small>${safe(meta.label)} · ${m.hidden?'oculto para alumnado':'visible para alumnado'}</small></div>
+      <div><strong>${safe(m.title||'Material sin título')}</strong><small>${safe(meta.label)} · ${safe(audience312(m).status||'')}</small>${audience312(m).html}</div>
       <div class="inline-actions classroom-material-actions">
         <button type="button" data-t33-open-mat="${safe(m.id)}">Abrir</button>
         <button type="button" data-t32-edit-mat="${safe(m.id)}">Editar</button>
