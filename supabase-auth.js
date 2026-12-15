@@ -1420,7 +1420,7 @@
         let query=table('subject_materials').select(TRIBECA_MATERIAL_META_SELECT_V237).order('created_at',{ascending:false});
         if(!roleTeacher()){
           const classIds=visibleAssignedClassIdsV236(State.profile);
-          if(classIds.length) query=query.in('class_id',classIds);
+          if(classIds.length) query=query.or('class_id.in.('+classIds.join(',')+'),and(class_id.is.null,target_scope.eq.selected)');
         }
         const response=await tribecaWithTimeout(query, 15000, 'Carga de materiales');
         if(response?.error) throw response.error;
@@ -1612,6 +1612,7 @@
     if((roleTeacher()&&!asStudent) || !p) return false;
     if(!isSubjectMaterialRecord(item)) return false;
     if(item.class_id) return false;
+    if(item.target_scope==='selected'&&item.class_subject_id&&item.class_unit_id&&parseArrayField(item.target_user_ids).includes(String(p.id))){const s=classSubjectById(item.class_subject_id),u=classUnitById(item.class_unit_id);if(s&&u&&String(u.class_subject_id)===String(s.id)&&s.active!==false&&!s.hidden&&u.active!==false&&!u.hidden&&activeClassAssignmentFor(p.id,s.class_id))return false;}
     return studentHasNewClassModel(p);
   }
   function scheduledVisibleForStudents(item={}){
