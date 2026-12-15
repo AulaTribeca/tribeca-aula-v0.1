@@ -44,7 +44,7 @@ function track(input=false,stop=false){
 function marksOf(a){
  let out={};if(!a||typeof a!=='object')return out;
  const status=v=>({ok:'ok',correct:'ok',wrong:'wrong',form:'form','paper-ok':'paper-ok','paper-no':'paper-no',shown:'shown'})[v];
- function add(k,v,obj,source){if(!/^\d{1,4}[-:]\d{1,4}$/.test(k))return;let s=status(v);if(typeof s==='string')out[k]={status:s,help:!!(obj.open?.[source]||obj.assisted?.[source]||obj.hints?.[source]||obj.revealed?.[source]),title:''}}
+ function add(k,v,obj,source){if(!/^\d{1,4}[-:]\d{1,4}$/.test(k))return;let s=status(v);if(typeof s==='string')out[k]={status:s,help:!!(obj.aid?.[source]||obj.aidSeen?.[source]||obj.open?.[source]||obj.assisted?.[source]||obj.hints?.[source]||obj.revealed?.[source]),title:''}}
  for(let obj of [a,...Object.values(a).filter(v=>v&&typeof v==='object'&&v.marks)])for(let [k,v] of Object.entries(obj.marks||{}))add(k,v,obj,k);
  for(let [i,item] of Object.entries(a.sheetV1?.practice||{}))for(let [j,v] of Object.entries(item?.marks||{})){let k=i+'-'+j;add(k,v,item,j);if(out[k])out[k].title=String(item.task?.steps?.[+j]?.q||'').slice(0,200)}
  return out
@@ -122,8 +122,11 @@ async function rows(tableName,fields,stamp,from,to,filter){
 }
 function summarySaved(a,m){
  if(!a||typeof a!=='object')return null;
- const marks=Object.entries(marksOf(a)).map(([k,c])=>({q:c.title||'Apartado '+code(k)+' '+exercise(m,k),status:c.status,help:c.help,topic:exercise(m,k).split(' · ')[0]||''}));
- if(marks.length)return {items:marks};
+ const marks=Object.entries(marksOf(a)).map(([k,c])=>({q:c.title||'Apartado '+code(k)+' '+exercise(m,k),status:c.status,help:c.help,topic:skillName(m,k)||exercise(m,k).split(' · ')[0]||''}));
+ const first=Object.entries(a.first||{}).filter(([k,v])=>/^\d{1,4}[-:]\d{1,4}$/.test(k)&&skillName(m,k)&&typeof v?.ok==='boolean'&&typeof v?.help==='boolean').map(([k,v])=>({k,topic:skillName(m,k),ok:v.ok,help:v.help,attempts:Number.isSafeInteger(a.attemptCounts?.[k])&&a.attemptCounts[k]>0?Math.min(10000,a.attemptCounts[k]):null}));
+ const transfer=first.filter(v=>exerciseInfo(m,v.k)?.g?.skill==='transferencia-autónoma');
+ const prediction=transfer.length&&Number.isInteger(a.confidence)&&a.confidence>=0&&a.confidence<=6?a.confidence:null;
+ if(marks.length||first.length)return {items:marks,first,transfer,prediction};
  const rounds=Object.values(a.completed||{}).filter(x=>x&&Number.isInteger(x.hits)&&Number.isInteger(x.total)&&x.total>0&&x.hits>=0&&x.hits<=x.total);
  const roundStats=rounds.length?{count:rounds.length,hits:rounds.reduce((n,x)=>n+x.hits,0),total:rounds.reduce((n,x)=>n+x.total,0)}:null;
  if(typeof a.submitted==='boolean'&&a.answers&&typeof a.answers==='object'&&Object.values(a.answers).some(x=>typeof x==='string'&&x.trim()))return {items:[],written:Object.values(a.answers).filter(x=>typeof x==='string'&&x.trim()).length,submitted:a.submitted,rounds:roundStats};
@@ -158,7 +161,7 @@ async function enrich(progress,intervals,gen){
   for(let row of result.data||[]){
    let a=row.activity;if(!a)continue;
    let r=progress.find(x=>x.id===row.id);if(!r)continue;if(a.tool==='syntagma31'){r.syn=a.metrics;continue}
-   if(a.deck?.length||Object.keys(marksOf(a)).length||a.submitted!==undefined)needed.add(r.material_id);
+   if(a.deck?.length||Object.keys(marksOf(a)).length||Object.keys(a.first||{}).length||a.submitted!==undefined)needed.add(r.material_id);
    data.set(row.id,a)
   }
  }
@@ -172,11 +175,19 @@ async function enrich(progress,intervals,gen){
  for(let r of progress)r.practice=summarySaved(data.get(r.id),context.get(r.material_id));
  for(let row of intervals)for(let c of row.checks||[])if(c&&typeof c.k==='string')c.title=exercise(context.get(row.material_id),c.k);
 }
+function firstSkillCard(s){
+ const first=s.first||[];if(!first.length)return '';
+ const groups=grouped(first,x=>x.topic);
+ let html='<div class="ta310note"><b>Primeros intentos por destreza</b><br>El verde indica acierto inicial sin ayuda registrada; azul, acierto con ayuda; ámbar, primer intento incorrecto. No son calificaciones ni acreditan dominio.</div><div class="ta310bars">'+groups.map(items=>{let independent=items.filter(x=>x.ok&&!x.help).length,helped=items.filter(x=>x.ok&&x.help).length,wrong=items.length-independent-helped;return bar(items[0].topic,[['teal',independent],['blue',helped],['gold',wrong]],items.length,independent+'/'+items.length+' iniciales sin ayuda registrada')}).join('')+'</div>';
+ const t=s.transfer||[];if(t.length)html+='<p class="ta310note"><b>Comprobación de autonomía:</b> '+t.filter(x=>x.ok&&!x.help).length+' primeros aciertos sin ayuda registrada de '+t.length+' preguntas con primer intento (6 previstas). '+(s.prediction==null?'Sin previsión previa guardada.':'Previsión guardada: '+s.prediction+' de 6.')+'</p>';
+ const retries=first.filter(x=>x.attempts!=null&&x.attempts>1);if(retries.length)html+='<p class="ta310note">'+retries.length+' preguntas con más de una respuesta comprobada desde la adaptación. No incluye errores de formato.</p>';
+ return html
+}
 function practiceCard(s){
  const items=s.items||[],ok=items.filter(x=>x.status==='ok').length,bad=items.filter(x=>['wrong','form'].includes(x.status)).length;
  const count=ok+bad;
  if(s.written!=null)return '<div class="ta310note"><b>'+s.written+' respuestas escritas</b> · '+(s.submitted?'Entregado; requiere revisión':'Borrador sin entregar')+'. No equivale a una calificación.</div>';const rounds=s.rounds?'<p class="ta310note">'+s.rounds.count+' rondas guardadas · '+s.rounds.hits+'/'+s.rounds.total+' aciertos acumulados. No se suman a las comprobaciones ni a la última ronda.</p>':'';return '<details><summary>Práctica guardada · '+(count?ok+(ok===1?' acierto de ':' aciertos de ')+count+(count===1?' comprobación':' comprobaciones'):items.length+' apartados')+(s.total?' · ronda de '+s.total:'')+'</summary>'+
- rounds+(count?rail([['teal',ok],['gold',bad]],count):'')+'<small>Último estado disponible. No se suma de nuevo a los intentos ni a la nota de examen.</small>'+
+ rounds+firstSkillCard(s)+(count?rail([['teal',ok],['gold',bad]],count):'')+'<small>Último estado disponible. No se suma de nuevo a los intentos ni a la nota de examen.</small>'+
  items.map((x,i)=>'<div class="ta310item" style="--tone:var(--'+tone(x.status)+')">'+(x.topic?'<small>'+esc(x.topic)+'</small><br>':'')+esc(x.q)+' · '+tag(tone(x.status),statusLabel[x.status]+(x.help?' · con ayuda':''))+'</div>').join('')+'</details>'
 }
 
@@ -246,8 +257,8 @@ function detail(e){
  return '<div class="ta310item" style="--tone:var(--'+color+')"><div class="ta310row"><small>'+time(e.ts)+' · '+esc(name(e.p))+'</small>'+tag(color,txt)+'</div>'+(e.kind==='access'?'':'<b>'+esc(e.title)+'</b><br><small>'+esc([e.sub,e.unit].filter(Boolean).join(' · '))+'</small>')+more+'</div>'
 }
 const parsed=new WeakMap;
-function exercise(m,k){
- if(!m||typeof m.embed_code!=='string')return '';
+function exerciseInfo(m,k){
+ if(!m||typeof m.embed_code!=='string')return null;
  if(!parsed.has(m)){
   let text=m.embed_code,d=null;
   try{let start=Math.max(text.lastIndexOf('})({"title":'),text.lastIndexOf('})({"kind":'));if(start>=0)d=JSON.parse(text.slice(start+3).split(');</script>')[0]);
@@ -255,8 +266,11 @@ function exercise(m,k){
   parsed.set(m,d)
  }
  let d=parsed.get(m),[a,b]=k.split(/[-:]/).map(Number),g=d?.l?.[a]||d?.groups?.[a]||d?.sections?.[a],q=g?.q?.[b]||g?.items?.[b]||g?.questions?.[b];
- return [g?.t||g?.title,q?.p||q?.q||q?.sentence||q?.prompt].filter(x=>typeof x==='string').join(' · ').slice(0,320)
+ return {g,q}
 }
+function exercise(m,k){const v=exerciseInfo(m,k);return v?[v.g?.t||v.g?.title,v.q?.p||v.q?.q||v.q?.sentence||v.q?.prompt].filter(x=>typeof x==='string').join(' · ').slice(0,320):''}
+const skillNames={'orden-numérico':'Orden numérico','aproximación-decimal':'Aproximación decimal','error-absoluto':'Error absoluto','error-relativo-porcentual':'Error relativo y porcentual','pertenencia-intervalos':'Pertenencia a intervalos','operaciones-intervalos':'Operaciones con intervalos'};
+function skillName(m,k){const q=exerciseInfo(m,k)?.q;return skillNames[q?.skill]||''}
 function session(es){
  let s=stats(es),a=Math.min(...es.map(e=>e.range[0])),b=Math.max(...es.map(e=>e.range[1]));
  let pieces=grouped(es,e=>e.mid||'aula').map(set=>{
@@ -268,6 +282,7 @@ function session(es){
 }
 function advice(events){
  let signals=[];
+ for(let e of events.filter(x=>x.practice?.first?.length)){for(let items of grouped(e.practice.first,x=>x.topic)){const notAutonomous=items.filter(x=>!x.ok||x.help).length;if(items.length>=2&&notAutonomous>=2&&notAutonomous*2>=items.length)signals.push('<b>'+esc(name(e.p))+'</b> · '+esc(items[0].topic)+'<br>'+notAutonomous+' de '+items.length+' primeros intentos no fueron aciertos sin ayuda registrada. Prepara un ejemplo visual y comprueba una tarea nueva de esa destreza sin ayudas.');}}
  for(let e of events.filter(x=>x.practice?.items?.length)){
   const byTopic=grouped(e.practice.items.filter(x=>x.topic&&['wrong','ok'].includes(x.status)),x=>x.topic);
   for(let items of byTopic){
