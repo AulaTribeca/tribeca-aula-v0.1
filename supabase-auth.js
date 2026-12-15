@@ -4181,7 +4181,7 @@ function studentAssignedClasses(studentId=State.profile?.id){
     const previous=examAttemptFor(materialId);
     const total=exam.questions.length;
     const perQuestion=total ? 10/total : 0;
-    const englishPaper=exam.questions.some(q=>q.manualWriting&&(/^(fb-options2-|pq5-safari-|pq5-town-|mr3-yw-)/.test(q.id)));
+    const englishPaper=exam.questions.some(q=>q.manualWriting&&(/^(fb-options2-|pq5-safari-|pq5-town-|pq5-core-|mr3-yw-)/.test(q.id)));
     const weight=q=>englishPaper?Number(q.points||0):perQuestion;
     const manualMax=englishPaper?exam.questions.filter(q=>q.manualWriting).reduce((a,q)=>a+weight(q),0):0;
     const optionsForPairs=q=>q.pairs.map(p=>p.right).slice().sort((a,b)=>String(a).localeCompare(String(b),'es',{numeric:true}));
@@ -4247,7 +4247,7 @@ body.is-dark .wb-exam{--wb-border:#46566a;--wb-muted:#c1ccd7;--wb-surface:#17233
       return `<fieldset class="exam-question" data-exam-q="${idx}" data-type="${safe(q.type)}">${head}${title}${legend}${passage}${imageHtml}<div class="exam-options">${q.options.map((o,i)=>`<label><input type="${type}" name="q${idx}${multiple?'[]':''}" value="${i}"><span>${safe(o.text)}</span></label>`).join('')}</div>${feedback}</fieldset>`;
     };
     const englishSection=group=>{
-      const n=Number(group.name.match(/^\d+/)?.[0]||0), cat=n<=2?'READING':n<=4?'VOCABULARY':n<=7?'GRAMMAR':n<=9?'LISTENING':'WRITING';
+      const n=Number(group.name.match(/^\d+/)?.[0]||0), cat=group.items[0]?.q.id?.startsWith('pq5-core-')?['','READING','VOCABULARY','GRAMMAR','GRAMMAR','WRITING'][n]:n<=2?'READING':n<=4?'VOCABULARY':n<=7?'GRAMMAR':n<=9?'LISTENING':'WRITING';
       const audio=group.items.find(x=>x.q.listeningText);
       const showReference=new Set(group.items.map(({q})=>q.passage).filter(Boolean)).size>1;
       const points=group.items.reduce((v,x)=>v+weight(x.q),0);
@@ -4259,13 +4259,13 @@ body.is-dark .wb-exam{--wb-border:#46566a;--wb-muted:#c1ccd7;--wb-surface:#17233
         if(q.type==='true_false')return `<div class="exam-question wb-row" data-exam-q="${idx}" data-type="true_false"><span class="wb-n">${j+1}.</span><div class="wb-task">${showReference?readingLayout.link(q):''}<p>${safe(q.prompt)}</p><div class="exam-options">${q.options.map((o,k)=>`<label><input type="radio" name="q${idx}" value="${k}"> ${safe(o.text)}</label>`).join('')}</div>${workbookFeedback(idx)}</div></div>`;
         return workbookQuestion(q,idx,j,false,showReference);
       }).join('');
-      return `<section class="exam-paper-section wb-section" data-wb-category="${cat}"><header class="wb-section-head"><span class="wb-section-number">${n}</span><div><small>${cat}</small><h5>${safe(group.name.replace(/^\d+\.\s*/,''))}</h5></div><span class="wb-points">${points.toFixed(1)} point${points===1?'':'s'}${n<10?' · '+weight(group.items[0].q).toFixed(1)+' each':''}</span></header>${readingLayout.section(group.items)}${image}${player}<div class="wb-items">${rows}</div></section>`;
+      return `<section class="exam-paper-section wb-section" data-wb-category="${cat}"><header class="wb-section-head"><span class="wb-section-number">${n}</span><div><small>${cat}</small><h5>${safe(group.name.replace(/^\d+\.\s*/,''))}</h5></div><span class="wb-points">${points.toFixed(1)} point${points===1?'':'s'}${!group.items[0].q.manualWriting?' · '+weight(group.items[0].q).toFixed(1)+' each':''}</span></header>${readingLayout.section(group.items)}${image}${player}<div class="wb-items">${rows}</div></section>`;
     };
     const sectionsHtml=englishPaper?grouped.map(englishSection).join(''):workbookUnit2?grouped.map(workbookSection).join(''):grouped.map(group=>{
       const pts=group.items.length*perQuestion;
       return `<section class="exam-paper-section"><header><h5>${safe(group.name)}</h5><span>${pts.toFixed(2)} / 10</span></header>${readingLayout.section(group.items)}<div class="exam-question-list-v266">${group.items.map(({q,idx},localIdx)=>questionHtml(q,idx,localIdx)).join('')}</div></section>`;
     }).join('');
-    container.innerHTML=`<style>${examReadingCssV266}</style>${workbookUnit2||englishPaper?workbookStyle:''}<form class="native-exam-form exam-paper-form${workbookUnit2||englishPaper?' wb-exam':''}"><header class="native-exam-header exam-paper-header"><div class="exam-paper-topline"><span>Simulacro de examen</span><span>Calificación sobre 10</span></div><h4>${safe(exam.title)}</h4><p>${safe(exam.instructions)}</p><div data-exam-attempt-history-slot>${examAttemptHistoryMarkup(materialId)}</div></header><div class="native-exam-questions exam-paper-body">${sectionsHtml}</div><footer class="native-exam-footer exam-paper-footer"><button type="button" class="primary-btn" data-t129-grade-exam>Finalizar y corregir</button><span>${englishPaper?'10 ejercicios · 9 puntos objetivos + 1 de writing':total+' preguntas · corrección automática sobre 10'}</span>${englishPaper?'<button type="button" class="secondary-btn" data-eng-print>Imprimir / Guardar PDF</button>':''}</footer></form><div class="native-exam-result" hidden></div>`;
+    container.innerHTML=`<style>${examReadingCssV266}</style>${workbookUnit2||englishPaper?workbookStyle:''}<form class="native-exam-form exam-paper-form${workbookUnit2||englishPaper?' wb-exam':''}"><header class="native-exam-header exam-paper-header"><div class="exam-paper-topline"><span>Simulacro de examen</span><span>Calificación sobre 10</span></div><h4>${safe(exam.title)}</h4><p>${safe(exam.instructions)}</p><div data-exam-attempt-history-slot>${examAttemptHistoryMarkup(materialId)}</div></header><div class="native-exam-questions exam-paper-body">${sectionsHtml}</div><footer class="native-exam-footer exam-paper-footer"><button type="button" class="primary-btn" data-t129-grade-exam>Finalizar y corregir</button><span>${englishPaper?grouped.length+' ejercicios · '+(10-manualMax)+' puntos objetivos + '+manualMax+' de writing':total+' preguntas · corrección automática sobre 10'}</span>${englishPaper?'<button type="button" class="secondary-btn" data-eng-print>Imprimir / Guardar PDF</button>':''}</footer></form><div class="native-exam-result" hidden></div>`;
     const form=container.querySelector('form');
     form.addEventListener('click',ev=>{
       const link=ev.target.closest?.('a.exam-reading-link');
@@ -8541,7 +8541,7 @@ return '';
   }
   function unitRows315(items){
     const normal=()=>items.map(studioMaterialRowV268).join('');
-    if(!items.length||items.some(m=>m.class_subject_id!=='ef561aab-3cbd-4420-9c0a-ac413ec353b6'))return normal();
+    if(!items.length||items.some(m=>!['ef561aab-3cbd-4420-9c0a-ac413ec353b6','7212beab-c267-4a34-ae66-e1e55ce1183e'].includes(m.class_subject_id)))return normal();
     const main=items.filter(m=>['Secuencia didáctica','Actividades de consolidación','Simulacro de examen'].includes(m.title));
     if(main.length!==3||items.length===3)return normal();
     const extra=items.filter(m=>!main.includes(m));
