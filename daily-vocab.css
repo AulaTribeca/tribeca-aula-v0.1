@@ -1,0 +1,57 @@
+/* Daily English vocabulary · compact on the home screen, generous in the exercise. */
+#inicio #tribecaDailyVocabHome { min-width:0; width:100%; margin:14px 0 18px; }
+#inicio #tribecaDailyVocabHome[hidden] { display:none!important; }
+#inicio .dv-panel { box-sizing:border-box; width:100%; min-width:0; padding:clamp(16px,2.4vw,25px); border:1px solid #d5ded8; border-radius:17px; background:#fffefa; color:#203b33; box-shadow:0 10px 24px #21483b0b; }
+#inicio .dv-head { display:flex; justify-content:space-between; align-items:start; gap:18px; }
+#inicio .dv-head small,#inicio .dv-work-head small { color:#557769; font-size:.68rem; font-weight:800; letter-spacing:.12em; }
+#inicio .dv-head h2 { font:700 clamp(1.3rem,2.8vw,1.8rem)/1.15 Georgia,serif; margin:4px 0 5px; }
+#inicio .dv-head p,#inicio .dv-class p,#inicio .dv-work-head p { margin:0; color:#60736a; line-height:1.45; font-size:.86rem; }
+#inicio .dv-date { display:grid; gap:4px; flex:none; color:#587065; font-size:.74rem; font-weight:700; }
+#inicio .dv-date input { box-sizing:border-box; min-height:40px; padding:6px 10px; border:1px solid #cbd9d0; border-radius:9px; background:white; color:#203b33; font:inherit; }
+#inicio .dv-date-tag { flex:none; padding:7px 10px; border-radius:20px; background:#e9f1eb; font-size:.74rem; font-weight:700; }
+#inicio .dv-teacher-grid,#inicio .dv-student-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr)); gap:11px; margin-top:17px; }
+#inicio .dv-class { box-sizing:border-box; min-width:0; padding:15px; border:1px solid #dce5dc; border-radius:13px; background:#f7faf6; }
+#inicio .dv-class h3 { margin:0 0 5px; font-size:.96rem; line-height:1.35; }
+#inicio .dv-class-head { display:flex; align-items:start; justify-content:space-between; gap:9px; }
+#inicio .dv-class-head span { flex:none; font-size:.72rem; color:#356c59; font-weight:800; }
+#inicio .dv-roster { margin:10px 0 0; border-top:1px solid #dce5dc; }
+#inicio .dv-person { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:3px 10px; padding:6px 0; border-bottom:1px solid #e8eee8; font-size:.79rem; }
+#inicio .dv-person small { width:100%; color:#70847a; }
+#inicio .dv-done { color:#1e7558; }
+#inicio .dv-pending { color:#a45531; }
+#inicio .dv-analysis { margin-top:11px; font-size:.77rem; }
+#inicio .dv-analysis summary { cursor:pointer; font-weight:750; color:#305e50; }
+#inicio .dv-analysis ul { margin:6px 0; padding-left:19px; }
+#inicio .dv-analysis p { margin:8px 0 5px; line-height:1.4; }
+#inicio .dv-actions { display:flex; flex-wrap:wrap; gap:7px; margin:12px 0 8px; }
+#inicio .dv-panel button { box-sizing:border-box; min-height:39px; padding:8px 12px; border:1px solid #245e4b; border-radius:8px; background:#245e4b; color:#fff; font-family:inherit; font-size:.8rem; font-weight:700; line-height:1.2; cursor:pointer; }
+#inicio .dv-panel button.dv-secondary { background:#fff; color:#245e4b; }
+#inicio .dv-panel button.dv-finished { border-color:#cddacf; color:#4e6d5f; }
+#inicio .dv-panel button:disabled { opacity:.5; cursor:wait; }
+#inicio .dv-panel button:focus-visible,#inicio .dv-panel input:focus-visible,#inicio .dv-panel summary:focus-visible { outline:3px solid #c58f39; outline-offset:2px; }
+#inicio .dv-state { color:#647b6f; font-size:.74rem; }
+#inicio .dv-work { margin-top:16px; padding:16px; border:1px solid #d9e4dc; border-radius:12px; background:#fff; scroll-margin-top:16px; }
+#inicio .dv-work[hidden] { display:none; }
+#inicio .dv-work-head { display:flex; justify-content:space-between; align-items:start; gap:10px; }
+#inicio .dv-work-head h3 { margin:5px 0; font-size:1.04rem; }
+#inicio .dv-questions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin:17px 0; }
+#inicio .dv-question { display:grid; grid-template-columns:minmax(0,1fr) minmax(100px,42%); align-items:center; gap:9px; min-width:0; padding:9px; border:1px solid #e4e9e3; border-radius:9px; background:#fbfcf9; }
+#inicio .dv-question span { overflow-wrap:anywhere; font-size:.82rem; }
+#inicio .dv-question b { color:#66957c; margin-right:6px; font-size:.68rem; }
+#inicio .dv-question input { min-width:0; width:100%; box-sizing:border-box; min-height:36px; border:1px solid #cbd8cf; border-radius:6px; padding:6px 8px; background:white; color:#1d332a; font-size:.87rem; }
+#inicio .dv-submit { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+#inicio .dv-submit p { max-width:42ch; margin:0; font-size:.77rem; color:#6b7c72; }
+#inicio .dv-complete { padding:9px 12px; background:#e6f4eb; border-radius:8px; color:#25684d; font-weight:750; }
+#inicio .dv-feedback { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 20px; padding-left:21px; }
+#inicio .dv-feedback li { padding:5px; font-size:.79rem; }
+#inicio .dv-feedback small { display:block; font-size:.73rem; }
+#inicio .dv-message { margin:10px 0 0; color:#9b4f2e; font-size:.8rem; }
+#inicio .dv-message:empty { display:none; }
+@media(max-width:680px) {
+  #inicio .dv-head { flex-wrap:wrap; }
+  #inicio .dv-questions,#inicio .dv-feedback { grid-template-columns:1fr; }
+  #inicio .dv-date-tag { margin-top:0; }
+  #inicio .dv-submit { flex-wrap:wrap; }
+  #inicio .dv-submit button { width:100%; }
+  #inicio .dv-question { grid-template-columns:minmax(0,1fr) minmax(115px,44%); }
+}
