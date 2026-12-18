@@ -31,10 +31,9 @@ test('Aula ficticia: navegación de clase, materia, unidad y publicación', asyn
     expect(await install.evaluate(el=>getComputedStyle(el).position)).toBe('static');
   }
 
-  const classroom = page.locator(`.student-classroom-card-v232[data-student-class-id="${QA_IDS.classId}"]`);
+  const classroom = page.locator('.ta267-class-group').filter({ hasText: QA_CLASS_NAME });
   await expect(classroom).toBeVisible();
-  await expect(classroom).toContainText(QA_CLASS_NAME);
-  await classroom.click();
+  await classroom.locator(`[data-ta267-class="${QA_IDS.classId}"]`).click();
 
   const subject = page.locator(`.student-class-detail-v232 .class-subject-card[data-class-subject="${QA_IDS.subjectId}"]`);
   await expect(subject).toBeVisible();
@@ -87,7 +86,7 @@ test('Los HTML adjuntos de Storage se abren como actividades, nunca como código
     m.attachments=[{name:'Recurso completo · actividad.html',type:'text/html',kind:'tribeca-resource-package-v197',url}];
     window.openTool('home');
   },{id:QA_IDS.interactiveId,url});
-  await page.locator('[data-student-class-id="'+QA_IDS.classId+'"]').click();
+  await page.locator('[data-ta267-class="'+QA_IDS.classId+'"]').click();
   await page.locator('[data-class-subject="'+QA_IDS.subjectId+'"]').click();
   await page.locator('[data-ta268-id="'+QA_IDS.interactiveId+'"]').click();
   const viewer=page.locator('#ta267MaterialViewer');
