@@ -1,0 +1,4597 @@
+{
+  "source": "Santillana Matemáticas 3 ESO, unidad Progresiones: sucesiones, progresión aritmética, progresión geométrica, interés compuesto. Contenido original de Tribeca.",
+  "variants": {
+    "5149ff2e-a94a-4713-85c9-537ba76aa6ac": {
+      "title": "Secuencia didáctica",
+      "kind": "sequence",
+      "groups": [
+        {
+          "title": "Qué es una sucesión",
+          "rule": "Una sucesión es una lista ordenada de números. Cada número es un término y su posición se indica con un subíndice. Aquí numeramos desde 1: a₁ es el primero y aₙ es el de posición n. El valor y la posición son conceptos distintos.",
+          "cue": "Posición → regla → valor.",
+          "formula": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>,</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>2</mn></mrow></msub><mo>,</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>3</mn></mrow></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub></mrow></math>",
+          "example": {
+            "p": "En 4, 7, 12, 19, 28, 39, escribe el término de posición 1.",
+            "x": null,
+            "a": "4",
+            "s": [
+              "El subíndice indica la posición.",
+              "a1=4."
+            ],
+            "k": "integer",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "En 5, 8, 13, 20, 29, 40, ¿qué posición ocupa el término 8?",
+              "x": null,
+              "a": "2",
+              "s": [
+                "Cuenta desde el primer término: posición 2."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "En 6, 9, 14, 21, 30, 41, escribe el término de posición 3.",
+              "x": null,
+              "a": "14",
+              "s": [
+                "El subíndice indica la posición.",
+                "a3=14."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "En 7, 10, 15, 22, 31, 42, ¿qué posición ocupa el término 22?",
+              "x": null,
+              "a": "4",
+              "s": [
+                "Cuenta desde el primer término: posición 4."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "1 · Sucesiones"
+        },
+        {
+          "title": "Patrones y reglas de formación",
+          "rule": "Una regla permite calcular los términos. Algunas reglas suman, otras multiplican o alternan operaciones. Una lista finita no determina por sí sola una única regla; en estos ejercicios se especifica la regla.",
+          "cue": "Comprueba varios términos.",
+          "example": {
+            "p": "La regla es sumar 2 cada vez. Si el primer término es 3, calcula el quinto.",
+            "x": null,
+            "a": "11",
+            "s": [
+              "Hay cuatro saltos.",
+              "3+4·2=11."
+            ],
+            "k": "integer",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "La regla es multiplicar por 3 cada vez. Si el primer término vale 4, calcula el cuarto.",
+              "x": null,
+              "a": "108",
+              "s": [
+                "Hay tres multiplicaciones: 4·3³."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Alterna sumar 4 y restar 3, comenzando por sumar. El primer término es 5. Calcula el sexto.",
+              "x": null,
+              "a": "11",
+              "s": [
+                "Cinco saltos: tres sumas y dos restas.",
+                "5+3·4−2·3=11."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "La regla es sumar 5 cada vez. Si el primer término es 6, calcula el quinto.",
+              "x": null,
+              "a": "26",
+              "s": [
+                "Hay cuatro saltos.",
+                "6+4·5=26."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "1 · Sucesiones"
+        },
+        {
+          "title": "Término general explícito",
+          "rule": "El término general expresa el valor de aₙ en función de su posición n. Sustituye n y aplica la jerarquía de operaciones.",
+          "cue": "Sustituye, calcula y comprueba.",
+          "example": {
+            "p": "Calcula el término de posición 4 de la sucesión indicada.",
+            "x": null,
+            "a": "5.5",
+            "s": [
+              "Sustituye n por 4.",
+              "(2·4+3)/2=5.5."
+            ],
+            "k": "value",
+            "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mi>n</mi><mo>+</mo><mn>3</mn></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>"
+          },
+          "items": [
+            {
+              "p": "Calcula el término de posición 5 de la sucesión indicada.",
+              "x": null,
+              "a": "71",
+              "s": [
+                "Sustituye n por 5.",
+                "3·5²−4=71."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mn>3</mn><msup><mrow><mi>n</mi></mrow><mrow><mn>2</mn></mrow></msup><mo>−</mo><mn>4</mn></mrow></math>"
+            },
+            {
+              "p": "Calcula el término de posición 6 de la sucesión indicada.",
+              "x": null,
+              "a": "14.5",
+              "s": [
+                "Sustituye n por 6.",
+                "(4·6+5)/2=14.5."
+              ],
+              "k": "value",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>4</mn><mi>n</mi><mo>+</mo><mn>5</mn></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>"
+            },
+            {
+              "p": "Calcula el término de posición 7 de la sucesión indicada.",
+              "x": null,
+              "a": "239",
+              "s": [
+                "Sustituye n por 7.",
+                "5·7²−6=239."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mn>5</mn><msup><mrow><mi>n</mi></mrow><mrow><mn>2</mn></mrow></msup><mo>−</mo><mn>6</mn></mrow></math>"
+            }
+          ],
+          "chapter": "1 · Sucesiones"
+        },
+        {
+          "title": "Reglas recurrentes",
+          "rule": "Una recurrencia indica cómo calcular un término a partir de uno o varios términos anteriores. Necesitas los datos iniciales. Calcula en orden.",
+          "cue": "Datos iniciales → recurrencia → término.",
+          "example": {
+            "p": "a₁=3, a₂=5. Cada término es la suma de los dos anteriores. Calcula el de posición 4.",
+            "x": null,
+            "a": "13",
+            "s": [
+              "Calcula en orden: 3, 5, 8, 13."
+            ],
+            "k": "integer",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "a₁=4, a₂=7. Cada término es la suma de los dos anteriores. Calcula el de posición 5.",
+              "x": null,
+              "a": "29",
+              "s": [
+                "Calcula en orden: 4, 7, 11, 18, 29."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "a₁=5, a₂=9. Cada término es la suma de los dos anteriores. Calcula el de posición 6.",
+              "x": null,
+              "a": "60",
+              "s": [
+                "Calcula en orden: 5, 9, 14, 23, 37, 60."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "a₁=6, a₂=11. Cada término es la suma de los dos anteriores. Calcula el de posición 7.",
+              "x": null,
+              "a": "118",
+              "s": [
+                "Calcula en orden: 6, 11, 17, 28, 45, 73, 118."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "1 · Sucesiones"
+        },
+        {
+          "title": "Representación y comportamiento",
+          "rule": "Cada término se representa por el punto (n, aₙ), con posiciones naturales. No unimos los puntos como si fueran una variable continua. Una sucesión estrictamente creciente supera en cada paso el término anterior; una decreciente hace lo contrario; una constante conserva su valor. Si alterna subidas y bajadas, no es monótona.",
+          "cue": "Observa la evolución.",
+          "formula": null,
+          "graph": "arithmetic",
+          "example": {
+            "p": "A partir de 3, la regla suma -2 cada vez. Clasifica (creciente, decreciente, constante o no monótona). Primeros términos: 3, 1, -1, -3, -5.",
+            "x": null,
+            "a": "decreciente",
+            "s": [
+              "Compara los términos consecutivos. La regla mantiene ese comportamiento."
+            ],
+            "k": "class",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "A partir de 4, la regla suma 3 cada vez. Clasifica (creciente, decreciente, constante o no monótona). Primeros términos: 4, 7, 10, 13, 16.",
+              "x": null,
+              "a": "creciente",
+              "s": [
+                "Compara los términos consecutivos. La regla mantiene ese comportamiento."
+              ],
+              "k": "class",
+              "m": null
+            },
+            {
+              "p": "A partir de 5, la regla suma 0 cada vez. Clasifica (creciente, decreciente, constante o no monótona). Primeros términos: 5, 5, 5, 5, 5.",
+              "x": null,
+              "a": "constante",
+              "s": [
+                "Compara los términos consecutivos. La regla mantiene ese comportamiento."
+              ],
+              "k": "class",
+              "m": null
+            },
+            {
+              "p": "A partir de 6, la regla alterna sumar 5 y restar 5. Clasifica (creciente, decreciente, constante o no monótona). Primeros términos: 6, 11, 6, 11, 6.",
+              "x": null,
+              "a": "no monótona",
+              "s": [
+                "Compara los términos consecutivos. La regla mantiene ese comportamiento."
+              ],
+              "k": "class",
+              "m": null
+            }
+          ],
+          "chapter": "1 · Sucesiones"
+        },
+        {
+          "title": "Patrones no lineales y término general",
+          "rule": "Las diferencias primeras constantes identifican una PA; las diferencias segundas constantes sugieren un patrón cuadrático. Para aₙ=An²+Bn+C, la segunda diferencia vale 2A. A partir de tres términos y la hipótesis cuadrática, obtén los coeficientes o calcula términos posteriores.",
+          "cue": "Comprueba las diferencias primeras y segundas.",
+          "example": {
+            "p": "Una sucesión cuadrática empieza por 8, 13, 20, 29. Halla el término de posición 5.",
+            "x": null,
+            "a": "40",
+            "s": [
+              "Las segundas diferencias son 2, así que A=1.",
+              "De a₂−a₁=5 se obtiene B=2.",
+              "Sustituye a₁ y obtén C=5; a5=1·5²+(2)·5+5=40."
+            ],
+            "k": "integer",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "Una sucesión cuadrática comienza por 5, 8, 15. Escribe A; B para aₙ=An²+Bn+C.",
+              "x": null,
+              "a": "2;-3",
+              "s": [
+                "Segunda diferencia: 4; divide entre 2.",
+                "Primera diferencia a₂−a₁=3A+B=3; despeja B."
+              ],
+              "k": "pair",
+              "m": null
+            },
+            {
+              "p": "Una sucesión cuadrática empieza por 14, 27, 46, 71. Halla el término de posición 7.",
+              "x": null,
+              "a": "182",
+              "s": [
+                "Las segundas diferencias son 6, así que A=3.",
+                "De a₂−a₁=13 se obtiene B=4.",
+                "Sustituye a₁ y obtén C=7; a7=3·7²+(4)·7+7=182."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Una sucesión cuadrática comienza por 7, 14, 29. Escribe A; B para aₙ=An²+Bn+C.",
+              "x": null,
+              "a": "4;-5",
+              "s": [
+                "Segunda diferencia: 8; divide entre 2.",
+                "Primera diferencia a₂−a₁=3A+B=7; despeja B."
+              ],
+              "k": "pair",
+              "m": null
+            }
+          ],
+          "chapter": "1 · Sucesiones"
+        },
+        {
+          "title": "Progresiones aritméticas",
+          "rule": "Una PA tiene diferencia constante d entre términos consecutivos. Puede ser positiva, negativa o cero. Para reconocerla resta cada término menos el anterior.",
+          "cue": "Comprueba la diferencia.",
+          "formula": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>+</mo><mrow><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mi>d</mi></mrow></math>",
+          "graph": "arithmetic",
+          "example": {
+            "p": "Halla la diferencia de la PA 3, 1, -1, -3.",
+            "x": null,
+            "a": "-2",
+            "s": [
+              "1−(3)=-2.",
+              "Verifica los siguientes saltos."
+            ],
+            "k": "integer",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "Halla la diferencia de la PA 4, 7, 10, 13.",
+              "x": null,
+              "a": "3",
+              "s": [
+                "7−(4)=3.",
+                "Verifica los siguientes saltos."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Halla la diferencia de la PA 5, 9, 13, 17.",
+              "x": null,
+              "a": "4",
+              "s": [
+                "9−(5)=4.",
+                "Verifica los siguientes saltos."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Halla la diferencia de la PA 6, 1, -4, -9.",
+              "x": null,
+              "a": "-5",
+              "s": [
+                "1−(6)=-5.",
+                "Verifica los siguientes saltos."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "2 · Progresión aritmética"
+        },
+        {
+          "title": "Término general de una PA",
+          "rule": "Desde el primer término hasta el de posición n transcurren n−1 saltos. Cada salto cambia el valor en d. Por eso aₙ=a₁+(n−1)d.",
+          "cue": "Primer término + número de saltos × diferencia.",
+          "formula": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>+</mo><mrow><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mi>d</mi></mrow></math>",
+          "example": {
+            "p": "Calcula el término 4 de la PA con a₁=3 y diferencia -2.",
+            "x": null,
+            "a": "-3",
+            "s": [
+              "Hay 3 saltos.",
+              "3+3·(-2)=-3."
+            ],
+            "k": "integer",
+            "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>+</mo><mrow><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mi>d</mi></mrow></math>"
+          },
+          "items": [
+            {
+              "p": "Escribe d; b (separados por ;) de aₙ=dn+b para la PA que empieza por 4 y tiene diferencia 3.",
+              "x": null,
+              "a": "3;1",
+              "s": [
+                "aₙ=4+(n−1)·(3).",
+                "Desarrolla: d=3, b=1."
+              ],
+              "k": "pair",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mi>d</mi><mi>n</mi><mo>+</mo><mi>b</mi></mrow></math>"
+            },
+            {
+              "p": "Calcula el término 6 de la PA con a₁=5 y diferencia 4.",
+              "x": null,
+              "a": "25",
+              "s": [
+                "Hay 5 saltos.",
+                "5+5·(4)=25."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>+</mo><mrow><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mi>d</mi></mrow></math>"
+            },
+            {
+              "p": "Escribe d; b (separados por ;) de aₙ=dn+b para la PA que empieza por 6 y tiene diferencia -5.",
+              "x": null,
+              "a": "-5;11",
+              "s": [
+                "aₙ=6+(n−1)·(-5).",
+                "Desarrolla: d=-5, b=11."
+              ],
+              "k": "pair",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mi>d</mi><mi>n</mi><mo>+</mo><mi>b</mi></mrow></math>"
+            }
+          ],
+          "chapter": "2 · Progresión aritmética"
+        },
+        {
+          "title": "Problemas inversos de PA",
+          "rule": "Si conoces dos términos de una PA, resta sus valores y divide por la diferencia de posiciones para encontrar d. Si se busca la posición, despeja n y comprueba que es un entero positivo.",
+          "cue": "Diferencia de valores ÷ diferencia de posiciones.",
+          "example": {
+            "p": "En la PA de primer término 3 y diferencia -2, ¿qué posición ocupa -3?",
+            "x": null,
+            "a": "4",
+            "s": [
+              "Despeja n: n−1=(-3−3)/(-2)=3.",
+              "n=4."
+            ],
+            "k": "integer",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "Una PA tiene a₂=7 y el término de posición 5 igual a 16. Calcula su diferencia.",
+              "x": null,
+              "a": "3",
+              "s": [
+                "Hay 3 saltos.",
+                "(16−(7))/3=3."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "En la PA de primer término 5 y diferencia 4, ¿qué posición ocupa 25?",
+              "x": null,
+              "a": "6",
+              "s": [
+                "Despeja n: n−1=(25−5)/(4)=5.",
+                "n=6."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Una PA tiene a₂=1 y el término de posición 7 igual a -24. Calcula su diferencia.",
+              "x": null,
+              "a": "-5",
+              "s": [
+                "Hay 5 saltos.",
+                "(-24−(1))/5=-5."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "2 · Progresión aritmética"
+        },
+        {
+          "title": "Interpolación aritmética",
+          "rule": "Interpolar es insertar términos para que todos formen una progresión. Si insertas m términos entre dos extremos hay m+1 saltos. Divide la diferencia de extremos entre m+1.",
+          "cue": "Cuenta saltos, no términos insertados.",
+          "example": {
+            "p": "Inserta 2 medios aritméticos entre 3 y -3. ¿Cuál es el primer medio?",
+            "x": null,
+            "a": "1",
+            "s": [
+              "Hay 3 saltos.",
+              "d=(-3−3)/3=-2.",
+              "Primer medio: 1."
+            ],
+            "k": "integer",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "Inserta 3 medios aritméticos entre 4 y 16. ¿Cuál es el primer medio?",
+              "x": null,
+              "a": "7",
+              "s": [
+                "Hay 4 saltos.",
+                "d=(16−4)/4=3.",
+                "Primer medio: 7."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Inserta 4 medios aritméticos entre 5 y 25. ¿Cuál es el primer medio?",
+              "x": null,
+              "a": "9",
+              "s": [
+                "Hay 5 saltos.",
+                "d=(25−5)/5=4.",
+                "Primer medio: 9."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Inserta 5 medios aritméticos entre 6 y -24. ¿Cuál es el primer medio?",
+              "x": null,
+              "a": "1",
+              "s": [
+                "Hay 6 saltos.",
+                "d=(-24−6)/6=-5.",
+                "Primer medio: 1."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "2 · Progresión aritmética"
+        },
+        {
+          "title": "Suma de una PA",
+          "rule": "El primer y último término tienen la misma suma que el segundo y penúltimo. La suma finita es el número de términos por la media de los extremos. La fórmula sirve también para n impar.",
+          "cue": "Número de términos × media de los extremos.",
+          "formula": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>n</mi><mrow><mo>(</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>+</mo><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>)</mo></mrow></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>",
+          "example": {
+            "p": "Suma los primeros 4 términos de la PA con a₁=3 y d=-2.",
+            "x": null,
+            "a": "0",
+            "s": [
+              "Último término: -3.",
+              "Suma: 4·(3+(-3))/2=0."
+            ],
+            "k": "integer",
+            "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>n</mi><mrow><mo>(</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>+</mo><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>)</mo></mrow></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>"
+          },
+          "items": [
+            {
+              "p": "Suma los primeros 5 términos de la PA con a₁=4 y d=3.",
+              "x": null,
+              "a": "50",
+              "s": [
+                "Último término: 16.",
+                "Suma: 5·(4+(16))/2=50."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>n</mi><mrow><mo>(</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>+</mo><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>)</mo></mrow></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>"
+            },
+            {
+              "p": "Suma los primeros 6 términos de la PA con a₁=5 y d=4.",
+              "x": null,
+              "a": "90",
+              "s": [
+                "Último término: 25.",
+                "Suma: 6·(5+(25))/2=90."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>n</mi><mrow><mo>(</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>+</mo><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>)</mo></mrow></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>"
+            },
+            {
+              "p": "Suma los primeros 7 términos de la PA con a₁=6 y d=-5.",
+              "x": null,
+              "a": "-63",
+              "s": [
+                "Último término: -24.",
+                "Suma: 7·(6+(-24))/2=-63."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>n</mi><mrow><mo>(</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>+</mo><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>)</mo></mrow></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>"
+            }
+          ],
+          "chapter": "2 · Progresión aritmética"
+        },
+        {
+          "title": "Determinar una PA a partir de dos condiciones",
+          "rule": "Las expresiones aₙ=a₁+(n−1)d y Sₙ=n(2a₁+(n−1)d)/2 permiten traducir las condiciones a ecuaciones. Resta ecuaciones para eliminar a₁ o d. No confundas el término de posición n con la suma de n términos.",
+          "cue": "Escribe dos condiciones, elimina una incógnita y comprueba.",
+          "example": {
+            "p": "Una PA cumple a₃=9 y S₆=60. Escribe a₁; d, separados por ;.",
+            "x": null,
+            "a": "5;2",
+            "s": [
+              "a₁+2d=9.",
+              "S₆=6a₁+15d=60.",
+              "Divide la segunda ecuación por 3: 2a₁+5d=20. Resta dos veces la primera. Resulta d=2; sustituye y obtén a₁=5."
+            ],
+            "k": "pair",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "La suma de los primeros 3 términos de una PA es 9 y la de los primeros 6 es -9. Halla la diferencia.",
+              "x": null,
+              "a": "-3",
+              "s": [
+                "S₃=3a₁+3d=9.",
+                "S₆=6a₁+15d=-9.",
+                "Resta 2S₃ de S₆: 9d=-27. Divide por 9."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Una PA tiene a₂=11 y a₇=31. Calcula la suma de sus primeros 7 términos.",
+              "x": null,
+              "a": "133",
+              "s": [
+                "d=(31−(11))/5=4.",
+                "a₁=11−(4)=7.",
+                "a7=31. Suma: 7·(7+(31))/2=133."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Una PA cumple a₃=-2 y S₆=-27. Escribe a₁; d, separados por ;.",
+              "x": null,
+              "a": "8;-5",
+              "s": [
+                "a₁+2d=-2.",
+                "S₆=6a₁+15d=-27.",
+                "Divide la segunda ecuación por 3: 2a₁+5d=-9. Resta dos veces la primera. Resulta d=-5; sustituye y obtén a₁=8."
+              ],
+              "k": "pair",
+              "m": null
+            }
+          ],
+          "chapter": "2 · Progresión aritmética"
+        },
+        {
+          "title": "Progresiones geométricas",
+          "rule": "Una PG multiplica cada término por una razón constante r. Con términos anteriores no nulos, r es el cociente de dos términos consecutivos. Una razón negativa alterna signos y una razón de módulo menor que 1 reduce el módulo.",
+          "cue": "Comprueba la multiplicación o el cociente.",
+          "formula": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>·</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow></math>",
+          "graph": "geometric",
+          "example": {
+            "p": "Halla la razón de la PG 3, -6, 12, -24.",
+            "x": null,
+            "a": "-2",
+            "s": [
+              "Divide -6 entre 3: -2.",
+              "Comprueba las multiplicaciones sucesivas."
+            ],
+            "k": "integer",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "Halla la razón de la PG 4, 12, 36, 108.",
+              "x": null,
+              "a": "3",
+              "s": [
+                "Divide 12 entre 4: 3.",
+                "Comprueba las multiplicaciones sucesivas."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Halla la razón de la PG 5, 20, 80, 320.",
+              "x": null,
+              "a": "4",
+              "s": [
+                "Divide 20 entre 5: 4.",
+                "Comprueba las multiplicaciones sucesivas."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Halla la razón de la PG 6, -12, 24, -48.",
+              "x": null,
+              "a": "-2",
+              "s": [
+                "Divide -12 entre 6: -2.",
+                "Comprueba las multiplicaciones sucesivas."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "3 · Progresión geométrica"
+        },
+        {
+          "title": "Término general de una PG",
+          "rule": "Desde a₁ hasta aₙ hay n−1 multiplicaciones por r. El exponente n−1 indica el número de saltos. Escribe razones negativas entre paréntesis.",
+          "cue": "Primer término × razón elevada a n−1.",
+          "formula": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>·</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow></math>",
+          "example": {
+            "p": "Calcula el término 4 en una PG de primer término 3 y razón -2.",
+            "x": null,
+            "a": "-24",
+            "s": [
+              "Hay 3 multiplicaciones.",
+              "3·(-2)^(3)=-24."
+            ],
+            "k": "integer",
+            "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>·</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow></math>"
+          },
+          "items": [
+            {
+              "p": "Escribe a₁; r (separados por ;) para la PG 4, 12, 36.",
+              "x": null,
+              "a": "4;3",
+              "s": [
+                "Primer término: 4.",
+                "Razón: 12/4=3."
+              ],
+              "k": "pair",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>·</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow></math>"
+            },
+            {
+              "p": "Calcula el término 6 en una PG de primer término 5 y razón 4.",
+              "x": null,
+              "a": "5120",
+              "s": [
+                "Hay 5 multiplicaciones.",
+                "5·(4)^(5)=5120."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>·</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow></math>"
+            },
+            {
+              "p": "Escribe a₁; r (separados por ;) para la PG 6, -12, 24.",
+              "x": null,
+              "a": "6;-2",
+              "s": [
+                "Primer término: 6.",
+                "Razón: -12/6=-2."
+              ],
+              "k": "pair",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>·</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow></math>"
+            }
+          ],
+          "chapter": "3 · Progresión geométrica"
+        },
+        {
+          "title": "Problemas inversos e interpolación geométrica",
+          "rule": "Con razón positiva, divide los valores de dos términos y toma la raíz del orden correspondiente a la diferencia de posiciones. Si los términos son consecutivos basta dividir. Si se permiten razones negativas, la paridad de la distancia puede producir más de una solución.",
+          "cue": "Cociente, distancia y signo de la razón.",
+          "example": {
+            "p": "Inserta un término entre 3 y 12 para obtener una PG de razón positiva. ¿Cuál es?",
+            "x": null,
+            "a": "6",
+            "s": [
+              "r²=12/3=4.",
+              "r=2; término intermedio: 6."
+            ],
+            "k": "integer",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "En una PG de razón positiva, a₂=12 y a₄=108. Halla la razón.",
+              "x": null,
+              "a": "3",
+              "s": [
+                "r²=108/12=9.",
+                "Como r es positiva, r=3."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Inserta un término entre 5 y 80 para obtener una PG de razón positiva. ¿Cuál es?",
+              "x": null,
+              "a": "20",
+              "s": [
+                "r²=80/5=16.",
+                "r=4; término intermedio: 20."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "En una PG de razón positiva, a₂=12 y a₄=48. Halla la razón.",
+              "x": null,
+              "a": "2",
+              "s": [
+                "r²=48/12=4.",
+                "Como r es positiva, r=2."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "3 · Progresión geométrica"
+        },
+        {
+          "title": "Suma de una PG finita",
+          "rule": "Multiplica la suma por r y resta ambas expresiones para cancelar los términos intermedios. Si r≠1, aplica la fórmula. Si r=1, todos los términos son iguales y la suma es n·a₁.",
+          "cue": "Identifica n, a₁ y r.",
+          "formula": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mrow><mo>(</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi></mrow></msup><mo>−</mo><mn>1</mn><mo>)</mo></mrow></mrow><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></math>",
+          "example": {
+            "p": "Suma los primeros 4 términos de la PG con a₁=3 y r=1.",
+            "x": null,
+            "a": "12",
+            "s": [
+              "Todos los términos valen 3; multiplica 3 por 4.",
+              "Resultado: 12."
+            ],
+            "k": "integer",
+            "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mi>n</mi><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub></mrow></math>"
+          },
+          "items": [
+            {
+              "p": "Suma los primeros 5 términos de la PG con a₁=4 y r=3.",
+              "x": null,
+              "a": "484",
+              "s": [
+                "Aplica Sₙ=a₁·(rⁿ−1)/(r−1): 4·((3)^5−1)/(3−1).",
+                "Resultado: 484."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mrow><mo>(</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi></mrow></msup><mo>−</mo><mn>1</mn><mo>)</mo></mrow></mrow><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></math>"
+            },
+            {
+              "p": "Suma los primeros 6 términos de la PG con a₁=5 y r=4.",
+              "x": null,
+              "a": "6825",
+              "s": [
+                "Aplica Sₙ=a₁·(rⁿ−1)/(r−1): 5·((4)^6−1)/(4−1).",
+                "Resultado: 6825."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mrow><mo>(</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi></mrow></msup><mo>−</mo><mn>1</mn><mo>)</mo></mrow></mrow><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></math>"
+            },
+            {
+              "p": "Suma los primeros 7 términos de la PG con a₁=6 y r=-2.",
+              "x": null,
+              "a": "258",
+              "s": [
+                "Aplica Sₙ=a₁·(rⁿ−1)/(r−1): 6·((-2)^7−1)/(-2−1).",
+                "Resultado: 258."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mrow><mo>(</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi></mrow></msup><mo>−</mo><mn>1</mn><mo>)</mo></mrow></mrow><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></math>"
+            }
+          ],
+          "chapter": "3 · Progresión geométrica"
+        },
+        {
+          "title": "Suma geométrica infinita",
+          "rule": "Si |r|<1, la suma de infinitos términos de una PG se aproxima a a₁/(1−r), porque las potencias de r tienden a cero. No se aplica esa fórmula a una razón de módulo mayor o igual que 1.",
+          "cue": "Comprueba |r|<1.",
+          "formula": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mo>∞</mo></mrow></msub><mo>=</mo><mfrac><mrow><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub></mrow><mrow><mn>1</mn><mo>−</mo><mi>r</mi></mrow></mfrac></mrow></math>",
+          "example": {
+            "p": "Una PG infinita tiene a₁=3 y razón 1/2. Calcula su suma.",
+            "x": null,
+            "a": "6",
+            "s": [
+              "El módulo de la razón es menor que 1.",
+              "S=3/(1−1/2)=6."
+            ],
+            "k": "integer",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "Una PG infinita tiene a₁=8 y razón 1/3. Calcula su suma.",
+              "x": null,
+              "a": "12",
+              "s": [
+                "El módulo de la razón es menor que 1.",
+                "S=8/(1−1/3)=12."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Una PG infinita tiene a₁=15 y razón 1/4. Calcula su suma.",
+              "x": null,
+              "a": "20",
+              "s": [
+                "El módulo de la razón es menor que 1.",
+                "S=15/(1−1/4)=20."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Una PG infinita tiene a₁=24 y razón 1/5. Calcula su suma.",
+              "x": null,
+              "a": "30",
+              "s": [
+                "El módulo de la razón es menor que 1.",
+                "S=24/(1−1/5)=30."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "3 · Progresión geométrica"
+        },
+        {
+          "title": "Razones fraccionarias y negativas",
+          "rule": "Una razón puede ser una fracción positiva o negativa. Calcula las potencias de numerador y denominador por separado. Una razón negativa alterna signos; si su módulo es menor que uno, el módulo de los términos disminuye cuando el primero no es cero.",
+          "cue": "Mantén fracciones exactas y respeta la paridad del exponente.",
+          "example": {
+            "p": "Una PG tiene primer término 20 y razón 1/2. Halla el término de posición 3 como fracción irreducible.",
+            "x": null,
+            "a": "5",
+            "s": [
+              "Aplica aₙ=a₁·rⁿ⁻¹.",
+              "20·(1/2)^2.",
+              "Eleva numerador y denominador y simplifica."
+            ],
+            "k": "irreducible",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "Una PG de primer término 12 y razón -1/3 se prolonga indefinidamente. Halla su suma exacta.",
+              "x": null,
+              "a": "9",
+              "s": [
+                "Como |r|<1, S∞=a₁/(1−r).",
+                "12/(1−(-1/3))=36/4."
+              ],
+              "k": "value",
+              "m": null
+            },
+            {
+              "p": "Una PG comienza por 1344, 336, 84. Halla el cuarto término.",
+              "x": null,
+              "a": "21",
+              "s": [
+                "La razón es 1/4.",
+                "El cuarto término vale 1344·(1/4)³=21."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Una PG tiene primer término 200 y razón -1/5. Halla el término de posición 6 como fracción irreducible.",
+              "x": null,
+              "a": "-8/125",
+              "s": [
+                "Aplica aₙ=a₁·rⁿ⁻¹.",
+                "200·(-1/5)^5.",
+                "Eleva numerador y denominador y simplifica."
+              ],
+              "k": "irreducible",
+              "m": null
+            }
+          ],
+          "chapter": "3 · Progresión geométrica"
+        },
+        {
+          "title": "Reconocimiento y comparación de modelos",
+          "rule": "Una PA tiene diferencia constante; una PG tiene razón constante. Una sucesión constante no nula pertenece a ambas familias. Algunas sucesiones no pertenecen a ninguna. Comprueba las condiciones antes de escoger una fórmula.",
+          "cue": "Diferencia, cociente y justificación.",
+          "example": {
+            "p": "Clasifica la regla que genera los términos 3, 5, 7, 9: aritmética, geométrica, ambas o ninguna.",
+            "x": null,
+            "a": "aritmética",
+            "s": [
+              "Compara diferencias y cocientes consecutivos.",
+              "Clasificación: aritmética."
+            ],
+            "k": "class",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "Clasifica la regla que genera los términos 4, 12, 36, 108: aritmética, geométrica, ambas o ninguna.",
+              "x": null,
+              "a": "geométrica",
+              "s": [
+                "Compara diferencias y cocientes consecutivos.",
+                "Clasificación: geométrica."
+              ],
+              "k": "class",
+              "m": null
+            },
+            {
+              "p": "Clasifica la regla que genera los términos 5, 5, 5, 5: aritmética, geométrica, ambas o ninguna.",
+              "x": null,
+              "a": "ambas",
+              "s": [
+                "Compara diferencias y cocientes consecutivos.",
+                "Clasificación: ambas."
+              ],
+              "k": "class",
+              "m": null
+            },
+            {
+              "p": "Clasifica la regla que genera los términos 6, 7, 10, 15: aritmética, geométrica, ambas o ninguna.",
+              "x": null,
+              "a": "ninguna",
+              "s": [
+                "Compara diferencias y cocientes consecutivos.",
+                "Clasificación: ninguna."
+              ],
+              "k": "class",
+              "m": null
+            }
+          ],
+          "chapter": "3 · Progresión geométrica"
+        },
+        {
+          "title": "Aplicaciones y transferencia",
+          "rule": "Cambios aditivos fijos producen PA; cambios multiplicativos fijos producen PG. Un aumento del p % equivale al factor 1+p/100. Distingue valor final de suma acumulada e identifica el instante inicial.",
+          "cue": "Modelo → fórmula → interpretación.",
+          "example": {
+            "p": "El primer día ahorras 3 euros y cada día 2 euros más que el anterior. ¿Cuánto ahorras durante 4 días?",
+            "x": null,
+            "a": "24",
+            "s": [
+              "PA con a₁=3, d=2.",
+              "Último día: 9.",
+              "Suma: 24 euros."
+            ],
+            "k": "integer",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "Un cultivo comienza con 4 unidades y cada hora se multiplica por 3. ¿Cuántas unidades habrá tras 4 horas?",
+              "x": null,
+              "a": "324",
+              "s": [
+                "El instante inicial es el primer término.",
+                "4·3^4=324."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Un precio de 500 euros aumenta un 40 % al año. ¿Cuál es el precio después del primer año?",
+              "x": null,
+              "a": "700",
+              "s": [
+                "Factor: 1+40/100.",
+                "Precio final: 700 euros."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "El primer día ahorras 6 euros y cada día 5 euros más que el anterior. ¿Cuánto ahorras durante 7 días?",
+              "x": null,
+              "a": "147",
+              "s": [
+                "PA con a₁=6, d=5.",
+                "Último día: 36.",
+                "Suma: 147 euros."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "3 · Progresión geométrica"
+        },
+        {
+          "title": "Interés compuesto: capital e intereses",
+          "chapter": "4 · Interés compuesto",
+          "rule": "Al final de cada período, el interés se añade al capital y el siguiente porcentaje se calcula sobre esa cantidad nueva. Si el capital inicial es C₀ y la tasa por período es r %, el factor es 1+r/100 y, tras n períodos, Cₙ=C₀·(1+r/100)ⁿ. El interés ganado es Cₙ−C₀. Convierte siempre la tasa y el tiempo al mismo período; al comienzo n=0. No confundas el capital final con el beneficio.",
+          "cue": "Capital inicial → factor por período → potencia → capital final → interés ganado.",
+          "formula": "<span>Cₙ = C₀ · (1 + r/100)ⁿ</span>",
+          "example": {
+            "p": "Depositas 800 € al 5 % anual compuesto. ¿Cuánto capital hay al final de dos años?",
+            "x": null,
+            "a": "882",
+            "s": [
+              "Tras el primer año: 800·1,05=840 €.",
+              "Tras el segundo: 840·1,05=882 €.",
+              "También: 800·1,05²=882 €. El beneficio es 82 €."
+            ],
+            "k": "value",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "Depositas 1000 € al 10 % anual compuesto. ¿Cuál es el capital después de 3 años?",
+              "x": null,
+              "a": "1331",
+              "s": [
+                "Factor 1,10; aplica 1000·1,10³.",
+                "Resultado: 1331 €."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Un capital de 2000 € crece al 5 % anual compuesto durante 2 años. ¿Cuál es el capital final?",
+              "x": null,
+              "a": "2205",
+              "s": [
+                "2000·1,05²=2205 €."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Depositas 500 € al 10 % anual compuesto durante 2 años. ¿Cuánto interés has ganado?",
+              "x": null,
+              "a": "105",
+              "s": [
+                "Capital final: 500·1,1²=605 €.",
+                "Interés ganado: 605−500=105 €."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Un capital de 400 € crece un 20 % anual compuesto durante 2 años. ¿Cuánto capital hay al final?",
+              "x": null,
+              "a": "576",
+              "s": [
+                "Factor 1,20. 400·1,2²=576 €."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ]
+        },
+        {
+          "title": "Problemas combinados y toma de decisiones",
+          "rule": "En problemas reales define la posición inicial, reconoce el cambio y distingue término y suma. Un porcentaje repetido se aplica al valor actualizado, no al inicial. Comprueba las unidades y el sentido de la respuesta.",
+          "cue": "Traduce el enunciado, calcula e interpreta.",
+          "example": {
+            "p": "Un capital inicial de 500 euros crece un 10 % al año de forma compuesta. Calcula el capital exacto después de 2 años.",
+            "x": null,
+            "a": "605",
+            "s": [
+              "Factor anual: 110/100.",
+              "Multiplica el capital inicial por ese factor elevado a 2."
+            ],
+            "k": "value",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "Un plan de aportaciones empieza con 600 euros el primer mes y duplica la aportación cada mes. ¿Cuánto se aporta en total en 4 meses?",
+              "x": null,
+              "a": "9000",
+              "s": [
+                "Es la suma de 4 términos de una PG de razón 2.",
+                "600·(2^4−1)=9000."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Un teatro tiene 7 filas. La primera tiene 70 butacas y cada fila posterior tiene 8 más que la anterior. ¿Cuántas butacas hay en total?",
+              "x": null,
+              "a": "658",
+              "s": [
+                "Última fila: 118.",
+                "Suma de la PA: 7·(70+118)/2=658."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Un capital inicial de 800 euros crece un 10 % al año de forma compuesta. Calcula el capital exacto después de 2 años.",
+              "x": null,
+              "a": "968",
+              "s": [
+                "Factor anual: 110/100.",
+                "Multiplica el capital inicial por ese factor elevado a 2."
+              ],
+              "k": "value",
+              "m": null
+            }
+          ],
+          "chapter": "4 · Interés compuesto"
+        }
+      ]
+    },
+    "afd9740c-af43-4887-ac58-9071c7446153": {
+      "title": "Secuencia didáctica",
+      "kind": "sequence",
+      "groups": [
+        {
+          "title": "Qué es una sucesión",
+          "rule": "Una sucesión es una lista ordenada de números. Cada número es un término y su posición se indica con un subíndice. Aquí numeramos desde 1: a₁ es el primero y aₙ es el de posición n. El valor y la posición son conceptos distintos.",
+          "cue": "Posición → regla → valor.",
+          "formula": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>,</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>2</mn></mrow></msub><mo>,</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>3</mn></mrow></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub></mrow></math>",
+          "example": {
+            "p": "En 4, 7, 12, 19, 28, 39, escribe el término de posición 1.",
+            "x": null,
+            "a": "4",
+            "s": [
+              "El subíndice indica la posición.",
+              "a1=4."
+            ],
+            "k": "integer",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "En 5, 8, 13, 20, 29, 40, ¿qué posición ocupa el término 8?",
+              "x": null,
+              "a": "2",
+              "s": [
+                "Cuenta desde el primer término: posición 2."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "En 6, 9, 14, 21, 30, 41, escribe el término de posición 3.",
+              "x": null,
+              "a": "14",
+              "s": [
+                "El subíndice indica la posición.",
+                "a3=14."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "En 7, 10, 15, 22, 31, 42, ¿qué posición ocupa el término 22?",
+              "x": null,
+              "a": "4",
+              "s": [
+                "Cuenta desde el primer término: posición 4."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "1 · Sucesiones"
+        },
+        {
+          "title": "Patrones y reglas de formación",
+          "rule": "Una regla permite calcular los términos. Algunas reglas suman, otras multiplican o alternan operaciones. Una lista finita no determina por sí sola una única regla; en estos ejercicios se especifica la regla.",
+          "cue": "Comprueba varios términos.",
+          "example": {
+            "p": "La regla es sumar 2 cada vez. Si el primer término es 3, calcula el quinto.",
+            "x": null,
+            "a": "11",
+            "s": [
+              "Hay cuatro saltos.",
+              "3+4·2=11."
+            ],
+            "k": "integer",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "La regla es multiplicar por 3 cada vez. Si el primer término vale 4, calcula el cuarto.",
+              "x": null,
+              "a": "108",
+              "s": [
+                "Hay tres multiplicaciones: 4·3³."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Alterna sumar 4 y restar 3, comenzando por sumar. El primer término es 5. Calcula el sexto.",
+              "x": null,
+              "a": "11",
+              "s": [
+                "Cinco saltos: tres sumas y dos restas.",
+                "5+3·4−2·3=11."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "La regla es sumar 5 cada vez. Si el primer término es 6, calcula el quinto.",
+              "x": null,
+              "a": "26",
+              "s": [
+                "Hay cuatro saltos.",
+                "6+4·5=26."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "1 · Sucesiones"
+        },
+        {
+          "title": "Término general explícito",
+          "rule": "El término general expresa el valor de aₙ en función de su posición n. Sustituye n y aplica la jerarquía de operaciones.",
+          "cue": "Sustituye, calcula y comprueba.",
+          "example": {
+            "p": "Calcula el término de posición 4 de la sucesión indicada.",
+            "x": null,
+            "a": "5.5",
+            "s": [
+              "Sustituye n por 4.",
+              "(2·4+3)/2=5.5."
+            ],
+            "k": "value",
+            "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mi>n</mi><mo>+</mo><mn>3</mn></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>"
+          },
+          "items": [
+            {
+              "p": "Calcula el término de posición 5 de la sucesión indicada.",
+              "x": null,
+              "a": "71",
+              "s": [
+                "Sustituye n por 5.",
+                "3·5²−4=71."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mn>3</mn><msup><mrow><mi>n</mi></mrow><mrow><mn>2</mn></mrow></msup><mo>−</mo><mn>4</mn></mrow></math>"
+            },
+            {
+              "p": "Calcula el término de posición 6 de la sucesión indicada.",
+              "x": null,
+              "a": "14.5",
+              "s": [
+                "Sustituye n por 6.",
+                "(4·6+5)/2=14.5."
+              ],
+              "k": "value",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>4</mn><mi>n</mi><mo>+</mo><mn>5</mn></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>"
+            },
+            {
+              "p": "Calcula el término de posición 7 de la sucesión indicada.",
+              "x": null,
+              "a": "239",
+              "s": [
+                "Sustituye n por 7.",
+                "5·7²−6=239."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mn>5</mn><msup><mrow><mi>n</mi></mrow><mrow><mn>2</mn></mrow></msup><mo>−</mo><mn>6</mn></mrow></math>"
+            }
+          ],
+          "chapter": "1 · Sucesiones"
+        },
+        {
+          "title": "Reglas recurrentes",
+          "rule": "Una recurrencia indica cómo calcular un término a partir de uno o varios términos anteriores. Necesitas los datos iniciales. Calcula en orden.",
+          "cue": "Datos iniciales → recurrencia → término.",
+          "example": {
+            "p": "a₁=3, a₂=5. Cada término es la suma de los dos anteriores. Calcula el de posición 4.",
+            "x": null,
+            "a": "13",
+            "s": [
+              "Calcula en orden: 3, 5, 8, 13."
+            ],
+            "k": "integer",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "a₁=4, a₂=7. Cada término es la suma de los dos anteriores. Calcula el de posición 5.",
+              "x": null,
+              "a": "29",
+              "s": [
+                "Calcula en orden: 4, 7, 11, 18, 29."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "a₁=5, a₂=9. Cada término es la suma de los dos anteriores. Calcula el de posición 6.",
+              "x": null,
+              "a": "60",
+              "s": [
+                "Calcula en orden: 5, 9, 14, 23, 37, 60."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "a₁=6, a₂=11. Cada término es la suma de los dos anteriores. Calcula el de posición 7.",
+              "x": null,
+              "a": "118",
+              "s": [
+                "Calcula en orden: 6, 11, 17, 28, 45, 73, 118."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "1 · Sucesiones"
+        },
+        {
+          "title": "Representación y comportamiento",
+          "rule": "Cada término se representa por el punto (n, aₙ), con posiciones naturales. No unimos los puntos como si fueran una variable continua. Una sucesión estrictamente creciente supera en cada paso el término anterior; una decreciente hace lo contrario; una constante conserva su valor. Si alterna subidas y bajadas, no es monótona.",
+          "cue": "Observa la evolución.",
+          "formula": null,
+          "graph": "arithmetic",
+          "example": {
+            "p": "A partir de 3, la regla suma -2 cada vez. Clasifica (creciente, decreciente, constante o no monótona). Primeros términos: 3, 1, -1, -3, -5.",
+            "x": null,
+            "a": "decreciente",
+            "s": [
+              "Compara los términos consecutivos. La regla mantiene ese comportamiento."
+            ],
+            "k": "class",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "A partir de 4, la regla suma 3 cada vez. Clasifica (creciente, decreciente, constante o no monótona). Primeros términos: 4, 7, 10, 13, 16.",
+              "x": null,
+              "a": "creciente",
+              "s": [
+                "Compara los términos consecutivos. La regla mantiene ese comportamiento."
+              ],
+              "k": "class",
+              "m": null
+            },
+            {
+              "p": "A partir de 5, la regla suma 0 cada vez. Clasifica (creciente, decreciente, constante o no monótona). Primeros términos: 5, 5, 5, 5, 5.",
+              "x": null,
+              "a": "constante",
+              "s": [
+                "Compara los términos consecutivos. La regla mantiene ese comportamiento."
+              ],
+              "k": "class",
+              "m": null
+            },
+            {
+              "p": "A partir de 6, la regla alterna sumar 5 y restar 5. Clasifica (creciente, decreciente, constante o no monótona). Primeros términos: 6, 11, 6, 11, 6.",
+              "x": null,
+              "a": "no monótona",
+              "s": [
+                "Compara los términos consecutivos. La regla mantiene ese comportamiento."
+              ],
+              "k": "class",
+              "m": null
+            }
+          ],
+          "chapter": "1 · Sucesiones"
+        },
+        {
+          "title": "Patrones no lineales y término general",
+          "rule": "Las diferencias primeras constantes identifican una PA; las diferencias segundas constantes sugieren un patrón cuadrático. Para aₙ=An²+Bn+C, la segunda diferencia vale 2A. A partir de tres términos y la hipótesis cuadrática, obtén los coeficientes o calcula términos posteriores.",
+          "cue": "Comprueba las diferencias primeras y segundas.",
+          "example": {
+            "p": "Una sucesión cuadrática empieza por 8, 13, 20, 29. Halla el término de posición 5.",
+            "x": null,
+            "a": "40",
+            "s": [
+              "Las segundas diferencias son 2, así que A=1.",
+              "De a₂−a₁=5 se obtiene B=2.",
+              "Sustituye a₁ y obtén C=5; a5=1·5²+(2)·5+5=40."
+            ],
+            "k": "integer",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "Una sucesión cuadrática comienza por 5, 8, 15. Escribe A; B para aₙ=An²+Bn+C.",
+              "x": null,
+              "a": "2;-3",
+              "s": [
+                "Segunda diferencia: 4; divide entre 2.",
+                "Primera diferencia a₂−a₁=3A+B=3; despeja B."
+              ],
+              "k": "pair",
+              "m": null
+            },
+            {
+              "p": "Una sucesión cuadrática empieza por 14, 27, 46, 71. Halla el término de posición 7.",
+              "x": null,
+              "a": "182",
+              "s": [
+                "Las segundas diferencias son 6, así que A=3.",
+                "De a₂−a₁=13 se obtiene B=4.",
+                "Sustituye a₁ y obtén C=7; a7=3·7²+(4)·7+7=182."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Una sucesión cuadrática comienza por 7, 14, 29. Escribe A; B para aₙ=An²+Bn+C.",
+              "x": null,
+              "a": "4;-5",
+              "s": [
+                "Segunda diferencia: 8; divide entre 2.",
+                "Primera diferencia a₂−a₁=3A+B=7; despeja B."
+              ],
+              "k": "pair",
+              "m": null
+            }
+          ],
+          "chapter": "1 · Sucesiones"
+        },
+        {
+          "title": "Progresiones aritméticas",
+          "rule": "Una PA tiene diferencia constante d entre términos consecutivos. Puede ser positiva, negativa o cero. Para reconocerla resta cada término menos el anterior.",
+          "cue": "Comprueba la diferencia.",
+          "formula": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>+</mo><mrow><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mi>d</mi></mrow></math>",
+          "graph": "arithmetic",
+          "example": {
+            "p": "Halla la diferencia de la PA 3, 1, -1, -3.",
+            "x": null,
+            "a": "-2",
+            "s": [
+              "1−(3)=-2.",
+              "Verifica los siguientes saltos."
+            ],
+            "k": "integer",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "Halla la diferencia de la PA 4, 7, 10, 13.",
+              "x": null,
+              "a": "3",
+              "s": [
+                "7−(4)=3.",
+                "Verifica los siguientes saltos."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Halla la diferencia de la PA 5, 9, 13, 17.",
+              "x": null,
+              "a": "4",
+              "s": [
+                "9−(5)=4.",
+                "Verifica los siguientes saltos."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Halla la diferencia de la PA 6, 1, -4, -9.",
+              "x": null,
+              "a": "-5",
+              "s": [
+                "1−(6)=-5.",
+                "Verifica los siguientes saltos."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "2 · Progresión aritmética"
+        },
+        {
+          "title": "Término general de una PA",
+          "rule": "Desde el primer término hasta el de posición n transcurren n−1 saltos. Cada salto cambia el valor en d. Por eso aₙ=a₁+(n−1)d.",
+          "cue": "Primer término + número de saltos × diferencia.",
+          "formula": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>+</mo><mrow><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mi>d</mi></mrow></math>",
+          "example": {
+            "p": "Calcula el término 4 de la PA con a₁=3 y diferencia -2.",
+            "x": null,
+            "a": "-3",
+            "s": [
+              "Hay 3 saltos.",
+              "3+3·(-2)=-3."
+            ],
+            "k": "integer",
+            "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>+</mo><mrow><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mi>d</mi></mrow></math>"
+          },
+          "items": [
+            {
+              "p": "Escribe d; b (separados por ;) de aₙ=dn+b para la PA que empieza por 4 y tiene diferencia 3.",
+              "x": null,
+              "a": "3;1",
+              "s": [
+                "aₙ=4+(n−1)·(3).",
+                "Desarrolla: d=3, b=1."
+              ],
+              "k": "pair",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mi>d</mi><mi>n</mi><mo>+</mo><mi>b</mi></mrow></math>"
+            },
+            {
+              "p": "Calcula el término 6 de la PA con a₁=5 y diferencia 4.",
+              "x": null,
+              "a": "25",
+              "s": [
+                "Hay 5 saltos.",
+                "5+5·(4)=25."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>+</mo><mrow><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mi>d</mi></mrow></math>"
+            },
+            {
+              "p": "Escribe d; b (separados por ;) de aₙ=dn+b para la PA que empieza por 6 y tiene diferencia -5.",
+              "x": null,
+              "a": "-5;11",
+              "s": [
+                "aₙ=6+(n−1)·(-5).",
+                "Desarrolla: d=-5, b=11."
+              ],
+              "k": "pair",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mi>d</mi><mi>n</mi><mo>+</mo><mi>b</mi></mrow></math>"
+            }
+          ],
+          "chapter": "2 · Progresión aritmética"
+        },
+        {
+          "title": "Problemas inversos de PA",
+          "rule": "Si conoces dos términos de una PA, resta sus valores y divide por la diferencia de posiciones para encontrar d. Si se busca la posición, despeja n y comprueba que es un entero positivo.",
+          "cue": "Diferencia de valores ÷ diferencia de posiciones.",
+          "example": {
+            "p": "En la PA de primer término 3 y diferencia -2, ¿qué posición ocupa -3?",
+            "x": null,
+            "a": "4",
+            "s": [
+              "Despeja n: n−1=(-3−3)/(-2)=3.",
+              "n=4."
+            ],
+            "k": "integer",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "Una PA tiene a₂=7 y el término de posición 5 igual a 16. Calcula su diferencia.",
+              "x": null,
+              "a": "3",
+              "s": [
+                "Hay 3 saltos.",
+                "(16−(7))/3=3."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "En la PA de primer término 5 y diferencia 4, ¿qué posición ocupa 25?",
+              "x": null,
+              "a": "6",
+              "s": [
+                "Despeja n: n−1=(25−5)/(4)=5.",
+                "n=6."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Una PA tiene a₂=1 y el término de posición 7 igual a -24. Calcula su diferencia.",
+              "x": null,
+              "a": "-5",
+              "s": [
+                "Hay 5 saltos.",
+                "(-24−(1))/5=-5."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "2 · Progresión aritmética"
+        },
+        {
+          "title": "Interpolación aritmética",
+          "rule": "Interpolar es insertar términos para que todos formen una progresión. Si insertas m términos entre dos extremos hay m+1 saltos. Divide la diferencia de extremos entre m+1.",
+          "cue": "Cuenta saltos, no términos insertados.",
+          "example": {
+            "p": "Inserta 2 medios aritméticos entre 3 y -3. ¿Cuál es el primer medio?",
+            "x": null,
+            "a": "1",
+            "s": [
+              "Hay 3 saltos.",
+              "d=(-3−3)/3=-2.",
+              "Primer medio: 1."
+            ],
+            "k": "integer",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "Inserta 3 medios aritméticos entre 4 y 16. ¿Cuál es el primer medio?",
+              "x": null,
+              "a": "7",
+              "s": [
+                "Hay 4 saltos.",
+                "d=(16−4)/4=3.",
+                "Primer medio: 7."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Inserta 4 medios aritméticos entre 5 y 25. ¿Cuál es el primer medio?",
+              "x": null,
+              "a": "9",
+              "s": [
+                "Hay 5 saltos.",
+                "d=(25−5)/5=4.",
+                "Primer medio: 9."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Inserta 5 medios aritméticos entre 6 y -24. ¿Cuál es el primer medio?",
+              "x": null,
+              "a": "1",
+              "s": [
+                "Hay 6 saltos.",
+                "d=(-24−6)/6=-5.",
+                "Primer medio: 1."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "2 · Progresión aritmética"
+        },
+        {
+          "title": "Suma de una PA",
+          "rule": "El primer y último término tienen la misma suma que el segundo y penúltimo. La suma finita es el número de términos por la media de los extremos. La fórmula sirve también para n impar.",
+          "cue": "Número de términos × media de los extremos.",
+          "formula": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>n</mi><mrow><mo>(</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>+</mo><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>)</mo></mrow></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>",
+          "example": {
+            "p": "Suma los primeros 4 términos de la PA con a₁=3 y d=-2.",
+            "x": null,
+            "a": "0",
+            "s": [
+              "Último término: -3.",
+              "Suma: 4·(3+(-3))/2=0."
+            ],
+            "k": "integer",
+            "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>n</mi><mrow><mo>(</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>+</mo><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>)</mo></mrow></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>"
+          },
+          "items": [
+            {
+              "p": "Suma los primeros 5 términos de la PA con a₁=4 y d=3.",
+              "x": null,
+              "a": "50",
+              "s": [
+                "Último término: 16.",
+                "Suma: 5·(4+(16))/2=50."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>n</mi><mrow><mo>(</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>+</mo><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>)</mo></mrow></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>"
+            },
+            {
+              "p": "Suma los primeros 6 términos de la PA con a₁=5 y d=4.",
+              "x": null,
+              "a": "90",
+              "s": [
+                "Último término: 25.",
+                "Suma: 6·(5+(25))/2=90."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>n</mi><mrow><mo>(</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>+</mo><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>)</mo></mrow></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>"
+            },
+            {
+              "p": "Suma los primeros 7 términos de la PA con a₁=6 y d=-5.",
+              "x": null,
+              "a": "-63",
+              "s": [
+                "Último término: -24.",
+                "Suma: 7·(6+(-24))/2=-63."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>n</mi><mrow><mo>(</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>+</mo><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>)</mo></mrow></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>"
+            }
+          ],
+          "chapter": "2 · Progresión aritmética"
+        },
+        {
+          "title": "Determinar una PA a partir de dos condiciones",
+          "rule": "Las expresiones aₙ=a₁+(n−1)d y Sₙ=n(2a₁+(n−1)d)/2 permiten traducir las condiciones a ecuaciones. Resta ecuaciones para eliminar a₁ o d. No confundas el término de posición n con la suma de n términos.",
+          "cue": "Escribe dos condiciones, elimina una incógnita y comprueba.",
+          "example": {
+            "p": "Una PA cumple a₃=9 y S₆=60. Escribe a₁; d, separados por ;.",
+            "x": null,
+            "a": "5;2",
+            "s": [
+              "a₁+2d=9.",
+              "S₆=6a₁+15d=60.",
+              "Divide la segunda ecuación por 3: 2a₁+5d=20. Resta dos veces la primera. Resulta d=2; sustituye y obtén a₁=5."
+            ],
+            "k": "pair",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "La suma de los primeros 3 términos de una PA es 9 y la de los primeros 6 es -9. Halla la diferencia.",
+              "x": null,
+              "a": "-3",
+              "s": [
+                "S₃=3a₁+3d=9.",
+                "S₆=6a₁+15d=-9.",
+                "Resta 2S₃ de S₆: 9d=-27. Divide por 9."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Una PA tiene a₂=11 y a₇=31. Calcula la suma de sus primeros 7 términos.",
+              "x": null,
+              "a": "133",
+              "s": [
+                "d=(31−(11))/5=4.",
+                "a₁=11−(4)=7.",
+                "a7=31. Suma: 7·(7+(31))/2=133."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Una PA cumple a₃=-2 y S₆=-27. Escribe a₁; d, separados por ;.",
+              "x": null,
+              "a": "8;-5",
+              "s": [
+                "a₁+2d=-2.",
+                "S₆=6a₁+15d=-27.",
+                "Divide la segunda ecuación por 3: 2a₁+5d=-9. Resta dos veces la primera. Resulta d=-5; sustituye y obtén a₁=8."
+              ],
+              "k": "pair",
+              "m": null
+            }
+          ],
+          "chapter": "2 · Progresión aritmética"
+        },
+        {
+          "title": "Progresiones geométricas",
+          "rule": "Una PG multiplica cada término por una razón constante r. Con términos anteriores no nulos, r es el cociente de dos términos consecutivos. Una razón negativa alterna signos y una razón de módulo menor que 1 reduce el módulo.",
+          "cue": "Comprueba la multiplicación o el cociente.",
+          "formula": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>·</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow></math>",
+          "graph": "geometric",
+          "example": {
+            "p": "Halla la razón de la PG 3, -6, 12, -24.",
+            "x": null,
+            "a": "-2",
+            "s": [
+              "Divide -6 entre 3: -2.",
+              "Comprueba las multiplicaciones sucesivas."
+            ],
+            "k": "integer",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "Halla la razón de la PG 4, 12, 36, 108.",
+              "x": null,
+              "a": "3",
+              "s": [
+                "Divide 12 entre 4: 3.",
+                "Comprueba las multiplicaciones sucesivas."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Halla la razón de la PG 5, 20, 80, 320.",
+              "x": null,
+              "a": "4",
+              "s": [
+                "Divide 20 entre 5: 4.",
+                "Comprueba las multiplicaciones sucesivas."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Halla la razón de la PG 6, -12, 24, -48.",
+              "x": null,
+              "a": "-2",
+              "s": [
+                "Divide -12 entre 6: -2.",
+                "Comprueba las multiplicaciones sucesivas."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "3 · Progresión geométrica"
+        },
+        {
+          "title": "Término general de una PG",
+          "rule": "Desde a₁ hasta aₙ hay n−1 multiplicaciones por r. El exponente n−1 indica el número de saltos. Escribe razones negativas entre paréntesis.",
+          "cue": "Primer término × razón elevada a n−1.",
+          "formula": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>·</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow></math>",
+          "example": {
+            "p": "Calcula el término 4 en una PG de primer término 3 y razón -2.",
+            "x": null,
+            "a": "-24",
+            "s": [
+              "Hay 3 multiplicaciones.",
+              "3·(-2)^(3)=-24."
+            ],
+            "k": "integer",
+            "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>·</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow></math>"
+          },
+          "items": [
+            {
+              "p": "Escribe a₁; r (separados por ;) para la PG 4, 12, 36.",
+              "x": null,
+              "a": "4;3",
+              "s": [
+                "Primer término: 4.",
+                "Razón: 12/4=3."
+              ],
+              "k": "pair",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>·</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow></math>"
+            },
+            {
+              "p": "Calcula el término 6 en una PG de primer término 5 y razón 4.",
+              "x": null,
+              "a": "5120",
+              "s": [
+                "Hay 5 multiplicaciones.",
+                "5·(4)^(5)=5120."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>·</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow></math>"
+            },
+            {
+              "p": "Escribe a₁; r (separados por ;) para la PG 6, -12, 24.",
+              "x": null,
+              "a": "6;-2",
+              "s": [
+                "Primer término: 6.",
+                "Razón: -12/6=-2."
+              ],
+              "k": "pair",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>·</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow></math>"
+            }
+          ],
+          "chapter": "3 · Progresión geométrica"
+        },
+        {
+          "title": "Problemas inversos e interpolación geométrica",
+          "rule": "Con razón positiva, divide los valores de dos términos y toma la raíz del orden correspondiente a la diferencia de posiciones. Si los términos son consecutivos basta dividir. Si se permiten razones negativas, la paridad de la distancia puede producir más de una solución.",
+          "cue": "Cociente, distancia y signo de la razón.",
+          "example": {
+            "p": "Inserta un término entre 3 y 12 para obtener una PG de razón positiva. ¿Cuál es?",
+            "x": null,
+            "a": "6",
+            "s": [
+              "r²=12/3=4.",
+              "r=2; término intermedio: 6."
+            ],
+            "k": "integer",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "En una PG de razón positiva, a₂=12 y a₄=108. Halla la razón.",
+              "x": null,
+              "a": "3",
+              "s": [
+                "r²=108/12=9.",
+                "Como r es positiva, r=3."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Inserta un término entre 5 y 80 para obtener una PG de razón positiva. ¿Cuál es?",
+              "x": null,
+              "a": "20",
+              "s": [
+                "r²=80/5=16.",
+                "r=4; término intermedio: 20."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "En una PG de razón positiva, a₂=12 y a₄=48. Halla la razón.",
+              "x": null,
+              "a": "2",
+              "s": [
+                "r²=48/12=4.",
+                "Como r es positiva, r=2."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "3 · Progresión geométrica"
+        },
+        {
+          "title": "Suma de una PG finita",
+          "rule": "Multiplica la suma por r y resta ambas expresiones para cancelar los términos intermedios. Si r≠1, aplica la fórmula. Si r=1, todos los términos son iguales y la suma es n·a₁.",
+          "cue": "Identifica n, a₁ y r.",
+          "formula": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mrow><mo>(</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi></mrow></msup><mo>−</mo><mn>1</mn><mo>)</mo></mrow></mrow><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></math>",
+          "example": {
+            "p": "Suma los primeros 4 términos de la PG con a₁=3 y r=1.",
+            "x": null,
+            "a": "12",
+            "s": [
+              "Todos los términos valen 3; multiplica 3 por 4.",
+              "Resultado: 12."
+            ],
+            "k": "integer",
+            "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mi>n</mi><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub></mrow></math>"
+          },
+          "items": [
+            {
+              "p": "Suma los primeros 5 términos de la PG con a₁=4 y r=3.",
+              "x": null,
+              "a": "484",
+              "s": [
+                "Aplica Sₙ=a₁·(rⁿ−1)/(r−1): 4·((3)^5−1)/(3−1).",
+                "Resultado: 484."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mrow><mo>(</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi></mrow></msup><mo>−</mo><mn>1</mn><mo>)</mo></mrow></mrow><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></math>"
+            },
+            {
+              "p": "Suma los primeros 6 términos de la PG con a₁=5 y r=4.",
+              "x": null,
+              "a": "6825",
+              "s": [
+                "Aplica Sₙ=a₁·(rⁿ−1)/(r−1): 5·((4)^6−1)/(4−1).",
+                "Resultado: 6825."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mrow><mo>(</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi></mrow></msup><mo>−</mo><mn>1</mn><mo>)</mo></mrow></mrow><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></math>"
+            },
+            {
+              "p": "Suma los primeros 7 términos de la PG con a₁=6 y r=-2.",
+              "x": null,
+              "a": "258",
+              "s": [
+                "Aplica Sₙ=a₁·(rⁿ−1)/(r−1): 6·((-2)^7−1)/(-2−1).",
+                "Resultado: 258."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mrow><mo>(</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi></mrow></msup><mo>−</mo><mn>1</mn><mo>)</mo></mrow></mrow><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></math>"
+            }
+          ],
+          "chapter": "3 · Progresión geométrica"
+        },
+        {
+          "title": "Suma geométrica infinita",
+          "rule": "Si |r|<1, la suma de infinitos términos de una PG se aproxima a a₁/(1−r), porque las potencias de r tienden a cero. No se aplica esa fórmula a una razón de módulo mayor o igual que 1.",
+          "cue": "Comprueba |r|<1.",
+          "formula": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mo>∞</mo></mrow></msub><mo>=</mo><mfrac><mrow><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub></mrow><mrow><mn>1</mn><mo>−</mo><mi>r</mi></mrow></mfrac></mrow></math>",
+          "example": {
+            "p": "Una PG infinita tiene a₁=3 y razón 1/2. Calcula su suma.",
+            "x": null,
+            "a": "6",
+            "s": [
+              "El módulo de la razón es menor que 1.",
+              "S=3/(1−1/2)=6."
+            ],
+            "k": "integer",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "Una PG infinita tiene a₁=8 y razón 1/3. Calcula su suma.",
+              "x": null,
+              "a": "12",
+              "s": [
+                "El módulo de la razón es menor que 1.",
+                "S=8/(1−1/3)=12."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Una PG infinita tiene a₁=15 y razón 1/4. Calcula su suma.",
+              "x": null,
+              "a": "20",
+              "s": [
+                "El módulo de la razón es menor que 1.",
+                "S=15/(1−1/4)=20."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Una PG infinita tiene a₁=24 y razón 1/5. Calcula su suma.",
+              "x": null,
+              "a": "30",
+              "s": [
+                "El módulo de la razón es menor que 1.",
+                "S=24/(1−1/5)=30."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "3 · Progresión geométrica"
+        },
+        {
+          "title": "Razones fraccionarias y negativas",
+          "rule": "Una razón puede ser una fracción positiva o negativa. Calcula las potencias de numerador y denominador por separado. Una razón negativa alterna signos; si su módulo es menor que uno, el módulo de los términos disminuye cuando el primero no es cero.",
+          "cue": "Mantén fracciones exactas y respeta la paridad del exponente.",
+          "example": {
+            "p": "Una PG tiene primer término 20 y razón 1/2. Halla el término de posición 3 como fracción irreducible.",
+            "x": null,
+            "a": "5",
+            "s": [
+              "Aplica aₙ=a₁·rⁿ⁻¹.",
+              "20·(1/2)^2.",
+              "Eleva numerador y denominador y simplifica."
+            ],
+            "k": "irreducible",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "Una PG de primer término 12 y razón -1/3 se prolonga indefinidamente. Halla su suma exacta.",
+              "x": null,
+              "a": "9",
+              "s": [
+                "Como |r|<1, S∞=a₁/(1−r).",
+                "12/(1−(-1/3))=36/4."
+              ],
+              "k": "value",
+              "m": null
+            },
+            {
+              "p": "Una PG comienza por 1344, 336, 84. Halla el cuarto término.",
+              "x": null,
+              "a": "21",
+              "s": [
+                "La razón es 1/4.",
+                "El cuarto término vale 1344·(1/4)³=21."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Una PG tiene primer término 200 y razón -1/5. Halla el término de posición 6 como fracción irreducible.",
+              "x": null,
+              "a": "-8/125",
+              "s": [
+                "Aplica aₙ=a₁·rⁿ⁻¹.",
+                "200·(-1/5)^5.",
+                "Eleva numerador y denominador y simplifica."
+              ],
+              "k": "irreducible",
+              "m": null
+            }
+          ],
+          "chapter": "3 · Progresión geométrica"
+        },
+        {
+          "title": "Reconocimiento y comparación de modelos",
+          "rule": "Una PA tiene diferencia constante; una PG tiene razón constante. Una sucesión constante no nula pertenece a ambas familias. Algunas sucesiones no pertenecen a ninguna. Comprueba las condiciones antes de escoger una fórmula.",
+          "cue": "Diferencia, cociente y justificación.",
+          "example": {
+            "p": "Clasifica la regla que genera los términos 3, 5, 7, 9: aritmética, geométrica, ambas o ninguna.",
+            "x": null,
+            "a": "aritmética",
+            "s": [
+              "Compara diferencias y cocientes consecutivos.",
+              "Clasificación: aritmética."
+            ],
+            "k": "class",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "Clasifica la regla que genera los términos 4, 12, 36, 108: aritmética, geométrica, ambas o ninguna.",
+              "x": null,
+              "a": "geométrica",
+              "s": [
+                "Compara diferencias y cocientes consecutivos.",
+                "Clasificación: geométrica."
+              ],
+              "k": "class",
+              "m": null
+            },
+            {
+              "p": "Clasifica la regla que genera los términos 5, 5, 5, 5: aritmética, geométrica, ambas o ninguna.",
+              "x": null,
+              "a": "ambas",
+              "s": [
+                "Compara diferencias y cocientes consecutivos.",
+                "Clasificación: ambas."
+              ],
+              "k": "class",
+              "m": null
+            },
+            {
+              "p": "Clasifica la regla que genera los términos 6, 7, 10, 15: aritmética, geométrica, ambas o ninguna.",
+              "x": null,
+              "a": "ninguna",
+              "s": [
+                "Compara diferencias y cocientes consecutivos.",
+                "Clasificación: ninguna."
+              ],
+              "k": "class",
+              "m": null
+            }
+          ],
+          "chapter": "3 · Progresión geométrica"
+        },
+        {
+          "title": "Aplicaciones y transferencia",
+          "rule": "Cambios aditivos fijos producen PA; cambios multiplicativos fijos producen PG. Un aumento del p % equivale al factor 1+p/100. Distingue valor final de suma acumulada e identifica el instante inicial.",
+          "cue": "Modelo → fórmula → interpretación.",
+          "example": {
+            "p": "El primer día ahorras 3 euros y cada día 2 euros más que el anterior. ¿Cuánto ahorras durante 4 días?",
+            "x": null,
+            "a": "24",
+            "s": [
+              "PA con a₁=3, d=2.",
+              "Último día: 9.",
+              "Suma: 24 euros."
+            ],
+            "k": "integer",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "Un cultivo comienza con 4 unidades y cada hora se multiplica por 3. ¿Cuántas unidades habrá tras 4 horas?",
+              "x": null,
+              "a": "324",
+              "s": [
+                "El instante inicial es el primer término.",
+                "4·3^4=324."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Un precio de 500 euros aumenta un 40 % al año. ¿Cuál es el precio después del primer año?",
+              "x": null,
+              "a": "700",
+              "s": [
+                "Factor: 1+40/100.",
+                "Precio final: 700 euros."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "El primer día ahorras 6 euros y cada día 5 euros más que el anterior. ¿Cuánto ahorras durante 7 días?",
+              "x": null,
+              "a": "147",
+              "s": [
+                "PA con a₁=6, d=5.",
+                "Último día: 36.",
+                "Suma: 147 euros."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "3 · Progresión geométrica"
+        },
+        {
+          "title": "Interés compuesto: capital e intereses",
+          "chapter": "4 · Interés compuesto",
+          "rule": "Al final de cada período, el interés se añade al capital y el siguiente porcentaje se calcula sobre esa cantidad nueva. Si el capital inicial es C₀ y la tasa por período es r %, el factor es 1+r/100 y, tras n períodos, Cₙ=C₀·(1+r/100)ⁿ. El interés ganado es Cₙ−C₀. Convierte siempre la tasa y el tiempo al mismo período; al comienzo n=0. No confundas el capital final con el beneficio.",
+          "cue": "Capital inicial → factor por período → potencia → capital final → interés ganado.",
+          "formula": "<span>Cₙ = C₀ · (1 + r/100)ⁿ</span>",
+          "example": {
+            "p": "Depositas 800 € al 5 % anual compuesto. ¿Cuánto capital hay al final de dos años?",
+            "x": null,
+            "a": "882",
+            "s": [
+              "Tras el primer año: 800·1,05=840 €.",
+              "Tras el segundo: 840·1,05=882 €.",
+              "También: 800·1,05²=882 €. El beneficio es 82 €."
+            ],
+            "k": "value",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "Depositas 1000 € al 10 % anual compuesto. ¿Cuál es el capital después de 3 años?",
+              "x": null,
+              "a": "1331",
+              "s": [
+                "Factor 1,10; aplica 1000·1,10³.",
+                "Resultado: 1331 €."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Un capital de 2000 € crece al 5 % anual compuesto durante 2 años. ¿Cuál es el capital final?",
+              "x": null,
+              "a": "2205",
+              "s": [
+                "2000·1,05²=2205 €."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Depositas 500 € al 10 % anual compuesto durante 2 años. ¿Cuánto interés has ganado?",
+              "x": null,
+              "a": "105",
+              "s": [
+                "Capital final: 500·1,1²=605 €.",
+                "Interés ganado: 605−500=105 €."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Un capital de 400 € crece un 20 % anual compuesto durante 2 años. ¿Cuánto capital hay al final?",
+              "x": null,
+              "a": "576",
+              "s": [
+                "Factor 1,20. 400·1,2²=576 €."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ]
+        },
+        {
+          "title": "Problemas combinados y toma de decisiones",
+          "rule": "En problemas reales define la posición inicial, reconoce el cambio y distingue término y suma. Un porcentaje repetido se aplica al valor actualizado, no al inicial. Comprueba las unidades y el sentido de la respuesta.",
+          "cue": "Traduce el enunciado, calcula e interpreta.",
+          "example": {
+            "p": "Un capital inicial de 500 euros crece un 10 % al año de forma compuesta. Calcula el capital exacto después de 2 años.",
+            "x": null,
+            "a": "605",
+            "s": [
+              "Factor anual: 110/100.",
+              "Multiplica el capital inicial por ese factor elevado a 2."
+            ],
+            "k": "value",
+            "m": null
+          },
+          "items": [
+            {
+              "p": "Un plan de aportaciones empieza con 600 euros el primer mes y duplica la aportación cada mes. ¿Cuánto se aporta en total en 4 meses?",
+              "x": null,
+              "a": "9000",
+              "s": [
+                "Es la suma de 4 términos de una PG de razón 2.",
+                "600·(2^4−1)=9000."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Un teatro tiene 7 filas. La primera tiene 70 butacas y cada fila posterior tiene 8 más que la anterior. ¿Cuántas butacas hay en total?",
+              "x": null,
+              "a": "658",
+              "s": [
+                "Última fila: 118.",
+                "Suma de la PA: 7·(70+118)/2=658."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Un capital inicial de 800 euros crece un 10 % al año de forma compuesta. Calcula el capital exacto después de 2 años.",
+              "x": null,
+              "a": "968",
+              "s": [
+                "Factor anual: 110/100.",
+                "Multiplica el capital inicial por ese factor elevado a 2."
+              ],
+              "k": "value",
+              "m": null
+            }
+          ],
+          "chapter": "4 · Interés compuesto"
+        }
+      ]
+    },
+    "fce56ced-16cd-4349-a5be-cf3c8a9a3213": {
+      "title": "Actividades de consolidación",
+      "kind": "consolidation",
+      "groups": [
+        {
+          "title": "Qué es una sucesión",
+          "items": [
+            {
+              "p": "En 10, 13, 18, 25, 34, 45, escribe el término de posición 2.",
+              "x": null,
+              "a": "13",
+              "s": [
+                "El subíndice indica la posición.",
+                "a2=13."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "En 11, 14, 19, 26, 35, 46, ¿qué posición ocupa el término 19?",
+              "x": null,
+              "a": "3",
+              "s": [
+                "Cuenta desde el primer término: posición 3."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "En 12, 15, 20, 27, 36, 47, escribe el término de posición 4.",
+              "x": null,
+              "a": "27",
+              "s": [
+                "El subíndice indica la posición.",
+                "a4=27."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "1 · Sucesiones"
+        },
+        {
+          "title": "Patrones y reglas de formación",
+          "items": [
+            {
+              "p": "La regla es sumar 3 cada vez. Si el primer término es 9, calcula el quinto.",
+              "x": null,
+              "a": "21",
+              "s": [
+                "Hay cuatro saltos.",
+                "9+4·3=21."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "La regla es multiplicar por 3 cada vez. Si el primer término vale 10, calcula el cuarto.",
+              "x": null,
+              "a": "270",
+              "s": [
+                "Hay tres multiplicaciones: 10·3³."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Alterna sumar 5 y restar 1, comenzando por sumar. El primer término es 11. Calcula el sexto.",
+              "x": null,
+              "a": "24",
+              "s": [
+                "Cinco saltos: tres sumas y dos restas.",
+                "11+3·5−2·1=24."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "1 · Sucesiones"
+        },
+        {
+          "title": "Término general explícito",
+          "items": [
+            {
+              "p": "Calcula el término de posición 4 de la sucesión indicada.",
+              "x": null,
+              "a": "10.5",
+              "s": [
+                "Sustituye n por 4.",
+                "(3·4+9)/2=10.5."
+              ],
+              "k": "value",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>3</mn><mi>n</mi><mo>+</mo><mn>9</mn></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>"
+            },
+            {
+              "p": "Calcula el término de posición 5 de la sucesión indicada.",
+              "x": null,
+              "a": "90",
+              "s": [
+                "Sustituye n por 5.",
+                "4·5²−10=90."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mn>4</mn><msup><mrow><mi>n</mi></mrow><mrow><mn>2</mn></mrow></msup><mo>−</mo><mn>10</mn></mrow></math>"
+            },
+            {
+              "p": "Calcula el término de posición 6 de la sucesión indicada.",
+              "x": null,
+              "a": "20.5",
+              "s": [
+                "Sustituye n por 6.",
+                "(5·6+11)/2=20.5."
+              ],
+              "k": "value",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>5</mn><mi>n</mi><mo>+</mo><mn>11</mn></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>"
+            }
+          ],
+          "chapter": "1 · Sucesiones"
+        },
+        {
+          "title": "Reglas recurrentes",
+          "items": [
+            {
+              "p": "a₁=9, a₂=12. Cada término es la suma de los dos anteriores. Calcula el de posición 4.",
+              "x": null,
+              "a": "33",
+              "s": [
+                "Calcula en orden: 9, 12, 21, 33."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "a₁=10, a₂=14. Cada término es la suma de los dos anteriores. Calcula el de posición 5.",
+              "x": null,
+              "a": "62",
+              "s": [
+                "Calcula en orden: 10, 14, 24, 38, 62."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "a₁=11, a₂=16. Cada término es la suma de los dos anteriores. Calcula el de posición 6.",
+              "x": null,
+              "a": "113",
+              "s": [
+                "Calcula en orden: 11, 16, 27, 43, 70, 113."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "1 · Sucesiones"
+        },
+        {
+          "title": "Representación y comportamiento",
+          "items": [
+            {
+              "p": "A partir de 9, la regla suma 0 cada vez. Clasifica (creciente, decreciente, constante o no monótona). Primeros términos: 9, 9, 9, 9, 9.",
+              "x": null,
+              "a": "constante",
+              "s": [
+                "Compara los términos consecutivos. La regla mantiene ese comportamiento."
+              ],
+              "k": "class",
+              "m": null
+            },
+            {
+              "p": "A partir de 10, la regla alterna sumar 4 y restar 4. Clasifica (creciente, decreciente, constante o no monótona). Primeros términos: 10, 14, 10, 14, 10.",
+              "x": null,
+              "a": "no monótona",
+              "s": [
+                "Compara los términos consecutivos. La regla mantiene ese comportamiento."
+              ],
+              "k": "class",
+              "m": null
+            },
+            {
+              "p": "A partir de 11, la regla suma -5 cada vez. Clasifica (creciente, decreciente, constante o no monótona). Primeros términos: 11, 6, 1, -4, -9.",
+              "x": null,
+              "a": "decreciente",
+              "s": [
+                "Compara los términos consecutivos. La regla mantiene ese comportamiento."
+              ],
+              "k": "class",
+              "m": null
+            }
+          ],
+          "chapter": "1 · Sucesiones"
+        },
+        {
+          "title": "Patrones no lineales y término general",
+          "items": [
+            {
+              "p": "Una sucesión cuadrática empieza por 20, 35, 58, 89. Halla el término de posición 8.",
+              "x": null,
+              "a": "293",
+              "s": [
+                "Las segundas diferencias son 8, así que A=4.",
+                "De a₂−a₁=15 se obtiene B=3.",
+                "Sustituye a₁ y obtén C=13; a8=4·8²+(3)·8+13=293."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Una sucesión cuadrática comienza por 15, 26, 47. Escribe A; B para aₙ=An²+Bn+C.",
+              "x": null,
+              "a": "5;-4",
+              "s": [
+                "Segunda diferencia: 10; divide entre 2.",
+                "Primera diferencia a₂−a₁=3A+B=11; despeja B."
+              ],
+              "k": "pair",
+              "m": null
+            },
+            {
+              "p": "Una sucesión cuadrática empieza por 21, 29, 39, 51. Halla el término de posición 5.",
+              "x": null,
+              "a": "65",
+              "s": [
+                "Las segundas diferencias son 2, así que A=1.",
+                "De a₂−a₁=8 se obtiene B=5.",
+                "Sustituye a₁ y obtén C=15; a5=1·5²+(5)·5+15=65."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "1 · Sucesiones"
+        },
+        {
+          "title": "Progresiones aritméticas",
+          "items": [
+            {
+              "p": "Halla la diferencia de la PA 9, 6, 3, 0.",
+              "x": null,
+              "a": "-3",
+              "s": [
+                "6−(9)=-3.",
+                "Verifica los siguientes saltos."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Halla la diferencia de la PA 10, 14, 18, 22.",
+              "x": null,
+              "a": "4",
+              "s": [
+                "14−(10)=4.",
+                "Verifica los siguientes saltos."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Halla la diferencia de la PA 11, 16, 21, 26.",
+              "x": null,
+              "a": "5",
+              "s": [
+                "16−(11)=5.",
+                "Verifica los siguientes saltos."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "2 · Progresión aritmética"
+        },
+        {
+          "title": "Término general de una PA",
+          "items": [
+            {
+              "p": "Calcula el término 4 de la PA con a₁=9 y diferencia -3.",
+              "x": null,
+              "a": "0",
+              "s": [
+                "Hay 3 saltos.",
+                "9+3·(-3)=0."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>+</mo><mrow><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mi>d</mi></mrow></math>"
+            },
+            {
+              "p": "Escribe d; b (separados por ;) de aₙ=dn+b para la PA que empieza por 10 y tiene diferencia 4.",
+              "x": null,
+              "a": "4;6",
+              "s": [
+                "aₙ=10+(n−1)·(4).",
+                "Desarrolla: d=4, b=6."
+              ],
+              "k": "pair",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mi>d</mi><mi>n</mi><mo>+</mo><mi>b</mi></mrow></math>"
+            },
+            {
+              "p": "Calcula el término 6 de la PA con a₁=11 y diferencia 5.",
+              "x": null,
+              "a": "36",
+              "s": [
+                "Hay 5 saltos.",
+                "11+5·(5)=36."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>+</mo><mrow><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mi>d</mi></mrow></math>"
+            }
+          ],
+          "chapter": "2 · Progresión aritmética"
+        },
+        {
+          "title": "Problemas inversos de PA",
+          "items": [
+            {
+              "p": "En la PA de primer término 9 y diferencia -3, ¿qué posición ocupa 0?",
+              "x": null,
+              "a": "4",
+              "s": [
+                "Despeja n: n−1=(0−9)/(-3)=3.",
+                "n=4."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Una PA tiene a₂=14 y el término de posición 5 igual a 26. Calcula su diferencia.",
+              "x": null,
+              "a": "4",
+              "s": [
+                "Hay 3 saltos.",
+                "(26−(14))/3=4."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "En la PA de primer término 11 y diferencia 5, ¿qué posición ocupa 36?",
+              "x": null,
+              "a": "6",
+              "s": [
+                "Despeja n: n−1=(36−11)/(5)=5.",
+                "n=6."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "2 · Progresión aritmética"
+        },
+        {
+          "title": "Interpolación aritmética",
+          "items": [
+            {
+              "p": "Inserta 2 medios aritméticos entre 9 y 0. ¿Cuál es el primer medio?",
+              "x": null,
+              "a": "6",
+              "s": [
+                "Hay 3 saltos.",
+                "d=(0−9)/3=-3.",
+                "Primer medio: 6."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Inserta 3 medios aritméticos entre 10 y 26. ¿Cuál es el primer medio?",
+              "x": null,
+              "a": "14",
+              "s": [
+                "Hay 4 saltos.",
+                "d=(26−10)/4=4.",
+                "Primer medio: 14."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Inserta 4 medios aritméticos entre 11 y 36. ¿Cuál es el primer medio?",
+              "x": null,
+              "a": "16",
+              "s": [
+                "Hay 5 saltos.",
+                "d=(36−11)/5=5.",
+                "Primer medio: 16."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "2 · Progresión aritmética"
+        },
+        {
+          "title": "Suma de una PA",
+          "items": [
+            {
+              "p": "Suma los primeros 4 términos de la PA con a₁=9 y d=-3.",
+              "x": null,
+              "a": "18",
+              "s": [
+                "Último término: 0.",
+                "Suma: 4·(9+(0))/2=18."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>n</mi><mrow><mo>(</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>+</mo><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>)</mo></mrow></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>"
+            },
+            {
+              "p": "Suma los primeros 5 términos de la PA con a₁=10 y d=4.",
+              "x": null,
+              "a": "90",
+              "s": [
+                "Último término: 26.",
+                "Suma: 5·(10+(26))/2=90."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>n</mi><mrow><mo>(</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>+</mo><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>)</mo></mrow></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>"
+            },
+            {
+              "p": "Suma los primeros 6 términos de la PA con a₁=11 y d=5.",
+              "x": null,
+              "a": "141",
+              "s": [
+                "Último término: 36.",
+                "Suma: 6·(11+(36))/2=141."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>n</mi><mrow><mo>(</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>+</mo><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>)</mo></mrow></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>"
+            }
+          ],
+          "chapter": "2 · Progresión aritmética"
+        },
+        {
+          "title": "Determinar una PA a partir de dos condiciones",
+          "items": [
+            {
+              "p": "Una PA tiene a₂=16 y a₇=31. Calcula la suma de sus primeros 8 términos.",
+              "x": null,
+              "a": "188",
+              "s": [
+                "d=(31−(16))/5=3.",
+                "a₁=16−(3)=13.",
+                "a8=34. Suma: 8·(13+(34))/2=188."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Una PA cumple a₃=6 y S₆=24. Escribe a₁; d, separados por ;.",
+              "x": null,
+              "a": "14;-4",
+              "s": [
+                "a₁+2d=6.",
+                "S₆=6a₁+15d=24.",
+                "Divide la segunda ecuación por 3: 2a₁+5d=8. Resta dos veces la primera. Resulta d=-4; sustituye y obtén a₁=14."
+              ],
+              "k": "pair",
+              "m": null
+            },
+            {
+              "p": "La suma de los primeros 3 términos de una PA es 60 y la de los primeros 6 es 165. Halla la diferencia.",
+              "x": null,
+              "a": "5",
+              "s": [
+                "S₃=3a₁+3d=60.",
+                "S₆=6a₁+15d=165.",
+                "Resta 2S₃ de S₆: 9d=45. Divide por 9."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "2 · Progresión aritmética"
+        },
+        {
+          "title": "Progresiones geométricas",
+          "items": [
+            {
+              "p": "Halla la razón de la PG 9, -18, 36, -72.",
+              "x": null,
+              "a": "-2",
+              "s": [
+                "Divide -18 entre 9: -2.",
+                "Comprueba las multiplicaciones sucesivas."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Halla la razón de la PG 10, 30, 90, 270.",
+              "x": null,
+              "a": "3",
+              "s": [
+                "Divide 30 entre 10: 3.",
+                "Comprueba las multiplicaciones sucesivas."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Halla la razón de la PG 11, 44, 176, 704.",
+              "x": null,
+              "a": "4",
+              "s": [
+                "Divide 44 entre 11: 4.",
+                "Comprueba las multiplicaciones sucesivas."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "3 · Progresión geométrica"
+        },
+        {
+          "title": "Término general de una PG",
+          "items": [
+            {
+              "p": "Calcula el término 4 en una PG de primer término 9 y razón -2.",
+              "x": null,
+              "a": "-72",
+              "s": [
+                "Hay 3 multiplicaciones.",
+                "9·(-2)^(3)=-72."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>·</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow></math>"
+            },
+            {
+              "p": "Escribe a₁; r (separados por ;) para la PG 10, 30, 90.",
+              "x": null,
+              "a": "10;3",
+              "s": [
+                "Primer término: 10.",
+                "Razón: 30/10=3."
+              ],
+              "k": "pair",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>·</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow></math>"
+            },
+            {
+              "p": "Calcula el término 6 en una PG de primer término 11 y razón 4.",
+              "x": null,
+              "a": "11264",
+              "s": [
+                "Hay 5 multiplicaciones.",
+                "11·(4)^(5)=11264."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>·</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow></math>"
+            }
+          ],
+          "chapter": "3 · Progresión geométrica"
+        },
+        {
+          "title": "Problemas inversos e interpolación geométrica",
+          "items": [
+            {
+              "p": "Inserta un término entre 9 y 36 para obtener una PG de razón positiva. ¿Cuál es?",
+              "x": null,
+              "a": "18",
+              "s": [
+                "r²=36/9=4.",
+                "r=2; término intermedio: 18."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "En una PG de razón positiva, a₂=30 y a₄=270. Halla la razón.",
+              "x": null,
+              "a": "3",
+              "s": [
+                "r²=270/30=9.",
+                "Como r es positiva, r=3."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Inserta un término entre 11 y 176 para obtener una PG de razón positiva. ¿Cuál es?",
+              "x": null,
+              "a": "44",
+              "s": [
+                "r²=176/11=16.",
+                "r=4; término intermedio: 44."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "3 · Progresión geométrica"
+        },
+        {
+          "title": "Suma de una PG finita",
+          "items": [
+            {
+              "p": "Suma los primeros 4 términos de la PG con a₁=9 y r=-2.",
+              "x": null,
+              "a": "-45",
+              "s": [
+                "Aplica Sₙ=a₁·(rⁿ−1)/(r−1): 9·((-2)^4−1)/(-2−1).",
+                "Resultado: -45."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mrow><mo>(</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi></mrow></msup><mo>−</mo><mn>1</mn><mo>)</mo></mrow></mrow><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></math>"
+            },
+            {
+              "p": "Suma los primeros 5 términos de la PG con a₁=10 y r=3.",
+              "x": null,
+              "a": "1210",
+              "s": [
+                "Aplica Sₙ=a₁·(rⁿ−1)/(r−1): 10·((3)^5−1)/(3−1).",
+                "Resultado: 1210."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mrow><mo>(</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi></mrow></msup><mo>−</mo><mn>1</mn><mo>)</mo></mrow></mrow><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></math>"
+            },
+            {
+              "p": "Suma los primeros 6 términos de la PG con a₁=11 y r=4.",
+              "x": null,
+              "a": "15015",
+              "s": [
+                "Aplica Sₙ=a₁·(rⁿ−1)/(r−1): 11·((4)^6−1)/(4−1).",
+                "Resultado: 15015."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mrow><mo>(</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi></mrow></msup><mo>−</mo><mn>1</mn><mo>)</mo></mrow></mrow><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></math>"
+            }
+          ],
+          "chapter": "3 · Progresión geométrica"
+        },
+        {
+          "title": "Suma geométrica infinita",
+          "items": [
+            {
+              "p": "Una PG infinita tiene a₁=27 y razón 1/4. Calcula su suma.",
+              "x": null,
+              "a": "36",
+              "s": [
+                "El módulo de la razón es menor que 1.",
+                "S=27/(1−1/4)=36."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Una PG infinita tiene a₁=40 y razón 1/5. Calcula su suma.",
+              "x": null,
+              "a": "50",
+              "s": [
+                "El módulo de la razón es menor que 1.",
+                "S=40/(1−1/5)=50."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Una PG infinita tiene a₁=11 y razón 1/2. Calcula su suma.",
+              "x": null,
+              "a": "22",
+              "s": [
+                "El módulo de la razón es menor que 1.",
+                "S=11/(1−1/2)=22."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "3 · Progresión geométrica"
+        },
+        {
+          "title": "Razones fraccionarias y negativas",
+          "items": [
+            {
+              "p": "Una PG comienza por 312, 156, 78. Halla el cuarto término.",
+              "x": null,
+              "a": "39",
+              "s": [
+                "La razón es 1/2.",
+                "El cuarto término vale 312·(1/2)³=39."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Una PG tiene primer término 126 y razón -1/3. Halla el término de posición 4 como fracción irreducible.",
+              "x": null,
+              "a": "-14/3",
+              "s": [
+                "Aplica aₙ=a₁·rⁿ⁻¹.",
+                "126·(-1/3)^3.",
+                "Eleva numerador y denominador y simplifica."
+              ],
+              "k": "irreducible",
+              "m": null
+            },
+            {
+              "p": "Una PG de primer término 30 y razón 1/4 se prolonga indefinidamente. Halla su suma exacta.",
+              "x": null,
+              "a": "40",
+              "s": [
+                "Como |r|<1, S∞=a₁/(1−r).",
+                "30/(1−(1/4))=120/3."
+              ],
+              "k": "value",
+              "m": null
+            }
+          ],
+          "chapter": "3 · Progresión geométrica"
+        },
+        {
+          "title": "Reconocimiento y comparación de modelos",
+          "items": [
+            {
+              "p": "Clasifica la regla que genera los términos 9, 9, 9, 9: aritmética, geométrica, ambas o ninguna.",
+              "x": null,
+              "a": "ambas",
+              "s": [
+                "Compara diferencias y cocientes consecutivos.",
+                "Clasificación: ambas."
+              ],
+              "k": "class",
+              "m": null
+            },
+            {
+              "p": "Clasifica la regla que genera los términos 10, 11, 14, 19: aritmética, geométrica, ambas o ninguna.",
+              "x": null,
+              "a": "ninguna",
+              "s": [
+                "Compara diferencias y cocientes consecutivos.",
+                "Clasificación: ninguna."
+              ],
+              "k": "class",
+              "m": null
+            },
+            {
+              "p": "Clasifica la regla que genera los términos 11, 16, 21, 26: aritmética, geométrica, ambas o ninguna.",
+              "x": null,
+              "a": "aritmética",
+              "s": [
+                "Compara diferencias y cocientes consecutivos.",
+                "Clasificación: aritmética."
+              ],
+              "k": "class",
+              "m": null
+            }
+          ],
+          "chapter": "3 · Progresión geométrica"
+        },
+        {
+          "title": "Aplicaciones y transferencia",
+          "items": [
+            {
+              "p": "El primer día ahorras 9 euros y cada día 3 euros más que el anterior. ¿Cuánto ahorras durante 4 días?",
+              "x": null,
+              "a": "54",
+              "s": [
+                "PA con a₁=9, d=3.",
+                "Último día: 18.",
+                "Suma: 54 euros."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Un cultivo comienza con 10 unidades y cada hora se multiplica por 3. ¿Cuántas unidades habrá tras 4 horas?",
+              "x": null,
+              "a": "810",
+              "s": [
+                "El instante inicial es el primer término.",
+                "10·3^4=810."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Un precio de 1100 euros aumenta un 50 % al año. ¿Cuál es el precio después del primer año?",
+              "x": null,
+              "a": "1650",
+              "s": [
+                "Factor: 1+50/100.",
+                "Precio final: 1650 euros."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "3 · Progresión geométrica"
+        },
+        {
+          "title": "Interés compuesto: práctica",
+          "chapter": "4 · Interés compuesto",
+          "items": [
+            {
+              "p": "1000 € al 5 % anual compuesto durante 2 años. Capital final en euros.",
+              "x": null,
+              "a": "1102.5",
+              "s": [
+                "1000·1,05²=1102,50 €."
+              ],
+              "k": "value",
+              "m": null
+            },
+            {
+              "p": "1200 € al 10 % anual compuesto durante 2 años. Interés ganado en euros.",
+              "x": null,
+              "a": "252",
+              "s": [
+                "Capital final: 1200·1,1²=1452 €. Resta 1200 €."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "800 € al 5 % anual compuesto durante 3 años. Capital final exacto en euros.",
+              "x": null,
+              "a": "926.1",
+              "s": [
+                "800·1,05³=926,10 €."
+              ],
+              "k": "value",
+              "m": null
+            },
+            {
+              "p": "Un capital llega a 1210 € tras dos años al 10 % anual compuesto. ¿Cuál era el capital inicial?",
+              "x": null,
+              "a": "1000",
+              "s": [
+                "C₀=1210/1,1²=1000 €."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "1000 € pasan a 1210 € en dos años con interés compuesto. ¿Cuál es la tasa anual en porcentaje?",
+              "x": null,
+              "a": "10",
+              "s": [
+                "1210/1000=1,21=(1+r/100)².",
+                "La raíz positiva es 1,1: r=10 %."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "1000 € al 10 % anual durante 2 años: ¿cuántos euros más produce el interés compuesto que el simple?",
+              "x": null,
+              "a": "10",
+              "s": [
+                "Compuesto: 1210 €; simple: 1200 €.",
+                "Diferencia: 10 €."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "500 € al 20 % anual compuesto durante 2 años. Capital final en euros.",
+              "x": null,
+              "a": "720",
+              "s": [
+                "500·1,2²=720 €."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "1500 € al 4 % anual compuesto durante 2 años. Interés ganado en euros.",
+              "x": null,
+              "a": "122.4",
+              "s": [
+                "Capital final: 1500·1,04²=1622,40 €.",
+                "Beneficio: 122,40 €."
+              ],
+              "k": "value",
+              "m": null
+            }
+          ]
+        },
+        {
+          "title": "Problemas combinados y toma de decisiones",
+          "items": [
+            {
+              "p": "Un teatro tiene 8 filas. La primera tiene 130 butacas y cada fila posterior tiene 6 más que la anterior. ¿Cuántas butacas hay en total?",
+              "x": null,
+              "a": "1208",
+              "s": [
+                "Última fila: 172.",
+                "Suma de la PA: 8·(130+172)/2=1208."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Un capital inicial de 1400 euros crece un 10 % al año de forma compuesta. Calcula el capital exacto después de 2 años.",
+              "x": null,
+              "a": "1694",
+              "s": [
+                "Factor anual: 110/100.",
+                "Multiplica el capital inicial por ese factor elevado a 2."
+              ],
+              "k": "value",
+              "m": null
+            },
+            {
+              "p": "Un plan de aportaciones empieza con 1500 euros el primer mes y duplica la aportación cada mes. ¿Cuánto se aporta en total en 5 meses?",
+              "x": null,
+              "a": "46500",
+              "s": [
+                "Es la suma de 5 términos de una PG de razón 2.",
+                "1500·(2^5−1)=46500."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "4 · Interés compuesto"
+        }
+      ]
+    },
+    "d45a3839-09e5-4c02-9f8b-9b9c3874ea96": {
+      "title": "Actividades de consolidación",
+      "kind": "consolidation",
+      "groups": [
+        {
+          "title": "Qué es una sucesión",
+          "items": [
+            {
+              "p": "En 10, 13, 18, 25, 34, 45, escribe el término de posición 2.",
+              "x": null,
+              "a": "13",
+              "s": [
+                "El subíndice indica la posición.",
+                "a2=13."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "En 11, 14, 19, 26, 35, 46, ¿qué posición ocupa el término 19?",
+              "x": null,
+              "a": "3",
+              "s": [
+                "Cuenta desde el primer término: posición 3."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "En 12, 15, 20, 27, 36, 47, escribe el término de posición 4.",
+              "x": null,
+              "a": "27",
+              "s": [
+                "El subíndice indica la posición.",
+                "a4=27."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "1 · Sucesiones"
+        },
+        {
+          "title": "Patrones y reglas de formación",
+          "items": [
+            {
+              "p": "La regla es sumar 3 cada vez. Si el primer término es 9, calcula el quinto.",
+              "x": null,
+              "a": "21",
+              "s": [
+                "Hay cuatro saltos.",
+                "9+4·3=21."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "La regla es multiplicar por 3 cada vez. Si el primer término vale 10, calcula el cuarto.",
+              "x": null,
+              "a": "270",
+              "s": [
+                "Hay tres multiplicaciones: 10·3³."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Alterna sumar 5 y restar 1, comenzando por sumar. El primer término es 11. Calcula el sexto.",
+              "x": null,
+              "a": "24",
+              "s": [
+                "Cinco saltos: tres sumas y dos restas.",
+                "11+3·5−2·1=24."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "1 · Sucesiones"
+        },
+        {
+          "title": "Término general explícito",
+          "items": [
+            {
+              "p": "Calcula el término de posición 4 de la sucesión indicada.",
+              "x": null,
+              "a": "10.5",
+              "s": [
+                "Sustituye n por 4.",
+                "(3·4+9)/2=10.5."
+              ],
+              "k": "value",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>3</mn><mi>n</mi><mo>+</mo><mn>9</mn></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>"
+            },
+            {
+              "p": "Calcula el término de posición 5 de la sucesión indicada.",
+              "x": null,
+              "a": "90",
+              "s": [
+                "Sustituye n por 5.",
+                "4·5²−10=90."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mn>4</mn><msup><mrow><mi>n</mi></mrow><mrow><mn>2</mn></mrow></msup><mo>−</mo><mn>10</mn></mrow></math>"
+            },
+            {
+              "p": "Calcula el término de posición 6 de la sucesión indicada.",
+              "x": null,
+              "a": "20.5",
+              "s": [
+                "Sustituye n por 6.",
+                "(5·6+11)/2=20.5."
+              ],
+              "k": "value",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>5</mn><mi>n</mi><mo>+</mo><mn>11</mn></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>"
+            }
+          ],
+          "chapter": "1 · Sucesiones"
+        },
+        {
+          "title": "Reglas recurrentes",
+          "items": [
+            {
+              "p": "a₁=9, a₂=12. Cada término es la suma de los dos anteriores. Calcula el de posición 4.",
+              "x": null,
+              "a": "33",
+              "s": [
+                "Calcula en orden: 9, 12, 21, 33."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "a₁=10, a₂=14. Cada término es la suma de los dos anteriores. Calcula el de posición 5.",
+              "x": null,
+              "a": "62",
+              "s": [
+                "Calcula en orden: 10, 14, 24, 38, 62."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "a₁=11, a₂=16. Cada término es la suma de los dos anteriores. Calcula el de posición 6.",
+              "x": null,
+              "a": "113",
+              "s": [
+                "Calcula en orden: 11, 16, 27, 43, 70, 113."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "1 · Sucesiones"
+        },
+        {
+          "title": "Representación y comportamiento",
+          "items": [
+            {
+              "p": "A partir de 9, la regla suma 0 cada vez. Clasifica (creciente, decreciente, constante o no monótona). Primeros términos: 9, 9, 9, 9, 9.",
+              "x": null,
+              "a": "constante",
+              "s": [
+                "Compara los términos consecutivos. La regla mantiene ese comportamiento."
+              ],
+              "k": "class",
+              "m": null
+            },
+            {
+              "p": "A partir de 10, la regla alterna sumar 4 y restar 4. Clasifica (creciente, decreciente, constante o no monótona). Primeros términos: 10, 14, 10, 14, 10.",
+              "x": null,
+              "a": "no monótona",
+              "s": [
+                "Compara los términos consecutivos. La regla mantiene ese comportamiento."
+              ],
+              "k": "class",
+              "m": null
+            },
+            {
+              "p": "A partir de 11, la regla suma -5 cada vez. Clasifica (creciente, decreciente, constante o no monótona). Primeros términos: 11, 6, 1, -4, -9.",
+              "x": null,
+              "a": "decreciente",
+              "s": [
+                "Compara los términos consecutivos. La regla mantiene ese comportamiento."
+              ],
+              "k": "class",
+              "m": null
+            }
+          ],
+          "chapter": "1 · Sucesiones"
+        },
+        {
+          "title": "Patrones no lineales y término general",
+          "items": [
+            {
+              "p": "Una sucesión cuadrática empieza por 20, 35, 58, 89. Halla el término de posición 8.",
+              "x": null,
+              "a": "293",
+              "s": [
+                "Las segundas diferencias son 8, así que A=4.",
+                "De a₂−a₁=15 se obtiene B=3.",
+                "Sustituye a₁ y obtén C=13; a8=4·8²+(3)·8+13=293."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Una sucesión cuadrática comienza por 15, 26, 47. Escribe A; B para aₙ=An²+Bn+C.",
+              "x": null,
+              "a": "5;-4",
+              "s": [
+                "Segunda diferencia: 10; divide entre 2.",
+                "Primera diferencia a₂−a₁=3A+B=11; despeja B."
+              ],
+              "k": "pair",
+              "m": null
+            },
+            {
+              "p": "Una sucesión cuadrática empieza por 21, 29, 39, 51. Halla el término de posición 5.",
+              "x": null,
+              "a": "65",
+              "s": [
+                "Las segundas diferencias son 2, así que A=1.",
+                "De a₂−a₁=8 se obtiene B=5.",
+                "Sustituye a₁ y obtén C=15; a5=1·5²+(5)·5+15=65."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "1 · Sucesiones"
+        },
+        {
+          "title": "Progresiones aritméticas",
+          "items": [
+            {
+              "p": "Halla la diferencia de la PA 9, 6, 3, 0.",
+              "x": null,
+              "a": "-3",
+              "s": [
+                "6−(9)=-3.",
+                "Verifica los siguientes saltos."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Halla la diferencia de la PA 10, 14, 18, 22.",
+              "x": null,
+              "a": "4",
+              "s": [
+                "14−(10)=4.",
+                "Verifica los siguientes saltos."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Halla la diferencia de la PA 11, 16, 21, 26.",
+              "x": null,
+              "a": "5",
+              "s": [
+                "16−(11)=5.",
+                "Verifica los siguientes saltos."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "2 · Progresión aritmética"
+        },
+        {
+          "title": "Término general de una PA",
+          "items": [
+            {
+              "p": "Calcula el término 4 de la PA con a₁=9 y diferencia -3.",
+              "x": null,
+              "a": "0",
+              "s": [
+                "Hay 3 saltos.",
+                "9+3·(-3)=0."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>+</mo><mrow><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mi>d</mi></mrow></math>"
+            },
+            {
+              "p": "Escribe d; b (separados por ;) de aₙ=dn+b para la PA que empieza por 10 y tiene diferencia 4.",
+              "x": null,
+              "a": "4;6",
+              "s": [
+                "aₙ=10+(n−1)·(4).",
+                "Desarrolla: d=4, b=6."
+              ],
+              "k": "pair",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mi>d</mi><mi>n</mi><mo>+</mo><mi>b</mi></mrow></math>"
+            },
+            {
+              "p": "Calcula el término 6 de la PA con a₁=11 y diferencia 5.",
+              "x": null,
+              "a": "36",
+              "s": [
+                "Hay 5 saltos.",
+                "11+5·(5)=36."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>+</mo><mrow><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mi>d</mi></mrow></math>"
+            }
+          ],
+          "chapter": "2 · Progresión aritmética"
+        },
+        {
+          "title": "Problemas inversos de PA",
+          "items": [
+            {
+              "p": "En la PA de primer término 9 y diferencia -3, ¿qué posición ocupa 0?",
+              "x": null,
+              "a": "4",
+              "s": [
+                "Despeja n: n−1=(0−9)/(-3)=3.",
+                "n=4."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Una PA tiene a₂=14 y el término de posición 5 igual a 26. Calcula su diferencia.",
+              "x": null,
+              "a": "4",
+              "s": [
+                "Hay 3 saltos.",
+                "(26−(14))/3=4."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "En la PA de primer término 11 y diferencia 5, ¿qué posición ocupa 36?",
+              "x": null,
+              "a": "6",
+              "s": [
+                "Despeja n: n−1=(36−11)/(5)=5.",
+                "n=6."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "2 · Progresión aritmética"
+        },
+        {
+          "title": "Interpolación aritmética",
+          "items": [
+            {
+              "p": "Inserta 2 medios aritméticos entre 9 y 0. ¿Cuál es el primer medio?",
+              "x": null,
+              "a": "6",
+              "s": [
+                "Hay 3 saltos.",
+                "d=(0−9)/3=-3.",
+                "Primer medio: 6."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Inserta 3 medios aritméticos entre 10 y 26. ¿Cuál es el primer medio?",
+              "x": null,
+              "a": "14",
+              "s": [
+                "Hay 4 saltos.",
+                "d=(26−10)/4=4.",
+                "Primer medio: 14."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Inserta 4 medios aritméticos entre 11 y 36. ¿Cuál es el primer medio?",
+              "x": null,
+              "a": "16",
+              "s": [
+                "Hay 5 saltos.",
+                "d=(36−11)/5=5.",
+                "Primer medio: 16."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "2 · Progresión aritmética"
+        },
+        {
+          "title": "Suma de una PA",
+          "items": [
+            {
+              "p": "Suma los primeros 4 términos de la PA con a₁=9 y d=-3.",
+              "x": null,
+              "a": "18",
+              "s": [
+                "Último término: 0.",
+                "Suma: 4·(9+(0))/2=18."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>n</mi><mrow><mo>(</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>+</mo><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>)</mo></mrow></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>"
+            },
+            {
+              "p": "Suma los primeros 5 términos de la PA con a₁=10 y d=4.",
+              "x": null,
+              "a": "90",
+              "s": [
+                "Último término: 26.",
+                "Suma: 5·(10+(26))/2=90."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>n</mi><mrow><mo>(</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>+</mo><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>)</mo></mrow></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>"
+            },
+            {
+              "p": "Suma los primeros 6 términos de la PA con a₁=11 y d=5.",
+              "x": null,
+              "a": "141",
+              "s": [
+                "Último término: 36.",
+                "Suma: 6·(11+(36))/2=141."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>n</mi><mrow><mo>(</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>+</mo><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>)</mo></mrow></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>"
+            }
+          ],
+          "chapter": "2 · Progresión aritmética"
+        },
+        {
+          "title": "Determinar una PA a partir de dos condiciones",
+          "items": [
+            {
+              "p": "Una PA tiene a₂=16 y a₇=31. Calcula la suma de sus primeros 8 términos.",
+              "x": null,
+              "a": "188",
+              "s": [
+                "d=(31−(16))/5=3.",
+                "a₁=16−(3)=13.",
+                "a8=34. Suma: 8·(13+(34))/2=188."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Una PA cumple a₃=6 y S₆=24. Escribe a₁; d, separados por ;.",
+              "x": null,
+              "a": "14;-4",
+              "s": [
+                "a₁+2d=6.",
+                "S₆=6a₁+15d=24.",
+                "Divide la segunda ecuación por 3: 2a₁+5d=8. Resta dos veces la primera. Resulta d=-4; sustituye y obtén a₁=14."
+              ],
+              "k": "pair",
+              "m": null
+            },
+            {
+              "p": "La suma de los primeros 3 términos de una PA es 60 y la de los primeros 6 es 165. Halla la diferencia.",
+              "x": null,
+              "a": "5",
+              "s": [
+                "S₃=3a₁+3d=60.",
+                "S₆=6a₁+15d=165.",
+                "Resta 2S₃ de S₆: 9d=45. Divide por 9."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "2 · Progresión aritmética"
+        },
+        {
+          "title": "Progresiones geométricas",
+          "items": [
+            {
+              "p": "Halla la razón de la PG 9, -18, 36, -72.",
+              "x": null,
+              "a": "-2",
+              "s": [
+                "Divide -18 entre 9: -2.",
+                "Comprueba las multiplicaciones sucesivas."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Halla la razón de la PG 10, 30, 90, 270.",
+              "x": null,
+              "a": "3",
+              "s": [
+                "Divide 30 entre 10: 3.",
+                "Comprueba las multiplicaciones sucesivas."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Halla la razón de la PG 11, 44, 176, 704.",
+              "x": null,
+              "a": "4",
+              "s": [
+                "Divide 44 entre 11: 4.",
+                "Comprueba las multiplicaciones sucesivas."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "3 · Progresión geométrica"
+        },
+        {
+          "title": "Término general de una PG",
+          "items": [
+            {
+              "p": "Calcula el término 4 en una PG de primer término 9 y razón -2.",
+              "x": null,
+              "a": "-72",
+              "s": [
+                "Hay 3 multiplicaciones.",
+                "9·(-2)^(3)=-72."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>·</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow></math>"
+            },
+            {
+              "p": "Escribe a₁; r (separados por ;) para la PG 10, 30, 90.",
+              "x": null,
+              "a": "10;3",
+              "s": [
+                "Primer término: 10.",
+                "Razón: 30/10=3."
+              ],
+              "k": "pair",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>·</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow></math>"
+            },
+            {
+              "p": "Calcula el término 6 en una PG de primer término 11 y razón 4.",
+              "x": null,
+              "a": "11264",
+              "s": [
+                "Hay 5 multiplicaciones.",
+                "11·(4)^(5)=11264."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>·</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow></math>"
+            }
+          ],
+          "chapter": "3 · Progresión geométrica"
+        },
+        {
+          "title": "Problemas inversos e interpolación geométrica",
+          "items": [
+            {
+              "p": "Inserta un término entre 9 y 36 para obtener una PG de razón positiva. ¿Cuál es?",
+              "x": null,
+              "a": "18",
+              "s": [
+                "r²=36/9=4.",
+                "r=2; término intermedio: 18."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "En una PG de razón positiva, a₂=30 y a₄=270. Halla la razón.",
+              "x": null,
+              "a": "3",
+              "s": [
+                "r²=270/30=9.",
+                "Como r es positiva, r=3."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Inserta un término entre 11 y 176 para obtener una PG de razón positiva. ¿Cuál es?",
+              "x": null,
+              "a": "44",
+              "s": [
+                "r²=176/11=16.",
+                "r=4; término intermedio: 44."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "3 · Progresión geométrica"
+        },
+        {
+          "title": "Suma de una PG finita",
+          "items": [
+            {
+              "p": "Suma los primeros 4 términos de la PG con a₁=9 y r=-2.",
+              "x": null,
+              "a": "-45",
+              "s": [
+                "Aplica Sₙ=a₁·(rⁿ−1)/(r−1): 9·((-2)^4−1)/(-2−1).",
+                "Resultado: -45."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mrow><mo>(</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi></mrow></msup><mo>−</mo><mn>1</mn><mo>)</mo></mrow></mrow><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></math>"
+            },
+            {
+              "p": "Suma los primeros 5 términos de la PG con a₁=10 y r=3.",
+              "x": null,
+              "a": "1210",
+              "s": [
+                "Aplica Sₙ=a₁·(rⁿ−1)/(r−1): 10·((3)^5−1)/(3−1).",
+                "Resultado: 1210."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mrow><mo>(</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi></mrow></msup><mo>−</mo><mn>1</mn><mo>)</mo></mrow></mrow><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></math>"
+            },
+            {
+              "p": "Suma los primeros 6 términos de la PG con a₁=11 y r=4.",
+              "x": null,
+              "a": "15015",
+              "s": [
+                "Aplica Sₙ=a₁·(rⁿ−1)/(r−1): 11·((4)^6−1)/(4−1).",
+                "Resultado: 15015."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mrow><mo>(</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi></mrow></msup><mo>−</mo><mn>1</mn><mo>)</mo></mrow></mrow><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></math>"
+            }
+          ],
+          "chapter": "3 · Progresión geométrica"
+        },
+        {
+          "title": "Suma geométrica infinita",
+          "items": [
+            {
+              "p": "Una PG infinita tiene a₁=27 y razón 1/4. Calcula su suma.",
+              "x": null,
+              "a": "36",
+              "s": [
+                "El módulo de la razón es menor que 1.",
+                "S=27/(1−1/4)=36."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Una PG infinita tiene a₁=40 y razón 1/5. Calcula su suma.",
+              "x": null,
+              "a": "50",
+              "s": [
+                "El módulo de la razón es menor que 1.",
+                "S=40/(1−1/5)=50."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Una PG infinita tiene a₁=11 y razón 1/2. Calcula su suma.",
+              "x": null,
+              "a": "22",
+              "s": [
+                "El módulo de la razón es menor que 1.",
+                "S=11/(1−1/2)=22."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "3 · Progresión geométrica"
+        },
+        {
+          "title": "Razones fraccionarias y negativas",
+          "items": [
+            {
+              "p": "Una PG comienza por 312, 156, 78. Halla el cuarto término.",
+              "x": null,
+              "a": "39",
+              "s": [
+                "La razón es 1/2.",
+                "El cuarto término vale 312·(1/2)³=39."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Una PG tiene primer término 126 y razón -1/3. Halla el término de posición 4 como fracción irreducible.",
+              "x": null,
+              "a": "-14/3",
+              "s": [
+                "Aplica aₙ=a₁·rⁿ⁻¹.",
+                "126·(-1/3)^3.",
+                "Eleva numerador y denominador y simplifica."
+              ],
+              "k": "irreducible",
+              "m": null
+            },
+            {
+              "p": "Una PG de primer término 30 y razón 1/4 se prolonga indefinidamente. Halla su suma exacta.",
+              "x": null,
+              "a": "40",
+              "s": [
+                "Como |r|<1, S∞=a₁/(1−r).",
+                "30/(1−(1/4))=120/3."
+              ],
+              "k": "value",
+              "m": null
+            }
+          ],
+          "chapter": "3 · Progresión geométrica"
+        },
+        {
+          "title": "Reconocimiento y comparación de modelos",
+          "items": [
+            {
+              "p": "Clasifica la regla que genera los términos 9, 9, 9, 9: aritmética, geométrica, ambas o ninguna.",
+              "x": null,
+              "a": "ambas",
+              "s": [
+                "Compara diferencias y cocientes consecutivos.",
+                "Clasificación: ambas."
+              ],
+              "k": "class",
+              "m": null
+            },
+            {
+              "p": "Clasifica la regla que genera los términos 10, 11, 14, 19: aritmética, geométrica, ambas o ninguna.",
+              "x": null,
+              "a": "ninguna",
+              "s": [
+                "Compara diferencias y cocientes consecutivos.",
+                "Clasificación: ninguna."
+              ],
+              "k": "class",
+              "m": null
+            },
+            {
+              "p": "Clasifica la regla que genera los términos 11, 16, 21, 26: aritmética, geométrica, ambas o ninguna.",
+              "x": null,
+              "a": "aritmética",
+              "s": [
+                "Compara diferencias y cocientes consecutivos.",
+                "Clasificación: aritmética."
+              ],
+              "k": "class",
+              "m": null
+            }
+          ],
+          "chapter": "3 · Progresión geométrica"
+        },
+        {
+          "title": "Aplicaciones y transferencia",
+          "items": [
+            {
+              "p": "El primer día ahorras 9 euros y cada día 3 euros más que el anterior. ¿Cuánto ahorras durante 4 días?",
+              "x": null,
+              "a": "54",
+              "s": [
+                "PA con a₁=9, d=3.",
+                "Último día: 18.",
+                "Suma: 54 euros."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Un cultivo comienza con 10 unidades y cada hora se multiplica por 3. ¿Cuántas unidades habrá tras 4 horas?",
+              "x": null,
+              "a": "810",
+              "s": [
+                "El instante inicial es el primer término.",
+                "10·3^4=810."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Un precio de 1100 euros aumenta un 50 % al año. ¿Cuál es el precio después del primer año?",
+              "x": null,
+              "a": "1650",
+              "s": [
+                "Factor: 1+50/100.",
+                "Precio final: 1650 euros."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "3 · Progresión geométrica"
+        },
+        {
+          "title": "Interés compuesto: práctica",
+          "chapter": "4 · Interés compuesto",
+          "items": [
+            {
+              "p": "1000 € al 5 % anual compuesto durante 2 años. Capital final en euros.",
+              "x": null,
+              "a": "1102.5",
+              "s": [
+                "1000·1,05²=1102,50 €."
+              ],
+              "k": "value",
+              "m": null
+            },
+            {
+              "p": "1200 € al 10 % anual compuesto durante 2 años. Interés ganado en euros.",
+              "x": null,
+              "a": "252",
+              "s": [
+                "Capital final: 1200·1,1²=1452 €. Resta 1200 €."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "800 € al 5 % anual compuesto durante 3 años. Capital final exacto en euros.",
+              "x": null,
+              "a": "926.1",
+              "s": [
+                "800·1,05³=926,10 €."
+              ],
+              "k": "value",
+              "m": null
+            },
+            {
+              "p": "Un capital llega a 1210 € tras dos años al 10 % anual compuesto. ¿Cuál era el capital inicial?",
+              "x": null,
+              "a": "1000",
+              "s": [
+                "C₀=1210/1,1²=1000 €."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "1000 € pasan a 1210 € en dos años con interés compuesto. ¿Cuál es la tasa anual en porcentaje?",
+              "x": null,
+              "a": "10",
+              "s": [
+                "1210/1000=1,21=(1+r/100)².",
+                "La raíz positiva es 1,1: r=10 %."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "1000 € al 10 % anual durante 2 años: ¿cuántos euros más produce el interés compuesto que el simple?",
+              "x": null,
+              "a": "10",
+              "s": [
+                "Compuesto: 1210 €; simple: 1200 €.",
+                "Diferencia: 10 €."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "500 € al 20 % anual compuesto durante 2 años. Capital final en euros.",
+              "x": null,
+              "a": "720",
+              "s": [
+                "500·1,2²=720 €."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "1500 € al 4 % anual compuesto durante 2 años. Interés ganado en euros.",
+              "x": null,
+              "a": "122.4",
+              "s": [
+                "Capital final: 1500·1,04²=1622,40 €.",
+                "Beneficio: 122,40 €."
+              ],
+              "k": "value",
+              "m": null
+            }
+          ]
+        },
+        {
+          "title": "Problemas combinados y toma de decisiones",
+          "items": [
+            {
+              "p": "Un teatro tiene 8 filas. La primera tiene 130 butacas y cada fila posterior tiene 6 más que la anterior. ¿Cuántas butacas hay en total?",
+              "x": null,
+              "a": "1208",
+              "s": [
+                "Última fila: 172.",
+                "Suma de la PA: 8·(130+172)/2=1208."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Un capital inicial de 1400 euros crece un 10 % al año de forma compuesta. Calcula el capital exacto después de 2 años.",
+              "x": null,
+              "a": "1694",
+              "s": [
+                "Factor anual: 110/100.",
+                "Multiplica el capital inicial por ese factor elevado a 2."
+              ],
+              "k": "value",
+              "m": null
+            },
+            {
+              "p": "Un plan de aportaciones empieza con 1500 euros el primer mes y duplica la aportación cada mes. ¿Cuánto se aporta en total en 5 meses?",
+              "x": null,
+              "a": "46500",
+              "s": [
+                "Es la suma de 5 términos de una PG de razón 2.",
+                "1500·(2^5−1)=46500."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ],
+          "chapter": "4 · Interés compuesto"
+        }
+      ]
+    },
+    "22f6b75a-7dad-4c7b-bc12-297caa58d1cb": {
+      "title": "Simulacro de examen",
+      "kind": "exam",
+      "groups": [
+        {
+          "title": "Sucesiones",
+          "chapter": "1 · Sucesiones",
+          "items": [
+            {
+              "p": "En 20, 23, 28, 35, 44, 55, escribe el término de posición 2.",
+              "x": null,
+              "a": "23",
+              "s": [
+                "El subíndice indica la posición.",
+                "a2=23."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Calcula el término de posición 8 de la sucesión indicada.",
+              "x": null,
+              "a": "21.5",
+              "s": [
+                "Sustituye n por 8.",
+                "(3·8+19)/2=21.5."
+              ],
+              "k": "value",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>3</mn><mi>n</mi><mo>+</mo><mn>19</mn></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>"
+            },
+            {
+              "p": "a₁=19, a₂=22. Cada término es la suma de los dos anteriores. Calcula el de posición 8.",
+              "x": null,
+              "a": "438",
+              "s": [
+                "Calcula en orden: 19, 22, 41, 63, 104, 167, 271, 438."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Una sucesión cuadrática empieza por 34, 45, 58, 73. Halla el término de posición 5.",
+              "x": null,
+              "a": "90",
+              "s": [
+                "Las segundas diferencias son 2, así que A=1.",
+                "De a₂−a₁=11 se obtiene B=8.",
+                "Sustituye a₁ y obtén C=25; a5=1·5²+(8)·5+25=90."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ]
+        },
+        {
+          "title": "Progresión aritmética",
+          "chapter": "2 · Progresión aritmética",
+          "items": [
+            {
+              "p": "Halla la diferencia de la PA 19, 22, 25, 28.",
+              "x": null,
+              "a": "3",
+              "s": [
+                "22−(19)=3.",
+                "Verifica los siguientes saltos."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Calcula el término 8 de la PA con a₁=19 y diferencia 3.",
+              "x": null,
+              "a": "40",
+              "s": [
+                "Hay 7 saltos.",
+                "19+7·(3)=40."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>+</mo><mrow><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mi>d</mi></mrow></math>"
+            },
+            {
+              "p": "Inserta 6 medios aritméticos entre 19 y 40. ¿Cuál es el primer medio?",
+              "x": null,
+              "a": "22",
+              "s": [
+                "Hay 7 saltos.",
+                "d=(40−19)/7=3.",
+                "Primer medio: 22."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Suma los primeros 8 términos de la PA con a₁=19 y d=3.",
+              "x": null,
+              "a": "236",
+              "s": [
+                "Último término: 40.",
+                "Suma: 8·(19+(40))/2=236."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>n</mi><mrow><mo>(</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>+</mo><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>)</mo></mrow></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>"
+            }
+          ]
+        },
+        {
+          "title": "Progresión geométrica",
+          "chapter": "3 · Progresión geométrica",
+          "items": [
+            {
+              "p": "Halla la razón de la PG 19, 57, 171, 513.",
+              "x": null,
+              "a": "3",
+              "s": [
+                "Divide 57 entre 19: 3.",
+                "Comprueba las multiplicaciones sucesivas."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Calcula el término 8 en una PG de primer término 19 y razón 3.",
+              "x": null,
+              "a": "41553",
+              "s": [
+                "Hay 7 multiplicaciones.",
+                "19·(3)^(7)=41553."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>·</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow></math>"
+            },
+            {
+              "p": "Suma los primeros 8 términos de la PG con a₁=19 y r=3.",
+              "x": null,
+              "a": "62320",
+              "s": [
+                "Aplica Sₙ=a₁·(rⁿ−1)/(r−1): 19·((3)^8−1)/(3−1).",
+                "Resultado: 62320."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mrow><mo>(</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi></mrow></msup><mo>−</mo><mn>1</mn><mo>)</mo></mrow></mrow><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></math>"
+            },
+            {
+              "p": "Una PG infinita tiene a₁=41 y razón 1/2. Calcula su suma.",
+              "x": null,
+              "a": "82",
+              "s": [
+                "|r|<1.",
+                "S∞=41/(1−1/2)=82."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ]
+        },
+        {
+          "title": "Interés compuesto",
+          "chapter": "4 · Interés compuesto",
+          "items": [
+            {
+              "p": "800 € al 5 % anual compuesto durante dos años. Halla el capital final en euros.",
+              "x": null,
+              "a": "882",
+              "s": [
+                "800·1,05²=882 €."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Un depósito pasa de 1000 € a 1210 € en dos años al 10 % anual compuesto. ¿Cuál es el interés total en euros?",
+              "x": null,
+              "a": "210",
+              "s": [
+                "Capital final menos inicial: 1210−1000=210 €."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "1200 € al 5 % anual compuesto durante dos años. ¿Cuántos euros de interés genera?",
+              "x": null,
+              "a": "123",
+              "s": [
+                "Capital final: 1200·1,05²=1323 €.",
+                "Beneficio: 1323−1200=123 €."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "1000 € al 10 % anual compuesto durante tres años. ¿Cuál es el capital final?",
+              "x": null,
+              "a": "1331",
+              "s": [
+                "1000·1,1³=1331 €."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ]
+        }
+      ]
+    },
+    "eb29b733-9de9-474f-909f-8b033f18cdd7": {
+      "title": "Simulacro de examen",
+      "kind": "exam",
+      "groups": [
+        {
+          "title": "Sucesiones",
+          "chapter": "1 · Sucesiones",
+          "items": [
+            {
+              "p": "En 20, 23, 28, 35, 44, 55, escribe el término de posición 2.",
+              "x": null,
+              "a": "23",
+              "s": [
+                "El subíndice indica la posición.",
+                "a2=23."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Calcula el término de posición 8 de la sucesión indicada.",
+              "x": null,
+              "a": "21.5",
+              "s": [
+                "Sustituye n por 8.",
+                "(3·8+19)/2=21.5."
+              ],
+              "k": "value",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>3</mn><mi>n</mi><mo>+</mo><mn>19</mn></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>"
+            },
+            {
+              "p": "a₁=19, a₂=22. Cada término es la suma de los dos anteriores. Calcula el de posición 8.",
+              "x": null,
+              "a": "438",
+              "s": [
+                "Calcula en orden: 19, 22, 41, 63, 104, 167, 271, 438."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Una sucesión cuadrática empieza por 34, 45, 58, 73. Halla el término de posición 5.",
+              "x": null,
+              "a": "90",
+              "s": [
+                "Las segundas diferencias son 2, así que A=1.",
+                "De a₂−a₁=11 se obtiene B=8.",
+                "Sustituye a₁ y obtén C=25; a5=1·5²+(8)·5+25=90."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ]
+        },
+        {
+          "title": "Progresión aritmética",
+          "chapter": "2 · Progresión aritmética",
+          "items": [
+            {
+              "p": "Halla la diferencia de la PA 19, 22, 25, 28.",
+              "x": null,
+              "a": "3",
+              "s": [
+                "22−(19)=3.",
+                "Verifica los siguientes saltos."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Calcula el término 8 de la PA con a₁=19 y diferencia 3.",
+              "x": null,
+              "a": "40",
+              "s": [
+                "Hay 7 saltos.",
+                "19+7·(3)=40."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>+</mo><mrow><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mi>d</mi></mrow></math>"
+            },
+            {
+              "p": "Inserta 6 medios aritméticos entre 19 y 40. ¿Cuál es el primer medio?",
+              "x": null,
+              "a": "22",
+              "s": [
+                "Hay 7 saltos.",
+                "d=(40−19)/7=3.",
+                "Primer medio: 22."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Suma los primeros 8 términos de la PA con a₁=19 y d=3.",
+              "x": null,
+              "a": "236",
+              "s": [
+                "Último término: 40.",
+                "Suma: 8·(19+(40))/2=236."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>n</mi><mrow><mo>(</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>+</mo><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>)</mo></mrow></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>"
+            }
+          ]
+        },
+        {
+          "title": "Progresión geométrica",
+          "chapter": "3 · Progresión geométrica",
+          "items": [
+            {
+              "p": "Halla la razón de la PG 19, 57, 171, 513.",
+              "x": null,
+              "a": "3",
+              "s": [
+                "Divide 57 entre 19: 3.",
+                "Comprueba las multiplicaciones sucesivas."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Calcula el término 8 en una PG de primer término 19 y razón 3.",
+              "x": null,
+              "a": "41553",
+              "s": [
+                "Hay 7 multiplicaciones.",
+                "19·(3)^(7)=41553."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo>·</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow></math>"
+            },
+            {
+              "p": "Suma los primeros 8 términos de la PG con a₁=19 y r=3.",
+              "x": null,
+              "a": "62320",
+              "s": [
+                "Aplica Sₙ=a₁·(rⁿ−1)/(r−1): 19·((3)^8−1)/(3−1).",
+                "Resultado: 62320."
+              ],
+              "k": "integer",
+              "m": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mrow><mo>(</mo><msup><mrow><mi>r</mi></mrow><mrow><mi>n</mi></mrow></msup><mo>−</mo><mn>1</mn><mo>)</mo></mrow></mrow><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></math>"
+            },
+            {
+              "p": "Una PG infinita tiene a₁=41 y razón 1/2. Calcula su suma.",
+              "x": null,
+              "a": "82",
+              "s": [
+                "|r|<1.",
+                "S∞=41/(1−1/2)=82."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ]
+        },
+        {
+          "title": "Interés compuesto",
+          "chapter": "4 · Interés compuesto",
+          "items": [
+            {
+              "p": "800 € al 5 % anual compuesto durante dos años. Halla el capital final en euros.",
+              "x": null,
+              "a": "882",
+              "s": [
+                "800·1,05²=882 €."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "Un depósito pasa de 1000 € a 1210 € en dos años al 10 % anual compuesto. ¿Cuál es el interés total en euros?",
+              "x": null,
+              "a": "210",
+              "s": [
+                "Capital final menos inicial: 1210−1000=210 €."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "1200 € al 5 % anual compuesto durante dos años. ¿Cuántos euros de interés genera?",
+              "x": null,
+              "a": "123",
+              "s": [
+                "Capital final: 1200·1,05²=1323 €.",
+                "Beneficio: 1323−1200=123 €."
+              ],
+              "k": "integer",
+              "m": null
+            },
+            {
+              "p": "1000 € al 10 % anual compuesto durante tres años. ¿Cuál es el capital final?",
+              "x": null,
+              "a": "1331",
+              "s": [
+                "1000·1,1³=1331 €."
+              ],
+              "k": "integer",
+              "m": null
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

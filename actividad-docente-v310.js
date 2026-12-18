@@ -9,7 +9,7 @@ const valid=x=>/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(x||'');
 const DAY=86400000,clock=new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit',second:'2-digit'}),date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid'}),day=x=>date.format(new Date(x)),time=x=>clock.format(new Date(x)),label=k=>new Date(k+'T12:00Z').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Madrid'});
 function duration(ms){if(ms==null)return 'Sin duración registrada';let n=Math.floor(ms/1000);return [Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(t=>String(t).padStart(2,'0')).join(':')}
 function span(rows){if(!rows.length)return null;let end=0,sum=0;for(let [a,b] of rows.slice().sort((x,y)=>x[0]-y[0])){sum+=Math.max(0,b-Math.max(a,end));end=Math.max(end,b)}return sum}
-let uid='',sid='',last=Date.now(),tickAt=0,part=null,busy=false,queue=[],lastMarks=new WeakMap(),backoff=0;
+let uid='',sid='',last=Date.now(),tickAt=0,part=null,busy=false,queue=[],lastMarks=new WeakMap(),lastTries=new WeakMap(),backoff=0;
 function cache(){try{if(uid)sessionStorage.setItem('ta310:'+uid,JSON.stringify(queue.slice(-240)))}catch{}}
 async function send(){
  if(busy||!db()||!student()||profile().id!==uid||!queue.length||!navigator.onLine||Date.now()<backoff)return;
@@ -28,7 +28,7 @@ function close(t){
 }
 function track(input=false,stop=false){
  let t=Date.now(),id=student()?profile().id:'';
- if(id!==uid){close(Math.min(t,tickAt||t,last+120000));uid=id;sid='';last=t;queue=[];lastMarks=new WeakMap();if(id)try{queue=JSON.parse(sessionStorage.getItem('ta310:'+id)||'[]').filter(p=>p.user_id===id&&Date.parse(p.started_at)>t-DAY)}catch{}}
+ if(id!==uid){close(Math.min(t,tickAt||t,last+120000));uid=id;sid='';last=t;queue=[];lastMarks=new WeakMap();lastTries=new WeakMap();if(id)try{queue=JSON.parse(sessionStorage.getItem('ta310:'+id)||'[]').filter(p=>p.user_id===id&&Date.parse(p.started_at)>t-DAY)}catch{}}
  if(!id)return;
  let m=mat();if(!valid(m))m=null;
  let visible=!stop&&!document.hidden&&document.hasFocus();
@@ -50,28 +50,47 @@ function marksOf(a){
  return out
 }
 const explicitFrames=new WeakSet();
-function recordCheck(mid,k,status,help){
+const brief=(v,n)=>v==null?undefined:String(v).slice(0,n);
+function triesOf(a){const source=a?.pq5?.tries||a?.tries;if(!source||typeof source!=='object')return {};return Object.fromEntries(Object.entries(source).filter(([k,v])=>/^\d{1,4}[-:]\d{1,4}$/.test(k)&&Array.isArray(v)).map(([k,v])=>[k,v.length]))}
+function savedAnswer(a,k){
+ if(Object.prototype.hasOwnProperty.call(a?.answers||{},k))return a.answers[k];
+ for(const section of Object.values(a||{}))if(section&&typeof section==='object'&&Object.prototype.hasOwnProperty.call(section.answers||{},k))return section.answers[k];
+ return undefined
+}
+function recordCheck(mid,k,status,help,meta={}){
  if(!student()||mid!==mat()||!valid(mid)||!/^\d{1,4}[-:]\d{1,4}$/.test(k)||!['ok','wrong','form','paper-ok','paper-no','shown'].includes(status)||document.hidden)return;
- track(true);let t=Date.now();if(part&&part.m===mid){if(part.checks.length>=70){close(t);track(true)}if(part&&part.m===mid){part.checks.push({k,status,help:!!help,at:t});return}}
+ track(true);let t=Date.now(),check={k,status,help:!!help,at:t};
+ for(const [key,limit] of Object.entries({answer:300,expected:300,question:220,source:40,version:60})){
+  const value=brief(meta[key],limit);if(value!==undefined)check[key]=value
+ }
+ if(Number.isFinite(meta.sourceAt)&&Math.abs(meta.sourceAt-t)<DAY)check.sourceAt=Math.round(meta.sourceAt);
+ if(part&&part.m===mid){if(part.checks.length>=60||JSON.stringify(part.checks).length+JSON.stringify(check).length>12000){close(t);track(true)}if(part&&part.m===mid){part.checks.push(check);return}}
  // A valid check can arrive while iframe focus is transitioning. Do not invent study time.
- if(!sid)sid=uuid();queue.push({id:uuid(),user_id:profile().id,session_id:sid,material_id:mid,started_at:new Date(t).toISOString(),ended_at:new Date(t).toISOString(),checks:[{k,status,help:!!help,at:t}]});cache();send()
+ if(!sid)sid=uuid();queue.push({id:uuid(),user_id:profile().id,session_id:sid,material_id:mid,started_at:new Date(t).toISOString(),ended_at:new Date(t).toISOString(),checks:[check]});cache();send()
 }
 window.addEventListener('message',e=>{
- let d=e.data;if(!student()||!['TA311_BASELINE','TA311_MODE','TA311_CHECK'].includes(d?.type)||d.materialId!==mat())return;
+ let d=e.data;if(!student()||!['TA311_BASELINE','TA311_MODE','TA311_CHECK','TA320_ATTEMPT'].includes(d?.type)||d.materialId!==mat())return;
  let f=Array.from(document.querySelectorAll('iframe[data-tribeca-progress-material]')).find(el=>el.contentWindow===e.source&&el.dataset.tribecaProgressMaterial===d.materialId);if(!f)return;
- if(d.type==='TA311_BASELINE'){if(!lastMarks.has(f))lastMarks.set(f,marksOf(d.activity));return}
+ if(d.type==='TA311_BASELINE'){if(!lastMarks.has(f))lastMarks.set(f,marksOf(d.activity));if(!lastTries.has(f))lastTries.set(f,triesOf(d.activity));return}
  if(d.type==='TA311_MODE'){explicitFrames.add(f);return}
- explicitFrames.add(f);recordCheck(d.materialId,String(d.k||''),d.status,d.help===true)
+ if(d.type==='TA320_ATTEMPT'){explicitFrames.add(f);recordCheck(d.materialId,String(d.key||''),d.status,d.help===true,d);return}
+ explicitFrames.add(f);recordCheck(d.materialId,String(d.k||''),d.status,d.help===true,d)
 });
 function code(k){let [a,b]=k.split(/[-:]/).map(Number);return (a+1)+' · '+(b<26?String.fromCharCode(97+b):b+1)}
 window.addEventListener('message',e=>{
  let d=e.data;if(!student()||d?.type!=='TRIBECA_RESOURCE_PROGRESS_SAVE'||!d.materialId||d.materialId!==mat())return;
  let f=Array.from(document.querySelectorAll('iframe[data-tribeca-progress-material]')).find(el=>el.contentWindow===e.source&&el.dataset.tribecaProgressMaterial===d.materialId);if(!f)return;
- let current=marksOf(d.state?.activity),prev=lastMarks.get(f);lastMarks.set(f,current);if(explicitFrames.has(f))return;
+ let activity=d.state?.activity,current=marksOf(activity),prev=lastMarks.get(f),currentTries=triesOf(activity),prevTries=lastTries.get(f);
+ lastMarks.set(f,current);lastTries.set(f,currentTries);
+ if(!explicitFrames.has(f)&&prevTries){for(const [k,count] of Object.entries(currentTries)){
+  const attempts=activity?.pq5?.tries?.[k]||activity?.tries?.[k]||[];
+  for(const item of attempts.slice(prevTries[k]||0,count))if(item&&typeof item.ok==='boolean')recordCheck(d.materialId,k,item.ok?'ok':'wrong',item.help===true,{answer:item.v,source:'embedded',sourceAt:Number(item.time)});
+ }}
+ if(explicitFrames.has(f))return;
  if(!prev)return;
  let changes=Object.entries(current).filter(([k,v])=>v.status!==prev[k]?.status);
  if(changes.length)track(true);
- for(let [k,v] of changes)recordCheck(d.materialId,k,v.status,v.help)
+ for(let [k,v] of changes)recordCheck(d.materialId,k,v.status,v.help,{answer:savedAnswer(activity,k),question:v.title,source:'embedded-state'})
 });
 for(let ev of ['pointerdown','keydown','wheel','touchstart','input'])document.addEventListener(ev,e=>{if(e.isTrusted&&student())track(true)},{passive:true,capture:true});
 window.addEventListener('message',e=>{if(e.data?.type!=='TA310_TOUCH'||!student())return;
@@ -122,11 +141,19 @@ async function rows(tableName,fields,stamp,from,to,filter){
 }
 function summarySaved(a,m){
  if(!a||typeof a!=='object')return null;
+ const pqTries=a.pq5?.tries||{},pqRows=Object.entries(pqTries).filter(([k,v])=>/^\d{1,4}[-:]\d{1,4}$/.test(k)&&Array.isArray(v)&&v.some(t=>typeof t?.ok==='boolean'));
+ if(pqRows.length){
+  const first=pqRows.map(([k,v])=>({k,topic:'Ejercicios de la unidad',ok:v[0].ok===true,help:v[0].help===true,attempts:v.length}));
+  const items=pqRows.map(([k,v])=>{let last=v.at(-1),start=v[0];return {q:'Apartado '+code(k),status:last.ok?'ok':'wrong',help:last.help===true,answer:last.v,firstAnswer:start.v,firstOk:start.ok===true,attempts:v.length}});
+  return {items,first,pq5:{cards:Array.isArray(a.pq5?.known)?a.pq5.known.length:null,attempted:pqRows.length,firstOk:first.filter(x=>x.ok).length,finalOk:items.filter(x=>x.status==='ok').length}};
+ }
  const marks=Object.entries(marksOf(a)).map(([k,c])=>({q:c.title||'Apartado '+code(k)+' '+exercise(m,k),status:c.status,help:c.help,topic:skillName(m,k)||exercise(m,k).split(' · ')[0]||''}));
  const first=Object.entries(a.first||{}).filter(([k,v])=>/^\d{1,4}[-:]\d{1,4}$/.test(k)&&skillName(m,k)&&typeof v?.ok==='boolean'&&typeof v?.help==='boolean').map(([k,v])=>({k,topic:skillName(m,k),ok:v.ok,help:v.help,attempts:Number.isSafeInteger(a.attemptCounts?.[k])&&a.attemptCounts[k]>0?Math.min(10000,a.attemptCounts[k]):null}));
  const transfer=first.filter(v=>exerciseInfo(m,v.k)?.g?.skill==='transferencia-autónoma');
  const prediction=transfer.length&&Number.isInteger(a.confidence)&&a.confidence>=0&&a.confidence<=6?a.confidence:null;
- if(marks.length||first.length)return {items:marks,first,transfer,prediction};
+ const common=Object.values(a.sheetV1?.common||{}),practice=Object.values(a.sheetV1?.practice||{});
+ const sequence=common.length?{done:common.filter(t=>t?.finished===true).length,total:common.length,practiceDone:practice.filter(t=>t?.finished===true).length,practiceTotal:practice.length,pending:common.map((t,i)=>t?.finished?null:i+1).filter(Boolean)}:null;
+ if(marks.length||first.length||sequence)return {items:marks,first,transfer,prediction,sequence};
  const rounds=Object.values(a.completed||{}).filter(x=>x&&Number.isInteger(x.hits)&&Number.isInteger(x.total)&&x.total>0&&x.hits>=0&&x.hits<=x.total);
  const roundStats=rounds.length?{count:rounds.length,hits:rounds.reduce((n,x)=>n+x.hits,0),total:rounds.reduce((n,x)=>n+x.total,0)}:null;
  if(typeof a.submitted==='boolean'&&a.answers&&typeof a.answers==='object'&&Object.values(a.answers).some(x=>typeof x==='string'&&x.trim()))return {items:[],written:Object.values(a.answers).filter(x=>typeof x==='string'&&x.trim()).length,submitted:a.submitted,rounds:roundStats};
@@ -186,9 +213,13 @@ function firstSkillCard(s){
 function practiceCard(s){
  const items=s.items||[],ok=items.filter(x=>x.status==='ok').length,bad=items.filter(x=>['wrong','form'].includes(x.status)).length;
  const count=ok+bad;
- if(s.written!=null)return '<div class="ta310note"><b>'+s.written+' respuestas escritas</b> · '+(s.submitted?'Entregado; requiere revisión':'Borrador sin entregar')+'. No equivale a una calificación.</div>';const rounds=s.rounds?'<p class="ta310note">'+s.rounds.count+' rondas guardadas · '+s.rounds.hits+'/'+s.rounds.total+' aciertos acumulados. No se suman a las comprobaciones ni a la última ronda.</p>':'';return '<details><summary>Práctica guardada · '+(count?ok+(ok===1?' acierto de ':' aciertos de ')+count+(count===1?' comprobación':' comprobaciones'):items.length+' apartados')+(s.total?' · ronda de '+s.total:'')+'</summary>'+
- rounds+firstSkillCard(s)+(count?rail([['teal',ok],['gold',bad]],count):'')+'<small>Último estado disponible. No se suma de nuevo a los intentos ni a la nota de examen.</small>'+
- items.map((x,i)=>'<div class="ta310item" style="--tone:var(--'+tone(x.status)+')">'+(x.topic?'<small>'+esc(x.topic)+'</small><br>':'')+esc(x.q)+' · '+tag(tone(x.status),statusLabel[x.status]+(x.help?' · con ayuda':''))+'</div>').join('')+'</details>'
+ if(s.written!=null)return '<div class="ta310note"><b>'+s.written+' respuestas escritas</b> · '+(s.submitted?'Entregado; requiere revisión':'Borrador sin entregar')+'. No equivale a una calificación.</div>';
+ const rounds=s.rounds?'<p class="ta310note">'+s.rounds.count+' rondas guardadas · '+s.rounds.hits+'/'+s.rounds.total+' aciertos acumulados. No se suman a las comprobaciones ni a la última ronda.</p>':'';
+ const seq=s.sequence?'<p class="ta310note"><b>Secuencia:</b> '+s.sequence.done+'/'+s.sequence.total+' tareas comunes cerradas · '+s.sequence.practiceDone+'/'+s.sequence.practiceTotal+' de práctica. '+(s.sequence.pending.length?'Pendientes: '+s.sequence.pending.join(', ')+'.':'')+' La barra de avance puede medir otra cosa.</p>':'';
+ const pq=s.pq5?'<p class="ta310note"><b>Respuestas conservadas:</b> '+s.pq5.attempted+' preguntas · '+s.pq5.firstOk+' aciertos iniciales · '+s.pq5.finalOk+' tras revisar. '+(s.pq5.cards==null?'':s.pq5.cards+' tarjetas visitadas. ')+'Estado acumulado del recurso; contrasta la fecha de cada sesión.</p>':'';
+ return '<details><summary>Práctica guardada · '+(count?ok+(ok===1?' acierto de ':' aciertos de ')+count+(count===1?' comprobación':' comprobaciones'):items.length+' apartados')+(s.total?' · ronda de '+s.total:'')+'</summary>'+
+ rounds+seq+pq+firstSkillCard(s)+(count?rail([['teal',ok],['gold',bad]],count):'')+'<small>Último estado disponible. No se suma de nuevo a los intentos ni a la nota de examen.</small>'+
+ items.map((x,i)=>'<div class="ta310item" style="--tone:var(--'+tone(x.status)+')">'+(x.topic?'<small>'+esc(x.topic)+'</small><br>':'')+esc(x.q)+' · '+tag(tone(x.status),statusLabel[x.status]+(x.help?' · con ayuda':''))+(x.answer!=null?'<br><small>Primera: '+esc(x.firstAnswer)+' · Última: '+esc(x.answer)+' · '+x.attempts+' intento'+(x.attempts===1?'':'s')+'</small>':'')+'</div>').join('')+'</details>'
 }
 
 async function refresh(){
@@ -238,6 +269,49 @@ function stats(es){
  let marks=es.filter(e=>e.kind==='exam'&&e.mark!=null).map(e=>e.mark),checks=measured.flatMap(x=>x.checks),ok=checks.filter(x=>x.status==='ok').length,bad=checks.filter(x=>x.status==='wrong'||x.status==='form').length;
  return {total:has?total:null,marks,checks,ok,bad,opens:es.filter(x=>x.kind==='open').length,average:marks.length?marks.reduce((a,b)=>a+b)/marks.length:null,sessions:new Set(measured.map(x=>x.id+x.sid)).size}
 }
+// v320 evidence: a repeated check is another attempt, never another question.
+function evidenceOf(events){
+ const byQuestion=new Map();
+ for(const e of events)for(const c of e.checks||[]){
+  if(!['ok','wrong','form'].includes(c.status)||!e.mid)continue;
+  const key=[e.id,e.mid,c.k].join('|'),item=byQuestion.get(key)||{person:e.p,material:e.title,unit:e.unit,question:c.title||'',key:c.k,checks:[]};
+  item.checks.push(c);byQuestion.set(key,item)
+ }
+ const items=[...byQuestion.values()].map(item=>{
+  item.checks.sort((a,b)=>(Number(a.at)||0)-(Number(b.at)||0));
+  item.first=item.checks[0];item.last=item.checks.at(-1);
+  item.errors=item.checks.filter(x=>x.status==='wrong'||x.status==='form').length;
+  return item
+ });
+ return {items,total:items.length,initial:items.filter(x=>x.first.status==='ok').length,
+  independent:items.filter(x=>x.first.status==='ok'&&!x.first.help).length,
+  final:items.filter(x=>x.last.status==='ok').length,
+  unresolved:items.filter(x=>x.last.status!=='ok').length,
+  repeated:items.filter(x=>x.errors>=3)}
+}
+function evidencePanel(events){
+ const result=evidenceOf(events);if(!result.total)return '<p class="ta310note"><b>Respuestas iniciales y finales:</b> sin comprobaciones compatibles en este período. Las aperturas y el tiempo no se convierten en aciertos.</p>';
+ const perPerson=grouped(result.items,x=>x.person.id).map(rows=>({name:name(rows[0].person),total:rows.length,initial:rows.filter(x=>x.first.status==='ok').length,final:rows.filter(x=>x.last.status==='ok').length,pending:rows.filter(x=>x.last.status!=='ok').length})).sort((a,b)=>b.pending-a.pending||b.total-a.total);
+ return '<section class="ta320evidence"><h3>Aprendizaje comprobable · preguntas distintas</h3><div class="ta310kpi">'+
+  '<div style="--tone:var(--teal)"><small>Primer intento correcto</small><b>'+result.initial+' / '+result.total+'</b></div>'+
+  '<div style="--tone:var(--teal)"><small>Último intento correcto</small><b>'+result.final+' / '+result.total+'</b></div>'+
+  '<div style="--tone:var(--gold)"><small>Sin resolver al cerrar</small><b>'+result.unresolved+'</b></div></div>'+
+  '<p class="ta310note">'+result.independent+' aciertos iniciales sin botón de ayuda registrado. Son comprobaciones del período filtrado, no una nota ni una prueba de recuerdo posterior. Los estados de recursos sin comprobaciones se muestran aparte.</p>'+
+  '<details><summary>Ver por alumno y respuestas concretas</summary>'+perPerson.map(x=>'<div class="ta310row ta320person"><b>'+esc(x.name)+'</b><span>'+x.initial+'/'+x.total+' iniciales · '+x.final+'/'+x.total+' finales · '+x.pending+' pendientes</span></div>').join('')+
+  result.items.filter(x=>x.errors||x.first.help).sort((a,b)=>b.errors-a.errors).slice(0,40).map(x=>'<div class="ta310item" style="--tone:var(--'+(x.last.status==='ok'?'teal':'gold')+')"><b>'+esc(name(x.person))+'</b> · '+esc(x.material)+' · '+esc(x.question||'Apartado '+code(x.key))+'<br><small>'+x.checks.length+' intentos; '+x.errors+' errores o problemas de formato. Primera: '+esc(x.first.answer??statusLabel[x.first.status])+' · Última: '+esc(x.last.answer??statusLabel[x.last.status])+(x.last.help?' · con ayuda':'')+'</small></div>').join('')+'</details></section>'
+}
+function qualityPanel(events){
+ const groups=grouped(events.filter(e=>e.mid),e=>e.id+'|'+e.mid),flags=[];
+ for(const rows of groups){
+  const e=rows[0],s=stats(rows),p=rows.find(x=>x.kind==='progress'),saved=p?.practice,hasSaved=!!(saved?.items?.length||saved?.written||saved?.rounds||saved?.sequence);
+  if(saved?.written&&!saved.submitted)flags.push({e,text:'Respuestas redactadas guardadas, pero el simulacro sigue sin entregar. La barra no es una nota.'});
+  if(p?.pct>=100&&saved?.sequence&&saved.sequence.done<saved.sequence.total)flags.push({e,text:'La barra marca 100 %, pero '+(saved.sequence.total-saved.sequence.done)+' tareas comunes siguen abiertas.'});
+  if(s.total>=10*60000&&!s.checks.length&&!hasSaved&&!rows.some(x=>x.kind==='exam'))flags.push({e,text:'Más de 10 minutos registrados sin respuestas corregibles. Revisar la persistencia de este recurso y pedir una muestra independiente.'});
+  if(rows.some(x=>x.kind==='done')&&!s.checks.length&&!hasSaved&&!rows.some(x=>x.kind==='exam'))flags.push({e,text:'Registro anterior de «hecho» sin respuestas verificables. Se conserva para revisión, pero no acredita finalización.'});
+ }
+ if(!flags.length)return '';
+ return '<details class="ta320quality" open><summary><b>Materiales que necesitan comprobación · '+flags.length+'</b></summary><p class="ta310note">Son alertas sobre la calidad de la evidencia, no juicios sobre el alumno.</p>'+flags.slice(0,30).map(f=>'<div class="ta310item" style="--tone:var(--gold)"><b>'+esc(name(f.e.p))+'</b> · '+esc(f.e.title)+'<br><small>'+esc(f.text)+'</small></div>').join('')+'</details>'
+}
 function rail(parts,max){return '<span class="ta310rail" aria-hidden="true">'+parts.map(([color,n])=>'<i style="--tone:var(--'+color+');width:'+Math.min(100,Math.max(0,100*n/Math.max(1,max)))+'%"></i>').join('')+'</span>'}
 function bar(label,parts,max,right){return '<div class="ta310bar"><span>'+esc(label)+'</span>'+rail(parts,max)+'<b>'+esc(right)+'</b></div>'}
 function tag(color,v){return '<span class="ta310tag" style="--tone:var(--'+color+')">'+esc(v)+'</span>'}
@@ -252,8 +326,8 @@ function detail(e){
  }).join('')+'</details>'
  }else if(e.kind==='open')txt='Apertura';
  else if(e.kind==='access')txt=e.access;
- else if(e.kind==='done'){txt='Tarea marcada como realizada';color='teal'}
- else if(e.kind==='progress'){txt='Último guardado'+(e.pct==null?'':' · '+number(e.pct)+' % de avance');color='blue';if(e.practice)more=practiceCard(e.practice)}
+ else if(e.kind==='done'){txt='Marcada como hecha por el alumno';color='blue'}
+ else if(e.kind==='progress'){txt='Último estado guardado'+(e.pct==null?'':' · '+number(e.pct)+' % de avance (no nota)');color='blue';if(e.practice)more=practiceCard(e.practice)}
  return '<div class="ta310item" style="--tone:var(--'+color+')"><div class="ta310row"><small>'+time(e.ts)+' · '+esc(name(e.p))+'</small>'+tag(color,txt)+'</div>'+(e.kind==='access'?'':'<b>'+esc(e.title)+'</b><br><small>'+esc([e.sub,e.unit].filter(Boolean).join(' · '))+'</small>')+more+'</div>'
 }
 const parsed=new WeakMap;
@@ -345,7 +419,7 @@ function visualSummary(events,s){
  const timeParts=timeGroups.slice(0,5).map((p,i)=>({...p,color:colors[i],value:duration(p.n)}));if(timeGroups.length>5){let rest=timeGroups.slice(5).reduce((a,p)=>a+p.n,0);timeParts.push({n:rest,label:'Resto',color:colors[5],value:duration(rest)})}
  html+=ring('Tiempo registrado',timeParts.length?timeParts:[{n:0,label:'Sin intervalos disponibles',color:'#94a3b8',value:'—'}],s.total==null?'—':Math.round(s.total/60000)+' min','tiempo medido');
  const check=s.checks||[],help=check.filter(x=>x.status==='ok'&&x.help).length,paper=check.filter(x=>x.status.startsWith('paper-')).length,shown=check.filter(x=>x.status==='shown').length;
- html+=ring('Comprobaciones digitales',[{n:s.ok-help,label:'Aciertos sin ayuda registrada',color:'#25845f'},{n:help,label:'Aciertos con ayuda',color:'#3976c9'},{n:s.bad,label:'Errores o formato',color:'#c56e39'}],s.ok+s.bad?Math.round(s.ok/(s.ok+s.bad)*100)+'%':'—',s.ok+s.bad?'aciertos':'sin datos');
+ html+=ring('Intentos de comprobación',[{n:s.ok-help,label:'Aciertos sin ayuda registrada',color:'#25845f'},{n:help,label:'Aciertos con ayuda',color:'#3976c9'},{n:s.bad,label:'Errores o formato',color:'#c56e39'}],s.ok+s.bad?s.ok+s.bad:'—',s.ok+s.bad?'intentos, con repeticiones':'sin datos');
  let saved=events.filter(e=>e.practice?.items?.length).flatMap(e=>e.practice.items).filter(x=>['ok','wrong','form'].includes(x.status)),good=saved.filter(x=>x.status==='ok').length;
  html+=ring('Últimas prácticas guardadas',[{n:good,label:'Aciertos',color:'#25845f'},{n:saved.length-good,label:'Por revisar',color:'#c56e39'}],saved.length?good+'/'+saved.length:'—','último estado');
  const scores=events.filter(e=>e.kind==='exam'&&e.mark!=null).slice(0,6);if(scores.length)html+=scores.map(e=>ring(name(e.p)+' · '+e.title,[{n:e.mark,label:'Puntos obtenidos',color:'#8058b3',value:number(e.mark)},{n:Math.max(0,10-e.mark),label:'Puntos restantes',color:'#94a3b8',value:number(Math.max(0,10-e.mark))}],number(e.mark)+'/10','nota de examen')).join('');
@@ -365,7 +439,7 @@ function draw(){
  let agg=sections.slice(0,10).map(set=>({label:byP?name(set[0].p):set[0].key.slice(5).split('-').reverse().join('/'),...stats(set)}));
  let max=Math.max(1,...agg.map(x=>x.total||0)),mx=Math.max(1,...agg.map(x=>x.ok+x.bad+x.opens));
  let kpi=(title,v,c)=>'<div style="--tone:var(--'+c+')"><small>'+title+'</small><b>'+esc(v)+'</b></div>';
- let head=(loaded.errors.length?'<p role="alert">Datos parciales · '+esc(loaded.errors.join(', '))+' sin cargar. Vuelve a actualizar.</p>':'')+'<div class="ta310kpi">'+kpi('Tiempo medido',s.total===null?'—':duration(s.total),'blue')+kpi('Sesiones medidas',s.sessions||'—','blue')+kpi('Aperturas',s.opens,'blue')+kpi('Aciertos digitales',s.ok+s.bad?s.ok+' de '+(s.ok+s.bad):'—','teal')+kpi('Media · '+s.marks.length+' notas',s.average===null?'—':number(s.average)+' / 10','purple')+'</div>';
+ let head=(loaded.errors.length?'<p role="alert">Datos parciales · '+esc(loaded.errors.join(', '))+' sin cargar. Vuelve a actualizar.</p>':'')+'<div class="ta310kpi">'+kpi('Tiempo medido',s.total===null?'—':duration(s.total),'blue')+kpi('Sesiones medidas',s.sessions||'—','blue')+kpi('Aperturas',s.opens,'blue')+kpi('Intentos comprobados',s.ok+s.bad?s.ok+' de '+(s.ok+s.bad)+' correctos':'—','teal')+kpi('Media · '+s.marks.length+' notas',s.average===null?'—':number(s.average)+' / 10','purple')+'</div>';
  let legend=[['blue','Aperturas'],['teal','Aciertos'],['gold','Revisar'],['purple','Calificaciones']].map(([c,v])=>'<span><i style="--tone:var(--'+c+')"></i>'+v+'</span>').join('');
  let charts='<div class="ta310legend">'+legend+'</div><h3>Actividad por '+(byP?'alumno':'día')+(sections.length>10?' · 10 más recientes':'')+'</h3><div class="ta310bars">'+agg.map(x=>bar(x.label,[['blue',x.opens],['teal',x.ok],['gold',x.bad]],mx,[x.opens,x.ok,x.bad].join(' · '))).join('')+'</div>';
  const practice=events.filter(e=>e.practice?.items?.some(x=>['ok','wrong','form'].includes(x.status)));
@@ -384,7 +458,7 @@ function draw(){
  }).join('');
  return '<details '+(i===0?'open':'')+'><summary><b>'+esc(byP?name(e.p):label(e.key))+'</b> · '+esc(duration(x.total))+' · '+x.opens+' aperturas · '+x.marks.length+' notas</summary>'+log+'</details>'
  }).join('');
- el.innerHTML=head+visualSummary(events,s)+pedagogicalNotes()+syntaxDash(events)+'<details><summary>Cómo interpretar los datos · actualización '+time(loaded.at)+'</summary><div class="ta310note">Horas de Madrid. El reloj suma tramos con la pestaña visible y enfocada, sin contar simultáneamente dos ventanas del mismo alumno. Se detiene tras dos minutos sin interacción y se inicia otra sesión tras treinta minutos de pausa. La duración es el tiempo registrado, no una medida de atención. Al filtrar una materia solo se suman sus materiales. Los datos antiguos, las pestañas sin conexión y los cierres bruscos pueden no tener duración o dejar tramos incompletos. El guardado recoge la última versión, no todas las visitas.<br>Las comprobaciones proceden de los recursos compatibles. Los intentos repetidos cuentan y el trabajo en papel se distingue de la autocorrección. La media incluye cada intento calificado sobre 10 y excluye correcciones pendientes. Las observaciones orientan la revisión docente sin cambiar las adaptaciones.</div></details>'+(events.length?charts+advice(events)+'<h3>Registro · más reciente primero</h3>'+cards+(sections.length>opt.limit?'<button type="button" data-more>Ver más registros</button>':''):'<p class="ta310note">No hay actividad registrada para estos filtros.</p>');
+ el.innerHTML=head+evidencePanel(events)+qualityPanel(events)+visualSummary(events,s)+pedagogicalNotes()+syntaxDash(events)+'<details><summary>Cómo interpretar los datos · actualización '+time(loaded.at)+'</summary><div class="ta310note">Horas de Madrid. El reloj suma tramos con la pestaña visible y enfocada, sin contar simultáneamente dos ventanas del mismo alumno. Se detiene tras dos minutos sin interacción y se inicia otra sesión tras treinta minutos de pausa. La duración es el tiempo registrado, no una medida de atención. Al filtrar una materia solo se suman sus materiales. Los datos antiguos, las pestañas sin conexión y los cierres bruscos pueden no tener duración o dejar tramos incompletos. El guardado recoge la última versión, no todas las visitas.<br>El porcentaje del recurso indica avance según su propio diseño. Las comprobaciones compatibles separan intentos repetidos de preguntas distintas; algunos recursos solo conservan el estado acumulado y otros no guardan respuestas corregibles. Una marca «hecho» no acredita dominio. La media incluye cada intento calificado sobre 10 y excluye correcciones pendientes.</div></details>'+(events.length?charts+advice(events)+'<h3>Registro · más reciente primero</h3>'+cards+(sections.length>opt.limit?'<button type="button" data-more>Ver más registros</button>':''):'<p class="ta310note">No hay actividad registrada para estos filtros.</p>');
 }
 function show(root){
  let p=root.querySelector('.ta310');if(!p)return;
