@@ -21,13 +21,13 @@ for (const [label, now, start, end] of cases) test(label, () => {
   const events = [{date:end,title:'Último'}, {date:start,title:'Primero'}, {date:'2000-01-01',title:'Fuera'}, {date:'2099-12-31',title:'Fuera'}, {title:'Sin fecha'}];
   const result = select(now, events);
   assert.deepEqual(result.bounds,{start,end});
-  assert.deepEqual(result.events.map(e=>e.title),['Primero','Último']);
+  assert.deepEqual(result.events.map(e=>e.title),now.slice(0,10)===start?['Primero','Último']:['Último']);
 });
-test('excluye la semana siguiente y conserva todos los eventos del mismo día',()=>{
+test('excluye días pasados y la semana siguiente; conserva todos los eventos de hoy',()=>{
   const events = [26,27,20,19,25,20].map((d,i)=>({date:`2026-10-${d}`,title:`Evento ${i}`}));
   const before = JSON.stringify(events);
   const result = select('2026-10-20T16:00:00',events);
-  assert.deepEqual(result.events.map(e=>e.date),['2026-10-19','2026-10-20','2026-10-20','2026-10-25']);
+  assert.deepEqual(result.events.map(e=>e.date),['2026-10-20','2026-10-20','2026-10-25']);
   assert.equal(JSON.stringify(events),before);
 });
 test('semana sin eventos',()=>assert.deepEqual(select('2026-10-20T16:00:00',[]).events,[]));
