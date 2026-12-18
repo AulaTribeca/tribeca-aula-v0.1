@@ -21,7 +21,7 @@ test('Portada: cobros no dominan la pantalla, acceso compacto después de las ma
   assert.match(css,/min-height:44px/);
   assert.match(css,/font:500 11px/);
   assert.ok(auth.includes('${videoClassesHomePanel()}${classHtml}${window.TribecaStudentPaymentsV263?.home'));
-  assert.ok(auth.includes('${videoClassesHomePanel()}${learningArea}${window.TribecaStudentPaymentsV263?.home'));
+  assert.ok(auth.includes('${workspaceStudentHomeV267(classes,learningArea)}${window.TribecaStudentPaymentsV263?.home'));
   assert.match(html,/tribeca-student-payments-v263\.js\?v=264/);
 });
 test('Sólo la cuenta privada muestra estado, cuota y fecha de pago',()=>{

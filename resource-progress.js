@@ -32,6 +32,7 @@
     if(idx>=0) list[idx]={...list[idx],...row};
     else list.push(row);
     s.data.resourceProgress=list;
+    window.dispatchEvent(new CustomEvent('tribeca-resource-progress',{detail:{materialId:row.material_id,userId:row.user_id}}));
   }
   async function save(materialId, payload={}, meta={}){
     const s=state(), p=profile(), db=client();
@@ -42,8 +43,8 @@
       user_id:p.id,
       material_id:materialId,
       state:payload && typeof payload==='object' ? payload : {},
-      progress_percent:(meta.completed===true||previous?.completed)?100:Number.isFinite(Number(meta.progressPercent)) ? Math.max(0,Math.min(100,Math.round(Number(meta.progressPercent)))) : Number(previous?.progress_percent||0),
-      completed:meta.completed===true ? true : !!previous?.completed,
+      progress_percent:Number.isFinite(Number(meta.progressPercent)) ? Math.max(0,Math.min(100,Math.round(Number(meta.progressPercent)))) : Number(previous?.progress_percent||0),
+      completed:meta.completed===true && (meta.verifiedBy==='exam' || payload?.bridge?.activity?.submitted===true) ? true : !!previous?.completed,
       last_position:meta.lastPosition==null ? (previous?.last_position||null) : String(meta.lastPosition),
       last_seen_at:now,
       updated_at:now
@@ -200,7 +201,8 @@
     const root=boundRoots.get(key);
     const current=getState(key);
     const payload=root ? {...current,dom:captureDom(root)} : current;
-    await save(key,payload,{completed:true,progressPercent:100});
+    // Finalizar o entregar no convierte la navegación ni los ejercicios pendientes en 100 %.
+    await save(key,payload,{completed:true,verifiedBy:'exam',progressPercent:rowFor(key)?.progress_percent??0});
   }
 
   function childBridgeSource(materialId,initialState,userId){
@@ -235,6 +237,15 @@ function controls(){
 }
 function storage(){var out={};try{tracked.forEach(function(k){var v=localStorage.getItem(k);if(v!==null)out[k]=v;});}catch(e){}return out;}
 window.TribecaResourceState={load:function(){return INITIAL.activity||null;},save:function(payload,percent){explicit={payload:payload,percent:Math.max(0,Math.min(100,Number(percent)||0))};send();}};
+// Los recursos nuevos pueden comunicar cada comprobación sin sustituir el estado recuperable.
+window.TribecaResourceState.recordAttempt=function(event){
+ if(!event||typeof event!=='object')return;
+ try{parent.postMessage({type:'TA320_ATTEMPT',materialId:MID,
+  key:String(event.key||''),status:String(event.status||''),help:event.help===true,
+  answer:event.answer==null?null:String(event.answer),expected:event.expected==null?null:String(event.expected),
+  question:event.question==null?null:String(event.question),source:String(event.source||'resource'),
+  version:event.version==null?null:String(event.version)},'*');}catch(e){}
+};
 function collect(){
  return {activity:explicit?explicit.payload:INITIAL.activity||null,activityPercent:explicit?explicit.percent:INITIAL.activityPercent||0,dom:{controls:controls(),details:Array.prototype.map.call(document.querySelectorAll('details'),function(d,i){return {index:i,open:!!d.open};}),scrollY:Number(window.scrollY||0)},storage:storage(),hash:location.hash||'',savedAt:new Date().toISOString()};
 }
@@ -284,7 +295,7 @@ try{new MutationObserver(schedule).observe(document.documentElement,{subtree:tru
     const frames=[...document.querySelectorAll('iframe[data-tribeca-progress-material]')];
     const matched=frames.find(f=>String(f.dataset.tribecaProgressMaterial||'')===String(d.materialId) && f.contentWindow===ev.source);
     if(!matched) return;
-    const pct=(()=>{if(d.state?.activity&&Number.isFinite(d.state.activityPercent))return d.state.activityPercent;const cs=d.state?.dom?.controls||[];if(!cs.length)return 0;const done=cs.filter(x=>x.checked===true || (x.type!=='checkbox'&&x.type!=='radio'&&String(x.value||'').trim())).length;return Math.round((done/cs.length)*100);})();
+    const pct=d.state?.activity&&Number.isFinite(d.state.activityPercent)?d.state.activityPercent:0;
     if(matched.hasAttribute('data-tribeca-progress-page')){
       const key=String(d.materialId), page=matched.dataset.tribecaProgressPage;
       const snapshotKey=profile().id+':'+key;

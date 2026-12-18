@@ -39,6 +39,8 @@ jobs:
           node-version: '24'
       - name: Dependencias de pruebas
         run: npm install --no-audit --no-fund --ignore-scripts
+      - name: Evidencias de aprendizaje, acceso y regresiones locales
+        run: node --test scripts/test-activity-evidence.cjs scripts/test-learning-evidence.cjs scripts/test-service-worker.cjs scripts/test-resource-pages.cjs scripts/test-student-payments.cjs scripts/test-teacher-week.cjs
       - name: Motores de navegador público y ficticio
         run: npx playwright install --with-deps chromium webkit
       - name: Verificar sintaxis de escenarios y tests
@@ -62,7 +64,14 @@ jobs:
         if: github.ref == 'refs/heads/main'
         run: |
           node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
           const base='https://aulatribeca.github.io/tribeca-aula-v0.1/';
+          const expected=readFileSync('index.html','utf8');
+          const scripts=['supabase-auth.js','tribeca-publisher-v262.js'].map(file=>{
+            const tag=expected.match(new RegExp('<script src="('+file.replaceAll('.','\\.')+'\\?v=[^" ]+)"'));
+            if(!tag)throw Error('Falta el script de '+file+' en index.html');
+            return tag[1];
+          });
           let ready=false;
           for(let n=0;n<24;n++){
             try{
@@ -70,15 +79,14 @@ jobs:
                 fetch(base+'?qa262='+n,{cache:'no-store'}).then(r=>r.text()),
                 fetch(base+'recursos/lingua-galega-2eso-fernando-blanco-unidade-1-repaso-exame.html?qa='+n,{cache:'no-store'}).then(r=>r.text())
               ]);
-              ready=index.includes('supabase-auth.js?v=262') &&
-                index.includes('tribeca-publisher-v262.js?v=262') &&
+              ready=scripts.every(src=>index.includes('src="'+src+'"')) &&
                 resource.includes('A lingua apréndese');
               if(ready)break;
             }catch(_e){}
             await new Promise(resolve=>setTimeout(resolve,5000));
           }
           if(!ready)throw Error('El recurso y el nuevo publicador todavía no están propagados.');
-          console.log('Lingua Galega y publicador v262 disponibles.');
+          console.log('Lingua Galega y scripts de esta revisión disponibles.');
           NODE
       - name: Probar Galego y publicador en Chrome, Android, Safari iPhone y iPad
         if: github.ref == 'refs/heads/main'
@@ -89,27 +97,32 @@ jobs:
           node --check tribeca-publisher-v262.js
           node --check tests/lingua-galega-publisher-v262.spec.mjs
           npx playwright test tests/lingua-galega-publisher-v262.spec.mjs --project=desktop-chromium --project=mobile-chromium --project=mobile-webkit --project=tablet-webkit
-      - name: Esperar recurso publicado v256 (solo main)
+      - name: Esperar el puente de recursos de esta revisión (solo main)
         if: github.ref == 'refs/heads/main'
         run: |
           node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
           const root = 'https://aulatribeca.github.io/tribeca-aula-v0.1/';
+          const expected=readFileSync('index.html','utf8');
+          const match=expected.match(/<script src="(resource-progress\.js\?v=[^" ]+)"/);
+          if(!match)throw Error('Falta el puente de recursos en index.html');
+          const resourceScript=match[1];
           async function deployed() {
             const nonce = String(Date.now());
             const [index, bridge] = await Promise.all([
               fetch(root + '?audit=' + nonce, { cache: 'no-store' }).then(r => { if (!r.ok) throw Error('index unavailable'); return r.text(); }),
-              fetch(root + 'resource-progress.js?v=256&ci=' + nonce, { cache: 'no-store' }).then(r => { if (!r.ok) throw Error('bridge unavailable'); return r.text(); })
+              fetch(root + resourceScript + '&ci=' + nonce, { cache: 'no-store' }).then(r => { if (!r.ok) throw Error('bridge unavailable'); return r.text(); })
             ]);
-            return index.includes('resource-progress.js?v=256') &&
+            return index.includes('src="'+resourceScript+'"') &&
               bridge.includes("+'</script>'");
           }
           let ready = false;
           for (let attempt = 1; attempt <= 36; attempt++) {
             try { ready = await deployed(); } catch (_) { ready = false; }
-            if (ready) { console.log('Versión v256 publicada y lista para pruebas de navegador.'); break; }
+          if (ready) { console.log('Puente de recursos publicado y listo para pruebas de navegador.'); break; }
             if (attempt < 36) await new Promise(resolve => setTimeout(resolve, 10000));
           }
-          if (!ready) { console.log('No se ha propagado la versión v256 en GitHub Pages.'); process.exit(1); }
+          if (!ready) { console.log('No se ha propagado la revisión en GitHub Pages.'); process.exit(1); }
           NODE
       - name: Aula sintética sin acceso a la base de datos
         env:

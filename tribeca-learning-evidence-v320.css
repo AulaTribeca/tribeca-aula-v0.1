@@ -1,0 +1,21 @@
+/* Resource evidence and teacher-controlled unit access. */
+.ta320-resource-progress{display:flex;align-items:center;gap:8px;min-width:0;margin-top:8px;color:#365b62;font-size:12px;line-height:1.2}
+.ta320-resource-progress small{font-size:12px;white-space:nowrap;color:inherit}
+.ta320-progress-track{display:block;width:clamp(72px,12vw,145px);height:7px;flex:none;border-radius:20px;background:#dfe9e7;overflow:hidden}
+.ta320-progress-track>span{display:block;height:100%;border-radius:inherit;background:#d29d58;transition:width .25s ease}
+.ta320-resource-progress[data-level="mid"] .ta320-progress-track>span{background:#6a9ab8}
+.ta320-resource-progress[data-level="high"] .ta320-progress-track>span{background:#6aaa8a}
+.ta320-resource-progress[data-level="complete"] .ta320-progress-track>span{background:#31806e}
+.ta268-material-row .ta320-resource-progress{margin-top:5px}
+.ta320-unit-locked{margin:18px 0;padding:20px 16px;border:1px solid #d5dedb;border-radius:12px;background:#f5f7f4;color:#40575a;font-size:15px}
+.ta268-unit-nav button:has(.ta268-unit-count) .ta268-unit-count{min-width:30px}
+.ta320-access-admin{display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,2fr);gap:8px 20px;align-items:start;padding:14px 18px;margin:12px 0 18px;background:#f7f8f4;border:1px solid #d9e3dd;border-radius:12px}
+.ta320-access-admin>label{display:grid;gap:5px;font-size:13px;color:#244b4a}
+.ta320-access-admin select{width:100%;min-width:0;min-height:42px;border:1px solid #bdcbc8;border-radius:8px;background:#fff;color:#183d3b;padding:7px 10px;font:inherit}
+.ta320-access-admin>p{margin:2px 0 0;color:#516769;font-size:13px;line-height:1.4}
+.ta320-access-admin>details{grid-column:1/-1;border-top:1px solid #d9e3dd;padding-top:7px}
+.ta320-access-admin summary{cursor:pointer;min-height:42px;padding:9px 0;font-weight:650}
+.ta320-access-admin details>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;padding:8px 0 4px}
+.ta320-access-admin details label{display:grid;gap:5px;font-size:13px}
+@media(max-width:640px){.ta320-access-admin{grid-template-columns:minmax(0,1fr)}.ta320-access-admin>details{grid-column:1}.ta320-resource-progress{flex-wrap:wrap}.ta320-progress-track{width:120px}}
+@media(prefers-reduced-motion:reduce){.ta320-progress-track>span{transition:none}}
