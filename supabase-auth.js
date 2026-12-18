@@ -3315,7 +3315,11 @@ function studentAssignedClasses(studentId=State.profile?.id){
     const completed=attempt||submitted||allChecked;
     const checked=marks?.filter(mark=>mark==='correct'||mark==='wrong'||mark==='form').length;
     const verifiableShare=marks?.length&&checked<marks.length?checked/marks.length:1;
-    const recorded=Number.isFinite(explicit)&&activity?explicit*verifiableShare:0;
+    const sheet=activity?.sheetV1;
+    const sheetSteps=sheet?[...Object.values(sheet.common||{}),...Object.values(sheet.practice||{})]:[];
+    // A sheet's old navigation percentage can reach 100 while checked tasks remain unfinished.
+    const recorded=sheetSteps.length?100*sheetSteps.filter(step=>step?.finished===true).length/sheetSteps.length:
+      Number.isFinite(explicit)&&activity?explicit*verifiableShare:0;
     const percent=attempt?100:Math.max(0,Math.min(completed?100:99,Math.round(recorded)));
     return {percent,completed,progress};
   }

@@ -46,6 +46,11 @@ test('a progress value without a submitted or checked finish stays in progress',
   assert.equal(sandbox.materialEvidence('quiz').percent,99);
   assert.equal(sandbox.isMaterialCompleted('quiz'),false);
 });
+test('checked sheets discount unfinished practice even if old navigation says 100',()=>{
+  State.data.resourceProgress=[{user_id:'student',material_id:'quiz',state:{bridge:{activityPercent:100,activity:{sheetV1:{common:{a:{finished:true},b:{finished:false}},practice:{c:{finished:true}}}}}}}];
+  assert.equal(sandbox.materialEvidence('quiz').percent,67);
+  assert.equal(sandbox.isMaterialCompleted('quiz'),false);
+});
 test('all checked tasks or a saved exam are completed regardless of score',()=>{
   State.data.resourceProgress=[{user_id:'student',material_id:'quiz',state:{bridge:{activityPercent:100,activity:{sequencesV1:{marks:{a:'wrong',b:'correct'}}}}}}];
   assert.equal(sandbox.isMaterialCompleted('quiz'),true);
