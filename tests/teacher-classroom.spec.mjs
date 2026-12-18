@@ -11,7 +11,7 @@ test('Detalle docente ficticio: legibilidad, teclado y apertura de recurso', asy
     if(state.client || state.session || state.profile.username!=='tribeca_qa_alumno') throw new Error('Requiere contexto ficticio');
     state.profile.role='teacher';
     document.body.classList.add('is-teacher');
-    window.TribecaRenderInlineSection('classroomDetail',{classId});
+    window.TribecaRenderInlineSection('classroomDetail',{classId,manageClass:'1'});
   },{classId:QA_IDS.classId});
   const detail=page.locator('.classroom-detail-v92');
   await expect(detail).toBeVisible();
@@ -55,7 +55,7 @@ test('Abrir material HTML de Storage desde el aula usa el visor también en tác
     if(state.client || state.session) throw new Error('Requiere contexto ficticio');
     const m=state.data.materials.find(m=>m.id===id);m.embed_code='';m.embed_url=url;
     state.profile.role='teacher';document.body.classList.add('is-teacher');
-    window.TribecaRenderInlineSection('classroomDetail',{classId});
+    window.TribecaRenderInlineSection('classroomDetail',{classId,manageClass:'1'});
   },{id:QA_IDS.interactiveId,classId:QA_IDS.classId,url});
   const subject=page.locator('.classroom-subject-card-v92');
   await subject.locator(':scope > summary').click();

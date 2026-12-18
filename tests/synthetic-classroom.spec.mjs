@@ -21,7 +21,8 @@ test('Aula ficticia: navegación de clase, materia, unidad y publicación', asyn
   await expect(page.locator('#t16LoginForm')).toBeVisible({ timeout: 45_000 });
 
   await installAnonymousSyntheticStudent(page);
-  await expect(page.locator('#appHeader')).not.toHaveAttribute('inert', '');
+  // El encabezado antiguo permanece oculto; la navegación vigente es lateral.
+  await expect(page.locator('#ta276-sidebar')).toBeAttached();
   await expect(page.locator('main#inicio')).not.toHaveAttribute('inert', '');
   if (browserName === 'webkit' && isMobile) {
     const install = page.locator('#tribecaPwaInstallCta');
