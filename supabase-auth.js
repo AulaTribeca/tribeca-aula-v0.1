@@ -1652,6 +1652,7 @@
   }
   function unitAccessible(unit,userId=State.profile?.id){
     if(!unit?.id||!userId)return true;
+    if(roleTeacher()&&String(userId)===String(State.profile?.id))return true;
     const subject=classSubjectById(unit.class_subject_id);
     const position=(State.data.studentUnitPositions||[]).find(p=>String(p.user_id)===String(userId)&&String(p.class_subject_id)===String(subject?.id));
     const current=classUnitById(position?.current_unit_id||subject?.current_unit_id);
@@ -3312,11 +3313,12 @@ function studentAssignedClasses(studentId=State.profile?.id){
     const submitted=task?.submitted===true;
     const marks=task?.marks&&Object.values(task.marks);
     const allChecked=!!marks?.length&&marks.every(mark=>mark==='correct'||mark==='wrong'||mark==='form')&&explicit>=100;
-    const completed=attempt||submitted||allChecked;
     const checked=marks?.filter(mark=>mark==='correct'||mark==='wrong'||mark==='form').length;
     const verifiableShare=marks?.length&&checked<marks.length?checked/marks.length:1;
     const sheet=activity?.sheetV1;
     const sheetSteps=sheet?[...Object.values(sheet.common||{}),...Object.values(sheet.practice||{})]:[];
+    const sheetComplete=sheetSteps.length>0&&sheetSteps.every(step=>step?.finished===true);
+    const completed=attempt||submitted||allChecked||sheetComplete;
     // A sheet's old navigation percentage can reach 100 while checked tasks remain unfinished.
     const recorded=sheetSteps.length?100*sheetSteps.filter(step=>step?.finished===true).length/sheetSteps.length:
       Number.isFinite(explicit)&&activity?explicit*verifiableShare:0;
