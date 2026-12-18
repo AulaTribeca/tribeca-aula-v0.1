@@ -47,6 +47,11 @@ test('paper self assessment is not a verified completion',()=>{
   assert.equal(sandbox.isMaterialCompleted('quiz'),false);
   assert.equal(sandbox.materialEvidence('quiz').percent,50);
 });
+test('existing checked answers stored as ok preserve their recorded progress',()=>{
+  State.data.resourceProgress=[{user_id:'student',material_id:'quiz',state:{bridge:{activityPercent:27,activity:{marks:{'1-0':'ok','1-1':'wrong'}}}}}];
+  assert.equal(sandbox.materialEvidence('quiz').percent,27);
+  assert.equal(sandbox.isMaterialCompleted('quiz'),false);
+});
 test('a progress value without a submitted or checked finish stays in progress',()=>{
   State.data.resourceProgress=[{user_id:'student',material_id:'quiz',state:{bridge:{activityPercent:100,activity:{page:4}}}}];
   assert.equal(sandbox.materialEvidence('quiz').percent,99);

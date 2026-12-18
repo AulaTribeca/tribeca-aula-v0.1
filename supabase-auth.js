@@ -3312,8 +3312,9 @@ function studentAssignedClasses(studentId=State.profile?.id){
     // A changed dropdown or scroll position is not evidence that an exercise was done.
     const submitted=task?.submitted===true;
     const marks=task?.marks&&Object.values(task.marks);
-    const allChecked=!!marks?.length&&marks.every(mark=>mark==='correct'||mark==='wrong'||mark==='form')&&explicit>=100;
-    const checked=marks?.filter(mark=>mark==='correct'||mark==='wrong'||mark==='form').length;
+    const checkedStatus=mark=>['ok','correct','wrong','form'].includes(mark);
+    const allChecked=!!marks?.length&&marks.every(checkedStatus)&&explicit>=100;
+    const checked=marks?.filter(checkedStatus).length;
     const verifiableShare=marks?.length&&checked<marks.length?checked/marks.length:1;
     const sheet=activity?.sheetV1;
     const sheetSteps=sheet?[...Object.values(sheet.common||{}),...Object.values(sheet.practice||{})]:[];
