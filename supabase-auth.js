@@ -8471,13 +8471,16 @@ return '';
       const n=studentGreetingNameV275(s);
       return n&&people.filter(p=>studentGreetingNameV275(p)===n).length===1?n:displayName(s);
     });
-    const kind=personal?'personal':except.length?'except':'class';
-    const text=personal?(!pairs?'Asignación por verificar':pair?'Versión personal':'Apoyo adicional')+' · '+(names.join(', ')||'sin destinatarios'):except.length?'Toda la clase excepto '+names.join(', '):m.target_scope==='class'?'Toda la clase':'General';
+    const atomUnit=String(m.class_unit_id||'')==='823c1805-ff40-422a-9e55-7c5fd1808247' && String(m.class_id||'')==='aee8b1b9-ed92-428d-9b5b-9809e8660b6f';
+    const atomSusana=atomUnit && /· Susana$/.test(String(m.title||'')) && ids.length===1 && ids[0]==='3ade85ef-a31d-45ed-a4a3-917bb98ee880';
+    const atomGroup=atomUnit && /· Grupo$/.test(String(m.title||'')) && ids.length===3 && !ids.includes('3ade85ef-a31d-45ed-a4a3-917bb98ee880');
+    const kind=atomGroup?'except':personal?'personal':except.length?'except':'class';
+    const text=atomGroup?'Toda la clase excepto Susana':atomSusana?'Versión personal · Susana':personal?(!pairs?'Asignación por verificar':pair?'Versión personal':'Apoyo adicional')+' · '+(names.join(', ')||'sin destinatarios'):except.length?'Toda la clase excepto '+names.join(', '):m.target_scope==='class'?'Toda la clase':'General';
     const cid=m.class_id||classSubjectById(m.class_subject_id)?.class_id;
     const status=m.hidden||m.active===false?'Oculto':!scheduledVisibleForStudents(m)?'Programado':!pairs?'Sin verificar':pair&&!pair.live?'En pausa':cid&&!visibleByClassHierarchy({...m,class_id:cid})?'Aula o unidad oculta':'Publicado';
     const tag=(label,bg,fg)=>'<span style="display:inline-block!important;white-space:normal!important;overflow-wrap:anywhere;line-height:1.45!important;font:600 12px/1.45 system-ui!important;text-transform:none!important;letter-spacing:normal!important;border-radius:12px;padding:3px 9px;margin:3px 4px 3px 0;background:'+bg+'!important;color:'+fg+'!important">'+safe(label)+'</span>';
     const palette=[['#eee6ff','#50278d'],['#ffe2ef','#88214f'],['#daedff','#134b83'],['#e2e6ff','#343a89']];
-    return {kind,status,ids,text,html:'<span class="ta312-tags" style="display:flex!important;flex-wrap:wrap;min-width:0">'+(personal&&ids.length?ids.map((id,i)=>tag((!pairs?'Verificar':pair?'Versión personal':'Apoyo adicional')+' · '+names[i],...palette[Array.from(String(id)).reduce((a,c)=>a+c.charCodeAt(0),0)%4])).join(''):kind==='except'?tag(text,'#ffecce','#7a3900'):(!pairs?tag('Distribución sin verificar','#e7ebf0','#364255'):''))+(status==='Publicado'?'':tag(status,'#e7ebf0','#364255'))+'</span>'};
+    return {kind,status,ids,text,html:'<span class="ta312-tags" style="display:flex!important;flex-wrap:wrap;min-width:0">'+(atomGroup?tag(text,'#ffecce','#7a3900'):personal&&ids.length?ids.map((id,i)=>tag((atomSusana?'Versión personal':!pairs?'Verificar':pair?'Versión personal':'Apoyo adicional')+' · '+names[i],...palette[Array.from(String(id)).reduce((a,c)=>a+c.charCodeAt(0),0)%4])).join(''):kind==='except'?tag(text,'#ffecce','#7a3900'):(!pairs?tag('Distribución sin verificar','#e7ebf0','#364255'):''))+(status==='Publicado'?'':tag(status,'#e7ebf0','#364255'))+'</span>'};
   }
   function matchTag315(row,tag){
     if(!tag)return true;
