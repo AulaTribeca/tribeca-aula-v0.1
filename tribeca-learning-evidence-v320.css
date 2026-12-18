@@ -34,3 +34,15 @@
 #ta267MaterialViewer[data-material-id="a5904caf-3c41-4bfd-90b2-1e66784f3579"] .native-exam-block .exam-question{border-bottom:1px dashed #cbb8cf!important}
 #ta267MaterialViewer[data-material-id="a5904caf-3c41-4bfd-90b2-1e66784f3579"] .native-exam-block .exam-question :is(input,select,textarea):focus{outline:2px solid #7bbfd9;outline-offset:2px}
 @media(max-width:640px){#ta267MaterialViewer[data-material-id="a5904caf-3c41-4bfd-90b2-1e66784f3579"] .ta267-viewer-content{padding:10px!important}#ta267MaterialViewer[data-material-id="a5904caf-3c41-4bfd-90b2-1e66784f3579"] .native-exam-shell{padding:12px!important}#ta267MaterialViewer[data-material-id="a5904caf-3c41-4bfd-90b2-1e66784f3579"] .native-exam-block .exam-paper-section{padding:12px!important}}
+
+/* English 3 ESO Unit 4: native exam in the Studygram visual system. */
+#ta267MaterialViewer[data-material-id="2a8e4ace-3faa-45e0-8e83-167c171f1161"] .ta267-viewer-body{background:radial-gradient(#9dc8e877 1px,transparent 1.5px) 0 0/19px 19px,#fffdf9;color:#253a50}
+#ta267MaterialViewer[data-material-id="2a8e4ace-3faa-45e0-8e83-167c171f1161"] .ta267-viewer-content{max-width:980px;margin:auto;padding:clamp(12px,3vw,30px)!important}
+#ta267MaterialViewer[data-material-id="2a8e4ace-3faa-45e0-8e83-167c171f1161"] .native-exam-shell{background:#fffdfa;border:1px solid #e8dce2;box-shadow:4px 5px 0 #e9d9ea;padding:clamp(14px,3vw,28px);position:relative}
+#ta267MaterialViewer[data-material-id="2a8e4ace-3faa-45e0-8e83-167c171f1161"] .native-exam-shell:before{content:"";position:absolute;top:-8px;left:45%;width:82px;height:17px;transform:rotate(-3deg);background:repeating-linear-gradient(100deg,#91d4f4 0 13px,#ffdb79 13px 20px,#f6bedf 20px 29px);opacity:.85}
+#ta267MaterialViewer[data-material-id="2a8e4ace-3faa-45e0-8e83-167c171f1161"] .native-exam-block .exam-paper-header{background:#fff4d1;border-left:4px solid #ed9bc0;padding:16px!important;margin-bottom:18px}
+#ta267MaterialViewer[data-material-id="2a8e4ace-3faa-45e0-8e83-167c171f1161"] .native-exam-block .exam-paper-section{background:#fff;border:1px solid #e9dce6;box-shadow:2px 3px 0 #e7e2ee;margin:18px 0!important;padding:clamp(12px,2vw,22px)!important;position:relative}
+#ta267MaterialViewer[data-material-id="2a8e4ace-3faa-45e0-8e83-167c171f1161"] .native-exam-block .exam-paper-section:before{content:"";position:absolute;right:20px;top:-9px;width:11px;height:27px;border:3px solid #df91ae;border-bottom-color:transparent;border-radius:10px;transform:rotate(12deg)}
+#ta267MaterialViewer[data-material-id="2a8e4ace-3faa-45e0-8e83-167c171f1161"] .native-exam-block .exam-paper-section>header{border-bottom:3px solid #a9d8e9}
+#ta267MaterialViewer[data-material-id="2a8e4ace-3faa-45e0-8e83-167c171f1161"] .native-exam-block .exam-question{border-bottom:1px dashed #cbb8cf!important}
+@media(max-width:640px){#ta267MaterialViewer[data-material-id="2a8e4ace-3faa-45e0-8e83-167c171f1161"] .ta267-viewer-content{padding:10px!important}#ta267MaterialViewer[data-material-id="2a8e4ace-3faa-45e0-8e83-167c171f1161"] .native-exam-shell{padding:12px!important}}
