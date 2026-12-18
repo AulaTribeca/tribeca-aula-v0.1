@@ -41,21 +41,23 @@ test('Aula ficticia: navegación de clase, materia, unidad y publicación', asyn
   await expect(subject).toContainText(QA_SUBJECT_NAME);
   await subject.click();
 
-  const unit = page.locator('details.subject-unit-card').filter({ hasText: 'Unidad QA 1 · Fracciones' });
+  const unit = page.locator(`[data-ta268-unit-id="${QA_IDS.unitId}"]`);
   await expect(unit).toBeVisible();
-  await expect(unit).toHaveAttribute('open', '');
+  await expect(unit).toContainText('Unidad QA 1 · Fracciones');
 
-  const plain = page.locator(`details.material-collapse-card[data-t180-material-card="${QA_IDS.materialId}"]`);
+  const plain = unit.locator(`[data-ta268-id="${QA_IDS.materialId}"]`);
   await expect(plain).toBeVisible();
-  await plain.locator('summary').click();
-  await expect(plain).toHaveAttribute('open', '');
-  await expect(plain).toContainText('1/2 + 1/2 = 1.');
+  await plain.click();
+  const viewer = page.locator('#ta267MaterialViewer');
+  await expect(viewer).toBeVisible();
+  await expect(viewer).toContainText('1/2 + 1/2 = 1.');
+  await viewer.locator('[data-ta267-viewer-close]').click();
 
-  const visual = page.locator(`details.material-collapse-card[data-t180-material-card="${QA_IDS.interactiveId}"]`);
+  const visual = unit.locator(`[data-ta268-id="${QA_IDS.interactiveId}"]`);
   await expect(visual).toBeVisible();
-  await visual.locator('summary').click();
-  await expect(visual).toHaveAttribute('open', '');
-  const embed = visual.frameLocator('iframe[title="Recurso interactivo"]');
+  await visual.click();
+  await expect(viewer).toBeVisible();
+  const embed = viewer.frameLocator('iframe[title="Recurso interactivo"]');
   await expect(embed.locator('#qa-interactive-proof')).toBeVisible({ timeout: 20_000 });
   await embed.locator('#qa-check').click();
   await expect(embed.locator('#qa-answer')).toHaveText('Funciona');
@@ -87,9 +89,10 @@ test('Los HTML adjuntos de Storage se abren como actividades, nunca como código
   },{id:QA_IDS.interactiveId,url});
   await page.locator('[data-student-class-id="'+QA_IDS.classId+'"]').click();
   await page.locator('[data-class-subject="'+QA_IDS.subjectId+'"]').click();
-  const material=page.locator('[data-t180-material-card="'+QA_IDS.interactiveId+'"]');
-  await material.locator('summary').click();
-  const link=material.locator('.attachment-pill');
+  await page.locator('[data-ta268-id="'+QA_IDS.interactiveId+'"]').click();
+  const viewer=page.locator('#ta267MaterialViewer');
+  await expect(viewer).toBeVisible();
+  const link=viewer.locator('.attachment-pill');
   const href=await link.getAttribute('href');
   expect(href).toContain('tribeca-package-viewer.html?url=');
   expect(href).toContain(encodeURIComponent(url));

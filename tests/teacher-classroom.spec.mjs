@@ -33,11 +33,10 @@ test('Detalle docente ficticio: legibilidad, teclado y apertura de recurso', asy
   if(process.env.TRIBECA_QA_SCREENSHOTS==='1') await page.screenshot({path:testInfo.outputPath('teacher-classroom.png'),fullPage:true});
   const row=subject.locator('.classroom-material-row').filter({hasText:'Actividad interactiva de prueba QA'});
   // En táctil puede utilizar el visor interno en vez de una pestaña nueva.
-  const popupPromise=page.waitForEvent('popup',{timeout:5000}).catch(()=>null);
   await row.getByRole('button',{name:'Abrir',exact:true}).click();
-  const popup=await popupPromise;
-  const target=popup||page;
-  const frame=popup ? target.frameLocator('iframe').last() : target;
+  const viewer=page.locator('#ta267MaterialViewer');
+  await expect(viewer).toBeVisible();
+  const frame=viewer.frameLocator('iframe[title="Recurso interactivo"]');
   await expect(frame.locator('#qa-interactive-proof')).toBeVisible();
   await frame.locator('#qa-check').click();
   await expect(frame.locator('#qa-answer')).toHaveText('Funciona');
@@ -60,12 +59,11 @@ test('Abrir material HTML de Storage desde el aula usa el visor también en tác
   const subject=page.locator('.classroom-subject-card-v92');
   await subject.locator(':scope > summary').click();
   await subject.locator('.classroom-unit-card-v92 > summary').click();
-  const pop=page.waitForEvent('popup',{timeout:5000}).catch(()=>null);
   await subject.locator('.classroom-material-row').filter({hasText:'Actividad interactiva de prueba QA'}).getByRole('button',{name:'Abrir',exact:true}).click();
-  const popup=await pop;
-  const resource=popup ? popup.frameLocator('iframe').frameLocator('#resourceFrame') : page.frameLocator('#resourceFrame');
+  const viewer=page.locator('#ta267MaterialViewer');
+  await expect(viewer).toBeVisible();
+  const resource=viewer.frameLocator('iframe').frameLocator('#resourceFrame');
   await expect(resource.locator('#storage-proof')).toHaveText('Actividad de Storage');
-  const wrapper=popup ? popup.frameLocator('iframe') : page;
-  await wrapper.getByRole('link',{name:'Volver al aula',exact:true}).click();
-  await expect((popup||page).locator('#t16LoginForm')).toBeVisible();
+  await viewer.locator('[data-ta267-viewer-close]').click();
+  await expect(viewer).toHaveCount(0);
 });
