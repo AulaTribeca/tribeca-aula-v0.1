@@ -1128,7 +1128,7 @@ body.tribeca-preserve-v253 #inicio:has(.ta309-frame) .workshops-inline{padding:0
   <script src="resource-progress.js?v=320"></script>
   <script src="tribeca-publisher-v262.js?v=263.2"></script>
   <script src="tribeca-student-payments-v263.js?v=264"></script>
-  <script src="supabase-auth.js?v=321.0"></script>
+  <script src="supabase-auth.js?v=321.1-trivia"></script>
   <script src="profile-ui.js?v=229"></script>
   <script src="tribeca-ui-accessibility-v253.js?v=263.2"></script>
   <script src="tribeca-material-toggle-v254.js?v=254.1"></script>
@@ -1444,23 +1444,6 @@ new MutationObserver(schedule).observe(main,{childList:true});media.addEventList
 })();
 </script>
 <script src="actividad-docente-v310.js?v=320"></script>
-<script>
-(()=>{
-let last;
-async function mountTrivia(){
- const root=document.querySelector('.ta267-workspace .ta267-main'),id=window.TribecaAuth?.profile?.id;
- if(!root||!id||root===last)return;
- last=root;
- const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id));
- if(!root.isConnected||window.TribecaAuth?.profile?.id!==id||Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')!=='10a505bad430f3ec26f5a94cc67472ca604bcf0c83553a0487cf6285da99d0d5')return;
- const link=document.createElement('a');
- link.href='./modo-friki.html?v=300';link.target='_blank';link.rel='noopener';
- link.textContent='🎮  Modo friki · 300 preguntas  ↗';
- link.style.cssText='display:block;background:#202232;color:#fff;padding:14px 18px;border-radius:14px;font-weight:700;text-decoration:none;margin-bottom:12px';
- root.prepend(link);
-}
-new MutationObserver(mountTrivia).observe(document.body,{subtree:true,childList:true});mountTrivia();
-})();
-</script>
+
 </body>
 </html>
