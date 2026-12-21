@@ -31,13 +31,18 @@ test('Aula ficticia: navegación de clase, materia, unidad y publicación', asyn
     expect(await install.evaluate(el=>getComputedStyle(el).position)).toBe('static');
   }
 
-  const classroom = page.locator('.ta267-class-group').filter({ hasText: QA_CLASS_NAME });
+  // El acceso al aula y su título se identifican por su función, al margen del diseño.
+  const classroom = page.locator(`main#inicio button[data-ta267-class="${QA_IDS.classId}"]`);
   await expect(classroom).toBeVisible();
-  await classroom.locator(`[data-ta267-class="${QA_IDS.classId}"]`).click();
+  await expect(classroom).toHaveAccessibleName(new RegExp(QA_CLASS_NAME));
+  await classroom.click();
 
-  const subject = page.locator(`.student-class-detail-v232 .class-subject-card[data-class-subject="${QA_IDS.subjectId}"]`);
+  await expect(page.locator('main#inicio h1').filter({ hasText: QA_CLASS_NAME })).toBeVisible();
+  const subject = page.locator(`main#inicio button[data-class-id="${QA_IDS.classId}"][data-class-subject="${QA_IDS.subjectId}"]`);
   await expect(subject).toBeVisible();
   await expect(subject).toContainText(QA_SUBJECT_NAME);
+  await expect(subject).toHaveCSS('border-left-width', '0px');
+  await expect(subject.locator('svg use')).toBeAttached();
   await subject.click();
 
   const unit = page.locator(`[data-ta268-unit-id="${QA_IDS.unitId}"]`);
