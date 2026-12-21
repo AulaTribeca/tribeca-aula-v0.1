@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="none">
+  <!-- Original two-ink illustrations. The outline inherits the subject ink. -->
+  <symbol id="geometry" viewBox="0 0 64 64">
+    <g stroke="currentColor">
+      <path d="M7 47a26 26 0 0 1 50 0M3 47h58M9 49v3m45-3v3" stroke-width="1.25" stroke-dasharray="2 3"/>
+      <path d="M10 55 31 16 54 55Z" fill="currentColor" fill-opacity=".08"/>
+      <path d="M23 47h18l-9-17z"/>
+      <path d="m18 40-3-2m6-3-2-1m5-4-3-2m5-3-2-1M17 55v-4m5 4v-2m5 2v-4m5 4v-2m5 2v-4m5 4v-2m5 2v-4" stroke-width="1.35"/>
+      <path d="m31 15 18 28-4 3-14-25-13 25-4-3Z" fill="#e1ae64"/>
+      <path d="m14 43-2 7 6-4m31-3 3 7-7-4M28 12V5h6v7"/>
+      <circle cx="31" cy="15" r="6" fill="#fdf9ea"/><circle cx="31" cy="15" r="1.8" fill="currentColor"/>
+    </g>
+  </symbol>
+  <symbol id="science" viewBox="0 0 64 64">
+    <path d="M35 9h15v5H35zm3 5v17L26 51q-3 6 4 6h25q6 0 3-6L47 31V14M38 23h5m-5 5h3m-6 10h5M7 55h13"/>
+    <path d="M30 52q-1 2 2 2h21q3 0 1-3l-6-11c-2-3-8 5-12 1z" fill="currentColor" fill-opacity=".18" stroke="none"/>
+    <path d="M31 43q5-4 10-1t10-2M9 18h16v4H9zm3 4v21a5 5 0 0 0 10 0V22M12 27h4m-4 4h3"/>
+    <path d="M13.5 35q2-2 4 0t3-1v9a3.5 3.5 0 0 1-7 0Z" fill="#dc9d48" stroke="none"/>
+    <g stroke="#c68935" stroke-width="2"><circle cx="24" cy="10" r="3"/><circle cx="13" cy="12" r="1.4"/><circle cx="44" cy="47" r="2"/><path d="M29 24v6m-3-3h6"/></g>
+    <path d="m38 50 1 .2m7-16h.1m3 17h.1"/>
+  </symbol>
+  <symbol id="english" viewBox="0 0 64 64">
+    <path d="M3 55h58M21 55V31h22v24M19 30V17h26v13zm1-13 5-6h14l5 6M26 11 32 3l6 8M23 17v-6m18 6v-6M32 3V1M5 55V39l8-5 8 5m22 0 8-5 8 5v16M5 39v-7m8 2v-5m38 5v-5m8 10v-7"/>
+    <path d="M26 11h12l-6-8Zm-3 22h18v20H23Z" stroke="none" fill="currentColor" fill-opacity=".16"/>
+    <circle cx="32" cy="23.5" r="5.1" fill="#f4d293"/><path d="M32 20v4l3 1M9 52v-9m4 9v-9m4 9v-9m30 9v-9m4 9v-9m4 9v-9m-29 9V35m4 17V35m4 17V35m4 17V35M7 58h31m5 0h9" stroke-width="1.5"/>
+    <path d="m4 19 5-2 4 2m34-9 4-2 5 2" stroke="#bc7543"/>
+  </symbol>
+  <symbol id="letters" viewBox="0 0 64 64">
+    <path d="M31 33Q22 26 5 30v22q18-3 26 4 9-7 27-4V30q-9-2-15 0M31 33v23"/>
+    <path d="M9 27v21q15 0 22 6m22-27v21q-12 0-22 6" fill="currentColor" fill-opacity=".08"/>
+    <path d="M13 34q7-1 13 2m-13 3q7-1 13 2m-13 3q7-1 10 1m17-6 9-1m-12 7q6-2 12-2" stroke-width="1.35"/>
+    <path d="M31 40Q30 12 57 5l-3 13-7 4 5-1q-2 9-20 15" fill="#eed19c"/>
+    <path d="M28 45q9-22 23-33m-8 8 1-6m-6 13 6-3"/>
+  </symbol>
+  <symbol id="galego" viewBox="0 0 64 64">
+    <circle cx="47" cy="16" r="8" fill="#e9b55e" stroke="none"/>
+    <path d="M6 48q4-6 12-6l4-21h13l4 21q6-1 14 6M18 42l21 .2M20 21v-4h17v4zm3-4V9h11v8M21 9l8-5 7 5M29 4V2m0 8v6m-2 26v-6h4v6M4 13l14 1M4 18l14-2"/>
+    <path d="m22 22-1.5 8 15.5-5-.8-3Zm-2.5 12-.8 4 18.5-6-.7-4Z" fill="currentColor" fill-opacity=".72" stroke="none"/>
+    <path d="M4 50q5 4 10 0t10 0 10 0 10 0 10 0 7 0M10 56q5 4 10 0t10 0 10 0 10 0M43 32q3-4 6 0 3-5 7-4" stroke-width="1.7"/>
+  </symbol>
+  <symbol id="history" viewBox="0 0 64 64">
+    <path d="M5 23 32 6l27 17Zm4 1v5h46v-5M8 50h48v4H8zm-4 4h56v4H4z"/>
+    <path d="m16 20 16-10 16 10Z" fill="#e4b577" stroke="none"/>
+    <path d="M12 29v3h7v-3m-6 3-1 15h7l-1-15m5-3v3h7v-3m-6 3-1 15h7l-1-15m5-3v3h7v-3m-6 3-1 15h7l-1-15m5-3v3h7v-3m-6 3-1 15h7l-1-15"/>
+    <path d="M15 35v9m11-9v9m11-9v9m11-9v9M11 47v3m9-3v3m2-3v3m9-3v3m2-3v3m9-3v3m2-3v3m9-3v3" stroke-width="1.2"/>
+  </symbol>
+  <symbol id="nature" viewBox="0 0 64 64">
+    <path d="M22 48C3 20 36 11 52 5c3 23-3 45-30 43Z" fill="currentColor" fill-opacity=".09"/>
+    <path d="M14 59Q29 36 45 14M25 42l-2-13m8 5-1-12m7 4 1-9m-13 25 14-4m-8-4 14-4m-8-4 9-5"/>
+    <path d="M21 51q20-4 31-20-2 22-31 20Zm-3-6Q5 39 8 26q7 6 10 19Z" fill="#e9c57e"/>
+    <path d="m39 55 10-2M10 15l3-1m0-4 1 2m-2 5 2 1m4-6-1 2" stroke="#c28c42"/>
+  </symbol>
+  <symbol id="tech" viewBox="0 0 64 64">
+    <path d="M14 14h36v36H14zM21 21h22v22H21z" fill="currentColor" fill-opacity=".1"/>
+    <path d="M20 14V8m8 6V4m8 10V7m8 7V4M20 50v6m8-6v10m8-10v7m8-7v10M14 20H7m7 8H5m9 8H8m6 8H4m46-24h7m-7 8h10m-10 8h6m-6 8h10"/>
+    <path d="m29 27-5 5 5 5m6-10 5 5-5 5" stroke-width="2.3" stroke="#c48338"/>
+    <circle cx="18" cy="18" r="1" fill="currentColor"/>
+  </symbol>
+  <symbol id="art" viewBox="0 0 64 64">
+    <path d="M43 16c-7-9-26-8-34 5-11 20 4 40 22 35 6-2 6-7 3-11-3-5 3-10 8-7 9 5 17-3 12-14" fill="currentColor" fill-opacity=".07"/>
+    <g fill="#eab25f"><circle cx="14" cy="34" r="3"/><circle cx="20" cy="22" r="3"/><circle cx="32" cy="18" r="3"/></g>
+    <circle cx="22" cy="45" r="4"/>
+    <path d="m41 22 15-17q5-3 2 3L45 26l-4-4Z" fill="#edc68e"/>
+    <path d="M41 22q-9-1-12 12 6-4 10-3 5 0 6-5m-5-3-4 6"/>
+  </symbol>
+  <symbol id="music" viewBox="0 0 64 64">
+    <path d="M5 22h53M5 28h53M5 34h53M5 40h53M5 46h53" opacity=".4" stroke-width="1.3"/>
+    <path d="M20 38V14l29-7v25M20 18l29-7" stroke-width="2.5"/>
+    <path d="m20 14 29-7v6l-29 7Z" fill="#e9b766"/>
+    <g fill="currentColor" stroke="none"><ellipse rx="9" ry="6" transform="translate(12 41) rotate(-23)"/><ellipse rx="9" ry="6" transform="translate(41 35) rotate(-23)"/></g>
+    <path d="M44 52h6m-3-3v6m-18-9h3m-1.5-1.5v3" stroke="#b57f36"/>
+  </symbol>
+  <symbol id="ideas" viewBox="0 0 64 64">
+    <path d="M26 57H11l1-12-7-1 7-11c0-13 8-23 23-23 20 0 27 24 11 37l4 10H34"/>
+    <path d="M31 39c0-4-6-5-6-12a10 10 0 0 1 20 0c0 7-6 8-6 12Z" fill="#ecc781"/>
+    <path d="M31 43h8m-6 4h4m-2-9V28m-3-1 3 3 3-3M20 33h.3"/>
+  </symbol>
+  <symbol id="economy" viewBox="0 0 64 64">
+    <path d="M4 55h56M9 51V36h10v15m7 0V28h10v23m7 0V18h10v33" fill="currentColor" fill-opacity=".12"/>
+    <path d="m7 28 15-14 8 5L49 5m-9 0h10v9" stroke="#bf843d" stroke-width="2.8"/>
+  </symbol>
+  <symbol id="french" viewBox="0 0 64 64">
+    <circle cx="16" cy="18" r="9" fill="#e2af6c" stroke="none"/>
+    <path d="M32 3v6m-2 0h4q0 28 21 47H42c-3-13-17-13-20 0H9Q30 37 30 9Z"/>
+    <path d="M22 29h20v4H22zM15 41h34v3H15z" fill="currentColor"/>
+    <path d="m29 18 7 10m-1-10-7 10m-4 6 13 7m3-7-13 7M4 56h56" stroke-width="1.5"/>
+  </symbol>
+  <symbol id="sport" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="25" fill="currentColor" fill-opacity=".05"/>
+    <path d="m32 21 11 8-4 12H25l-4-12Z" fill="#e7b66c"/>
+    <path d="M21 29 11 25l5-12m-5 12-4 7m25-11V11l-9-2m9 2 9-2m2 20 10-4-5-12m5 12 4 7M25 41l-6 8-9-6m9 6 5 6m15-14 6 8 9-6m-9 6-5 6"/>
+  </symbol>
+  <symbol id="book" viewBox="0 0 64 64">
+    <path d="M5 16q15-3 27 3 12-6 27-3v34q-14-2-27 4-13-6-27-4z" fill="currentColor" fill-opacity=".09"/>
+    <path d="M9 12q11-1 23 6v33q-11-7-23-6Zm46 0q-11-1-23 6v33q11-7 23-6Z"/>
+    <path d="M15 22q5 0 11 3m-11 4q5 0 11 3m-11 4q5 0 8 2m14-6q5-3 11-3m-11 10q5-3 11-3" stroke-width="1.4"/>
+    <path d="M40 14v13l4-4 4 2V12Z" fill="#e9ba73"/>
+  </symbol>
+</svg>

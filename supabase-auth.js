@@ -1912,7 +1912,7 @@
     const key=main.dataset.ta273ViewKey;
     // Do not save an outgoing account's state under the incoming account.
     try{if(JSON.parse(key)[0]!==String(State.profile?.id||''))return;}catch(_){return;}
-    const studio=main.querySelector('.ta268-studio'),search=main.querySelector('[data-td270-filter]');
+    const studio=main.querySelector('.ta268-studio'),search=main.querySelector('[data-ta283-search],[data-td270-filter]');
     const view={scroll:Math.max(0,window.scrollY||0),studio:studio?{
       key:studio.dataset.ta268Key,query:studio.querySelector('[data-ta268-query]').value,
       tag:studio.querySelector('[data-tag313]')?.value,kind:studio.querySelector('[data-ta268-kind-filter]').value,pending:studio.querySelector('[data-ta268-pending]').checked
@@ -1931,7 +1931,7 @@
       studio.querySelector('[data-ta268-pending]').checked=view.studio.pending;
       studioRefreshV268(studio);
     }
-    const search=main.querySelector('[data-td270-filter]');
+    const search=main.querySelector('[data-ta283-search],[data-td270-filter]');
     if(search&&view?.teacherSearch){search.value=view.teacherSearch;search.dispatchEvent(new Event('input',{bubbles:true}));}
     if(focusPage)main.focus({preventScroll:true});
     const top=restoreScroll?(view?.scroll||0):0;
@@ -2786,15 +2786,15 @@
   function ta283DayPanel(m){
  const now=ta281Now();const active=!m.closure?m.timetable.filter(x=>x.start<=now&&x.end>now):[];const next=!m.closure?m.timetable.find(x=>x.start>now):null;
  const slots=m.timetable.map(slot=>{const state=slot.end<=now?'done':slot.start<=now?'current':'next';const individual=slot.people.filter(x=>x.type==='individual').length;const group=slot.people.length-individual;const recorded=slot.people.filter(x=>['present','absent','justified'].includes(x.record?.status)).length;return `<article class="ta283-slot is-${state}"><div class="ta283-slot-time"><strong>${safe(slot.start)}</strong><small>${safe(slot.end)}</small></div><div class="ta283-slot-content"><div class="ta283-slot-top"><strong>${safe([group?group+(group===1?' grupal':' grupales'):'',individual?individual+(individual===1?' individual':' individuales'):''].filter(Boolean).join(' · '))}</strong><small>${state==='current'?'En horario':state==='done'?'Finalizada':'Programada'}</small></div><div class="ta283-people">${slot.people.map(x=>`<span class="ta283-person ${x.type==='individual'?'is-individual':''}" title="${safe(displayName(x.st)+' · '+(x.type==='individual'?'Individual':'Grupal'))}">${studentAvatarMarkup(x.st,'ta283-avatar')}<span>${safe(displayName(x.st))}</span></span>`).join('')}</div>${recorded?`<small class="ta283-recorded">${recorded} de ${slot.people.length} con asistencia registrada</small>`:''}</div></article>`;}).join('');
- return `<section class="ta283-panel ta283-day"><header class="ta283-panel-head"><div><p class="ta283-kicker">01 · Jornada</p><h2>Clases de hoy</h2><p>${m.closure?'Centro cerrado':m.attendance+' sesiones de alumnado · '+m.timetable.length+' franjas horarias'}</p></div><button type="button" class="ta283-link" data-ta283-attendance>Pasar lista <span aria-hidden="true">→</span></button></header>${m.closure?`<div class="ta283-empty"><strong>${safe(m.closure)}</strong><p>No se muestran las clases ordinarias del día de cierre.</p></div>`:m.timetable.length?`<div class="ta283-day-note">${active.length?`<strong>En curso según horario</strong><span>${active.map(x=>safe(x.start+'–'+x.end)).join(' · ')}</span>`:next?`<strong>Próxima franja</strong><span>${safe(next.start+'–'+next.end)}</span>`:'<strong>Jornada programada finalizada</strong>'}${m.paused?`<small>${m.paused} sesiones en pausa, excluidas</small>`:''}</div><div class="ta283-timeline">${slots}</div>`:`<div class="ta283-empty"><strong>Sin clases programadas</strong><p>${m.paused?'Las sesiones de hoy están en pausa.':'No constan sesiones para hoy según los horarios guardados.'}</p></div>`}</section>`;
+ return `<section class="ta283-panel ta283-day"><header class="ta283-panel-head"><div><h2>Clases de hoy</h2><p>${m.closure?'Centro cerrado':m.attendance+(m.attendance===1?' sesión':' sesiones')+' · '+m.timetable.length+(m.timetable.length===1?' franja horaria':' franjas horarias')}</p></div><button type="button" class="ta283-link" data-ta283-attendance>Pasar lista <span aria-hidden="true">→</span></button></header>${m.closure?`<div class="ta283-empty"><strong>${safe(m.closure)}</strong><p>No se muestran las clases ordinarias del día de cierre.</p></div>`:m.timetable.length?`<div class="ta283-day-note">${active.length?`<strong>En curso según horario</strong><span>${active.map(x=>safe(x.start+'–'+x.end)).join(' · ')}</span>`:next?`<strong>Próxima franja</strong><span>${safe(next.start+'–'+next.end)}</span>`:'<strong>Jornada programada finalizada</strong>'}${m.paused?`<small>${m.paused} sesiones en pausa, excluidas</small>`:''}</div><div class="ta283-timeline">${slots}</div>`:`<div class="ta283-empty"><strong>Sin clases programadas</strong><p>${m.paused?'Las sesiones de hoy están en pausa.':'No constan sesiones para hoy según los horarios guardados.'}</p></div>`}</section>`;
 }
   function ta283EventPanel(m){
- const rows=m.events.slice(0,6);const events=rows.map(e=>{const kind=ta282Kind(e),date=parseIso(e.date),cl=targetClassIds(e).map(id=>classById(id)).filter(Boolean);const meta=kind==='exam'&&roleTeacher()?ta298ExamTarget(e).label:cl.length?cl.map(classroomLabel).join(' · '):e.scope==='class'?[e.center,e.course].filter(Boolean).join(' · '):kind==='closed'?'Tribeca Academia':eventLabel(e);const units=Array.isArray(e.exam_units)?e.exam_units:[];const sub=kind==='exam'&&e.exam_subject_id?(State.data.classSubjects||[]).find(x=>String(x.id)===String(e.exam_subject_id))?.subject:null;return `<button type="button" class="ta283-event is-${kind}" data-ta275-mini-date="${safe(e.date)}"><span class="ta283-date"><strong>${date.getDate()}</strong><small>${safe(date.toLocaleDateString('es-ES',{month:'short'}).replace(/\.$/,''))}</small></span><span class="ta283-event-copy"><small>${kind==='exam'?'Examen':kind==='closed'?'Centro cerrado':safe(eventLabel(e))}${e.date===m.today?' · Hoy':''}</small><strong>${safe(sub||e.exam_subject_name||e.title||'Evento')}</strong>${units.length?`<span>Unidad${units.length>1?'es':''} ${safe(units.join(', '))}</span>`:''}${meta?`<small>${safe(meta)}</small>`:''}</span><span class="ta283-arrow" aria-hidden="true">›</span></button>`;}).join('');
- return `<section class="ta283-panel ta283-events"><header class="ta283-panel-head"><div><p class="ta283-kicker">02 · Agenda</p><h2>Próximos eventos</h2><p>Hoy y los próximos 7 días · ${m.exams.length} ${m.exams.length===1?'examen':'exámenes'}</p></div>${ta283Link('calendar','Calendario')}</header><div class="ta283-event-list">${events||'<div class="ta283-empty"><strong>Agenda despejada</strong><p>No hay fechas registradas en este intervalo.</p></div>'}</div>${m.events.length>rows.length?ta283Link('calendar','Ver las '+m.events.length+' fechas'):''}</section>`;
+ const rows=m.events.slice(0,6);const events=rows.map(e=>{const kind=ta282Kind(e),date=parseIso(e.date),cl=targetClassIds(e).map(id=>classById(id)).filter(Boolean);const meta=kind==='exam'&&roleTeacher()?ta298ExamTarget(e).label:cl.length?cl.map(classroomLabel).join(' · '):e.scope==='class'?[e.center,e.course].filter(Boolean).join(' · '):kind==='closed'?'Tribeca Academia':eventLabel(e);const units=Array.isArray(e.exam_units)?e.exam_units:[];const sub=kind==='exam'&&e.exam_subject_id?(State.data.classSubjects||[]).find(x=>String(x.id)===String(e.exam_subject_id))?.subject:null;return `<button type="button" class="ta283-event is-${kind}" data-ta275-mini-date="${safe(e.date)}"><span class="ta283-date"><strong>${date.getDate()}</strong><small>${safe(date.toLocaleDateString('es-ES',{month:'short'}).replace(/\.$/,''))}</small></span><span class="ta283-event-copy"><small>${kind==='exam'?'Examen':kind==='closed'?'Centro cerrado':safe(eventLabel(e))}${e.date===m.today?' · Hoy':''}</small><strong>${safe(sub||e.exam_subject_name||e.title||'Evento')}</strong>${units.length?`<span>Unidad${units.length>1?'es':''} ${safe(units.join(', '))}</span>`:''}${meta&&meta!==eventLabel(e)?`<small>${safe(meta)}</small>`:''}</span><span class="ta283-arrow" aria-hidden="true">›</span></button>`;}).join('');
+ return `<section class="ta283-panel ta283-events"><header class="ta283-panel-head"><div><h2>Próximos eventos</h2><p>Hoy y los próximos 7 días · ${m.exams.length} ${m.exams.length===1?'examen':'exámenes'}</p></div>${ta283Link('calendar','Calendario')}</header><div class="ta283-event-list">${events||'<div class="ta283-empty"><strong>Agenda despejada</strong><p>No hay fechas registradas en este intervalo.</p></div>'}</div>${m.events.length>rows.length?ta283Link('calendar','Ver las '+m.events.length+' fechas'):''}</section>`;
 }
   function ta283ClassesPanel(m){
- const groups=[...m.groups].map(([center,classes])=>`<section class="ta283-center"><header><span class="ta283-center-icon">${ta274Icon('book')}</span><h3>${safe(center)}</h3><small>${classes.length}</small></header><div class="ta283-class-grid">${classes.map(c=>{const raw=classroomLabel(c),title=String(raw).replace(' · '+center,'').replace(' - '+center,'').trim()||c.course||raw;const n=m.counts.get(String(c.id))||0,subjects=classroomSubjects(c.id).filter(x=>!x.hidden).length,mats=m.materials.get(String(c.id))||0;return `<button type="button" class="ta283-class" data-t90-open-class-button="${safe(c.id)}" data-ta283-search-key="${safe(normalizeLooseText([raw,center,c.course,c.stage].filter(Boolean).join(' ')))}" style="${safe(classroomThemeStyle(c))}--ta283-class-color:${safe(classColorFor(c).primary)}"><span class="ta283-class-line" aria-hidden="true"></span><span class="ta283-class-info"><strong>${safe(title)}</strong><small>${safe(c.stage||'')}${c.stage?' · ':''}${n} ${n===1?'alumno':'alumnos'}</small><span>${subjects} ${subjects===1?'materia':'materias'} · ${mats} ${mats===1?'publicación':'publicaciones'}</span></span><span class="ta283-arrow" aria-hidden="true">›</span></button>`;}).join('')}</div></section>`).join('');
- return `<section class="ta283-panel ta283-classes"><header class="ta283-panel-head"><div><p class="ta283-kicker">03 · Aulas virtuales</p><h2>Mis aulas</h2><p>${m.classes.length} aulas activas · ${m.groups.size} centros</p></div>${ta283Link('classrooms','Gestionar aulas')}</header><div class="ta283-search"><label><span class="ta283-sr">Buscar aula</span><input type="search" data-ta283-search placeholder="Buscar centro, curso o aula"></label><output data-ta283-results aria-live="polite"></output></div><div class="ta283-centers">${groups||'<p class="ta283-empty">No hay aulas activas.</p>'}</div></section>`;
+ const groups=[...m.groups].map(([center,classes])=>`<section class="ta283-center"><header><span class="ta283-center-icon">${ta274Icon('book')}</span><h3>${safe(center)}</h3></header><div class="ta283-class-grid">${classes.map(c=>{const raw=classroomLabel(c),title=String(raw).replace(' · '+center,'').replace(' - '+center,'').trim()||c.course||raw;const n=m.counts.get(String(c.id))||0,subjects=classroomSubjects(c.id).filter(x=>!x.hidden).length,mats=m.materials.get(String(c.id))||0;return `<button type="button" class="ta283-class" data-t90-open-class-button="${safe(c.id)}" data-ta283-search-key="${safe(normalizeLooseText([raw,center,c.course,c.stage].filter(Boolean).join(' ')))}"><span class="ta283-class-info"><strong>${safe(title)}</strong><small>${c.stage&&!normalizeLooseText(title).includes(normalizeLooseText(c.stage))?safe(c.stage)+' · ':''}${n} ${n===1?'alumno':'alumnos'}</small><span>${subjects} ${subjects===1?'materia':'materias'} · ${mats} ${mats===1?'publicación':'publicaciones'}</span></span><span class="ta283-arrow" aria-hidden="true">›</span></button>`;}).join('')}</div></section>`).join('');
+ return `<section class="ta283-panel ta283-classes"><header class="ta283-panel-head"><div><h2>Mis aulas</h2><p>${m.classes.length} ${m.classes.length===1?'aula activa':'aulas activas'} · ${m.groups.size} ${m.groups.size===1?'centro':'centros'}</p></div><div class="ta283-search"><label><span class="ta283-sr">Buscar aula</span><input type="search" data-ta283-search placeholder="Buscar centro, curso o aula"></label><output data-ta283-results aria-live="polite"></output></div></header><div class="ta283-centers">${groups||'<p class="ta283-empty">No hay aulas activas.</p>'}</div></section>`;
 }
   function triviaHomeLink(classId){
     const p=State.profile;
@@ -2805,7 +2805,7 @@
   }
   function teacherHome(){
  const m=ta283Model(),name=String(State.profile.preferred_name||State.profile.first_name||firstPart(displayName(State.profile))||'').trim(),hour=Number(ta281Now().slice(0,2)),greeting=hour<12?'Buenos días':hour<20?'Buenas tardes':'Buenas noches',date=parseIso(m.today).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- return `<section class="ta283-home"><header class="ta283-welcome"><div class="ta283-greeting"><p class="ta283-kicker">Tribeca Aula · Cuaderno docente</p><h1>${safe(greeting)}${name?', '+safe(name):''}</h1><p>${safe(date.charAt(0).toUpperCase()+date.slice(1))}</p></div><div class="ta283-overview" aria-label="Resumen de hoy"><div><strong>${m.closure?'—':m.attendance}</strong><small>Sesiones hoy</small></div><div><strong>${m.exams.length}</strong><small>Exámenes próximos</small></div><div><strong>${m.students.length}</strong><small>Alumnado activo</small></div></div></header>${teacherBirthdayNotice(parseIso(m.today))}<div class="ta283-top">${ta283DayPanel(m)}${ta283EventPanel(m)}</div>${ta283ClassesPanel(m)}</section>`;
+ return `<section class="ta283-home"><header class="ta283-welcome"><div class="ta283-greeting"><p class="ta283-kicker">Tribeca Aula · Cuaderno docente</p><h1>${safe(greeting)}${name?', '+safe(name):''}</h1><p>${safe(date.charAt(0).toUpperCase()+date.slice(1))}</p></div><div class="ta283-overview" aria-label="Resumen de hoy"><div><strong>${m.closure?'—':m.attendance}</strong><small>Sesiones hoy</small></div><div><strong>${m.exams.length}</strong><small>Exámenes próximos</small></div><div><strong>${m.students.length}</strong><small>Alumnado activo</small></div></div></header>${teacherBirthdayNotice(parseIso(m.today))}<div class="ta-agenda"><div class="ta283-top">${ta283DayPanel(m)}${ta283EventPanel(m)}</div>${ta283ClassesPanel(m)}</div></section>`;
 }
   function ta283Bind(){document.addEventListener('input',ev=>{const el=ev.target;if(!el.matches?.('[data-ta283-search]'))return;const root=el.closest('.ta283-home'),q=normalizeLooseText(el.value.trim());let count=0;root.querySelectorAll('[data-ta283-search-key]').forEach(x=>{x.hidden=!!q&&!x.dataset.ta283SearchKey.includes(q);if(!x.hidden)count++;});root.querySelectorAll('.ta283-center').forEach(g=>g.hidden=!g.querySelector('[data-ta283-search-key]:not([hidden])'));root.querySelector('[data-ta283-results]').textContent=q?count+' '+(count===1?'aula':'aulas'):'';});document.addEventListener('click',ev=>{if(!ev.target.closest?.('[data-ta283-attendance]')||!roleTeacher())return;ev.preventDefault();const s=ta281State();s.day=ta277Today();s.month=s.day.slice(0,7);s.view='day';s.filter='all';s.type='all';s.query='';openTool('attendance');});}
 
@@ -2934,8 +2934,7 @@ function studentAssignedClasses(studentId=State.profile?.id){
     const s=classSubjectById(classSubjectId || u.class_subject_id);
     return sortMaterialsAsc((State.data.materials||[]).filter(m=>ta303Visible(m) && studentMaterialHasContent(m) && (String(m.class_unit_id||'')===String(classUnitId) || (s && String(m.class_subject_id||'')===String(s.id) && String(m.unit_title||m.unit||'')===String(u.title||'')))));
   }
-  function classSubjectProgress(classSubjectId){
-    const mats=materialsForClassSubject(classSubjectId);
+  function classSubjectProgress(classSubjectId,mats=materialsForClassSubject(classSubjectId)){
     const total=mats.length;
     const done=mats.filter(m=>ta303Done(m.id)).length;
     const percent=total?Math.round((done/total)*100):0;
@@ -3006,44 +3005,106 @@ function studentAssignedClasses(studentId=State.profile?.id){
       </div>
     </article>`;
   }
+  // Índice común de materias. La selección de la clase y la visibilidad siguen
+  // a cargo de las funciones de cada vista, incluida la vista general docente.
+  const subjectIllustrations = [
+    [/matemat|mates\b|calculo|algebra|xeometr|geometr|\bmaths?\b/, 'geometry'],
+    [/educacion fisica|deporte|\be[. ]?f\b/, 'sport'],
+    [/fisica|quimica|\bf[. ]?(?:[ye][. ]?)?q\b|physics|chemistry/, 'science'],
+    [/ingles|english/, 'english'],
+    [/galeg|galleg/, 'galego'],
+    [/frances|francais|french/, 'french'],
+    [/filosof|valores|etica|psicolo|tutoria/, 'ideas'],
+    [/biolo|xeolox|geolog|natu|\bscience\b/, 'nature'],
+    [/xeogr|geogr|histor|socia|latin|grego|griego|cultura clasica/, 'history'],
+    [/tecnolo|tecnolox|digital|dixital|informat|robotica|programacion/, 'tech'],
+    [/plastica|debuxo|dibujo|visual|arte|artistic/, 'art'],
+    [/musica|danza/, 'music'],
+    [/econom|emprend|empresa|finanz/, 'economy'],
+    [/lengua|lingua|castelan|castellan|literat|linguist/, 'letters']
+  ];
+  function subjectIllustration(name){
+    const text=normalizeLooseText(name);
+    const id=subjectIllustrations.find(([match])=>match.test(text))?.[1]||'book';
+    return `<svg class="ta-engraving ta-ink-${id}" viewBox="0 0 64 64" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><use href="assets/materias.svg?v=323#${id}"/></svg>`;
+  }
+  function subjectFacts(units,materials){
+    const L=workspaceLabelV267, items=[];
+    if(units) items.push(units+' '+(units===1?L('unidad','unidade','unit'):L('unidades','unidades','units')));
+    items.push(materials?materials+' '+(materials===1?L('material','material','resource'):L('materiales','materiais','resources')):L('Sin materiales','Sen materiais','No resources'));
+    return items.join(' · ');
+  }
+  function subjectEntry(name,units,materials,progress,subject=null){
+    const L=workspaceLabelV267;
+    const target=subject?`data-class-subject="${safe(subject.id)}" data-class-id="${safe(subject.class_id)}"`:'';
+    const study=isStudySkillsSubject(name)?`<span class="ta-index-plan">${L('Plan de estudio guiado','Plan de estudo guiado','Guided study plan')}</span>`:'';
+    let status='';
+    if(progress?.total){
+      const {done,total,percent}=progress;
+      const label=total===1?(done?L('Completado','Completado','Completed'):L('Pendiente','Pendente','Pending')):
+        done===total?L('Todo completado','Todo completado','All completed'):
+        L(done+' de '+total+' completados',done+' de '+total+' completados',done+' of '+total+' completed');
+      status=`<span class="ta-index-progress"><span class="ta-index-track" aria-hidden="true"><span style="width:${percent}%"></span></span>${safe(label)}</span>`;
+    }
+    return `<li><button type="button" class="ta-index-open" ${target} data-subject="${safe(name)}">
+      ${subjectIllustration(name)}
+      <span class="ta-index-copy">${study}<strong>${safe(name)}</strong>
+        <span class="ta-index-facts">${safe(subjectFacts(units,materials))}</span>${status}
+      </span>
+      <svg class="ta-index-arrow" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true" focusable="false"><path d="M3 10h13m-5-5 5 5-5 5"/></svg>
+    </button></li>`;
+  }
+  function subjectIndex(entries){
+    return entries.length?`<ul role="list" class="ta-index-list">${entries.join('')}</ul>`:
+      `<p class="ta-index-empty">${roleTeacher()?'Todavía no hay materias visibles en esta clase.':workspaceLabelV267('Todavía no tienes materias asignadas.','Aínda non tes materias asignadas.','No subjects yet.')}</p>`;
+  }
+  function classIndex(c){
+    return subjectIndex(classSubjectsForStudentClass(c.id).map(s=>{
+      const units=visibleClassUnitsForSubject(s.id);
+      const mats=materialsForClassSubject(s.id);
+      return subjectEntry(s.subject,units.length,mats.length,roleTeacher()?null:classSubjectProgress(s.id,mats),s);
+    }));
+  }
+  function personalIndex(subjects){
+    return subjectIndex(subjects.map(name=>{
+      const mats=visibleMaterials(name);
+      const units=new Set(mats.map(m=>m.unit_title||m.unit||'Unidad 1'));
+      return subjectEntry(name,units.size,mats.length,roleTeacher()?null:subjectProgress(name));
+    }));
+  }
+  function classTitle(c){
+    const label=classroomLabel(c);
+    // Keep custom classroom names, and add only context absent from that name.
+    const compact=value=>normalizeLooseText(value).replace(/[.ºª°\s-]+/g,'');
+    const printed=compact(label);
+    const extra=[c.course,c.center].filter(x=>x&&!printed.includes(compact(x)));
+    return [label,...extra].join(' · ');
+  }
+  function classIntro(c,manage=false){
+    const L=workspaceLabelV267,teacher=roleTeacher();
+    const available=!c.hidden&&c.active!==false;
+    const action=teacher&&(!manage||available)?
+      `<div class="ta303-viewbar ta-class-switch" data-ta303-class="${safe(c.id)}"><button type="button" ${manage?'data-ta303-preview':'data-ta303-manage'}>${manage?'Ver materias':'Gestionar'}</button></div>`:'';
+    const context=manage?'Gestión de la clase':L('Materias','Materias','Subjects');
+    const year=c.academic_year||currentAcademicYearLabel();
+    return `<header class="ta-class-intro">
+      <nav aria-label="${L('Navegación de la clase','Navegación da aula','Class navigation')}">
+        <button type="button" data-ta267-home ${teacher?'data-return-to-classes':''}><span aria-hidden="true">←</span> ${teacher?'Mis aulas':L('Inicio','Inicio','Home')}</button>
+        ${action}
+      </nav>
+      <div class="ta-class-title"><p>${safe(context)} · ${safe(year)}</p><h1>${safe(classTitle(c))}</h1>
+      ${manage?classroomClassSummary(c):teacher?'<span class="ta-class-note">Vista general sin progreso individual</span>':''}</div>
+    </header>`;
+  }
   function studentClassDetailContent(classId=State.currentClassId){
     const c=classById(classId);
-    if(!c) return '<div class="empty-state premium-empty">Non se atopou esta clase.</div>';
+    if(!c) return '<div class="empty-state premium-empty">No se encontró esta clase.</div>';
     const allowed=studentAssignedClasses(State.profile?.id).some(x=>String(x.id)===String(c.id));
-    if(!roleTeacher() && !allowed) return '<div class="empty-state premium-empty">Esta clase non está dispoñible para a túa conta.</div>';
-    const subjects=classSubjectsForStudentClass(c.id);
-    return `<section class="student-class-detail-v232">${triviaHomeLink(c.id)}
-      <header class="student-class-detail-head-v232 panel">
-        
-        <div><p class="eyebrow">${safe(c.academic_year||currentAcademicYearLabel())}</p><h1>${safe(classroomLabel(c))}</h1><p>${safe([c.center,c.stage,c.course].filter(Boolean).join(' · '))}</p></div>
-      </header>
-      <section class="student-class-detail-body-v232">
-        <div class="section-heading"><h2>${safe(uiLabel('classSubjects'))}</h2><span>${subjects.length}</span></div>
-        ${subjects.length?`<div class="student-class-subject-grid student-class-subject-grid-v232">${subjects.map((s,i)=>classSubjectCard(s,i,c)).join('')}</div>`:'<div class="empty-state student-class-empty-v232">Aínda non tes materias asignadas.</div>'}
-      </section>
-    </section>`;
-  }
-  function classSubjectCard(s,i,c){
-    if(studentFocusModeEnabled(State.profile)) return focusStudySubjectCard(s,c,i);
-    const vis=subjectVisual(s.subject);
-    const units=visibleClassUnitsForSubject(s.id);
-    const mats=materialsForClassSubject(s.id);
-    const pr=classSubjectProgress(s.id);
-    const study=isStudySkillsSubject(s.subject);
-    if(!study&&(!roleTeacher()||ta303Shared(c.id))&&!studentFocusModeEnabled(State.profile)){
-      const L=workspaceLabelV267;
-      return '<article class="subject-card class-subject-card ta274-subject-row" tabindex="0" role="button" data-class-subject="'+safe(s.id)+'" data-class-id="'+safe(c.id)+'" data-subject="'+safe(s.subject)+'" style="--subject-color:'+safe(vis.color)+'"><span class="ta274-subject-icon">'+ta274Icon('book')+'</span><div class="ta274-subject-copy"><h3>'+safe(s.subject)+'</h3><p>'+mats.length+' '+L('materiales','materiais','resources')+' · '+units.length+' '+L('unidades','unidades','units')+'</p><div class="ta274-subject-progress"><div class="ta267-meter" aria-hidden="true"><span style="width:'+pr.percent+'%"></span></div><small>'+pr.done+'/'+pr.total+' '+L('hechos','feitos','done')+'</small></div></div><span class="ta274-chevron" aria-hidden="true">›</span></article>';
+    if(!roleTeacher() && !allowed) return '<div class="empty-state premium-empty">Esta clase no está disponible para tu cuenta.</div>';
+    if(studentFocusModeEnabled(State.profile)){
+      return triviaHomeLink(c.id)+focusStudentClassesMarkup([c]);
     }
-    return `<article class="subject-card class-subject-card ${study?'study-skills-subject-card':''} subject-${i%6}" tabindex="0" role="button" data-class-subject="${safe(s.id)}" data-class-id="${safe(c.id)}" data-subject="${safe(s.subject)}" style="--subject-color:${vis.color}">
-      ${study?studySkillsBannerMarkup():''}
-      <div class="subject-top"><span>${safe(c.course||'')}</span></div>
-      <div class="subject-mark">${safe(vis.glyph)}</div>
-      <h3>${safe(s.subject)}</h3>
-      <p>${mats.length} ${safe(uiLabel(mats.length===1?'publication':'publications'))} · ${units.length||0} ${safe(uiLabel(units.length===1?'unit':'units'))}</p>
-      <div class="progress-row"><span>${safe(uiLabel('progress'))}</span><strong>${pr.percent}%</strong></div>
-      <div class="progress"><span style="width:${pr.percent}%"></span></div>
-      <small>${pr.done}/${pr.total} ${safe(uiLabel('donePublications'))}</small>
-    </article>`;
+    return `<section class="ta-index ta-class-page">${triviaHomeLink(c.id)}${classIntro(c)}${classIndex(c)}</section>`;
   }
   function carlaFinanceMonthV205(){
     const value=String(State.billingMonth||defaultBillingMonth()).slice(0,7);
@@ -3118,7 +3179,7 @@ function studentAssignedClasses(studentId=State.profile?.id){
     const p=State.profile;
     const classes=studentAssignedClasses(p?.id);
     const legacySubjects=subjectList(p);
-    const classHtml=classes.length ? studentClassesMarkup() : `<section class="section-heading focus-heading"><h2>${safe(uiLabel('yourSubject'))}</h2><span>${safe(p?.course||'')}</span></section><section class="subjects-grid focus-subjects" id="subjectsGrid">${legacySubjects.map((s,i)=>subjectCard(s,i)).join('')}</section>`;
+    const classHtml=classes.length ? studentClassesMarkup() : `<section class="section-heading focus-heading"><h2>${safe(uiLabel('yourSubject'))}</h2><span>${safe(p?.course||'')}</span></section><section class="subjects-grid focus-subjects" id="subjectsGrid">${legacySubjects.map((s,i)=>focusPersonalSubjectCard(s,i)).join('')}</section>`;
     return `<section class="hero-card panel focus-hero-card"><div class="hero-main"><p class="eyebrow">${safe(uiLabel('focusMode'))}</p><h1 class="${studentBirthdayGreetingV216(p)?'is-birthday-greeting-v216':''}">${studentWelcomeHeadingV216(p)}</h1><p>${safe(uiLabel('focusIntro'))}</p><p class="muted">${safe(academicLine(p))}</p></div></section><section class="focus-next-step panel"><strong>${safe(uiLabel('now'))}:</strong><span>${safe(uiLabel('focusNext'))}</span></section>${videoClassesHomePanel()}${classHtml}${window.TribecaStudentPaymentsV263?.home(State.data.studentPaymentSummaryV263)||''}`;
   }
 
@@ -3198,8 +3259,24 @@ function studentAssignedClasses(studentId=State.profile?.id){
     }}else{const names=new Set(subjectList(State.profile));for(const m of visibleMaterials())if(names.has(m.subject))add(m);}
     return [...out.values()];
   }
-  function workspaceClassGroupsV267(classes){
-    const L=workspaceLabelV267;return classes.map(c=>{const subjects=classSubjectsForStudentClass(c.id);return '<section class="ta267-class-group"><div class="ta267-panel-head"><div><p class="eyebrow">'+safe(c.center||'Tribeca Aula')+'</p><h2>'+safe(classroomLabel(c))+'</h2></div><button type="button" class="ta267-text-action" data-ta267-class="'+safe(c.id)+'">'+L('Ver aula','Ver aula','Open class')+' →</button></div><div class="student-class-subject-grid student-class-subject-grid-v232">'+(subjects.map((cs,i)=>classSubjectCard(cs,i,c)).join('')||'<p>'+L('Todavía no hay asignaturas.','Aínda non hai materias.','No subjects yet.')+'</p>')+'</div></section>';}).join('');
+  function workspaceClassGroupsV267(classes,home=false){
+    const L=workspaceLabelV267;
+    const level=home?'h2':'h1';
+    const title=safe(uiLabel('mySubjects'));
+    const heading=classes.length===1?'':`<${level} class="ta-index-title">${title}</${level}>`;
+    const groupLevel=classes.length===1?level:(home?'h3':'h2');
+    const groups=classes.map(c=>{
+      const label=safe(classTitle(c));
+      const headingText=classes.length===1?title:label;
+      const context=classes.length===1?`<p>${label}</p>`:'';
+      return `<section class="ta-index-group">
+        <header class="ta-index-head">
+          <div><${groupLevel} class="ta-index-title">${headingText}</${groupLevel}>${context}</div>
+          <button type="button" class="ta-index-view" data-ta267-class="${safe(c.id)}" aria-label="${L('Ver aula','Ver aula','Open class')} · ${label}">${L('Ver aula','Ver aula','Open class')} <span aria-hidden="true">→</span></button>
+        </header>${classIndex(c)}
+      </section>`;
+    }).join('');
+    return `<section class="ta-index">${heading}${groups}</section>`;
   }
   function ta275MiniCalendar(){
     const L=workspaceLabelV267,now=new Date(),month=startMonth(now),today=toIso(now),first=addDays(month,-((month.getDay()+6)%7)),events=relevantEvents();
@@ -3220,11 +3297,11 @@ function studentAssignedClasses(studentId=State.profile?.id){
     const done=entries.filter(e=>isMaterialCompleted(e.m.id)).length,percent=entries.length?Math.round(done/entries.length*100):0;
     const row=(e,p=null)=>{const m=e.m;return '<button type="button" class="ta267-resource-row" data-t33-open-mat="'+safe(m.id)+'"><span><small>'+safe([e.cs?.subject||m.subject,m.unit_title||m.unit].filter(Boolean).join(' · '))+'</small><strong>'+safe(m.title||'Material')+'</strong>'+materialProgressBar(m.id)+'</span><span aria-hidden="true">→</span></button>';};
     const continuing=progress.length?'<section class="ta267-continue"><h2>'+L('Continúa estudiando','Continúa estudando','Continue learning')+'</h2>'+row(byId.get(String(progress[0].material_id)),progress[0])+'</section>':'';
-    const classArea=classes.length?workspaceClassGroupsV267(classes):learningArea;
+    const classArea=classes.length?workspaceClassGroupsV267(classes,true):learningArea;
     const now=new Date(),from=toIso(now),until=toIso(addDays(now,7));
     const events=relevantEvents().filter(e=>{const d=String(e.date||'').slice(0,10);return d>=from&&d<=until;}).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
     const upcoming='<section class="ta267-panel ta274-student-events"><h2>'+ta274Icon('calendar')+' '+L('Próximos eventos','Próximos eventos','Upcoming events')+'</h2>'+(events.length?'<ul class="ta274-agenda-list">'+events.slice(0,3).map(e=>'<li><time datetime="'+safe(String(e.date).slice(0,10))+'">'+safe(String(e.date).slice(0,10)===from?L('Hoy','Hoxe','Today'):new Date(String(e.date).slice(0,10)+'T12:00:00').toLocaleDateString(uiLocale(),{weekday:'short',day:'numeric',month:'short'}))+'</time><span>'+safe(e.title||'Evento')+'</span></li>').join('')+'</ul>':'<p class="ta274-muted">'+L('Sin eventos próximos.','Sen eventos próximos.','No upcoming events.')+'</p>')+'<button type="button" class="ta274-text-link" data-t16-tool="calendar">'+L('Ver calendario','Ver calendario','Open calendar')+' →</button></section>';
-    return '<div class="ta267-workspace"><div class="ta267-main">'+continuing+'<h2 class="ta267-learning-heading">'+L('Tu espacio de aprendizaje','O teu espazo de aprendizaxe','Your learning space')+'</h2>'+classArea+'</div><aside class="ta267-aside"><section class="ta267-panel"><h2>'+L('Tu progreso','O teu progreso','Your progress')+'</h2><div class="ta267-progress-value"><strong>'+done+'<span> / '+entries.length+'</span></strong><small>'+L('materiales completados','materiais completados','completed resources')+'</small></div><div class="ta267-meter" role="progressbar" aria-label="'+L('Materiales completados','Materiais completados','Completed resources')+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+percent+'"><span style="width:'+percent+'%"></span></div></section>'+ta275MiniCalendar()+upcoming+'<section class="ta267-panel"><h2>'+L('Últimas publicaciones','Últimas publicacións','Recent resources')+'</h2>'+(recent.map(e=>row(e)).join('')||'<p>'+L('No hay publicaciones disponibles.','Non hai publicacións dispoñibles.','No resources available.')+'</p>')+'</section>'+videoClassesHomePanel()+'</aside></div>';
+    return '<div class="ta267-workspace"><div class="ta267-main">'+continuing+classArea+'</div><aside class="ta267-aside"><section class="ta267-panel"><h2>'+L('Tu progreso','O teu progreso','Your progress')+'</h2><div class="ta267-progress-value"><strong>'+done+'<span> / '+entries.length+'</span></strong><small>'+L('materiales completados','materiais completados','completed resources')+'</small></div><div class="ta267-meter" role="progressbar" aria-label="'+L('Materiales completados','Materiais completados','Completed resources')+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+percent+'"><span style="width:'+percent+'%"></span></div></section>'+ta275MiniCalendar()+upcoming+'<section class="ta267-panel"><h2>'+L('Últimas publicaciones','Últimas publicacións','Recent resources')+'</h2>'+(recent.map(e=>row(e)).join('')||'<p>'+L('No hay publicaciones disponibles.','Non hai publicacións dispoñibles.','No resources available.')+'</p>')+'</section>'+videoClassesHomePanel()+'</aside></div>';
   }
   function workspaceSubjectToolbarV267(){
     const L=workspaceLabelV267;
@@ -3282,7 +3359,14 @@ function studentAssignedClasses(studentId=State.profile?.id){
     main.addEventListener('input',ev=>{if(ev.target.matches('[data-ta268-query]'))studioRefreshV268(ev.target.closest('.ta268-studio'));});
     main.addEventListener('change',ev=>{if(ev.target.matches('[data-ta267-status]'))workspaceFilterV267(main);const root=ev.target.closest('.ta268-studio');if(!root)return;if(ev.target.matches('[data-ta268-subject-switch]')){const cs=classSubjectById(ev.target.value);if(cs&&(ta303Shared(cs.class_id)||studentAssignedClasses(State.profile.id).some(c=>String(c.id)===String(cs.class_id)))&&!cs.hidden&&cs.active!==false)openTool('classSubjectDetail',ta303Opts(cs.class_id,{classSubjectId:cs.id,classId:cs.class_id,subject:cs.subject}));return;}if(ev.target.matches('[data-ta268-unit-select]'))studioChooseV268(root,Number(ev.target.value));else if(ev.target.matches('[data-ta268-kind-filter],[data-ta268-pending],[data-tag313]'))studioRefreshV268(root);});
     main.addEventListener('click',ev=>{const btn=ev.target.closest?.('[data-ta268-unit],[data-ta268-step]');if(!btn)return;const root=btn.closest('.ta268-studio');if(!root)return;ev.preventDefault();const step=btn.hasAttribute('data-ta268-step');studioChooseV268(root,step?Number(root.dataset.ta268Selected)+Number(btn.dataset.ta268Step):Number(btn.dataset.ta268Unit));if(step){const heading=root.querySelector('[data-ta268-unit-section]:not([hidden]) h2');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});heading.scrollIntoView({block:'start',behavior:'auto'});}}});
-    main.addEventListener('click',ev=>{const btn=ev.target.closest?.('[data-ta267-class],[data-ta267-clear],[data-ta267-home]');if(!btn)return;ev.preventDefault();ev.stopPropagation();if(btn.hasAttribute('data-ta267-clear')){main.querySelector('[data-ta267-search]').value='';main.querySelector('[data-ta267-status]').value='all';workspaceFilterV267(main);return;}if(btn.hasAttribute('data-ta267-home')){showHomePage();return;}if(btn.dataset.ta267Class)openTool(roleTeacher()?'classroomDetail':'studentClassDetail',ta303Opts(btn.dataset.ta267Class,{classId:btn.dataset.ta267Class}));});
+    main.addEventListener('click',ev=>{const btn=ev.target.closest?.('[data-ta267-class],[data-ta267-clear],[data-ta267-home]');if(!btn)return;ev.preventDefault();ev.stopPropagation();if(btn.hasAttribute('data-ta267-clear')){main.querySelector('[data-ta267-search]').value='';main.querySelector('[data-ta267-status]').value='all';workspaceFilterV267(main);return;}if(btn.hasAttribute('data-ta267-home')){
+        showHomePage();
+        if(btn.hasAttribute('data-return-to-classes')&&roleTeacher()){
+          const section=main.querySelector('.ta283-classes'),title=section?.querySelector('h2');
+          if(title){title.tabIndex=-1;title.focus({preventScroll:true});section.scrollIntoView({block:'start'});}
+        }
+        return;
+      }if(btn.dataset.ta267Class)openTool(roleTeacher()?'classroomDetail':'studentClassDetail',ta303Opts(btn.dataset.ta267Class,{classId:btn.dataset.ta267Class}));});
   }
   function studentHome() {
     const p=State.profile;
@@ -3290,13 +3374,21 @@ function studentAssignedClasses(studentId=State.profile?.id){
     const classes=studentAssignedClasses(p?.id);
     const subjects=subjectList(p);
     const dateLabel = new Intl.DateTimeFormat(uiLocale(), {weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
-    const learningArea=classes.length
-      ? studentClassesMarkup()
-      : `<section class="section-heading"><h2>${safe(uiLabel('mySubjects'))}</h2><span>${safe(p.course||'')}</span></section><section class="subjects-grid" id="subjectsGrid">${subjects.map((s,i)=>subjectCard(s,i)).join('')}</section>`;
+    const learningArea=classes.length?'':`<section class="ta-index"><h2 class="ta-index-title">${safe(uiLabel('mySubjects'))}</h2>${personalIndex(subjects)}</section>`;
     return `${triviaHomeLink()}<section class="hero-card panel hero-welcome-card ta275-student-welcome"><div class="hero-main"><p class="eyebrow">${safe(uiLabel('personalPanel'))}</p><h1 class="${studentBirthdayGreetingV216(p)?'is-birthday-greeting-v216':''}">${studentWelcomeHeadingV216(p)}</h1><p>${safe(dateLabel.charAt(0).toUpperCase()+dateLabel.slice(1))}</p><p class="muted">${safe(academicLine(p))}</p></div></section>${workspaceStudentHomeV267(classes,learningArea)}${window.TribecaStudentPaymentsV263?.home(State.data.studentPaymentSummaryV263)||''}`;
   }
-  function subjectCard(subject, i) { const vis=subjectVisual(subject); const mats=visibleMaterials(subject); const units=new Set(mats.map(m=>m.unit_title||m.unit||'Unidad 1')); const pr=subjectProgress(subject); const study=isStudySkillsSubject(subject); return `<article class="subject-card ${study?'study-skills-subject-card':''} subject-${i%6}" tabindex="0" role="button" data-subject="${safe(subject)}" style="--subject-color:${vis.color}">${study?studySkillsBannerMarkup():''}<div class="subject-top"><span>${safe(State.profile.course||'')}</span></div><div class="subject-mark">${safe(vis.glyph)}</div><h3>${safe(subject)}</h3><p>${mats.length} ${safe(uiPlural(mats.length,'publication','publications'))} · ${units.size||0} ${safe(uiPlural(units.size||0,'unit','units'))}</p><div class="progress-row"><span>${safe(uiLabel('progress'))}</span><strong>${pr.percent}%</strong></div><div class="progress"><span style="width:${pr.percent}%"></span></div><small>${pr.done}/${pr.total} ${safe(uiLabel('donePublications'))}.</small></article>`; }
-  function bindSubjectCards(){ 
+  function focusPersonalSubjectCard(subject, i) { const vis=subjectVisual(subject); const mats=visibleMaterials(subject); const units=new Set(mats.map(m=>m.unit_title||m.unit||'Unidad 1')); const pr=subjectProgress(subject); const study=isStudySkillsSubject(subject); return `<article class="subject-card ${study?'study-skills-subject-card':''} subject-${i%6}" tabindex="0" role="button" data-subject="${safe(subject)}" style="--subject-color:${vis.color}">${study?studySkillsBannerMarkup():''}<div class="subject-top"><span>${safe(State.profile.course||'')}</span></div><div class="subject-mark">${safe(vis.glyph)}</div><h3>${safe(subject)}</h3><p>${mats.length} ${safe(uiPlural(mats.length,'publication','publications'))} · ${units.size||0} ${safe(uiPlural(units.size||0,'unit','units'))}</p><div class="progress-row"><span>${safe(uiLabel('progress'))}</span><strong>${pr.percent}%</strong></div><div class="progress"><span style="width:${pr.percent}%"></span></div><small>${pr.done}/${pr.total} ${safe(uiLabel('donePublications'))}.</small></article>`; }
+  function bindSubjectCards(){
+    // Native buttons activate with touch, Enter and Space without a second key handler.
+    $$('#inicio .ta-index-open').forEach(button=>{
+      if(button.dataset.ta268Bound)return;
+      button.dataset.ta268Bound='1';
+      button.addEventListener('click',()=>{
+        const {classId,classSubject,subject}=button.dataset;
+        if(classSubject)openTool('classSubjectDetail',ta303Opts(classId,{classSubjectId:classSubject,classId,subject}));
+        else openTool('subjectDetail',{subject});
+      });
+    });
     $$('.student-classroom-card[data-student-class-id]').forEach(card=>{
       if(card.dataset.classOpenBound==='1') return;
       card.dataset.classOpenBound='1';
@@ -5926,12 +6018,10 @@ render();
   function standaloneSubjectsContent(){
     const p=State.profile;
     const classes=!roleTeacher()?studentAssignedClasses(p?.id):[];
-    if(classes.length)return studentFocusModeEnabled(p)?focusStudentClassesMarkup(classes):'<section class="ta267-catalog"><h1>'+safe(uiLabel('mySubjects'))+'</h1>'+workspaceClassGroupsV267(classes)+'</section>';
+    if(classes.length)return studentFocusModeEnabled(p)?focusStudentClassesMarkup(classes):workspaceClassGroupsV267(classes);
     const subjects=subjectList(p);
-    const cards=subjects.length
-      ? subjects.map((s,i)=>subjectCard(s,i)).join('')
-      : '<div class="empty-state">Aínda non tes materias asignadas.</div>';
-    return `<section class="t36-standalone-head panel"><p class="eyebrow">As miñas materias</p><h1>Materias de ${safe(p?.course||'')}</h1><p>${safe(academicLine(p))}</p></section><section class="subjects-grid t36-standalone-subjects" id="subjectsGrid">${cards}</section>`;
+    if(studentFocusModeEnabled(p))return `<section class="t36-standalone-head panel"><h1>${safe(uiLabel('mySubjects'))}</h1></section><section class="subjects-grid t36-standalone-subjects" id="subjectsGrid">${subjects.map(focusPersonalSubjectCard).join('')||'<div class="empty-state">Todavía no tienes materias asignadas.</div>'}</section>`;
+    return `<section class="ta-index"><header class="ta-index-head"><div><h1 class="ta-index-title">${safe(uiLabel('mySubjects'))}</h1><p>${safe(academicLine(p))}</p></div></header>${personalIndex(subjects)}</section>`;
   }
   function renderStandalonePage(target){
     const main = $('#inicio');
@@ -6017,7 +6107,11 @@ render();
     const L=workspaceLabelV267;
     const c=classById(State.currentClassId);
     const crumbClass=id==='classSubjectDetail'&&c?'<span aria-hidden="true">/</span><button type="button" data-ta267-class="'+safe(c.id)+'">'+safe(classroomLabel(c))+'</button>':'';
-    const headHtml = '<nav class="ta267-breadcrumb" aria-label="'+L('Ruta de navegación','Ruta de navegación','Breadcrumb')+'"><button type="button" data-ta267-home>'+L('Inicio','Inicio','Home')+'</button>'+crumbClass+'<span aria-hidden="true">/</span><span aria-current="page">'+safe(title)+'</span></nav>';
+    const classPage=c&&(
+      (id==='classroomDetail'&&roleTeacher())||
+      (id==='studentClassDetail'&&!studentFocusModeEnabled(State.profile)&&studentAssignedClasses().some(cl=>String(cl.id)===String(c.id)))
+    );
+    const headHtml = classPage?'':'<nav class="ta267-breadcrumb" aria-label="'+L('Ruta de navegación','Ruta de navegación','Breadcrumb')+'"><button type="button" data-ta267-home>'+L('Inicio','Inicio','Home')+'</button>'+crumbClass+'<span aria-hidden="true">/</span><span aria-current="page">'+safe(title)+'</span></nav>';
     const teacherNav=teacherSectionNavV219(id);
     wireWorkspaceV267(main);
     main.innerHTML = `${headHtml}${teacherNav}<section class="t52-inline-tool ${safe(id)}-inline teacher-section-clean-v147" data-section-title="${safe(title)}">${bodyHtml}</section>`;
@@ -9136,12 +9230,10 @@ ${roleTeacher()?'<div class="subject-detail-intro window-panel"><strong>Material
     const total=classroomStudentsCount(c.id);
     const assignmentOpen=classroomAssignmentBox(c).replace('<details class="classroom-assignment-box">','<details class="classroom-assignment-box" open>');
     const peopleMarkup=students.length
-      ? students.map(s=>`<button type="button" class="classroom-person-row classroom-person-row-v91 classroom-person-button" data-t114-open-student-profile="${safe(s.id)}"><span>${safe((displayName(s)||'?').slice(0,1).toUpperCase())}</span><div><strong>${safe(displayName(s))}</strong><small>${safe(s.username||'')} · ${safe(academicLine(s))}</small></div></button>`).join('')
+      ? students.map(s=>`<button type="button" class="classroom-person-row classroom-person-row-v91 classroom-person-button" data-t114-open-student-profile="${safe(s.id)}"><span>${safe((displayName(s)||'?').slice(0,1).toUpperCase())}</span><div><strong>${safe(displayName(s))}</strong><small>${safe([s.username,academicLine(s)].filter(Boolean).join(' · '))}</small></div></button>`).join('')
       : (total ? `<div class="empty-state">Hay ${total} alumno${total===1?'':'s'} asignado${total===1?'':'s'}, pero sus nombres no se han podido cargar todavía.</div>` : '<div class="empty-state">Todavía no hay alumnado asignado.</div>');
     return `<section class="classroom-people-panel classroom-people-panel-v92">
-      <header class="classroom-section-title">
-        <div><h3>Alumnado</h3><p>${total} alumno${total===1?'':'s'}</p></div>
-      </header>
+      <header class="ta-edit-heading"><h2>Alumnado</h2></header>
       <div class="classroom-people-list classroom-people-list-v92">${peopleMarkup}</div>
       <details class="classroom-assignment-compact">
         <summary><span>Editar alumnado</span><em>${total}</em></summary>
@@ -9158,21 +9250,13 @@ ${roleTeacher()?'<div class="subject-detail-intro window-panel"><strong>Material
   function classroomDetailContent(classId){
     const c=classById(classId || State.currentClassId);
     if(!c) return '<div class="empty-state premium-empty">No se encontró esta clase.</div>';
-    const label=classroomLabel(c);const p=ta303Shared(c.id);if(p)return ta303Bar(c)+studentClassDetailContent(c.id);
-    return ta303Bar(c)+`<section class="classroom-detail-v92 ta269-classroom">
-      <header class="classroom-detail-hero classroom-detail-hero-v92 ${classroomThemeClass(c)}" style="${safe(classroomThemeStyle(c))}">
-        <div>
-          <p>${safe(c.academic_year||currentAcademicYearLabel())}</p>
-          <h2>${safe(label)}</h2>
-          <span>${safe([c.center,c.stage,c.course].filter(Boolean).join(' · '))}</span>
-          ${classroomClassSummary(c)}
-        </div>
-        <button type="button" class="secondary-btn classroom-back-btn" onclick="return window.TribecaRenderInlineSection ? (window.TribecaRenderInlineSection('classrooms'), false) : false;">Todas las clases</button>
-      </header>
+    if(ta303Shared(c.id))return studentClassDetailContent(c.id);
+    return `<section class="classroom-detail-v92 ta269-classroom ta-class-page">
+      ${classIntro(c,true)}
       <nav class="ta269-local-nav" aria-label="Gestión del aula"><button type="button" data-ta269-jump=".classroom-subjects-box">Materias y unidades</button><button type="button" data-ta269-jump=".classroom-people-panel">Alumnado</button></nav><section class="classroom-clean-layout classroom-clean-layout-v92">
-        <main class="classroom-clean-main">
+        <div class="classroom-clean-main">
           ${classroomSubjectsBox(c)}
-        </main>
+        </div>
         <aside class="classroom-clean-side">
           ${classroomPeoplePanel(c)}
         </aside>
@@ -9333,12 +9417,11 @@ function classroomCard(c,i=0){
     const dynamic=(State.data.subjects||[]).map(s=>s.subject).filter(Boolean);
     const opts=[...new Set([...defaultSubjectsForClass(c), ...(subjectCatalog[`${c.stage}-${c.course}`]||[]), ...dynamic, 'Apoyo personalizado','Tutoría'])].filter(Boolean).sort((a,b)=>a.localeCompare(b,'es'));
     return `<section class="classroom-subjects-box classroom-subjects-box-v92">
-      <header class="classroom-section-title classroom-section-title-v92">
-        <div><h3>Materias</h3><p>${subjects.length} ${subjects.length===1?'materia':'materias'} en esta clase</p></div>
-        <button type="button" class="secondary-btn" data-t92-default-subjects="${safe(c.id)}">Añadir materias base</button>
-      </header>
-      <details class="manual-subject-drawer">
-        <summary>Añadir materia manualmente</summary>
+      <header class="ta-edit-heading">
+        <h2>Materias</h2>
+        <details class="manual-subject-drawer">
+          <summary>Añadir materias</summary>
+          <button type="button" class="secondary-btn" data-t92-default-subjects="${safe(c.id)}">Añadir materias base</button>
         <form class="classroom-subject-form classroom-subject-form-v92" onsubmit="return window.TribecaClassroomAddSubject(this,event)">
           <input type="hidden" name="classId" value="${safe(c.id)}">
           <label><span>Materia</span><select name="subject">${opts.map(s=>`<option value="${safe(s)}">${safe(s)}</option>`).join('')}</select></label>
@@ -9346,8 +9429,9 @@ function classroomCard(c,i=0){
           <button type="button" class="primary-btn" onclick="return window.TribecaClassroomAddSubject(this.closest('form'),event)">Añadir</button>
           <p class="form-status is-info" data-t90-subject-status></p>
         </form>
-      </details>
-      <label class="ta269-search"><span>Buscar materia</span><input type="search" data-ta269-filter="subject" placeholder="Nombre de la materia"></label><output data-ta269-count="subject" aria-live="polite"></output><div class="classroom-subject-list classroom-subject-list-v92">${subjects.length?subjects.map(classroomSubjectCard).join(''):'<div class="empty-state">Todavía no hay materias. Pulsa “Añadir materias base” para crearlas automáticamente.</div>'}</div>
+        </details>
+      </header>
+      <label class="ta269-search"><input type="search" aria-label="Buscar materia" data-ta269-filter="subject" placeholder="Buscar materia"></label><output data-ta269-count="subject" aria-live="polite"></output><div class="classroom-subject-list classroom-subject-list-v92">${subjects.length?subjects.map(classroomSubjectCard).join(''):'<div class="empty-state">Usa «Añadir materias» para incorporar las materias base o elegir una nueva.</div>'}</div>
     </section>`;
   }
   function classroomSubjectCard(s){
@@ -9356,8 +9440,10 @@ function classroomCard(c,i=0){
     const materialCount=materials.length;
     return `<details class="classroom-subject-card classroom-subject-card-v92 ${s.hidden?'is-hidden-classroom':''}" data-ta269-subject="${safe(s.subject)}">
       <summary>
-        <div><strong>${safe(s.subject)}</strong><small>${units.length} unidad${units.length===1?'':'es'} · ${materialCount} material${materialCount===1?'':'es'}</small></div>
-        <span>${s.hidden?'Oculta':'Visible'}</span>
+        ${subjectIllustration(s.subject)}
+        <div><strong>${safe(s.subject)}</strong><small>${safe(subjectFacts(units.length,materialCount))}</small></div>
+        <span class="ta-subject-visibility">${s.hidden?'Oculta':'Visible'}</span>
+        <svg class="ta-unfold" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
       </summary>
       <div class="subject-card-inner-v92">
         <details class="subject-options-v92">
@@ -9369,7 +9455,7 @@ function classroomCard(c,i=0){
         </details>
         <form class="classroom-unit-form classroom-unit-form-v92" onsubmit="return window.TribecaClassroomAddUnit(this,event)">
           <input type="hidden" name="classSubjectId" value="${safe(s.id)}">
-          <label><span>Nombre de la unidad</span><input name="title" placeholder="Nueva unidad, por ejemplo Module 5" required></label>
+          <label><span>Nombre de la unidad</span><input name="title" placeholder="Ej. Ecuaciones" required></label>
           <button type="button" class="secondary-btn" onclick="return window.TribecaClassroomAddUnit(this.closest('form'),event)">Añadir unidad</button>
         </form>
         <div class="classroom-unit-list classroom-unit-list-v91">${units.length?units.map(u=>classroomUnitCard(u,s)).join(''):'<div class="empty-state">Sin unidades todavía.</div>'}</div>

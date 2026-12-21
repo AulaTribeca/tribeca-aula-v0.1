@@ -1,0 +1,402 @@
+/* Tribeca Aula · Directorio de materias y cuaderno docente
+   Los componentes del índice no heredan la decoración de las antiguas tarjetas. */
+@media screen {
+  #inicio {
+    --index-green: #103f30;
+    --index-brass: #846224;
+    --index-dim: #56665f;
+    --index-hover: #eff5f0;
+    --index-surface: var(--panel-solid,#fff);
+    --index-ink: var(--text,#182c23);
+    --index-step: clamp(16px,2.2vw,32px);
+    --index-scale: var(--a11y-font-scale,1);
+    --index-type: inherit;
+  }
+  .font-default:not(.a11y-font-sans):not(.a11y-font-dyslexic) #inicio { --index-type: Georgia,"Times New Roman",serif }
+  .ta291-dark #inicio {
+    --index-green:#bddecf;
+    --index-brass:#e9c78e;
+    --index-dim:#b9c9c0;
+    --index-hover:#294337;
+  }
+  body.a11y-custom-bg #inicio { --index-surface: var(--a11y-bg) }
+  body.a11y-custom-text #inicio { --index-green:var(--a11y-text); --index-dim:var(--a11y-text); --index-ink:var(--a11y-text) }
+  #inicio :is(.ta-index,.ta-class-intro,.ta-agenda) { min-width:0; max-width:100%; overflow-wrap:anywhere; color:var(--index-ink) }
+  #inicio :is(.ta-index,.ta-class-intro,.ta-agenda) * { min-width:0; box-sizing:border-box }
+  #inicio :is(.ta-index,.ta-class-intro) :is(button,h1,h2,h3,p) { margin:0; overflow-wrap:anywhere }
+  body.tribeca-preserve-v253 #inicio :is(.ta-index,.ta-class-intro) button {
+    display:inline-flex; align-items:center; justify-content:center; gap:7px; cursor:pointer;
+    width:auto!important; min-height:44px; margin:0; padding:6px 0!important; text-align:start;
+    font:600 calc(14px * var(--index-scale))/1.4 system-ui,sans-serif; text-transform:none!important;
+    color:var(--index-green)!important; background:transparent!important; letter-spacing:normal;
+    border:0!important; border-radius:4px!important; box-shadow:none!important;
+    white-space:normal!important; transform:none!important;
+  }
+  body.tribeca-preserve-v253 #inicio :is(.ta-index,.ta-class-intro) button:focus-visible,
+  body.tribeca-preserve-v253 #inicio .ta-class-page summary:focus-visible {
+    outline: 2px solid var(--index-green)!important; outline-offset:2px!important;
+  }
+  #inicio .ta-class-intro nav { display:flex; align-items:center; gap:5px 22px; flex-wrap:wrap }
+  #inicio .ta-class-intro [data-ta267-home] span,#inicio .ta-index-view span { font-size:1.28em; font-weight:400 }
+  body.tribeca-preserve-v253 #inicio .ta-class-intro .ta-class-switch {
+    margin:0 0 0 auto!important; border:0!important; padding:0!important; display:flex!important;
+    background:transparent!important; width:auto!important;
+  }
+  body.tribeca-preserve-v253 #inicio .ta-class-intro .ta-class-switch button {
+    padding:7px 17px!important; background:var(--index-green)!important; color:var(--index-surface)!important;
+    border-radius:6px!important;
+  }
+  #inicio .ta-class-title { display:grid; justify-items:start; gap:5px; padding:16px 0 12px }
+  #inicio .ta-class-intro .ta-class-title>p:first-child {
+    color:var(--index-brass); font-weight:700; font-size:calc(11px * var(--index-scale));
+    line-height:1.5; letter-spacing:.105em; text-transform:uppercase;
+  }
+  #inicio .ta-class-intro .ta-class-title h1,
+  #inicio .ta-index .ta-index-title {
+    color:var(--index-green); font-family:var(--index-type); font-weight:700;
+    font-size:calc(clamp(26px,2.7vw,37px) * var(--index-scale)); line-height:1.13;
+    letter-spacing:-.025em; padding:0; margin:0;
+  }
+  #inicio .ta-index .ta-index-group :is(h2,h3).ta-index-title { font-size:calc(clamp(24px,2.3vw,30px) * var(--index-scale)) }
+  #inicio .ta-index-group h3.ta-index-title, #inicio .ta-index>.ta-index-title ~ .ta-index-group .ta-index-title {font-size:calc(22px * var(--index-scale))}
+  #inicio .ta-class-title .classroom-clean-meta, #inicio .ta-class-title .ta-class-note,
+  #inicio .ta-index-head p { color:var(--index-dim); line-height:1.45; font-weight:450; font-size:calc(14px * var(--index-scale)) }
+  #inicio .ta-index-head p {margin-top:5px}
+  #inicio .ta-index-head { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:8px }
+  #inicio .ta-index-head button {flex:none; max-width:40%}
+  #inicio .ta-index>.ta-index-group:not(:first-child) {margin-top:26px}
+  #inicio .ta-index { container: subject-index / inline-size }
+  #inicio .ta-index-group, #inicio .ta-class-page .ta-index-list,
+  #inicio .ta-index:not(.ta-class-page)>.ta-index-list {
+    background:var(--index-surface); border:0; padding:var(--index-step); border-radius:9px;
+  }
+  #inicio .ta-class-page .ta-index-list { margin-top:12px; padding-block:14px }
+  #inicio .ta-index .ta-index-list {
+    list-style:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+    column-gap:clamp(24px,5cqi,80px); align-items:stretch; margin-bottom:0; margin-left:0; margin-right:0;
+  }
+  #inicio .ta-index-group .ta-index-list { margin:0; padding:0 }
+  #inicio .ta-index-list>li { display:flex; margin:0; padding:0; list-style:none; min-width:0 }
+  #inicio .ta-index-list>li::before, #inicio .ta-index-list>li::after { content:none!important }
+  body.tribeca-preserve-v253 #inicio .ta-index button.ta-index-open {
+    display:grid!important; grid-template-columns:auto minmax(0,1fr) 18px; align-items:center; gap:clamp(12px,1.7cqi,20px);
+    width:100%!important; padding:15px 7px!important; min-height:96px!important; flex:1;
+    color:var(--index-ink)!important; border-radius:6px!important;
+    transition:background-color .15s ease;
+  }
+  #inicio .ta-index-copy {display:grid; gap:4px; justify-items:start}
+  #inicio .ta-index-copy strong {
+    color:var(--index-ink); font-size:calc(clamp(18px,2.3cqi,21px) * var(--index-scale));
+    font-weight:700; line-height:1.16; font-family:var(--index-type); letter-spacing:-.015em; text-wrap:pretty;
+  }
+  #inicio .ta-index-facts, #inicio .ta-index-progress, #inicio .ta-index-plan {
+    font-size:calc(13px * var(--index-scale)); font-weight:400; color:var(--index-dim); line-height:1.4;
+  }
+  #inicio .ta-index-progress { display:flex; flex-wrap:wrap; align-items:center; gap:3px 8px; color:var(--index-green); font-size:calc(12px * var(--index-scale)); font-variant-numeric:tabular-nums }
+  #inicio .ta-index-track {display:flex; width:clamp(40px,6cqi,72px); height:4px; background:color-mix(in srgb,var(--index-green) 14%,transparent); border-radius:4px; overflow:hidden}
+  #inicio .ta-index-track>span {background:var(--index-green); border-radius:inherit}
+  #inicio .ta-index-plan {color:var(--index-brass); font-weight:600}
+  #inicio .ta-index-arrow {color:var(--index-green); transition:transform .15s ease}
+  #inicio .ta-index-empty {font-size:calc(15px * var(--index-scale)); color:var(--index-dim); padding:22px 0}
+  #inicio .ta-engraving { display:block; flex:none; width:clamp(48px,6.1cqi,66px); height:auto; color:var(--ink,#1d604c) }
+  #inicio .ta-ink-geometry {--ink:#355f98}
+  #inicio .ta-ink-science {--ink:#684c92}
+  #inicio .ta-ink-english {--ink:#355171}
+  #inicio .ta-ink-letters {--ink:#963d5d}
+  #inicio .ta-ink-galego {--ink:#186e82}
+  #inicio .ta-ink-history {--ink:#99502b}
+  #inicio .ta-ink-nature {--ink:#267047}
+  #inicio .ta-ink-tech {--ink:#51568a}
+  #inicio .ta-ink-art {--ink:#91416b}
+  #inicio .ta-ink-music {--ink:#6d4590}
+  #inicio .ta-ink-ideas {--ink:#885174}
+  #inicio .ta-ink-economy {--ink:#286e79}
+  #inicio .ta-ink-french {--ink:#465c94}
+  .ta291-dark #inicio .ta-engraving {color:color-mix(in srgb,var(--ink,#236448) 38%,white)}
+  .a11y-hide-images #inicio .ta-engraving {display:none!important}
+  body.tribeca-preserve-v253.a11y-hide-images #inicio .ta-index button.ta-index-open {grid-template-columns:minmax(0,1fr) 18px}
+  @media (hover:hover) {
+    body.tribeca-preserve-v253 #inicio .ta-index button.ta-index-open:hover {background:var(--index-hover)!important}
+    #inicio button.ta-index-open:hover .ta-index-arrow {transform:translateX(3px)}
+    #inicio :is(.ta-index-view,.ta-class-intro nav>button):hover {text-decoration:underline; text-underline-offset:4px}
+    #inicio .ta-class-switch button:hover {filter:brightness(1.16)}
+  }
+  body.tribeca-preserve-v253 #inicio .ta-index button.ta-index-open:is(:active,:focus-visible) {background:var(--index-hover)!important}
+  @container subject-index (max-width:620px) {
+    #inicio .ta-index .ta-index-list { grid-template-columns:minmax(0,1fr) }
+    #inicio .ta-index .ta-index-group, #inicio .ta-class-page .ta-index-list, #inicio .ta-index:not(.ta-class-page)>.ta-index-list {padding:14px}
+    body.tribeca-preserve-v253 #inicio .ta-index button.ta-index-open { min-height:80px!important; padding:11px 2px!important }
+  }
+  @container subject-index (max-width:400px) {
+    #inicio .ta-index .ta-index-group, #inicio .ta-class-page .ta-index-list, #inicio .ta-index:not(.ta-class-page)>.ta-index-list {padding:10px 11px}
+    #inicio .ta-index .ta-class-title {padding:10px 2px 6px}
+    #inicio .ta-class-title .ta-class-note {font-size:calc(12px * var(--index-scale))}
+    #inicio .ta-index-head {margin:3px 2px 6px}
+    #inicio .ta-index-head p {font-size:calc(13px * var(--index-scale))}
+    #inicio .ta-index .ta-engraving {width:43px}
+    #inicio .ta-index .ta-index-copy {gap:3px}
+    body.tribeca-preserve-v253 #inicio .ta-index button.ta-index-open {gap:10px}
+  }
+  @container subject-index (max-width:320px) {
+    #inicio .ta-index .ta-engraving {width:35px}
+    #inicio .ta-index .ta-index-copy strong {font-size:calc(17px * var(--index-scale))}
+    #inicio .ta-index .ta-index-head {flex-wrap:wrap;gap:0}
+  }
+  @media (prefers-reduced-motion:reduce) {
+    #inicio .ta-index button.ta-index-open, #inicio .ta-index-arrow {transition:none!important; transform:none!important}
+  }
+}
+
+/* Un único pliego para la jornada y el directorio, con la bienvenida intacta. */
+@media screen {
+  #inicio .ta-agenda {
+    display:grid; gap:24px; padding:var(--index-step); background:var(--index-surface);
+    border-radius:9px; container:agenda / inline-size;
+  }
+  #inicio .ta-agenda .ta283-top { gap:clamp(30px,5cqi,64px); grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) }
+  body.tribeca-preserve-v253 #inicio .ta283-home .ta-agenda .ta283-panel {
+    border:0!important; padding:0; border-radius:0; background:transparent!important; box-shadow:none; gap:10px;
+  }
+  #inicio .ta-agenda .ta283-panel-head {
+    align-items:center; flex-wrap:wrap; gap:6px 12px; padding-bottom:7px; border-bottom:0;
+  }
+  #inicio .ta-agenda .ta283-panel-head>div { flex:1 1 152px }
+  #inicio .ta-agenda .ta283-panel-head h2 { font-size:calc(clamp(23px,2.4cqi,29px) * var(--index-scale)); line-height:1.13 }
+  #inicio .ta-agenda .ta283-panel-head p:not(.ta283-kicker) {font-size:calc(12px * var(--index-scale));line-height:1.4}
+  #inicio .ta-agenda .ta283-link {padding:6px 0!important; font-size:calc(13px * var(--index-scale))!important; min-height:44px }
+  #inicio .ta-agenda .ta283-link:hover { text-decoration:underline; text-underline-offset:4px }
+  #inicio .ta-agenda .ta283-day-note {padding:8px 12px; font-size:calc(12px * var(--index-scale)); background:var(--index-hover)}
+  #inicio .ta-agenda .ta283-day-note:has(span)::before {content:""; width:7px; height:7px; flex:none; background:#438368; border-radius:50%}
+  #inicio .ta-agenda .ta283-slot {padding:13px 0; gap:14px; grid-template-columns:max(54px,calc(54px * var(--index-scale))) minmax(0,1fr)}
+  #inicio .ta-agenda .ta283-slot-time { border:0 }
+  #inicio .ta-agenda .ta283-slot-time strong {font-size:calc(17px * var(--index-scale)); letter-spacing:-.025em}
+  #inicio .ta-agenda .ta283-slot-top {flex-wrap:wrap; gap:3px 8px}
+  #inicio .ta-agenda .ta283-slot-top strong {font-size:calc(13px * var(--index-scale))}
+  #inicio .ta-agenda :is(.ta283-slot-top small,.ta283-slot-time small,.ta283-recorded) {font-size:calc(11px * var(--index-scale))}
+  #inicio .ta-agenda .ta283-people {gap:6px 13px}
+  body.tribeca-preserve-v253 #inicio .ta283-home .ta-agenda .ta283-person {
+    padding:0; gap:6px; border:0; font-size:calc(13px * var(--index-scale)); font-weight:450;
+    background:transparent!important; color:var(--index-ink)!important;
+  }
+  #inicio .ta-agenda .ta283-person .ta283-avatar {
+    flex:none; height:25px!important; min-width:25px!important; max-width:25px!important; width:25px!important;
+    color:var(--index-green); font-size:11px; background:var(--index-hover);
+  }
+  #inicio .ta-agenda .ta283-person.is-individual .ta283-avatar {background:#f8edd8; color:#795621}
+  #inicio .ta-agenda .ta283-event-list {gap:0}
+  body.tribeca-preserve-v253 #inicio .ta283-home .ta-agenda .ta283-event {
+    padding:8px 0!important; gap:14px; background:transparent!important; border:0!important;
+    grid-template-columns:max(40px,calc(39px * var(--index-scale))) minmax(0,1fr) 12px;
+  }
+  #inicio .ta-agenda .ta283-event-list .ta283-event:first-child { padding-top:0 }
+  #inicio .ta-agenda .ta283-date { min-height:45px }
+  #inicio .ta-agenda .ta283-event-copy {gap:1px}
+  #inicio .ta-agenda .ta283-event-copy>strong {font-size:calc(14px * var(--index-scale))}
+  #inicio .ta-agenda .ta283-event-copy>small, #inicio .ta-agenda .ta283-event-copy>span {font-size:calc(11px * var(--index-scale))}
+  #inicio .ta-agenda .ta283-events>.ta283-link {justify-self:start}
+  #inicio .ta-agenda .ta283-empty {border:none; background:transparent; padding:10px 0}
+  #inicio .ta-agenda .ta283-classes {scroll-margin-top:85px}
+  #inicio .ta-agenda .ta283-classes .ta283-panel-head {padding:0}
+  #inicio .ta-agenda .ta283-classes .ta283-search {flex:0 1 360px}
+  #inicio .ta-agenda .ta283-classes .ta283-search input { font:400 14px/1.35 system-ui,sans-serif; padding-block:5px!important }
+  #inicio .ta-agenda .ta283-classes .ta283-search output:empty {display:none}
+  #inicio .ta-agenda .ta283-classes .ta283-centers {gap:0}
+  body.tribeca-preserve-v253 #inicio .ta283-home .ta-agenda .ta283-center {
+    background:transparent!important; border:0!important; border-top:1px solid var(--h-line)!important;
+    padding:12px 0; align-items:start; border-radius:0; gap:8px 22px;
+  }
+  #inicio .ta-agenda .ta283-classes .ta283-center>header {border:0; grid-template-columns:20px minmax(0,1fr); gap:8px; padding:10px 0 0}
+  #inicio .ta-agenda .ta283-center h3 { font:650 calc(15px * var(--index-scale))/1.4 system-ui,sans-serif; color:var(--index-green) }
+  #inicio .ta-agenda .ta283-classes .ta283-class-grid {gap:4px 16px}
+  body.tribeca-preserve-v253 #inicio .ta283-home .ta-agenda .ta283-classes .ta283-class {
+    display:grid; grid-template-columns:minmax(0,1fr) 16px; gap:6px; padding:8px!important;
+    background:transparent!important; border:0!important; text-align:left; border-radius:4px!important;
+  }
+  #inicio .ta-agenda .ta283-classes .ta283-class-info {display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 9px}
+  #inicio .ta283-home .ta-agenda .ta283-class .ta283-class-info strong {font-size:calc(16px * var(--index-scale)); color:var(--index-green)!important}
+  #inicio .ta283-home .ta-agenda .ta283-class .ta283-class-info :is(small,span) {font-size:calc(12px * var(--index-scale));color:var(--index-dim)!important}
+  #inicio .ta-agenda .ta283-class-info span {flex-basis:100%}
+  #inicio .ta283-home .ta-agenda .ta283-class .ta283-arrow {color:var(--index-green)!important}
+  #inicio .ta-agenda :is(.ta283-class,.ta283-center)[hidden] {display:none!important}
+  @media(hover:hover) {
+    body.tribeca-preserve-v253 #inicio .ta283-home .ta-agenda .ta283-classes .ta283-class:hover,
+    body.tribeca-preserve-v253 #inicio .ta283-home .ta-agenda .ta283-event:hover {background:var(--index-hover)!important}
+  }
+  @container agenda (max-width:730px){
+    #inicio .ta-agenda .ta283-top {grid-template-columns:minmax(0,1fr);gap:26px}
+    #inicio .ta-agenda .ta283-classes .ta283-search {flex:1 1 100%; margin-top:4px}
+    #inicio .ta-agenda .ta283-classes .ta283-search label {max-width:none}
+    #inicio .ta-agenda .ta283-classes .ta283-class-grid {grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr))}
+  }
+  @container agenda (max-width:450px){
+    #inicio .ta-agenda .ta283-slot {gap:8px}
+    #inicio .ta-agenda .ta283-panel-head h2 {font-size:calc(21px * var(--index-scale))}
+    #inicio .ta-agenda .ta283-panel-head {align-items:baseline; gap:3px 8px; padding:0}
+    #inicio .ta-agenda .ta283-link {font-size:calc(12px * var(--index-scale))!important}
+    #inicio .ta-agenda .ta283-panel-head p:not(.ta283-kicker) {font-size:calc(11px * var(--index-scale))}
+    #inicio .ta-agenda .ta283-people {gap:6px 10px}
+  }
+}
+
+/* En edición se mantienen los controles nativos de apertura y los estados. */
+@media screen {
+  body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom .ta-class-title>p:first-child {font-size:calc(11px * var(--index-scale))!important}
+  body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom .ta269-local-nav {
+    padding:0!important; margin:0!important; gap:20px; display:flex; background:transparent!important;
+    border:0!important; justify-content:flex-start; flex-wrap:wrap;
+  }
+  body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom .ta269-local-nav button {
+    background:transparent!important; color:var(--index-green)!important; padding:6px 0!important;
+    border:0!important; width:auto!important; min-height:44px;
+  }
+  #inicio .ta-class-page .ta269-local-nav button::after{content:" ↓"}
+  body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom .classroom-clean-layout-v92 {
+    background:var(--index-surface); border:0!important; border-radius:9px; gap:clamp(20px,4vw,60px)!important;
+    padding:var(--index-step)!important; align-items:start;
+  }
+  body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom :is(.classroom-clean-main,.classroom-clean-side,.classroom-subjects-box,.classroom-people-panel,.classroom-subject-list-v92,.classroom-people-list-v92,.classroom-subject-card-v92,.manual-subject-drawer) {
+    background:transparent!important; border:0!important; padding:0!important; margin:0!important;
+    box-shadow:none!important; border-radius:0!important; min-width:0; max-width:100%;
+  }
+  #inicio .ta-class-page :is(.classroom-subjects-box,.classroom-people-panel) {scroll-margin-top:90px}
+  #inicio .ta-edit-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; min-height:44px; margin:0 0 8px; gap:6px }
+  body.tribeca-preserve-v253 #inicio .ta-class-page .ta-edit-heading h2 {
+    margin:0; font:700 calc(24px * var(--index-scale))/1.2 var(--index-type)!important;
+    color:var(--index-green)!important; letter-spacing:-.02em;
+  }
+  #inicio .ta-class-page .ta-edit-heading .manual-subject-drawer[open] {flex-basis:100%}
+  body.tribeca-preserve-v253 #inicio .ta-class-page .ta-edit-heading .manual-subject-drawer>summary,
+  body.tribeca-preserve-v253 #inicio .ta-class-page .classroom-assignment-compact>summary {
+    min-height:44px; padding:10px 0!important; border:0!important; background:transparent!important; color:var(--index-green)!important;
+    font-size:calc(14px * var(--index-scale))!important; font-weight:600; cursor:pointer;
+  }
+  body.tribeca-preserve-v253 #inicio .ta-class-page .ta269-search {margin:0 0 6px;max-width:none;display:block}
+  body.tribeca-preserve-v253 #inicio .ta-class-page .ta269-search input {
+    width:100%!important; max-width:none!important; height:auto; min-height:44px;
+    background:var(--index-surface)!important; color:var(--index-ink)!important;
+    border:1px solid var(--line)!important; border-radius:6px!important; padding:8px 12px!important;
+  }
+  #inicio .ta-class-page [data-ta269-count]:empty {display:none}
+  body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom .classroom-subject-list-v92 {gap:0!important;container:edit-index / inline-size}
+  body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom .classroom-subject-card-v92 {opacity:1!important;overflow:visible}
+  body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom .classroom-subject-card-v92>summary {
+    display:flex!important; justify-content:flex-start; padding:12px 4px!important; gap:14px; cursor:pointer;
+    list-style:none; color:var(--index-ink)!important; background:transparent!important; border:0!important; border-radius:5px!important;
+  }
+  #inicio .ta-class-page .classroom-subject-card-v92>summary>div {flex:1; min-width:0; overflow-wrap:anywhere}
+  #inicio .ta-class-page .classroom-subject-card-v92>summary .ta-engraving {width:40px}
+  #inicio .ta-class-page .classroom-subject-card-v92>summary .ta-unfold {flex:none; color:var(--index-green)}
+  #inicio .ta-class-page .classroom-subject-card-v92[open]>summary .ta-unfold {transform:rotate(180deg)}
+  body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom .classroom-subject-card-v92>summary strong {
+    color:var(--index-ink)!important; font-family:var(--index-type); font-weight:700; font-size:calc(18px * var(--index-scale))!important; line-height:1.2!important;
+  }
+  body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom .classroom-subject-card-v92>summary small {
+    color:var(--index-dim)!important; font-weight:400; font-size:calc(13px * var(--index-scale))!important;
+  }
+  body.tribeca-preserve-v253 #inicio .ta-class-page .classroom-subject-card-v92>summary .ta-subject-visibility {
+    color:var(--index-green)!important; background:transparent!important; font-size:calc(12px * var(--index-scale))!important;
+    font-weight:500; padding:0; flex-shrink:0;
+  }
+  body.tribeca-preserve-v253 #inicio .ta-class-page .classroom-subject-card-v92.is-hidden-classroom>summary .ta-subject-visibility {color:var(--index-brass)!important; font-weight:700}
+  body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom .classroom-subject-card-v92[open]>summary {background:var(--index-hover)!important}
+  body.tribeca-preserve-v253 #inicio .ta-class-page .classroom-people-panel .classroom-people-list-v92 {display:grid!important;grid-template-columns:1fr!important;gap:2px!important}
+  body.tribeca-preserve-v253 #inicio .ta-class-page .classroom-people-panel .classroom-person-row {
+    background:transparent!important; color:var(--index-ink)!important; border:0!important; border-radius:4px!important;
+    box-shadow:none!important; padding:8px 0!important; text-align:left; min-height:54px;
+  }
+  #inicio .ta-class-page .classroom-person-row>div {min-width:0;overflow-wrap:anywhere}
+  body.tribeca-preserve-v253 #inicio .ta-class-page .classroom-person-row>div strong {font-weight:650;font-size:15px!important;color:var(--index-ink)!important}
+  body.tribeca-preserve-v253 #inicio .ta-class-page .classroom-person-row>div small {font-weight:400;font-size:12px!important;color:var(--index-dim)!important}
+  body.tribeca-preserve-v253 #inicio .ta-class-page .classroom-assignment-compact {background:transparent!important;border:0!important;padding:0!important}
+  @media(hover:hover) {
+    body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom .classroom-subject-card-v92>summary:hover,
+    body.tribeca-preserve-v253 #inicio .ta-class-page .classroom-people-panel .classroom-person-row:hover {background:var(--index-hover)!important}
+  }
+  @container edit-index (max-width:380px) {
+    body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom .classroom-subject-card-v92>summary {gap:8px!important; padding-inline:0!important}
+    #inicio .ta-class-page .classroom-subject-card-v92>summary .ta-engraving {width:33px}
+    body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom .classroom-subject-card-v92>summary strong {font-size:calc(16px * var(--index-scale))!important}
+  }
+  @media (min-width:1051px){
+    #inicio .ta-class-page.ta269-classroom .ta269-local-nav:not(:focus-within) {position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  }
+  /* La portada del alumnado mantiene el trabajo pendiente junto al índice. */
+  body.tribeca-preserve-v253.is-student #inicio .ta267-workspace {gap:clamp(16px,1.8vw,28px)}
+  body.tribeca-preserve-v253.is-student #inicio .ta267-workspace .ta267-main { gap:16px }
+  body.tribeca-preserve-v253.is-student #inicio .ta267-workspace .ta267-main .ta267-continue {
+    background:transparent!important; color:var(--index-ink); padding:0 4px; display:grid;
+    grid-template-columns:auto minmax(0,1fr); align-items:center; gap:6px 24px; border:0!important;
+  }
+  #inicio .ta267-workspace .ta267-continue h2 {margin:0; color:var(--index-green); font-family:var(--index-type); font-size:21px}
+  #inicio .ta267-workspace .ta267-continue .ta267-resource-row {padding:0!important; border:0!important; color:var(--index-ink); background:transparent!important}
+  #inicio .ta267-workspace .ta267-continue .ta267-resource-row:hover strong {text-decoration:underline;text-underline-offset:3px}
+  body.tribeca-preserve-v253.is-student #inicio .ta267-workspace .ta267-aside {gap:26px; padding:12px 8px}
+  body.tribeca-preserve-v253.is-student #inicio .ta267-workspace .ta267-aside .ta267-panel {
+    border:0!important; box-shadow:none!important; background:transparent!important; padding:0!important;
+  }
+  body.tribeca-preserve-v253.is-student #inicio .ta267-workspace .ta267-aside .ta267-panel h2 {
+    font-family:var(--index-type); color:var(--index-green); font-size:19px; line-height:1.22;
+  }
+  @media(max-width:820px) {
+    body.tribeca-preserve-v253.is-student #inicio .ta267-workspace .ta267-main .ta267-continue {grid-template-columns:minmax(0,1fr);padding:0 10px}
+  }
+  @media(max-width:540px) {
+    body.tribeca-preserve-v253.is-student #inicio .ta267-workspace .ta267-aside {grid-template-columns:minmax(0,1fr)}
+  }
+}
+@media screen {
+  @container subject-index (min-width:621px) and (max-width:795px) {
+    #inicio .ta-index .ta-index-list {column-gap:20px}
+    #inicio .ta-index .ta-index-group,#inicio .ta-class-page .ta-index-list,#inicio .ta-index:not(.ta-class-page)>.ta-index-list {padding:16px}
+    body.tribeca-preserve-v253 #inicio .ta-index button.ta-index-open {gap:10px;padding:12px 3px!important;min-height:88px!important}
+    #inicio .ta-index .ta-engraving {width:42px}
+  }
+  html.ta291-dark body.tribeca-preserve-v253 #inicio .ta283-home .ta-agenda :is(.ta283-person,.ta283-center,.ta283-event:not(:hover),.ta283-class:not(:hover)) {background:transparent!important}
+  html.ta291-dark body.tribeca-preserve-v253 #inicio .ta267-aside .ta275-mini-day.is-today {background:#9cd0b3!important;color:#12271c!important}
+  html.ta291-dark #inicio .ta267-aside .ta275-mini-day.is-today i {background:#12271c}
+  #inicio .ta-class-intro [data-ta267-home] {text-decoration:none}
+}
+@media screen {
+  /* Espacio de edición dentro de una materia abierta. */
+  #inicio .ta-class-page .manual-subject-drawer .form-status:empty {display:none!important}
+  body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom :is(.classroom-subject-form-v92,.classroom-unit-form-v92) {
+    background:transparent!important; margin:4px 0!important; padding:6px 0!important; border:0!important;
+  }
+  body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom :is(.classroom-subject-form-v92,.classroom-unit-form-v92) label span {
+    display:block; font-size:calc(13px * var(--index-scale))!important; line-height:1.4; font-weight:550; margin-bottom:4px; color:var(--index-dim)!important;
+  }
+  body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom :is(.classroom-subject-form-v92,.classroom-unit-form-v92) :is(select,input:not([type=hidden])) {
+    min-height:44px; padding:8px 10px!important; color:var(--index-ink)!important;
+    background:var(--index-surface)!important; border:1px solid var(--line)!important; border-radius:5px!important;
+  }
+  body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom :is(.subject-card-inner-v92,.classroom-unit-list-v91,.classroom-unit-card-v92,.subject-options-v92) {
+    background:transparent!important; border:0!important; box-shadow:none!important;
+    padding:0!important; margin:0!important; border-radius:0!important; min-width:0;
+  }
+  body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom .subject-card-inner-v92 {padding:4px 8px 12px!important}
+  #inicio .ta-class-page .classroom-unit-list-v91 {gap:0}
+  body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom :is(.subject-options-v92,.classroom-unit-card-v92)>summary {
+    min-height:44px; background:transparent!important; color:var(--index-green)!important; padding:10px 0!important; border:0!important;
+    font-size:calc(14px * var(--index-scale))!important; font-weight:600; cursor:pointer;
+  }
+  #inicio .ta-class-page .classroom-unit-card-v92>summary {display:flex; align-items:center; gap:8px; justify-content:space-between}
+  #inicio .ta-class-page .classroom-unit-card-v92>summary::after {content:"+";font:400 21px/1 system-ui}
+  #inicio .ta-class-page .classroom-unit-card-v92[open]>summary::after {content:"−"}
+  #inicio .ta-class-page .classroom-unit-card-v92>summary strong {font-weight:600; color:var(--index-ink)!important}
+  #inicio .ta-class-page .classroom-unit-card-v92>summary small {font-size:13px!important; font-weight:400; color:var(--index-dim)!important}
+  #inicio .ta-class-page .classroom-unit-actions-v92, #inicio .ta-class-page .classroom-material-list-v91 {padding-inline:0!important}
+  #inicio .ta-class-page .classroom-material-actions .ta269-more-actions {min-width:8rem!important; width:auto!important; flex-basis:auto!important}
+  #inicio .ta-class-page .classroom-material-actions .ta269-more-actions>summary {min-width:112px!important}
+  @container edit-index (max-width:380px) {
+    body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom .subject-card-inner-v92 {padding-inline:0!important}
+    #inicio .ta-class-page .classroom-unit-form-v92 label {flex-basis:100%!important}
+    body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom .classroom-unit-form-v92 .secondary-btn {width:100%!important}
+  }
+  @container subject-index (max-width:320px) {
+    #inicio .ta-index-head button {max-width:100%}
+  }
+  @media(forced-colors:active) {
+    #inicio .ta-index-track {outline:1px solid CanvasText}
+    #inicio .ta-index-track>span {background:Highlight;forced-color-adjust:none}
+  }
+}

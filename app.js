@@ -1281,6 +1281,8 @@ function init() {
   const savedTheme = localStorage.getItem('tribeca-theme') || 'light';
   $('#zoomSelect').value = savedZoom; $('#fontSelect').value = savedFont;
   applyZoom(savedZoom); applyFont(savedFont); if (savedTheme === 'dark') document.body.classList.add('is-dark');
+  // The current shell owns its translations, navigation and profile controls.
+  if (window.TribecaAuth && !$('#themeText')) return;
   applyTranslations(); updateCalendarBadge(); setHeaderHeight();
   $('#zoomSelect').addEventListener('change', event => applyZoom(event.target.value));
   $('#fontSelect').addEventListener('change', event => applyFont(event.target.value));
