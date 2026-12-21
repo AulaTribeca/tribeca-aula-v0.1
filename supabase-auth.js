@@ -2127,7 +2127,7 @@
   function ta276Routes(){
     const L=workspaceLabelV267;
     return roleTeacher()?
-      [['home','Panel docente','home'],['newPublication','Nueva publicación','plus'],['activityAnalytics','Actividad y resultados','chart'],['studentProfiles','Alumnado','users'],['attendance','Asistencia','check'],['payments','Mensualidades','wallet'],['calendar','Calendario','calendar'],['teacherDocuments','Documentación','file'],['workshops','Talleres','lab'],['resourceRequests','Solicitudes y recursos','file']]:
+      [['home','Panel docente','home'],['newPublication','Nueva publicación','plus'],['activityAnalytics','Actividad y resultados','chart'],['grades','Calificaciones','book'],['studentProfiles','Alumnado','users'],['attendance','Asistencia','check'],['payments','Mensualidades','wallet'],['calendar','Calendario','calendar'],['teacherDocuments','Documentación','file'],['workshops','Talleres','lab'],['resourceRequests','Solicitudes y recursos','file']]:
       [['home',L('Inicio','Inicio','Home'),'home'],['subjects',uiLabel('mySubjects'),'book'],['calendar',L('Calendario','Calendario','Calendar'),'calendar'],['guidance',L('Orientación académica','Orientación académica','Academic guidance'),'book'],['grades',L('Notas del centro','Notas do centro','School grades'),'chart'],['myPayments',L('Mis mensualidades','As miñas mensualidades','My payments'),'wallet'],['requestHelp','Pedir ejercicios a Patri','mail']];
   }
   function ta276NavIcon(name){
@@ -2800,12 +2800,12 @@
     const p=State.profile;
     if(!p)return '';
     const key=value=>{const x=String(value||'');return [x.slice(0,18),x.slice(18)].map(t=>[...t].reduce((a,c)=>(Math.imul(a,31)+c.charCodeAt(0))>>>0,0)).join('-')};
-    if(roleTeacher()?classId&&key(classId)!=='4000862733-1834726987':key(p.id)!=='3497860496-1077414637')return '';
+    if(roleTeacher()||key(p.id)!=='3497860496-1077414637')return '';
     return '<div class="tribeca-trivia-access" style="display:block!important;grid-column:1/-1;width:100%;margin:8px 0 12px"><a href="./modo-friki.html?v=d84e6cd" target="_blank" rel="noopener" style="display:flex!important;align-items:center;justify-content:center;min-height:48px;padding:10px 12px;border-radius:12px;background:#242338!important;color:white!important;font:700 16px system-ui;text-decoration:none">🎮 Modo friki · 300 preguntas ↗</a></div>';
   }
   function teacherHome(){
  const m=ta283Model(),name=String(State.profile.preferred_name||State.profile.first_name||firstPart(displayName(State.profile))||'').trim(),hour=Number(ta281Now().slice(0,2)),greeting=hour<12?'Buenos días':hour<20?'Buenas tardes':'Buenas noches',date=parseIso(m.today).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- return `<section class="ta283-home">${triviaHomeLink()}<header class="ta283-welcome"><div class="ta283-greeting"><p class="ta283-kicker">Tribeca Aula · Cuaderno docente</p><button type="button" class="secondary-btn" data-catalog312>Materiales y destinatarios</button><h1>${safe(greeting)}${name?', '+safe(name):''}</h1><p>${safe(date.charAt(0).toUpperCase()+date.slice(1))}</p></div><div class="ta283-overview" aria-label="Resumen de hoy"><div><strong>${m.closure?'—':m.attendance}</strong><small>Sesiones hoy</small></div><div><strong>${m.exams.length}</strong><small>Exámenes próximos</small></div><div><strong>${m.students.length}</strong><small>Alumnado activo</small></div></div></header>${teacherBirthdayNotice(parseIso(m.today))}<div class="ta283-top">${ta283DayPanel(m)}${ta283EventPanel(m)}</div>${ta283ClassesPanel(m)}</section>`;
+ return `<section class="ta283-home"><header class="ta283-welcome"><div class="ta283-greeting"><p class="ta283-kicker">Tribeca Aula · Cuaderno docente</p><h1>${safe(greeting)}${name?', '+safe(name):''}</h1><p>${safe(date.charAt(0).toUpperCase()+date.slice(1))}</p></div><div class="ta283-overview" aria-label="Resumen de hoy"><div><strong>${m.closure?'—':m.attendance}</strong><small>Sesiones hoy</small></div><div><strong>${m.exams.length}</strong><small>Exámenes próximos</small></div><div><strong>${m.students.length}</strong><small>Alumnado activo</small></div></div></header>${teacherBirthdayNotice(parseIso(m.today))}<div class="ta283-top">${ta283DayPanel(m)}${ta283EventPanel(m)}</div>${ta283ClassesPanel(m)}</section>`;
 }
   function ta283Bind(){document.addEventListener('input',ev=>{const el=ev.target;if(!el.matches?.('[data-ta283-search]'))return;const root=el.closest('.ta283-home'),q=normalizeLooseText(el.value.trim());let count=0;root.querySelectorAll('[data-ta283-search-key]').forEach(x=>{x.hidden=!!q&&!x.dataset.ta283SearchKey.includes(q);if(!x.hidden)count++;});root.querySelectorAll('.ta283-center').forEach(g=>g.hidden=!g.querySelector('[data-ta283-search-key]:not([hidden])'));root.querySelector('[data-ta283-results]').textContent=q?count+' '+(count===1?'aula':'aulas'):'';});document.addEventListener('click',ev=>{if(!ev.target.closest?.('[data-ta283-attendance]')||!roleTeacher())return;ev.preventDefault();const s=ta281State();s.day=ta277Today();s.month=s.day.slice(0,7);s.view='day';s.filter='all';s.type='all';s.query='';openTool('attendance');});}
 
@@ -5951,7 +5951,7 @@ render();
       let bodyHtml = '';
       try { bodyHtml = toolContent(id); }
       catch(error) { console.error(`[Tribeca Aula] Error al abrir página ${id}:`, error); bodyHtml = `<section class="window-panel"><h3>No se pudo cargar esta página</h3><p class="login-note">${safe(error?.message || 'Error desconocido')}</p></section>`; }
-      main.innerHTML = `<section class="t36-standalone-head panel"><p class="eyebrow">Tribeca Aula</p><h1>${safe(titleMap[id]||id)}</h1></section><section class="t36-standalone-tool">${bodyHtml}</section>`;
+      main.innerHTML = `<section class="t36-standalone-head panel"><p class="eyebrow">Tribeca Aula</p><h1>${safe((id==='grades'&&roleTeacher()?'Calificaciones':titleMap[id])||id)}</h1></section><section class="t36-standalone-tool">${bodyHtml}</section>`;
       wireManagedForms(main);
       bindSubjectCards();
       if(id==='announcements') visibleAnnouncements().forEach(a=>localStorage.setItem(`tribeca-ann-seen-${a.id}`,'1'));
@@ -6013,7 +6013,7 @@ render();
       bodyHtml = `<section class="window-panel"><h3>No se pudo cargar esta sección</h3><p class="login-note">${safe(error?.message || 'Error desconocido')}</p></section>`;
     }
 
-    const title = ((id === 'classroomDetail' || id === 'studentClassDetail') && State.currentClassId) ? (classroomLabel(classById(State.currentClassId)||{}) || 'Aula') : ((id === 'classSubjectDetail' && State.currentSubject) ? State.currentSubject : (id === 'subjectDetail' && State.currentSubject ? State.currentSubject : (titleMap[id] || id)));
+    const title = ((id === 'classroomDetail' || id === 'studentClassDetail') && State.currentClassId) ? (classroomLabel(classById(State.currentClassId)||{}) || 'Aula') : ((id === 'classSubjectDetail' && State.currentSubject) ? State.currentSubject : (id === 'subjectDetail' && State.currentSubject ? State.currentSubject : ((id==='grades'&&roleTeacher()?'Calificaciones':titleMap[id]) || id)));
     const L=workspaceLabelV267;
     const c=classById(State.currentClassId);
     const crumbClass=id==='classSubjectDetail'&&c?'<span aria-hidden="true">/</span><button type="button" data-ta267-class="'+safe(c.id)+'">'+safe(classroomLabel(c))+'</button>':'';
@@ -6026,7 +6026,8 @@ render();
     ta296TeacherWire(main);
     if(['resourceRequests','requestHelp','homeNotices'].includes(id))ta294Load(false);
     if(id==='workshops'&&roleTeacher())ta309LoadWorkshops(main.querySelector('#ta309-workshops'),opts);
-    if(id==='grades'){const root=main.querySelector('.ta290-grades');if(root){root.addEventListener('click',ev=>{const button=ev.target.closest('button');if(!button)return;if(button.hasAttribute('data-ta290-new')){ta290ResetGradeForm(root);ta290GradeFormOpen(root,true);}else if(button.hasAttribute('data-ta290-cancel')){ta290ResetGradeForm(root);ta290GradeFormOpen(root,false);root.querySelector('[data-ta290-new]').focus();}else if(button.hasAttribute('data-ta290-clear')){const st=ta290GradesViewState();st.evaluation=st.subject=st.query='';root.querySelector('[data-ta290-evaluation]').value='';root.querySelector('[data-ta290-subject]').value='';root.querySelector('[data-ta290-search]').value='';ta290RefreshGrades(root);}});root.addEventListener('change',ev=>{const st=ta290GradesViewState();if(ev.target.matches('[data-ta290-evaluation]'))st.evaluation=ev.target.value;else if(ev.target.matches('[data-ta290-subject]'))st.subject=ev.target.value;else return;ta290RefreshGrades(root);});root.addEventListener('input',ev=>{if(ev.target.matches('[data-ta290-search]')){ta290GradesViewState().query=ev.target.value;ta290RefreshGrades(root);}});}}
+    if(id==='grades'&&roleTeacher())bindTeacherGrades(main.querySelector('.tg322'));
+    if(id==='grades'&&!roleTeacher()){const root=main.querySelector('.ta290-grades');if(root){root.addEventListener('click',ev=>{const button=ev.target.closest('button');if(!button)return;if(button.hasAttribute('data-ta290-new')){ta290ResetGradeForm(root);ta290GradeFormOpen(root,true);}else if(button.hasAttribute('data-ta290-cancel')){ta290ResetGradeForm(root);ta290GradeFormOpen(root,false);root.querySelector('[data-ta290-new]').focus();}else if(button.hasAttribute('data-ta290-clear')){const st=ta290GradesViewState();st.evaluation=st.subject=st.query='';root.querySelector('[data-ta290-evaluation]').value='';root.querySelector('[data-ta290-subject]').value='';root.querySelector('[data-ta290-search]').value='';ta290RefreshGrades(root);}});root.addEventListener('change',ev=>{const st=ta290GradesViewState();if(ev.target.matches('[data-ta290-evaluation]'))st.evaluation=ev.target.value;else if(ev.target.matches('[data-ta290-subject]'))st.subject=ev.target.value;else return;ta290RefreshGrades(root);});root.addEventListener('input',ev=>{if(ev.target.matches('[data-ta290-search]')){ta290GradesViewState().query=ev.target.value;ta290RefreshGrades(root);}});}}
     managementSummaryV269(main.querySelector('.ta269-publisher'));
     bindSubjectCards();
     if(id === 'announcements') visibleAnnouncements().forEach(a => localStorage.setItem(`tribeca-ann-seen-${a.id}`, '1'));
@@ -10338,8 +10339,87 @@ function classroomCard(c,i=0){
     if(ta290GradesViewState().evaluation&&[...f.elements.evaluation.options].some(o=>o.value===ta290GradesViewState().evaluation))f.elements.evaluation.value=ta290GradesViewState().evaluation;
     if(ta290GradesViewState().subject&&[...f.elements.subject.options].some(o=>o.value===ta290GradesViewState().subject))f.elements.subject.value=ta290GradesViewState().subject;
   }
+  function teacherGradesView(){
+    if(!roleTeacher())return '';
+    return `<section class="tg322">
+    <style>
+    .tg322{--tg:#165344;--card:#fffef9;--line:#deded3;--ink:#202f2b;color:var(--ink);display:grid;gap:14px;min-width:0}
+    html.ta291-dark .tg322{--tg:#99e5c4;--card:#1c2929;--line:#405047;--ink:#f3f4ea}
+    .tg322 .filters322{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:10px;align-items:end}
+    .tg322 :is(select,button){border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);min-height:44px;padding:8px 10px;font:inherit;width:100%;min-width:0}
+    .tg322 label{font-size:14px;font-weight:650;display:grid;gap:5px;min-width:0}
+    .tg322 .line322{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .tg322 button{width:auto;cursor:pointer;font-size:14px;font-weight:650}
+    .tg322 button[aria-pressed=true]{background:#175345;color:white}
+    .tg322 .list322{border-radius:14px;background:var(--card);overflow:hidden}
+    .tg322 .record322{display:grid;grid-template-columns:1fr 1.4fr 1.15fr auto;align-items:center;gap:14px;border-bottom:1px solid var(--line);padding:14px;font-size:15px;overflow-wrap:anywhere}
+    .tg322 small{display:block;font-size:13px;opacity:.82;margin-top:3px}
+    .tg322 .mark322{font-size:19px;color:var(--tg);font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .tg322 .low322{color:#ae3d26}html.ta291-dark .tg322 .low322{color:#ffac98}
+    @media(max-width:820px){.tg322 .record322{grid-template-columns:minmax(0,1fr) auto;gap:6px}.tg322 .record322>div{grid-column:1}.tg322 .mark322{grid-column:2;grid-row:1/4}.tg322 .filters322{grid-template-columns:1fr 1fr}.tg322 .filters322 label:first-child{grid-column:1/-1}}
+    </style>
+    <div class="line322"><button type="button" data-kind="school" aria-pressed="true">Notas del centro</button><button type="button" data-kind="aula" aria-pressed="false">Actividades del aula</button><button type="button" data-refresh>Actualizar</button></div>
+    <div class="filters322"><label>Alumno<select data-key="uid"></select></label><label>Asignatura<select data-key="subject"></select></label><label>Evaluación<select data-key="term"></select></label></div>
+    <div role="status"></div><div class="list322"></div></section>`;
+  }
+  function bindTeacherGrades(root){
+    if(!root||!roleTeacher())return;
+    const owner=State.profile.id, valid=()=>root.isConnected&&roleTeacher()&&State.profile.id===owner;
+    const list=root.querySelector('.list322'),status=root.querySelector('[role=status]'),refresh=root.querySelector('[data-refresh]');
+    const selects=Array.from(root.querySelectorAll('select')),buttons=Array.from(root.querySelectorAll('[data-kind]'));
+    const names=new Map(ta280All().map(p=>[String(p.id),displayName(p)]));
+    let kind='school',data=[],filter={uid:'',subject:'',term:''},loading=false,failed=false;
+    const name=id=>names.get(id)||'Perfil sin nombre';
+    const fmt=n=>Number(n).toLocaleString('es-ES',{maximumFractionDigits:2});
+    function render(){
+      if(!valid())return;
+      buttons.forEach(b=>b.setAttribute('aria-pressed',String(kind===b.dataset.kind)));
+      const school=kind==='school';
+      let rows=data.filter(x=>x.kind===kind);
+      for(const select of selects){
+        const k=select.dataset.key;
+        select.parentElement.hidden=k==='term'&&!school;
+        select.parentElement.style.display=select.parentElement.hidden?'none':'grid';
+        const label=x=>k==='uid'?name(x):x;
+        const values=[...new Set(k==='uid'?[...names.keys(),...data.map(r=>r.uid)]:rows.map(r=>r[k]))].sort((a,b)=>label(a).localeCompare(label(b),'es'));
+        if(!values.includes(filter[k]))filter[k]='';
+        select.replaceChildren(new Option(k==='uid'?'Todo el alumnado':'Todas',''),...values.map(v=>new Option(label(v),v)));
+        select.value=filter[k];
+        if(filter[k])rows=rows.filter(r=>r[k]===filter[k]);
+      }
+      list.replaceChildren();
+      if(loading||failed){status.textContent=loading?'Consultando calificaciones…':'No se han podido cargar todas las notas. Pulsa Actualizar para reintentarlo.';return}
+      status.textContent=rows.length?rows.length+(rows.length===1?' registro':' registros')+' · '+new Set(rows.map(r=>r.uid)).size+(new Set(rows.map(r=>r.uid)).size===1?' alumno':' alumnos')+' · Más recientes primero':'Sin calificaciones para esta selección.';
+      list.innerHTML=rows.map(r=>{
+        const date=r.date?new Date(r.date).toLocaleDateString('es-ES',{timeZone:'Europe/Madrid'}):'';
+        return '<div class="record322"><div><strong>'+safe(name(r.uid))+'</strong><small>'+safe(date)+'</small></div><div><strong>'+safe(r.subject)+'</strong><small>'+safe(r.unit)+'</small></div><div>'+safe(r.type)+'<small>'+safe([r.term,r.weight!=null?'Peso '+fmt(r.weight)+' %':'',r.pending?'Corrección pendiente':''].filter(Boolean).join(' · '))+'</small></div><span class="mark322 '+(r.score!=null&&r.score<5&&!r.pending?'low322':'')+'">'+(r.score==null?'—':fmt(r.score)+' / 10')+'</span></div>';
+      }).join('');
+    }
+    async function read(source,fields){
+      const rows=[];
+      for(let start=0;valid();start+=500){
+        const r=await table(source).select(fields).order('created_at',{ascending:false}).order('id').range(start,start+499);
+        if(r.error||!r.data)throw Error('read');
+        rows.push(...r.data);
+        if(r.data.length<500)return rows;
+      }
+      return [];
+    }
+    async function reload(){
+      if(loading||!valid())return;
+      refresh.disabled=loading=true;failed=false;render();
+      try{
+        const [grades,attempts]=await Promise.all([read('grades','id,user_id,student_id,subject,unit,didactic_unit,type,assessment_type,test_type,evaluation,weight,grade,created_at'),read('exam_attempts','id,user_id,subject,unit_title,title,score,max_score,completed_at,created_at,hidden,deleted_at,pending:correction->>manual_pending')]);
+        if(!valid())return;
+        data=grades.map(g=>({kind:'school',uid:String(g.student_id||g.user_id),subject:g.subject||'Sin asignatura',unit:g.unit||g.didactic_unit||'',type:g.type||g.assessment_type||g.test_type||'Nota',term:g.evaluation||'Sin evaluación',score:g.grade==null?null:Number(g.grade),date:g.created_at,weight:g.weight})).concat(attempts.filter(a=>!a.hidden&&!a.deleted_at).map(a=>({kind:'aula',uid:String(a.user_id),subject:a.subject||'Sin asignatura',unit:a.unit_title||'',type:a.title||'Actividad',term:'',score:ta279Score(a),date:a.completed_at||a.created_at,pending:String(a.pending)==='true'}))).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
+      }catch{failed=true}finally{loading=false;refresh.disabled=false;render()}
+    }
+    buttons.forEach(b=>b.onclick=()=>{kind=b.dataset.kind;filter.subject=filter.term='';render()});
+    selects.forEach(s=>s.onchange=()=>{filter[s.dataset.key]=s.value;render()});
+    refresh.onclick=reload;reload();
+  }
   function gradesContent(){
-    if(roleTeacher())return '<p>Registro personal del alumnado.</p>';
+    if(roleTeacher())return teacherGradesView();
     const rows=ta290GradeRows(),st=ta290GradesViewState();
     const subjects=[...new Set(rows.map(g=>String(g.subject||'')).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
     const terms=['Primera evaluación','Segunda evaluación','Tercera evaluación',...new Set(rows.map(g=>String(g.evaluation||'')).filter(t=>t&&!['Primera evaluación','Segunda evaluación','Tercera evaluación'].includes(t)))];
