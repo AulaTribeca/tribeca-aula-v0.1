@@ -218,6 +218,12 @@
   #inicio .ta-agenda .ta283-class-info span {flex-basis:100%}
   #inicio .ta283-home .ta-agenda .ta283-class .ta283-arrow {color:var(--index-green)!important}
   #inicio .ta-agenda :is(.ta283-class,.ta283-center)[hidden] {display:none!important}
+  #inicio .ta-agenda .ta-day-directory {display:grid; grid-template-columns:minmax(0,1fr); align-content:start; gap:22px}
+  #inicio .ta-agenda .ta-day-directory .ta283-classes .ta283-center {grid-template-columns:minmax(0,1fr);gap:4px;padding-block:9px}
+  #inicio .ta-agenda .ta-day-directory .ta283-classes .ta283-center>header {padding-top:2px}
+  #inicio .ta-agenda .ta-day-directory .ta283-classes .ta283-class-grid {grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr))}
+  #inicio .ta-agenda .ta-day-directory .ta283-classes .ta283-search {flex:1 1 215px}
+  #inicio .ta-agenda .ta-day-directory .ta283-classes .ta283-search label {flex:1 1 auto}
   @media(hover:hover) {
     body.tribeca-preserve-v253 #inicio .ta283-home .ta-agenda .ta283-classes .ta283-class:hover,
     body.tribeca-preserve-v253 #inicio .ta283-home .ta-agenda .ta283-event:hover {background:var(--index-hover)!important}
