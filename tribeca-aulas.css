@@ -389,7 +389,7 @@
 @media screen {
   [data-ta-palette] {
     --ta-paper:var(--ta-pastel,color-mix(in srgb,var(--ta-tone) 15%,white));
-    --ta-wash:color-mix(in srgb,var(--ta-paper) 39%,white);
+    --ta-wash:color-mix(in srgb,var(--ta-paper) 54%,var(--ta-base));
     --ta-base:#fff;
     --ta-mark:color-mix(in srgb,var(--ta-tone) 95%,#121a27);
     --ta-solid:color-mix(in srgb,var(--ta-tone) 77%,#10182b);
@@ -409,7 +409,6 @@
   html.ta291-dark [data-ta-palette] {
     --ta-base:#192129;
     --ta-paper:color-mix(in srgb,var(--ta-tone) 32%,#141c27);
-    --ta-wash:color-mix(in srgb,var(--ta-tone) 12%,#151c25);
     --ta-mark:color-mix(in srgb,var(--ta-tone) 43%,white);
     --ta-solid:color-mix(in srgb,var(--ta-tone) 42%,white);
     --ta-on-solid:#101724;
@@ -432,16 +431,39 @@
   #inicio .ta-index button.ta-index-open:focus-visible {outline-color:var(--ta-solid)!important}
 }
 
-/* Dentro de la materia. El color queda acotado al estudio, la edición y la
-   cabecera del visor. Las páginas de cada recurso conservan sus propios estilos. */
+/* El índice y la cabecera comparten el color completo. Dentro de cada
+   materia reservamos la tinta de la asignatura para destacar la selección,
+   el progreso y el foco. La zona de lectura usa los mismos neutros en todas. */
 @media screen {
+  #inicio {
+    --ta-reading-ink:#202a29;
+    --ta-reading-copy:#535f5d;
+    --ta-reading-edge:#c7cfcd;
+    --ta-separator:#e6eae9;
+    --ta-rest:#f3f5f4;
+  }
+  html.ta291-dark #inicio {
+    --ta-reading-ink:#f2f5f5;
+    --ta-reading-copy:#c0cacb;
+    --ta-reading-edge:#526068;
+    --ta-separator:#333f47;
+    --ta-rest:#253039;
+  }
+  body.a11y-custom-text #inicio {--ta-reading-ink:var(--a11y-text); --ta-reading-copy:var(--a11y-text)}
+  body.a11y-custom-bg #inicio {--ta-rest:var(--a11y-bg)}
+  #inicio [data-ta-palette] :is(.ta268-studio-grid,.ta296-subject-grid,.ta320-access-admin,.ta296-create-unit form,.subject-card-inner-v92,.subject-unit-card) {
+    --ta-title:var(--ta-reading-ink); --ta-copy:var(--ta-reading-copy); --ta-rule:var(--ta-reading-edge);
+    --ta268-ink:var(--ta-title); --ta268-green:var(--ta-title); --ta268-muted:var(--ta-copy);
+    --ta268-rule:var(--ta-separator); --index-ink:var(--ta-title); --index-dim:var(--ta-copy);
+    --index-green:var(--ta-title); --line:var(--ta-rule); --green:var(--ta-title);
+    --text:var(--ta-title); --muted:var(--ta-copy); color:var(--ta-title);
+  }
   html body.tribeca-preserve-v253 #inicio :is(.ta268-studio,.ta296-teacher-subject)[data-ta-palette] {
     --ta-inset:clamp(12px,1.35vw,22px);
-    --ta-separator:color-mix(in srgb,var(--ta-tone) 15%,var(--ta-base));
     --line:var(--ta-rule); --muted:var(--ta-copy); --text:var(--ta-title);
     --green:var(--ta-title); --panel-solid:var(--ta-base);
     box-sizing:border-box; min-width:0; max-width:100%;
-    background:var(--ta-wash)!important; color:var(--ta-title)!important;
+    background:var(--ta-base)!important; color:var(--ta-reading-ink)!important;
     border-radius:12px; gap:0;
   }
   html body.tribeca-preserve-v253 #inicio :is(.ta268-studio,.ta296-teacher-subject)[data-ta-palette] > :is(.ta268-subject-head,.ta296-subject-head) {
@@ -512,7 +534,11 @@
   }
   html body.tribeca-preserve-v253 #inicio [data-ta-palette] input[type=search]::placeholder {font-weight:400; color:var(--ta-copy)!important;opacity:.9!important}
   html body.tribeca-preserve-v253 #inicio :is(.ta268-studio,.ta296-teacher-subject)[data-ta-palette] :is(.ta268-unit-nav,.ta296-unit-nav) button[aria-current=true],
-  html body.tribeca-preserve-v253 #inicio [data-ta-palette] :is(.ta268-unit-pager button[data-ta268-step="1"]:enabled,.ta286-filters[open] summary,.ta296-create-unit>summary,.ta296-teacher-subject :is(.class-unit-create-form,.class-unit-edit-form,.ta296-unit-actions) .primary-btn) {
+  html body.tribeca-preserve-v253 #inicio [data-ta-palette] .ta286-filters[open] summary {
+    background:var(--ta-paper)!important; color:var(--ta-solid)!important;
+    border-color:transparent!important;
+  }
+  html body.tribeca-preserve-v253 #inicio [data-ta-palette] :is(.ta296-create-unit>summary,.ta296-teacher-subject :is(.class-unit-create-form,.class-unit-edit-form,.ta296-unit-actions) .primary-btn) {
     background:var(--ta-solid)!important; color:var(--ta-on-solid)!important;
     border-color:transparent!important; box-shadow:none!important;
   }
@@ -521,7 +547,7 @@
     background:transparent!important; border:0!important; box-shadow:none!important; padding:0!important;
   }
   html body.tribeca-preserve-v253 #inicio :is(.ta268-studio,.ta296-teacher-subject)[data-ta-palette] :is(.ta268-unit-section,.ta296-unit)>header {
-    background:var(--ta-paper)!important; color:var(--ta-title)!important;
+    background:var(--ta-wash)!important; color:var(--ta-title)!important;
     border:0!important; border-radius:8px!important; padding:11px 14px!important;
     align-items:center; box-shadow:none!important; margin:0!important;
   }
@@ -540,7 +566,7 @@
     border-bottom:1px solid var(--ta-separator)!important;
   }
   html body.tribeca-preserve-v253 #inicio :is(.ta268-studio,.ta296-teacher-subject)[data-ta-palette] :is(.ta268-material-symbol,.ta296-symbol) {
-    background:transparent!important; color:var(--ta-solid)!important; box-shadow:none!important; border:0!important;
+    background:transparent!important; color:var(--ta-copy)!important; box-shadow:none!important; border:0!important;
   }
   body.tribeca-preserve-v253 #inicio :is(.ta268-studio,.ta296-teacher-subject)[data-ta-palette] :is(.ta268-material-symbol,.ta296-symbol) svg {
     display:block; width:24px; height:24px; color:inherit!important;
@@ -549,7 +575,7 @@
     font-size:max(15px,1.5rem); color:var(--ta-title)!important;
   }
   html body.tribeca-preserve-v253 #inicio :is(.ta268-studio,.ta296-teacher-subject)[data-ta-palette] :is(.ta268-material-text,.ta296-open-material) small {color:var(--ta-copy)!important}
-  html body.tribeca-preserve-v253 #inicio .ta268-studio[data-ta-palette] .ta268-open-label {color:var(--ta-solid)!important}
+  html body.tribeca-preserve-v253 #inicio .ta268-studio[data-ta-palette] .ta268-open-label {color:var(--ta-copy)!important}
   html body.tribeca-preserve-v253 #inicio [data-ta-palette] :is(.ta268-subject-progress .ta267-meter,.ta320-progress-track) {
     background:color-mix(in srgb,var(--ta-title) 16%,transparent)!important;
   }
@@ -558,7 +584,7 @@
   }
   #inicio [data-ta-palette] .ta320-resource-progress {gap:5px 9px;min-width:0;flex-wrap:wrap}
   #inicio [data-ta-palette] .ta320-resource-progress small {white-space:normal;overflow-wrap:anywhere}
-  #inicio [data-ta-palette] .ta320-progress-track {height:6px;max-width:100%}
+  #inicio [data-ta-palette] .ta320-progress-track {height:4px;max-width:100%}
   /* La barra ya incluye el estado literal. Conservarlo si aún no hay barra. */
   #inicio [data-ta-palette] .ta268-material-row:has(.ta320-resource-progress) .ta268-status {display:none!important}
   @container ta286-studio (min-width:481px) {
@@ -575,7 +601,7 @@
     background:var(--ta-base)!important; color:var(--ta-title)!important; border-color:var(--ta-rule)!important;
   }
   html body.tribeca-preserve-v253 #inicio [data-ta-palette] .ta296-material-more button:not([data-t16-delete-mat]) {
-    background:var(--ta-wash)!important; color:var(--ta-title)!important; border-color:var(--ta-rule)!important;
+    background:var(--ta-rest)!important; color:var(--ta-title)!important; border-color:var(--ta-rule)!important;
   }
   html body.tribeca-preserve-v253 #inicio [data-ta-palette] .ta296-material-more [data-t16-delete-mat] {
     color:#9e3026!important; background:#fff3f1!important; border-color:#ebbbb3!important;
@@ -594,7 +620,7 @@
   @media (hover:hover) {
     html body.tribeca-preserve-v253 #inicio :is(.ta268-studio,.ta296-teacher-subject)[data-ta-palette] :is(.ta268-unit-nav,.ta296-unit-nav) button:not([aria-current=true]):hover,
     html body.tribeca-preserve-v253 #inicio [data-ta-palette] :is(.ta268-material-row,.ta296-material,.ta296-action,.ta286-filters:not([open]) summary):hover {
-      background:var(--ta-paper)!important; color:var(--ta-title)!important; border-radius:7px!important;
+      background:var(--ta-rest)!important; color:var(--ta-title)!important; border-radius:7px!important;
     }
   }
   html body.tribeca-preserve-v253 #inicio [data-ta-palette] :is(input,select,button,summary):focus-visible {
@@ -620,7 +646,7 @@
 @media screen {
   /* Materias en otros puntos de entrada y en la gestión de la clase. */
   html body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom .classroom-subject-card-v92[data-ta-palette][open] {
-    background:var(--ta-wash)!important; border-radius:8px!important;
+    background:var(--ta-base)!important; border-radius:8px!important;
     --line:var(--ta-rule); --index-surface:var(--ta-base);
   }
   html body.tribeca-preserve-v253 #inicio .classroom-subject-card-v92[data-ta-palette] :is(.subject-card-inner-v92,.classroom-unit-card-v92)>summary {
