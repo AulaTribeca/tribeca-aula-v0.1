@@ -66,22 +66,19 @@
   #inicio .ta-index-head button {flex:none; max-width:40%}
   #inicio .ta-index>.ta-index-group:not(:first-child) {margin-top:26px}
   #inicio .ta-index { container: subject-index / inline-size }
-  #inicio .ta-index-group, #inicio .ta-class-page .ta-index-list,
-  #inicio .ta-index:not(.ta-class-page)>.ta-index-list {
-    background:var(--index-surface); border:0; padding:var(--index-step); border-radius:9px;
-  }
-  #inicio .ta-class-page .ta-index-list { margin-top:12px; padding-block:14px }
+  #inicio .ta-index-group, #inicio .ta-index .ta-index-list {padding:0; border:0; background:transparent}
+  #inicio .ta-class-page .ta-index-list {margin-top:10px}
   #inicio .ta-index .ta-index-list {
     list-style:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
-    column-gap:clamp(24px,5cqi,80px); align-items:stretch; margin-bottom:0; margin-left:0; margin-right:0;
+    gap:clamp(9px,1.35cqi,16px); align-items:stretch; margin-bottom:0; margin-left:0; margin-right:0;
   }
   #inicio .ta-index-group .ta-index-list { margin:0; padding:0 }
   #inicio .ta-index-list>li { display:flex; margin:0; padding:0; list-style:none; min-width:0 }
   #inicio .ta-index-list>li::before, #inicio .ta-index-list>li::after { content:none!important }
   body.tribeca-preserve-v253 #inicio .ta-index button.ta-index-open {
     display:grid!important; grid-template-columns:auto minmax(0,1fr) 18px; align-items:center; gap:clamp(12px,1.7cqi,20px);
-    width:100%!important; padding:15px 7px!important; min-height:96px!important; flex:1;
-    color:var(--index-ink)!important; border-radius:6px!important;
+    width:100%!important; padding:16px clamp(15px,2.1cqi,26px)!important; min-height:98px!important; flex:1;
+    background:var(--ta-paper)!important; color:var(--ta-title)!important; border-radius:10px!important;
     transition:background-color .15s ease;
   }
   #inicio .ta-index-copy {display:grid; gap:4px; justify-items:start}
@@ -98,23 +95,6 @@
   #inicio .ta-index-plan {color:var(--index-brass); font-weight:600}
   #inicio .ta-index-arrow {color:var(--index-green); transition:transform .15s ease}
   #inicio .ta-index-empty {font-size:calc(15px * var(--index-scale)); color:var(--index-dim); padding:22px 0}
-  #inicio .ta-engraving { display:block; flex:none; width:clamp(48px,6.1cqi,66px); height:auto; color:var(--ink,#1d604c) }
-  #inicio .ta-ink-geometry {--ink:#355f98}
-  #inicio .ta-ink-science {--ink:#684c92}
-  #inicio .ta-ink-english {--ink:#355171}
-  #inicio .ta-ink-letters {--ink:#963d5d}
-  #inicio .ta-ink-galego {--ink:#186e82}
-  #inicio .ta-ink-history {--ink:#99502b}
-  #inicio .ta-ink-nature {--ink:#267047}
-  #inicio .ta-ink-tech {--ink:#51568a}
-  #inicio .ta-ink-art {--ink:#91416b}
-  #inicio .ta-ink-music {--ink:#6d4590}
-  #inicio .ta-ink-ideas {--ink:#885174}
-  #inicio .ta-ink-economy {--ink:#286e79}
-  #inicio .ta-ink-french {--ink:#465c94}
-  .ta291-dark #inicio .ta-engraving {color:color-mix(in srgb,var(--ink,#236448) 38%,white)}
-  .a11y-hide-images #inicio .ta-engraving {display:none!important}
-  body.tribeca-preserve-v253.a11y-hide-images #inicio .ta-index button.ta-index-open {grid-template-columns:minmax(0,1fr) 18px}
   @media (hover:hover) {
     body.tribeca-preserve-v253 #inicio .ta-index button.ta-index-open:hover {background:var(--index-hover)!important}
     #inicio button.ta-index-open:hover .ta-index-arrow {transform:translateX(3px)}
@@ -123,22 +103,20 @@
   }
   body.tribeca-preserve-v253 #inicio .ta-index button.ta-index-open:is(:active,:focus-visible) {background:var(--index-hover)!important}
   @container subject-index (max-width:620px) {
-    #inicio .ta-index .ta-index-list { grid-template-columns:minmax(0,1fr) }
-    #inicio .ta-index .ta-index-group, #inicio .ta-class-page .ta-index-list, #inicio .ta-index:not(.ta-class-page)>.ta-index-list {padding:14px}
-    body.tribeca-preserve-v253 #inicio .ta-index button.ta-index-open { min-height:80px!important; padding:11px 2px!important }
+    #inicio .ta-index .ta-index-list { grid-template-columns:minmax(0,1fr); gap:8px }
+    body.tribeca-preserve-v253 #inicio .ta-index button.ta-index-open { min-height:76px!important; padding:12px 14px!important; border-radius:8px!important }
   }
   @container subject-index (max-width:400px) {
-    #inicio .ta-index .ta-index-group, #inicio .ta-class-page .ta-index-list, #inicio .ta-index:not(.ta-class-page)>.ta-index-list {padding:10px 11px}
     #inicio .ta-index .ta-class-title {padding:10px 2px 6px}
     #inicio .ta-class-title .ta-class-note {font-size:calc(12px * var(--index-scale))}
     #inicio .ta-index-head {margin:3px 2px 6px}
     #inicio .ta-index-head p {font-size:calc(13px * var(--index-scale))}
-    #inicio .ta-index .ta-engraving {width:43px}
+    #inicio .ta-index .ta-engraving {width:37px}
     #inicio .ta-index .ta-index-copy {gap:3px}
     body.tribeca-preserve-v253 #inicio .ta-index button.ta-index-open {gap:10px}
   }
   @container subject-index (max-width:320px) {
-    #inicio .ta-index .ta-engraving {width:35px}
+    #inicio .ta-index .ta-engraving {width:30px}
     #inicio .ta-index .ta-index-copy strong {font-size:calc(17px * var(--index-scale))}
     #inicio .ta-index .ta-index-head {flex-wrap:wrap;gap:0}
   }
@@ -283,14 +261,14 @@
     border:1px solid var(--line)!important; border-radius:6px!important; padding:8px 12px!important;
   }
   #inicio .ta-class-page [data-ta269-count]:empty {display:none}
-  body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom .classroom-subject-list-v92 {gap:0!important;container:edit-index / inline-size}
+  body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom .classroom-subject-list-v92 {gap:8px!important;container:edit-index / inline-size}
   body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom .classroom-subject-card-v92 {opacity:1!important;overflow:visible}
   body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom .classroom-subject-card-v92>summary {
-    display:flex!important; justify-content:flex-start; padding:12px 4px!important; gap:14px; cursor:pointer;
-    list-style:none; color:var(--index-ink)!important; background:transparent!important; border:0!important; border-radius:5px!important;
+    display:flex!important; justify-content:flex-start; padding:13px 15px!important; gap:14px; cursor:pointer;
+    list-style:none; color:var(--index-ink)!important; background:var(--ta-paper)!important; border:0!important; border-radius:8px!important;
   }
   #inicio .ta-class-page .classroom-subject-card-v92>summary>div {flex:1; min-width:0; overflow-wrap:anywhere}
-  #inicio .ta-class-page .classroom-subject-card-v92>summary .ta-engraving {width:40px}
+  #inicio .ta-class-page .classroom-subject-card-v92>summary .ta-engraving {width:36px}
   #inicio .ta-class-page .classroom-subject-card-v92>summary .ta-unfold {flex:none; color:var(--index-green)}
   #inicio .ta-class-page .classroom-subject-card-v92[open]>summary .ta-unfold {transform:rotate(180deg)}
   body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom .classroom-subject-card-v92>summary strong {
@@ -303,7 +281,7 @@
     color:var(--index-green)!important; background:transparent!important; font-size:calc(12px * var(--index-scale))!important;
     font-weight:500; padding:0; flex-shrink:0;
   }
-  body.tribeca-preserve-v253 #inicio .ta-class-page .classroom-subject-card-v92.is-hidden-classroom>summary .ta-subject-visibility {color:var(--index-brass)!important; font-weight:700}
+  body.tribeca-preserve-v253 #inicio .ta-class-page .classroom-subject-card-v92.is-hidden-classroom>summary .ta-subject-visibility {color:var(--ta-title)!important; font-weight:700; text-decoration:underline dotted; text-underline-offset:3px}
   body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom .classroom-subject-card-v92[open]>summary {background:var(--index-hover)!important}
   body.tribeca-preserve-v253 #inicio .ta-class-page .classroom-people-panel .classroom-people-list-v92 {display:grid!important;grid-template-columns:1fr!important;gap:2px!important}
   body.tribeca-preserve-v253 #inicio .ta-class-page .classroom-people-panel .classroom-person-row {
@@ -319,8 +297,8 @@
     body.tribeca-preserve-v253 #inicio .ta-class-page .classroom-people-panel .classroom-person-row:hover {background:var(--index-hover)!important}
   }
   @container edit-index (max-width:380px) {
-    body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom .classroom-subject-card-v92>summary {gap:8px!important; padding-inline:0!important}
-    #inicio .ta-class-page .classroom-subject-card-v92>summary .ta-engraving {width:33px}
+    body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom .classroom-subject-card-v92>summary {gap:8px!important; padding-inline:8px!important}
+    #inicio .ta-class-page .classroom-subject-card-v92>summary .ta-engraving {width:28px}
     body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom .classroom-subject-card-v92>summary strong {font-size:calc(16px * var(--index-scale))!important}
   }
   @media (min-width:1051px){
@@ -352,10 +330,9 @@
 }
 @media screen {
   @container subject-index (min-width:621px) and (max-width:795px) {
-    #inicio .ta-index .ta-index-list {column-gap:20px}
-    #inicio .ta-index .ta-index-group,#inicio .ta-class-page .ta-index-list,#inicio .ta-index:not(.ta-class-page)>.ta-index-list {padding:16px}
-    body.tribeca-preserve-v253 #inicio .ta-index button.ta-index-open {gap:10px;padding:12px 3px!important;min-height:88px!important}
-    #inicio .ta-index .ta-engraving {width:42px}
+    #inicio .ta-index .ta-index-list {column-gap:12px}
+    body.tribeca-preserve-v253 #inicio .ta-index button.ta-index-open {gap:10px;padding:13px 14px!important;min-height:88px!important}
+    #inicio .ta-index .ta-engraving {width:36px}
   }
   html.ta291-dark body.tribeca-preserve-v253 #inicio .ta283-home .ta-agenda :is(.ta283-person,.ta283-center,.ta283-event:not(:hover),.ta283-class:not(:hover)) {background:transparent!important}
   html.ta291-dark body.tribeca-preserve-v253 #inicio .ta267-aside .ta275-mini-day.is-today {background:#9cd0b3!important;color:#12271c!important}
@@ -404,5 +381,298 @@
   @media(forced-colors:active) {
     #inicio .ta-index-track {outline:1px solid CanvasText}
     #inicio .ta-index-track>span {background:Highlight;forced-color-adjust:none}
+  }
+}
+
+/* Identidad de la materia. El índice y el encabezado usan el mismo papel.
+   Las variantes de lectura se calculan aquí y se limitan a la materia. */
+@media screen {
+  [data-ta-palette] {
+    --ta-paper:var(--ta-pastel,color-mix(in srgb,var(--ta-tone) 15%,white));
+    --ta-wash:color-mix(in srgb,var(--ta-paper) 39%,white);
+    --ta-base:#fff;
+    --ta-mark:color-mix(in srgb,var(--ta-tone) 95%,#121a27);
+    --ta-solid:color-mix(in srgb,var(--ta-tone) 77%,#10182b);
+    --ta-on-solid:#fff;
+    --ta-title:color-mix(in srgb,var(--ta-tone) 45%,#08152a);
+    --ta-copy:color-mix(in srgb,var(--ta-tone) 24%,#2c3643);
+    --ta-rule:color-mix(in srgb,var(--ta-tone) 28%,var(--ta-base));
+    --ta-hover:color-mix(in srgb,var(--ta-tone) 9%,var(--ta-paper));
+    --ta268-subject:var(--ta-mark); --subject-color:var(--ta-mark);
+    --index-ink:var(--ta-title); --index-dim:var(--ta-copy);
+    --index-green:var(--ta-title); --index-hover:var(--ta-hover);
+    --ta268-green:var(--ta-title); --ta268-muted:var(--ta-copy);
+    --ta268-rule:var(--ta-rule); --ta268-ink:var(--ta-title);
+    --ta267-accent:var(--ta-solid);
+    accent-color:var(--ta-solid);
+  }
+  html.ta291-dark [data-ta-palette] {
+    --ta-base:#192129;
+    --ta-paper:color-mix(in srgb,var(--ta-tone) 32%,#141c27);
+    --ta-wash:color-mix(in srgb,var(--ta-tone) 12%,#151c25);
+    --ta-mark:color-mix(in srgb,var(--ta-tone) 43%,white);
+    --ta-solid:color-mix(in srgb,var(--ta-tone) 42%,white);
+    --ta-on-solid:#101724;
+    --ta-title:color-mix(in srgb,var(--ta-tone) 7%,white);
+    --ta-copy:color-mix(in srgb,var(--ta-tone) 22%,white);
+    --ta-rule:color-mix(in srgb,var(--ta-mark) 33%,var(--ta-base));
+    --ta-hover:color-mix(in srgb,var(--ta-mark) 13%,var(--ta-paper));
+  }
+  #inicio .ta-engraving {
+    display:block; flex:none; width:clamp(38px,5.6cqi,50px); height:auto;
+    color:var(--ta-mark); overflow:visible;
+  }
+  body.a11y-hide-images #inicio .ta-engraving {display:none!important}
+  body.tribeca-preserve-v253.a11y-hide-images #inicio .ta-index button.ta-index-open {grid-template-columns:minmax(0,1fr) 18px}
+  #inicio [data-ta-palette] .ta-index-track {
+    background:color-mix(in srgb,var(--ta-title) 17%,transparent)
+  }
+  #inicio [data-ta-palette] .ta-index-progress {color:var(--ta-copy);font-weight:500}
+  #inicio [data-ta-palette] .ta-index-track>span {background:var(--ta-solid)}
+  #inicio .ta-index button.ta-index-open:focus-visible {outline-color:var(--ta-solid)!important}
+}
+
+/* Dentro de la materia. El color queda acotado al estudio, la edición y la
+   cabecera del visor. Las páginas de cada recurso conservan sus propios estilos. */
+@media screen {
+  html body.tribeca-preserve-v253 #inicio :is(.ta268-studio,.ta296-teacher-subject)[data-ta-palette] {
+    --ta-inset:clamp(12px,1.35vw,22px);
+    --ta-separator:color-mix(in srgb,var(--ta-tone) 15%,var(--ta-base));
+    --line:var(--ta-rule); --muted:var(--ta-copy); --text:var(--ta-title);
+    --green:var(--ta-title); --panel-solid:var(--ta-base);
+    box-sizing:border-box; min-width:0; max-width:100%;
+    background:var(--ta-wash)!important; color:var(--ta-title)!important;
+    border-radius:12px; gap:0;
+  }
+  html body.tribeca-preserve-v253 #inicio :is(.ta268-studio,.ta296-teacher-subject)[data-ta-palette] > :is(.ta268-subject-head,.ta296-subject-head) {
+    color:var(--ta-title)!important; background:var(--ta-paper)!important;
+    padding:var(--ta-inset) calc(var(--ta-inset) + 4px)!important;
+    border:0!important; box-shadow:none!important; border-radius:12px 12px 0 0!important;
+    margin:0!important; align-items:center!important; gap:12px 20px!important;
+    box-sizing:border-box; min-width:0;
+  }
+  #inicio [data-ta-palette] .ta-discipline {
+    min-width:0; display:flex; gap:clamp(12px,1.25vw,22px); align-items:center;
+  }
+  #inicio [data-ta-palette] .ta-discipline>div {min-width:0;overflow-wrap:anywhere}
+  body.tribeca-preserve-v253 #inicio [data-ta-palette] .ta-discipline .ta-engraving {
+    width:clamp(38px,4.2vw,55px); color:var(--ta-mark)!important;
+  }
+  body.tribeca-preserve-v253 #inicio [data-ta-palette] .ta-discipline h1 {
+    font-family:Georgia,'Times New Roman',serif!important;
+    font-size:clamp(max(23px,2.3rem),2.45vw,max(35px,3.5rem))!important;
+    color:var(--ta-title)!important; line-height:1.13!important; letter-spacing:-.022em;
+    margin:2px 0 4px!important; text-wrap:balance;
+  }
+  body.tribeca-preserve-v253 #inicio [data-ta-palette] .ta-discipline p {
+    color:var(--ta-copy)!important; margin:0!important; font-size:max(13px,1.3rem); line-height:1.35;
+  }
+  body.tribeca-preserve-v253 #inicio [data-ta-palette] .ta-discipline p.eyebrow {
+    letter-spacing:.055em; font-weight:700; font-size:max(11px,1.1rem); text-transform:uppercase;
+  }
+  body.tribeca-preserve-v253 #inicio [data-ta-palette] :is(.ta268-studio-grid,.ta296-subject-grid) {
+    padding:var(--ta-inset)!important; min-width:0; box-sizing:border-box;
+    background:transparent!important; gap:clamp(14px,1.65vw,26px);
+  }
+  body.tribeca-preserve-v253 #inicio [data-ta-palette] :is(.ta268-unit-nav,.ta296-unit-nav) {
+    background:transparent!important; box-shadow:none!important; border:0!important; padding:0!important;
+  }
+  body.tribeca-preserve-v253 #inicio [data-ta-palette] :is(.ta268-unit-nav,.ta296-unit-nav) h2 {
+    color:var(--ta-copy)!important; font-size:max(13px,1.3rem); margin:0 0 7px; padding:0 9px;
+  }
+  html body.tribeca-preserve-v253 #inicio :is(.ta268-studio,.ta296-teacher-subject)[data-ta-palette] :is(.ta268-unit-nav,.ta296-unit-nav) button {
+    border:0!important; border-radius:7px!important; background:transparent!important;
+    padding:9px 10px!important; margin:0 0 2px; min-height:44px;
+    color:var(--ta-title)!important; text-decoration:none!important; box-shadow:none!important;
+  }
+  html body.tribeca-preserve-v253 #inicio :is(.ta268-studio,.ta296-teacher-subject)[data-ta-palette] :is(.ta268-unit-nav,.ta296-unit-nav) button :is(span,small,strong) {
+    color:inherit!important; text-decoration:none!important; border:0!important;
+  }
+  #inicio [data-ta-palette] :is(.ta268-unit-nav,.ta296-unit-nav) button :is(strong,.ta319-unit-name) {
+    font-size:max(13px,1.3rem); font-weight:600; line-height:1.35;
+  }
+  #inicio [data-ta-palette] :is(.ta268-unit-nav,.ta296-unit-nav) button[aria-current=true] .ta319-unit-name {font-weight:750}
+  body.tribeca-preserve-v253 #inicio [data-ta-palette] :is(.ta268-studio-main,.ta296-subject-main) {min-width:0}
+  html body.tribeca-preserve-v253 #inicio .ta268-studio[data-ta-palette] :is(.ta268-studio-toolbar,.ta286-filter-options) {
+    box-shadow:none!important; background:transparent!important; border:0!important;
+  }
+  html body.tribeca-preserve-v253 #inicio :is(.ta268-studio,.ta296-teacher-subject)[data-ta-palette] :is(label,label>span,.ta268-results,.ta268-subject-progress small,.ta268-subject-progress strong span,.ta320-access-admin p,.ta320-access-admin summary,.ta307-unit-count,.ta268-unit-summary,.ta296-unit>header small) {
+    color:var(--ta-copy)!important;
+  }
+  html body.tribeca-preserve-v253 #inicio :is(.ta268-studio,.ta296-teacher-subject)[data-ta-palette] :is(select,input[type=search],.ta286-filters summary,.ta268-unit-pager button,.ta272-clear-filters,.ta296-action,.ta296-material-more summary,.class-unit-edit-drawer>summary) {
+    background-color:var(--ta-base)!important; color:var(--ta-title)!important;
+    border:1px solid var(--ta-rule)!important; border-radius:7px!important;
+    box-shadow:none!important; max-width:100%; min-width:0;
+  }
+  html body.tribeca-preserve-v253 #inicio [data-ta-palette] input[type=search]::placeholder {font-weight:400; color:var(--ta-copy)!important;opacity:.9!important}
+  html body.tribeca-preserve-v253 #inicio :is(.ta268-studio,.ta296-teacher-subject)[data-ta-palette] :is(.ta268-unit-nav,.ta296-unit-nav) button[aria-current=true],
+  html body.tribeca-preserve-v253 #inicio [data-ta-palette] :is(.ta268-unit-pager button[data-ta268-step="1"]:enabled,.ta286-filters[open] summary,.ta296-create-unit>summary,.ta296-teacher-subject :is(.class-unit-create-form,.class-unit-edit-form,.ta296-unit-actions) .primary-btn) {
+    background:var(--ta-solid)!important; color:var(--ta-on-solid)!important;
+    border-color:transparent!important; box-shadow:none!important;
+  }
+  body.tribeca-preserve-v253 #inicio [data-ta-palette] :is(.ta268-subject-progress strong,.ta268-unit-section h2,.ta296-unit h2,.ta319-unit-name) {color:var(--ta-title)!important}
+  html body.tribeca-preserve-v253 #inicio [data-ta-palette] :is(.ta268-unit-section,.ta296-unit) {
+    background:transparent!important; border:0!important; box-shadow:none!important; padding:0!important;
+  }
+  html body.tribeca-preserve-v253 #inicio :is(.ta268-studio,.ta296-teacher-subject)[data-ta-palette] :is(.ta268-unit-section,.ta296-unit)>header {
+    background:var(--ta-paper)!important; color:var(--ta-title)!important;
+    border:0!important; border-radius:8px!important; padding:11px 14px!important;
+    align-items:center; box-shadow:none!important; margin:0!important;
+  }
+  html body.tribeca-preserve-v253 #inicio [data-ta-palette] :is(.ta268-unit-section,.ta296-unit)>header h2 {
+    font-size:clamp(max(17px,1.7rem),1.6vw,max(22px,2.2rem)); letter-spacing:-.02em; text-wrap:pretty;
+  }
+  html body.tribeca-preserve-v253 #inicio [data-ta-palette] :is(.ta268-material-list,.ta296-material-list) {
+    gap:0!important; background:transparent!important;
+  }
+  html body.tribeca-preserve-v253 #inicio [data-ta-palette] :is(button.ta268-material-row,.ta296-material) {
+    background:transparent!important; box-shadow:none!important; border:0!important;
+    color:var(--ta-title)!important; border-radius:0!important;
+    padding:12px 8px!important; align-items:center;
+  }
+  html body.tribeca-preserve-v253 #inicio [data-ta-palette] :is(button.ta268-material-row,.ta296-material):not(:last-child) {
+    border-bottom:1px solid var(--ta-separator)!important;
+  }
+  html body.tribeca-preserve-v253 #inicio :is(.ta268-studio,.ta296-teacher-subject)[data-ta-palette] :is(.ta268-material-symbol,.ta296-symbol) {
+    background:transparent!important; color:var(--ta-solid)!important; box-shadow:none!important; border:0!important;
+  }
+  body.tribeca-preserve-v253 #inicio :is(.ta268-studio,.ta296-teacher-subject)[data-ta-palette] :is(.ta268-material-symbol,.ta296-symbol) svg {
+    display:block; width:24px; height:24px; color:inherit!important;
+  }
+  html body.tribeca-preserve-v253 #inicio :is(.ta268-studio,.ta296-teacher-subject)[data-ta-palette] :is(.ta268-material-text,.ta296-open-material) strong {
+    font-size:max(15px,1.5rem); color:var(--ta-title)!important;
+  }
+  html body.tribeca-preserve-v253 #inicio :is(.ta268-studio,.ta296-teacher-subject)[data-ta-palette] :is(.ta268-material-text,.ta296-open-material) small {color:var(--ta-copy)!important}
+  html body.tribeca-preserve-v253 #inicio .ta268-studio[data-ta-palette] .ta268-open-label {color:var(--ta-solid)!important}
+  html body.tribeca-preserve-v253 #inicio [data-ta-palette] :is(.ta268-subject-progress .ta267-meter,.ta320-progress-track) {
+    background:color-mix(in srgb,var(--ta-title) 16%,transparent)!important;
+  }
+  html body.tribeca-preserve-v253 #inicio [data-ta-palette] :is(.ta268-subject-progress .ta267-meter,.ta320-progress-track)>span {
+    background:var(--ta-solid)!important;
+  }
+  #inicio [data-ta-palette] .ta320-resource-progress {gap:5px 9px;min-width:0;flex-wrap:wrap}
+  #inicio [data-ta-palette] .ta320-resource-progress small {white-space:normal;overflow-wrap:anywhere}
+  #inicio [data-ta-palette] .ta320-progress-track {height:6px;max-width:100%}
+  /* La barra ya incluye el estado literal. Conservarlo si aún no hay barra. */
+  #inicio [data-ta-palette] .ta268-material-row:has(.ta320-resource-progress) .ta268-status {display:none!important}
+  @container ta286-studio (min-width:481px) {
+    #inicio [data-ta-palette] .ta268-material-row:has(.ta320-resource-progress) .ta268-material-text {grid-column:2 / -2}
+  }
+  /* Acceso por unidad y herramientas de edición. */
+  #inicio .ta296-teacher-subject[data-ta-palette] .ta296-subject-head {display:flex;flex-wrap:wrap;justify-content:space-between}
+  #inicio [data-ta-palette] .ta296-subject-head .ta-discipline {flex:1 1 200px}
+  #inicio [data-ta-palette] .ta296-create-unit {max-width:100%;min-width:0}
+  #inicio [data-ta-palette] .ta296-create-unit[open] {flex-basis:100%}
+  #inicio [data-ta-palette] .ta296-material-more {align-self:center}
+  #inicio [data-ta-palette] .ta296-material-more>summary {box-sizing:border-box; width:44px}
+  html body.tribeca-preserve-v253 #inicio [data-ta-palette] .ta296-material-more>div {
+    background:var(--ta-base)!important; color:var(--ta-title)!important; border-color:var(--ta-rule)!important;
+  }
+  html body.tribeca-preserve-v253 #inicio [data-ta-palette] .ta296-material-more button:not([data-t16-delete-mat]) {
+    background:var(--ta-wash)!important; color:var(--ta-title)!important; border-color:var(--ta-rule)!important;
+  }
+  html body.tribeca-preserve-v253 #inicio [data-ta-palette] .ta296-material-more [data-t16-delete-mat] {
+    color:#9e3026!important; background:#fff3f1!important; border-color:#ebbbb3!important;
+  }
+  html.ta291-dark body.tribeca-preserve-v253 #inicio [data-ta-palette] .ta296-material-more [data-t16-delete-mat] {
+    color:#ffc7c1!important; background:#3a2322!important; border-color:#73413d!important;
+  }
+  #inicio [data-ta-palette] .ta296-create-unit>summary {border-radius:7px!important}
+  body.tribeca-preserve-v253 #inicio .ta296-teacher-subject[data-ta-palette] .ta320-access-admin {
+    margin:0 var(--ta-inset)!important; padding:var(--ta-inset) 0 4px!important;
+    border:0!important; border-radius:0!important; background:transparent!important;
+  }
+  #inicio [data-ta-palette] .ta320-access-admin>details {border-color:var(--ta-separator); padding:0}
+  #inicio [data-ta-palette] .ta320-access-admin details>div {grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+  html body.tribeca-preserve-v253 #inicio [data-ta-palette] .ta296-open-material {color:var(--ta-title)!important; background:transparent!important}
+  @media (hover:hover) {
+    html body.tribeca-preserve-v253 #inicio :is(.ta268-studio,.ta296-teacher-subject)[data-ta-palette] :is(.ta268-unit-nav,.ta296-unit-nav) button:not([aria-current=true]):hover,
+    html body.tribeca-preserve-v253 #inicio [data-ta-palette] :is(.ta268-material-row,.ta296-material,.ta296-action,.ta286-filters:not([open]) summary):hover {
+      background:var(--ta-paper)!important; color:var(--ta-title)!important; border-radius:7px!important;
+    }
+  }
+  html body.tribeca-preserve-v253 #inicio [data-ta-palette] :is(input,select,button,summary):focus-visible {
+    outline:2px solid var(--ta-solid)!important; outline-offset:2px!important;
+  }
+  @media(max-width:760px) {
+    html body.tribeca-preserve-v253 #inicio :is(.ta268-studio,.ta296-teacher-subject)[data-ta-palette] {--ta-inset:10px}
+    html body.tribeca-preserve-v253 #inicio [data-ta-palette] .ta-discipline .ta-engraving {width:34px}
+    html body.tribeca-preserve-v253 #inicio [data-ta-palette] .ta-discipline h1 {font-size:max(23px,2.3rem)!important}
+    body.tribeca-preserve-v253 #inicio [data-ta-palette] .ta-discipline {gap:11px}
+    html body.tribeca-preserve-v253 #inicio :is(.ta268-studio,.ta296-teacher-subject)[data-ta-palette] > :is(.ta268-subject-head,.ta296-subject-head) {
+      padding:13px 14px!important; gap:9px!important;
+    }
+    html body.tribeca-preserve-v253 #inicio [data-ta-palette] .ta268-studio-main .ta268-studio-toolbar {margin:0 0 10px!important}
+    html body.tribeca-preserve-v253 #inicio :is(.ta268-studio,.ta296-teacher-subject)[data-ta-palette] :is(.ta268-unit-section,.ta296-unit)>header {padding:9px 10px!important}
+    html body.tribeca-preserve-v253 #inicio [data-ta-palette] :is(button.ta268-material-row,.ta296-material) {padding:11px 1px!important}
+    html body.tribeca-preserve-v253 #inicio [data-ta-palette] .ta268-material-symbol {margin:0;align-self:start}
+    #inicio [data-ta-palette] .ta320-resource-progress {margin-top:4px}
+    #inicio [data-ta-palette] .ta320-progress-track {width:min(35%,120px)}
+  }
+}
+
+@media screen {
+  /* Materias en otros puntos de entrada y en la gestión de la clase. */
+  html body.tribeca-preserve-v253 #inicio .ta-class-page.ta269-classroom .classroom-subject-card-v92[data-ta-palette][open] {
+    background:var(--ta-wash)!important; border-radius:8px!important;
+    --line:var(--ta-rule); --index-surface:var(--ta-base);
+  }
+  html body.tribeca-preserve-v253 #inicio .classroom-subject-card-v92[data-ta-palette] :is(.subject-card-inner-v92,.classroom-unit-card-v92)>summary {
+    color:var(--ta-title)!important; padding-inline:6px!important;
+  }
+  html body.tribeca-preserve-v253 #inicio .classroom-subject-card-v92[data-ta-palette] :is(.classroom-unit-form-v92,.classroom-subject-form-v92) :is(.secondary-btn,.primary-btn) {
+    background:var(--ta-solid)!important; color:var(--ta-on-solid)!important; border:0!important;
+  }
+  html body.tribeca-preserve-v253 #inicio :is(.subject-card[data-ta-palette],.subject-detail-premium[data-ta-palette] .subject-detail-head) {
+    background:var(--ta-paper)!important; color:var(--ta-title)!important; border:0!important; box-shadow:none!important;
+  }
+  html body.tribeca-preserve-v253 #inicio :is(.subject-card[data-ta-palette],.subject-detail-premium[data-ta-palette] .subject-detail-head) :is(.focus-study-icon,.subject-mark,.subject-detail-emblem) {
+    background:transparent!important; color:var(--ta-mark)!important;
+    border:0!important; box-shadow:none!important;
+  }
+  #inicio [data-ta-palette] :is(.focus-study-icon,.subject-mark,.subject-detail-emblem) svg {max-width:100%}
+  html body.tribeca-preserve-v253 #inicio :is(.subject-card[data-ta-palette],.subject-detail-premium[data-ta-palette] .subject-detail-head) :is(h1,h2,h3,p,strong,small,.subject-detail-kicker) {color:var(--ta-title)!important}
+  html body.tribeca-preserve-v253 #inicio .subject-detail-premium[data-ta-palette] .subject-unit-card>summary {
+    color:var(--ta-title)!important; background:var(--ta-wash)!important;
+  }
+  html body.tribeca-preserve-v253 #inicio button.ta267-resource-row[data-ta-palette] :is(strong,small,span) {color:var(--ta-copy)!important}
+  html body.tribeca-preserve-v253 #inicio .ta267-continue button.ta267-resource-row[data-ta-palette] {
+    background:var(--ta-paper)!important; padding:10px 14px!important; border:0!important; border-radius:8px!important;
+  }
+  body.tribeca-preserve-v253 #ta267MaterialViewer .ta267-viewer-head[data-ta-palette] {
+    background:var(--ta-paper)!important; color:var(--ta-title)!important; border:0!important;
+  }
+  body.tribeca-preserve-v253 #ta267MaterialViewer .ta267-viewer-head[data-ta-palette] :is(h2,small) {color:var(--ta-title)!important}
+  body.tribeca-preserve-v253 #ta267MaterialViewer .ta267-viewer-head[data-ta-palette] button {
+    background:transparent!important; color:var(--ta-title)!important; border-color:var(--ta-rule)!important;
+  }
+  html body.tribeca-preserve-v253 #inicio .ta303-viewbar[data-ta303-subject]:not([data-ta303-subject=""]) {
+    border:0!important; background:transparent!important; display:flex; flex-wrap:wrap;
+    justify-content:space-between; align-items:center; gap:5px 12px!important; padding:4px 0!important; margin:0 0 6px!important;
+  }
+  #inicio .ta303-viewbar[data-ta303-subject]:not([data-ta303-subject=""])>div:first-child {flex:1 1 170px}
+  #inicio .ta303-viewbar[data-ta303-subject]:not([data-ta303-subject=""]) strong {font-size:max(13px,1.3rem)}
+  body.tribeca-preserve-v253 #inicio .ta303-viewbar[data-ta303-subject]:not([data-ta303-subject=""]) .ta303-viewactions button {font-size:max(12px,1.2rem)!important;min-height:44px}
+  @supports not (color:color-mix(in srgb,black,white)) {
+    [data-ta-palette] {
+      --ta-paper:var(--ta-pastel,#e9eef4); --ta-wash:#f8fafc; --ta-mark:var(--ta-tone);
+      --ta-solid:#304256; --ta-title:#172538; --ta-copy:#304256; --ta-rule:#aab8ca; --ta-hover:var(--ta-paper);
+    }
+    html.ta291-dark [data-ta-palette] {
+      --ta-paper:#293747; --ta-wash:#1c2531; --ta-solid:#e4edf9; --ta-mark:#e4edf9;
+      --ta-title:white; --ta-copy:#e4edf9; --ta-rule:#607486; --ta-hover:#334459;
+    }
+  }
+  body.a11y-custom-bg [data-ta-palette] {
+    --ta-paper:var(--a11y-bg); --ta-wash:var(--a11y-bg); --ta-base:var(--a11y-bg);
+  }
+  body.a11y-custom-text [data-ta-palette] {
+    --ta-title:var(--a11y-text); --ta-copy:var(--a11y-text); --ta-mark:var(--a11y-text);
+    --ta-solid:var(--a11y-text); --ta-on-solid:var(--ta-base);
+  }
+  @media(forced-colors:active) {
+    #inicio [data-ta-palette] :is(.ta268-unit-nav,.ta296-unit-nav) button[aria-current=true] {outline:2px solid Highlight;outline-offset:-2px}
+    #inicio [data-ta-palette] :is(.ta267-meter,.ta320-progress-track) {outline:1px solid CanvasText}
+    #inicio [data-ta-palette] :is(.ta267-meter,.ta320-progress-track)>span {background:Highlight!important;forced-color-adjust:none}
   }
 }
