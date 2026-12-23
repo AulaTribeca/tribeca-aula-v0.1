@@ -270,8 +270,28 @@
     if(row&&row.user_id===uid&&row.material_id===mid&&Date.parse(row.updated_at)>=(Date.parse(rowFor(mid)?.updated_at)||0))updateLocal(row);
     pageSnapshots.delete(k);pendingNative.delete(k);sources.delete(k);
   }
+  // Pedir el último estado al marco antes de quitarlo. El fin de sesión y el botón
+  // Atrás usan el mismo canal. No se bloquea la salida si el recurso no responde.
+  async function finishFrame(scope){
+    const uid=profile()?.id;
+    if(!mine(uid)||!scope?.querySelectorAll)return;
+    const frames=[...scope.querySelectorAll('iframe[data-tribeca-progress-material]')];
+    await Promise.all(frames.map(f=>new Promise(resolve=>{
+      const token=stamp(),mid=f.dataset.tribecaProgressMaterial;
+      let timer;
+      function stop(){clearTimeout(timer);window.removeEventListener('message',received);resolve()}
+      function received(e){
+        if(e.source===f.contentWindow&&e.data?.type==='TRIBECA_FLUSHED_331'&&e.data.token===token&&e.data.owner===uid)stop();
+      }
+      window.addEventListener('message',received);
+      timer=setTimeout(stop,260);
+      try{f.contentWindow.postMessage({type:'TRIBECA_RESOURCE_PROGRESS_FLUSH',materialId:mid,token},'*')}catch(_){stop()}
+    })));
+    if(mine(uid))flushAll();
+  }
   async function beforeLogout(){
     const uid=profile()?.id;if(!mine(uid))return true;
+    await finishFrame(document.getElementById?.('ta267MaterialViewer'));
     await Promise.race([flushAll(),new Promise(resolve=>setTimeout(resolve,3000))]);
     if(!mine(uid))return false;
     const pending=[...latest.values()].some(j=>j.uid===uid);
@@ -465,7 +485,7 @@ function restore(){
 }
 function send(){try{parent.postMessage({type:'TRIBECA_RESOURCE_PROGRESS_SAVE',materialId:MID,owner:UID,state:collect()},'*');}catch(e){}}
 function schedule(){clearTimeout(timer);timer=setTimeout(send,70);}
-window.addEventListener('message',function(e){if(e.source===parent&&e.data?.type==='TRIBECA_RESOURCE_PROGRESS_FLUSH'&&String(e.data.materialId)===MID){clearTimeout(timer);send();}});
+window.addEventListener('message',function(e){if(e.source===parent&&e.data?.type==='TRIBECA_RESOURCE_PROGRESS_FLUSH'&&String(e.data.materialId)===MID){clearTimeout(timer);send();if(e.data.token)setTimeout(function(){try{parent.postMessage({type:'TRIBECA_FLUSHED_331',owner:UID,token:e.data.token},'*')}catch(_){}},0);}});
 document.addEventListener('visibilitychange',function(){if(document.hidden){clearTimeout(timer);send();}});
 document.addEventListener('input',schedule,true);document.addEventListener('change',schedule,true);document.addEventListener('click',function(){setTimeout(schedule,0);},true);
 window.addEventListener('pagehide',send);window.addEventListener('beforeunload',send);
@@ -515,5 +535,5 @@ try{new MutationObserver(schedule).observe(document.documentElement,{subtree:tru
     }else {const payload={kind:'embedded',bridge:d.state};pageSnapshots.set(profile().id+':'+String(d.materialId),payload);queueSave(d.materialId,payload,{progressPercent:pct,completed:pct===100&&d.state.activity?.studyBook329===true&&d.state.activity?.submitted===true});}
   });
 
-  window.TribecaProgress={rowFor,getState,save,queueSave,bindRoot,markCompleted,injectBridgeIntoHtml,flushWithin,flushAll,refresh,attach,resume,status,beforeLogout};
+  window.TribecaProgress={rowFor,getState,save,queueSave,bindRoot,markCompleted,injectBridgeIntoHtml,flushWithin,flushAll,refresh,attach,resume,status,beforeLogout,finishFrame};
 })();

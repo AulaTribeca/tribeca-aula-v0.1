@@ -201,3 +201,21 @@ test('El porcentaje no marca una entrega. Una entrega verificada se conserva',as
  await a.api.save(mid,{v:2},{verifiedBy:'exam',completed:true});assert.equal(db.peek().completed,true);
  await a.api.save(mid,{v:3},{completed:false});assert.equal(db.peek().completed,true);
 });
+test('Antes de cerrar se recibe y guarda el último mensaje del marco activo',async()=>{
+ const db=fakeDb(),listeners=new Set();
+ const emit=data=>{for(const fn of [...listeners])fn({data,source:frame.contentWindow})};
+ const frame={dataset:{tribecaProgressMaterial:mid},hasAttribute:()=>false,contentWindow:{
+  postMessage(req){
+   assert.equal(req.type,'TRIBECA_RESOURCE_PROGRESS_FLUSH');
+   emit({type:'TRIBECA_RESOURCE_PROGRESS_SAVE',materialId:mid,owner:uid,state:{activity:{answers:{uno:'edición final'}}}});
+   emit({type:'TRIBECA_FLUSHED_331',owner:uid,token:req.token})
+  }
+ }};
+ const document={addEventListener(){},querySelectorAll:()=>[frame]};
+ const window={TribecaAuth:{client:db,profile:{id:uid,role:'student'},data:{resourceProgress:[]}},
+  addEventListener:(k,fn)=>{if(k==='message')listeners.add(fn)},removeEventListener:(k,fn)=>listeners.delete(fn),dispatchEvent(){}};
+ vm.runInNewContext(source,{window,document,clearTimeout,setTimeout,CustomEvent:class{},localStorage:{getItem(){},setItem(){},removeItem(){}}});
+ await window.TribecaProgress.finishFrame(document);await window.TribecaProgress.flushAll();
+ assert.equal(db.peek().state.bridge.activity.answers.uno,'edición final');
+ assert.equal(listeners.size,1);
+});

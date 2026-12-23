@@ -92,7 +92,7 @@ function controller({login=false,profile,loaded=false}={}){
  const actions={},removed=new Set(),root={removeAttribute:k=>removed.add(k),toggleAttribute:(k,f)=>root[k]=f};
  const fake={querySelector:()=>({}),addEventListener:(k,f)=>actions[k]=f};
  const ids={tribecaBoot:{...fake,remove(){removed.add('screen')}},inicio:{children:[{}],querySelector:()=>null},tribecaBootRetry:{...fake},tribecaAuthOverlay:{...fake,hidden:!login},'ta276-sidebar':fake,'ta276-mobile-bar':fake};
- const link={sheet:loaded?{}:null,media:'print',addEventListener:(k,f)=>actions[k]=f};
+ const link={sheet:loaded?{cssRules:[{}]}:null,media:'print',addEventListener:(k,f)=>actions[k]=f};
  const doc={documentElement:root,readyState:'complete',body:{classList:{contains:k=>k==='auth-locked'?login:k==='ta276-shell'}},getElementById:k=>ids[k],querySelector:()=>link,addEventListener:(k,f)=>actions[k]=f};
  const src=index.match(/<script id="tribeca-startup-controller-v278">([\s\S]*?)<\/script>/)[1];
  vm.runInNewContext(src,{window:{TribecaAuth:{user:{id:'qa'},profile}},document:doc,MutationObserver:class{observe(){}disconnect(){}},setTimeout(){},clearTimeout(){}});
@@ -100,7 +100,9 @@ function controller({login=false,profile,loaded=false}={}){
 }
 test('El inicio de sesión se presenta incluso si faltan estilos y admite recuperar el tema después',()=>{
  const c=controller({login:true});assert(c.shown());assert(c.root['data-tribeca-basic']);
- c.link.sheet={};c.actions.load();assert(!c.root['data-tribeca-basic']);assert.equal(c.link.media,'all');
+ c.link.sheet={cssRules:[]};c.actions.load();assert(c.root['data-tribeca-basic']);
+ c.link.sheet={cssRules:[{}]};c.actions.error({type:'error'});assert(c.root['data-tribeca-basic']);
+ c.actions.load({type:'load'});assert(!c.root['data-tribeca-basic']);assert.equal(c.link.media,'all');
 });
 test('La navegación básica solo se muestra al resolver la identidad activa',()=>{
  for(const profile of [null,{id:'otro'},{id:'qa',archived:true},{id:'qa',active:false}]){

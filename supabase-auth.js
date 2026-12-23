@@ -6321,8 +6321,14 @@ render();
     document.body.classList.add('ta267-viewer-open');
     if(!fromHistory){try{history.pushState({...history.state,tribeca:true,ta267Viewer:id},'',location.href);}catch(e){}}
     let reusedShell=null,reusedAnchor=null,calculator=null;
-    d.querySelector('[data-ta267-viewer-close]').addEventListener('click',()=>d.close());
-    d.addEventListener('cancel',ev=>{const panel=d.querySelector('[data-math-calc-panel]');if(panel&&!panel.hidden){ev.preventDefault();panel.hidden=true;}});
+    let closing331=false;
+    const leave331=async()=>{
+      if(closing331)return;
+      closing331=true;
+      try{await window.TribecaProgress?.finishFrame?.(d)}finally{if(d.open)d.close()}
+    };
+    d.querySelector('[data-ta267-viewer-close]').addEventListener('click',leave331);
+    d.addEventListener('cancel',ev=>{const panel=d.querySelector('[data-math-calc-panel]');if(panel&&!panel.hidden){ev.preventDefault();panel.hidden=true;}else{ev.preventDefault();leave331()}});
     d.addEventListener('close',()=>{if(reusedShell&&reusedAnchor?.isConnected){reusedAnchor.replaceWith(reusedShell);}else reusedAnchor?.remove();if(calculator?.isConnected){document.body.append(calculator);calculator.querySelector('[data-math-calc-panel]')?.setAttribute('hidden','');window.__tribecaMathCalcTarget=null;}window.TribecaProgress?.flushWithin?.(d);d.querySelectorAll('audio,video').forEach(el=>{try{el.pause()}catch(e){}});try{window.speechSynthesis?.cancel()}catch(e){};d.querySelectorAll('iframe[data-t98-object-url]').forEach(frame=>{try{URL.revokeObjectURL(frame.dataset.t98ObjectUrl)}catch(e){}});d.remove();document.body.classList.remove('ta267-viewer-open');if(calculator)ensureMathCalculatorWidget();if(history.state?.ta267Viewer===id){State.ta267ViewerBackPending=true;history.back();}studioRefreshV268(document.querySelector('#inicio .ta268-studio'));if(trigger?.isConnected)trigger.focus({preventScroll:true});},{once:true});
     d.querySelector('[data-ta267-viewer-close]').focus();
     const body=d.querySelector('.ta267-viewer-body');

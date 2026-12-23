@@ -1114,8 +1114,10 @@ body.tribeca-preserve-v253 #inicio:has(.ta309-frame) .workshops-inline{padding:0
     }
     observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});
     document.addEventListener('DOMContentLoaded',check,{once:true});
-    function resolveTheme(){
-      const loaded=!!theme?.sheet;
+    function resolveTheme(event){
+      // Some engines retain a stylesheet object after a failed request.
+      let loaded=false;
+      try{loaded=event?.type!=='error' && theme?.sheet?.cssRules?.length>0;}catch(_){}
       if(loaded && theme.media!=='all')theme.media='all';
       root.toggleAttribute('data-tribeca-basic',!loaded);
       check();
