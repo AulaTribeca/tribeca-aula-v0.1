@@ -90,7 +90,7 @@
       const modelText=article?'<h3>'+esc(item.model.split('\n')[0])+'</h3>'+para(item.model.split('\n').slice(1).join('\n')):para(item.model);
       main.className=visual?'visual':'';
       main.innerHTML=(list.length>1?'<select aria-label="Escoller práctica">'+list.map((v,j)=>'<option value="'+j+'" '+(i===j?'selected':'')+'>'+(j+1)+' · '+esc(v.title)+'</option>').join('')+'</select>':'')+
-        '<small>'+(article?'Tema '+item.n+' · PAU 2027':visual?'Historia da Arte':compare?'Temas da aula · '+item.ids.join(' e '):'Tema '+item.n+' · Historia de España')+'</small><h2 id="question">'+esc(title)+'</h2>'+
+        '<small>'+(article?'Tema '+item.n+' · PAU 2027':(visual||extension)?'Historia da Arte':compare?'Temas da aula · '+item.ids.join(' e '):'Tema '+item.n+' · Historia de España')+'</small><h2 id="question">'+esc(title)+'</h2>'+
         (extension?'<div class="source"><h3>'+esc(item.author)+'</h3>'+para(item.date+' · '+item.tech)+para(item.site)+href(item.url,'Ver a obra e a referencia')+'</div>':'')+
         (visual?'<div class="pair">'+item.ids.map(plate).join('')+'</div>':'')+
         '<div class="text">'+(!mistake?source:'')+'<div class="task">'+para(task)+'</div><p class="ref">'+esc(advice)+'</p>'+

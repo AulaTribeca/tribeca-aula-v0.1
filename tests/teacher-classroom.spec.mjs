@@ -235,6 +235,8 @@ test('Práctica de fontes e láminas · revisión e recuperación sen sesión',a
   await desk.locator('#close').click();
   await doc.getByRole('button',{name:/Outra obra/}).click();
   const extra=doc.locator('#ampliacion328');
+  await expect(extra.locator('small')).toHaveText('Historia da Arte');
+  await expect(extra).not.toContainText('undefined');
   await extra.locator('.reading summary').click();
   await expect(extra.locator('.reading')).toContainText('Lectura ampliada');
   await extra.locator('#paper').click();
