@@ -410,6 +410,73 @@ test('Recorridos de estudio y seguimiento con datos de demostración',async({pag
   await page.setViewportSize({width:320,height:680});
   await page.emulateMedia({reducedMotion:'reduce'});
   await snapshot('08-estrecha');
+  // Misma cuenta y mismas respuestas en memoria. Comprobar ambos sentidos a 320 px.
+  {
+    const switchTo = async tab => {
+      const button = page.locator('[data-310tab="'+tab+'"]').first();
+      await button.click();
+      await expect(button).toHaveAttribute('aria-pressed','true');
+    };
+    const field = key => page.locator('.ta310tools [data-f="'+key+'"]');
+    const period = page.locator('[data-ta279-change="period"]');
+    const material = page.locator('[data-ta279-change="subject"]');
+    const sessions = async () => {
+      await switchTo('sessions');
+      await expect(page.locator('.ta310kpi').first()).toBeVisible();
+      // La vista de escritorio puede haber conservado la barra sin plegar al redimensionar.
+      const collapsed = page.locator('.ta330filters:not([open]) > summary');
+      if(await collapsed.count()) await collapsed.click();
+      await expect(field('from')).toBeVisible();
+    };
+    await expect.poll(() => page.evaluate(() => {
+      const s=window.TribecaAuth.ta279;
+      return !!(s?.loaded && !s.loading && s.data?.attempts?.length);
+    })).toBe(true);
+    // El intento de Cris es de ayer salvo cerca de medianoche en Madrid.
+    const {person,subject,from} = await page.evaluate(() => {
+      const st=window.TribecaAuth;
+      const person=st.data.students.find(p=>p.full_name==='Cris Demo').id;
+      const attempt=st.ta279.data.attempts.filter(a=>a.user_id===person)
+        .sort((a,b)=>Date.parse(b.completed_at)-Date.parse(a.completed_at))[0];
+      const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid'});
+      return {person,subject:attempt.subject,from:date.format(new Date(attempt.completed_at))};
+    });
+    await sessions();
+    const to = await field('to').inputValue();
+    await field('from').fill(from);
+    await expect(page.locator('.ta310kpi').first()).toBeVisible();
+    await field('group').selectOption({index:1});
+    const group = await field('group').inputValue();
+    expect(group).toBeTruthy();
+    await field('person').selectOption(person);
+    await field('subject').selectOption(subject);
+    const checkSessions = async start => {
+      await expect(field('person')).toHaveValue(person);
+      await expect(field('group')).toHaveValue(group);
+      await expect(field('subject')).toHaveValue(subject);
+      await expect(field('from')).toHaveValue(start);
+      await expect(field('to')).toHaveValue(to);
+    };
+    const checkDetail = async expected => {
+      await expect(period).toHaveValue(expected);
+      await expect(page.locator('[data-ta279-student="'+person+'"]')).toHaveAttribute('aria-pressed','true');
+      await expect(material).toHaveValue(subject);
+      await expect(page.locator('[data-ta279-change="group"]')).not.toHaveValue('');
+    };
+    await checkSessions(from);
+    await switchTo('detail');
+    await checkDetail('range');
+    await sessions();
+    await checkSessions(from);
+    await switchTo('detail');
+    await checkDetail('range');
+    await period.selectOption('30');
+    await checkDetail('30');
+    await sessions();
+    const start30 = new Date(Date.parse(to+'T12:00Z')-29*86400000).toISOString().slice(0,10);
+    await checkSessions(start30);
+  }
+
 });
 
 

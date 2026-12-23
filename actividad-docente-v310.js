@@ -132,7 +132,7 @@ function installBridge(){
 }
 installBridge();
 let opt={},panel=null,owner='',generation=0,loaded=null,watch='',lastMaterial='',tab='sessions';
-const group=p=>[p.center,p.course].filter(Boolean).join(' · '),name=p=>p.full_name||[p.first_name,p.last_name].filter(Boolean).join(' ')||p.preferred_name||p.username||'Alumno';
+const group=p=>[p.center,p.stage,p.course].filter(Boolean).join(' · '),name=p=>p.full_name||[p.first_name,p.last_name].filter(Boolean).join(' ')||p.preferred_name||p.username||'Alumno';
 const number=x=>Number(x).toLocaleString('es-ES',{maximumFractionDigits:2});
 const score=a=>a.score!=null&&a.score!==''&&Number.isFinite(+a.score)&&Number(a.max_score??10)>0&&!a.correction?.manual_pending?10*a.score/(a.max_score??10):null;
 const statusLabel={ok:'Acierto',correct:'Acierto',wrong:'Revisar',form:'Revisar formato','paper-ok':'Bien en papel','paper-no':'Repasar en papel',shown:'Solución consultada'};
@@ -141,7 +141,9 @@ function dayFrom(days){const d=new Date(day(Date.now())+'T12:00Z');d.setUTCDate(
 async function rows(tableName,fields,stamp,from,to,filter){
  let out=[];for(let i=0;;i+=250){
   if(!teacher()||profile().id!==owner)throw Error('Sesión finalizada');
-  let q=db().from(tableName).select(fields).gte(stamp,new Date(Date.parse(from+'T00:00Z')-3*3600000).toISOString()).lt(stamp,new Date(Date.parse(to+'T00:00Z')+DAY).toISOString()).order(stamp,{ascending:false}).order('id').range(i,i+249);
+  let q=db().from(tableName).select(fields);
+  if(from)q=q.gte(stamp,new Date(Date.parse(from+'T00:00Z')-3*3600000).toISOString());
+  q=q.lt(stamp,new Date(Date.parse(to+'T00:00Z')+DAY).toISOString()).order(stamp,{ascending:false}).order('id').range(i,i+249);
   if(filter)q=filter(q);let r=await q;if(r.error)throw r.error;
   out.push(...r.data);if(r.data.length<250)break;
  }return out
@@ -238,7 +240,7 @@ function practiceCard(s){
 
 async function refresh(){
  if(!teacher()||!panel?.isConnected)return;
- if(!opt.from||!opt.to||opt.to<opt.from||!Number.isFinite(Date.parse(opt.to))||!Number.isFinite(Date.parse(opt.from))){panel.querySelector('.ta310body').textContent='Revisa el intervalo de fechas.';return}
+ if(!validFilters331(opt)){panel.querySelector('.ta310body').textContent='Revisa el intervalo de fechas.';return}
  const gen=++generation,id=owner,from=opt.from,to=opt.to;
  panel.querySelector('.ta310body').textContent='Consultando sesiones y resultados…';
  let queries=[
@@ -474,6 +476,7 @@ function pedagogicalNotes(){
 function draw(){
  if(!teacher()||profile().id!==owner||!panel||!loaded)return;
  let {events,subjects}=model(),s=stats(events),el=panel.querySelector('.ta310body');
+ if(opt.subject)subjects.add(opt.subject);
  let select=panel.querySelector('[data-f="subject"]');select.innerHTML=options([...subjects].sort().map(v=>[v,v]),opt.subject,'Todas');
  let byP=opt.by==='person',sections=grouped(events,e=>byP?e.id:e.key);
  let agg=sections.slice(0,10).map(set=>({label:byP?name(set[0].p):set[0].key.slice(5).split('-').reverse().join('/'),...stats(set)}));
@@ -501,6 +504,24 @@ function draw(){
  el.innerHTML=(loaded.errors.length?head+evidencePanel(events):evidencePanel(events)+head)+qualityPanel(events)+
  (events.length?'<details class="ta330charts"><summary><b>Gráficos de participación, tiempo y resultados</b></summary>'+visualSummary(events,s)+charts+'</details>':'')+
  pedagogicalNotes()+syntaxDash(events)+'<details><summary>Cómo interpretar los datos · actualización '+time(loaded.at)+'</summary><div class="ta310note">Horas de Madrid. El reloj suma tramos con la pestaña visible y enfocada, sin contar simultáneamente dos ventanas del mismo alumno. Se detiene tras dos minutos sin interacción y se inicia otra sesión tras treinta minutos de pausa. La duración es el tiempo registrado, no una medida de atención. Al filtrar una materia solo se suman sus materiales. Los datos antiguos, las pestañas sin conexión y los cierres bruscos pueden no tener duración o dejar tramos incompletos. El guardado recoge la última versión, no todas las visitas.<br>El porcentaje del recurso indica avance según su propio diseño. Las comprobaciones compatibles separan intentos repetidos de preguntas distintas; algunos recursos solo conservan el estado acumulado y otros no guardan respuestas corregibles. Una marca «hecho» no acredita dominio. La media incluye cada intento calificado sobre 10 y excluye correcciones pendientes.</div></details>'+(events.length?advice(events)+'<h3>Registro · más reciente primero</h3>'+cards+(sections.length>opt.limit?'<button type="button" data-more>Ver más registros</button>':''):'<p class="ta310note">No hay actividad registrada para estos filtros.</p>');
+}
+function validFilters331(value){
+ const valid=t=>/^\d{4}-\d{2}-\d{2}$/.test(t)&&Number.isFinite(Date.parse(t));
+ return valid(value.to)&&(value.all&&!value.from||valid(value.from)&&value.from<=value.to);
+}
+function transfer331(target,detail){
+ if(target==='detail'){
+  const preset=[1,7,30,90].find(n=>opt.to===dayFrom(0)&&opt.from===dayFrom(n-1));
+  Object.assign(detail,{period:opt.all&&!opt.from?'all':preset?String(preset):'range',
+    from:opt.from,to:opt.to,group:opt.group,subject:opt.subject,selected:opt.person,
+    filterPerson:opt.person,search:'',status:'all',showArchived:false,tab:'tasks'});
+ }else{
+  const range=detail.period==='range',all=detail.period==='all';
+  const from=all?'':range?detail.from:dayFrom(Number(detail.period)-1),to=range?detail.to:dayFrom(0);
+  const person=detail.selected===detail.filterPerson?detail.selected:'';
+  if(from!==opt.from||to!==opt.to){++generation;loaded=null}
+  Object.assign(opt,{from,to,all,group:detail.group||'',person:person||'',subject:detail.subject||'',limit:14});
+ }
 }
 function show(root){
  let p=root.querySelector('.ta310');if(!p)return;
@@ -530,23 +551,39 @@ function mount(root){
  panel=document.createElement('section');const local=panel;
  let bg=root;let dark=matchMedia('(prefers-color-scheme: dark)').matches;
  while(bg){let color=getComputedStyle(bg).backgroundColor.match(/[\d.]+/g);if(color&&color.length>=3&&Number(color[3]??1)>.6){dark=Number(color[0])*.3+Number(color[1])*.6+Number(color[2])*.1<125;break}bg=bg.parentElement}
- panel.className='ta310 '+(dark?'dark':'light');panel.innerHTML='<div class="ta310top"><h2>Actividad del alumnado</h2><button type="button" data-refresh>Actualizar</button></div><div class="ta310tools"><label>Desde<input type="date" data-f="from" value="'+opt.from+'"></label><label>Hasta<input type="date" data-f="to" value="'+opt.to+'"></label><label>Grupo<select data-f="group">'+options(groups.map(g=>[g,g]),opt.group,'Todos')+'</select></label><label>Alumno/a<select data-f="person">'+list()+'</select></label><label>Asignatura<select data-f="subject"><option>Todas</option></select></label><label>Agrupar<select data-f="by"><option value="day">Por día</option><option value="person">Por alumno</option></select></label></div><div class="ta310body" aria-live="polite"></div>';
+ panel.className='ta310 '+(dark?'dark':'light');panel.innerHTML='<div class="ta310top"><h2>Actividad del alumnado</h2><button type="button" data-refresh>Actualizar</button></div><div class="ta310tools"><label>'+(opt.all?'Desde el inicio':'Desde')+'<input type="date" data-f="from" value="'+opt.from+'"></label><label>Hasta<input type="date" data-f="to" value="'+opt.to+'"></label><label>Grupo<select data-f="group">'+options(groups.map(g=>[g,g]),opt.group,'Todos')+'</select></label><label>Alumno/a<select data-f="person">'+list()+'</select></label><label>Asignatura<select data-f="subject"><option>Todas</option></select></label><label>Agrupar<select data-f="by"><option value="day">Por día</option><option value="person">Por alumno</option></select></label></div><div class="ta310body" aria-live="polite"></div>';
  if(matchMedia('(max-width: 760px)').matches) {
   const box=document.createElement('details'),summary=document.createElement('summary'),tools=panel.querySelector('.ta310tools');
   box.className='ta330filters';
   const compactDate=d=>String(d||'').split('-').reverse().join('/')||'Elegir fecha';
   const explain=()=>{
    const selection=[opt.group,people.find(p=>p.id===opt.person),opt.subject].map(v=>typeof v==='object'&&v?name(v):v).filter(Boolean);
-   summary.textContent='Filtros · '+compactDate(opt.from)+' – '+compactDate(opt.to)+(selection.length?' · '+selection.join(' · '):'');
+   summary.textContent='Filtros · '+(opt.all?'Todo el histórico':compactDate(opt.from)+' – '+compactDate(opt.to))+(selection.length?' · '+selection.join(' · '):'');
   };
   tools.before(box);box.append(summary,tools);explain();
   box.addEventListener('change',()=>queueMicrotask(explain));
  }
  panel.querySelector('[data-f="by"]').value=opt.by;
- nav.onclick=e=>{let b=e.target.closest('[data-310tab]');if(!b)return;tab=b.getAttribute('data-310tab');show(root);if(tab==='sessions'&&!loaded)refresh()};
+ nav.onclick=e=>{
+  const b=e.target.closest('[data-310tab]'),target=b?.getAttribute('data-310tab');
+  if(!target||target===tab||!teacher()||profile().id!==owner||panel!==local)return;
+  if(target==='detail'&&!validFilters331(opt)){local.querySelector('.ta310body').textContent='Revisa el intervalo antes de abrir la ficha.';return}
+  tab=target;
+  const api=window.TribecaActivity279,detail=state().ta279;
+  if(!detail||!api?.render){show(root);if(tab==='sessions'&&!loaded)refresh();return}
+  transfer331(tab,detail);
+  api.render();
+  requestAnimationFrame(()=>document.querySelector('.ta310switch [aria-pressed="true"]')?.focus({preventScroll:true}));
+ };
  panel.onchange=e=>{let k=e.target.dataset.f;if(!k||local!==panel)return;opt[k]=e.target.value;opt.limit=14;
  if(k==='group'){opt.person='';panel.querySelector('[data-f="person"]').innerHTML=list()}
- if(['person','group','from','to'].includes(k))opt.subject='';
+ if(k==='group')opt.subject='';
+ if(k==='from'||k==='to'){
+  if(opt.all&&k==='to'&&!opt.from){opt.from=opt.to;panel.querySelector('[data-f="from"]').value=opt.from}
+  opt.all=false;
+  const label=panel.querySelector('[data-f="from"]').parentElement.firstChild;
+  if(label.nodeType===3)label.nodeValue='Desde';
+ }
  if(['from','to'].includes(k)||!loaded){++generation;loaded=null;refresh()}else draw()};
  panel.onclick=e=>{if(e.target.closest('[data-refresh]'))refresh();if(e.target.closest('[data-more]')){opt.limit+=14;draw()}};
  root.prepend(nav,panel);show(root);
