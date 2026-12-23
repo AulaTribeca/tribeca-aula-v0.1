@@ -341,7 +341,7 @@ test('Recorridos de estudio y seguimiento con datos de demostración',async({pag
       return {viewport:[innerWidth,innerHeight],height:root.scrollHeight,overflow:root.scrollWidth-root.clientWidth,controls:controls.length,below44:controls.filter(r=>Math.min(r.width,r.height)<43.9).length,below24:controls.filter(r=>Math.min(r.width,r.height)<23.9).length,rings:document.querySelectorAll('.ta311rings > *').length,topRings:rect('.ta311rings'),topKpi:rect('.ta310kpi'),unitsRequired:document.querySelector('[name="units"]')?.required};
     });
     console.log('RESUMEN-UX '+testInfo.project.name+' '+label+' '+JSON.stringify(m));
-    if(!['mobile-webkit'].includes(testInfo.project.name))await page.screenshot({path:testInfo.outputPath(label,'teacher-classroom.png'),scale:'css',animations:'disabled'});
+    await page.screenshot({path:testInfo.outputPath(label,'teacher-classroom.png'),scale:'css',animations:'disabled'});
   };
   await snapshot('01-inicio');
   await page.evaluate(ids=>window.TribecaRenderInlineSection('classSubjectDetail',{classId:ids.classId,classSubjectId:ids.subjectId,subject:'Matemáticas'}),QA_IDS);
@@ -375,7 +375,7 @@ test('Recorridos de estudio y seguimiento con datos de demostración',async({pag
     st.client={from(t){const query=new Proxy({},{get:(_,key)=>key==='then'?ok=>ok({data:tables[t]||[],error:null}):()=>query});return query}};
     window.TribecaRenderInlineSection('activityAnalytics',{});
   });
-  await expect(page.locator('.ta310kpi')).toBeVisible();
+  await expect(page.locator('.ta310kpi').first()).toBeVisible();
   await snapshot('05-seguimiento');
   await snapshot('06-graficas','.ta311rings');
   await page.locator('[data-310tab="detail"]').first().click();
