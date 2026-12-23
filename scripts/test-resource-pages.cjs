@@ -7,7 +7,7 @@ function setup(){
   let listener;const pending=new Map(),writes=[];let id=0;
   const stored=new Map(),localStorage={getItem:key=>stored.get(key)||null,setItem:(key,value)=>stored.set(key,String(value))};
   const frames=['','/qa/page2.html'].map(page=>({dataset:{tribecaProgressMaterial:'material',tribecaProgressPage:page},contentWindow:{},hasAttribute:()=>true}));
-  const state={profile:{id:'student-a',role:'student'},data:{resourceProgress:[]},client:{from:()=>({upsert:row=>({select:()=>({single:async()=>{writes.push(row);return {data:row};}})})})}};
+  const state={profile:{id:'student-a',role:'student'},data:{resourceProgress:[]},client:{from:()=>({insert:row=>({select:()=>({single:async()=>{writes.push(row);return {data:row};}})})})}};
   const window={TribecaAuth:state,localStorage,dispatchEvent(){},addEventListener:(name,fn)=>{if(name==='message')listener=fn;}};
   const document={hidden:false,addEventListener(){},querySelectorAll:()=>frames};
   vm.runInNewContext(source,{window,document,localStorage,CustomEvent:class {},Map,Set,console,setTimeout:fn=>{pending.set(++id,fn);return id;},clearTimeout:id=>pending.delete(id)});

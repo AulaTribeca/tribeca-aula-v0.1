@@ -256,7 +256,7 @@ test('Caderno privado · escritura, recuperación, conceptos e proba',async({pag
     window.TribecaAuth={profile:{id:'qa',role:'student'},data:{resourceProgress:[]}};
     const f=document.querySelector('iframe');
     const qa=window.TribecaAuth;
-    qa.client={from(){return {upsert(row){return {select(){return {single:async()=>({data:row})}}}}}}};
+    qa.client={from(){let row;return {insert(v){row=v;return this},update(v){row=v;return this},eq(){return this},select(){return this},async single(){return {data:row}},maybeSingle(){return this.single()}}}};
     const text={heading:'Argumentar',flow:['Análise',['Inicio','Primeiro paso'],['Fin','Segundo paso']],ask:'Unha proba?',name:'A',model:'Modelo <sen código>',check:['Criterio']};
     const bank={heading:'Distinguir',items:['Un','Dous'],bank:[['Concepto','Dous','Explicación']]};
     window.openQA329=(exam=false)=>{
@@ -302,4 +302,290 @@ test('Caderno privado · escritura, recuperación, conceptos e proba',async({pag
   await expect(w).not.toBeEditable();
   await expect.poll(()=>page.evaluate(()=>window.TribecaAuth.data.resourceProgress.find(v=>v.material_id==='exam-qa')?.completed)).toBe(true);
   expect(errors).toEqual([]);
+});
+
+
+// Auditoría visual de la versión candidata. Sin sesión, con datos ficticios y solo en el servidor local de CI.
+test('Recorridos de estudio y seguimiento con datos de demostración',async({page,baseURL},testInfo)=>{
+  test.skip(process.env.TRIBECA_QA_SCREENSHOTS!=='1'||!baseURL||new URL(baseURL).hostname!=='127.0.0.1','Solo en candidato local');
+  await page.route(/\/rest\/v1\//,r=>r.abort());
+  await page.goto('./#inicio',{waitUntil:'domcontentloaded'});
+  await expect(page.locator('#t16LoginForm')).toBeVisible({timeout:45000});
+  await installAnonymousSyntheticStudent(page);
+  await page.evaluate(()=>{
+    const s=window.TribecaAuth,d=s.data;
+    if(s.session||s.client||s.profile?.username!=='tribeca_qa_alumno')throw Error('Se requiere una cuenta artificial sin conexión');
+    s.profile.preferred_name='Álex';
+    s.profile.full_name='Álex Demo';
+    d.materials[0].title='Fracciones equivalentes';
+    d.materials[1].title='Suma y resta de fracciones';
+    d.classUnits[0].title='Unidad 1 · Fracciones';
+    for(const [i,name] of ['Lingua Galega','Inglés','Ciencias Sociales'].entries()){
+      const sub={...d.classSubjects[0],id:'95000000-0000-4000-8000-00000000001'+i,subject:name,sort_order:i+2};
+      const u={...d.classUnits[0],id:'95000000-0000-4000-8000-00000000002'+i,class_subject_id:sub.id,title:['Verbos','Past simple','La Tierra'][i]};
+      d.classSubjects.push(sub); d.classUnits.push(u);
+      d.materials.push({...d.materials[0],id:'95000000-0000-4000-8000-00000000003'+i,subject:name,class_subject_id:sub.id,class_unit_id:u.id,unit_title:u.title,title:['Conxugación','Irregular verbs','El relieve'][i]});
+    }
+    d.resourceProgress=[{user_id:s.profile.id,material_id:d.materials[1].id,completed:false,progress_percent:40,updated_at:new Date().toISOString(),last_seen_at:new Date().toISOString()}];
+    window.openTool('home');
+  });
+  const snapshot=async(label,selector)=>{
+    await page.evaluate(async()=>{await document.fonts.ready;window.scrollTo({top:0,behavior:'instant'})});
+    if(selector)await page.locator(selector).first().evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+    await page.waitForTimeout(380);
+    const m=await page.evaluate(()=>{
+      if(location.hostname!=='127.0.0.1'||window.TribecaAuth.session||window.TribecaAuth.profile.username!=='tribeca_qa_alumno')throw Error('Sin contexto sintético');
+      const root=document.documentElement;
+      const controls=[...document.querySelectorAll('button,a[href],input,select,summary,textarea')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility==='visible').map(e=>e.getBoundingClientRect()).filter(r=>r.width>1&&r.height>1&&r.x<innerWidth&&r.right>0&&r.top<innerHeight&&r.bottom>0);
+      const rect=sel=>Math.round(document.querySelector(sel)?.getBoundingClientRect().y??-999);
+      return {viewport:[innerWidth,innerHeight],height:root.scrollHeight,overflow:root.scrollWidth-root.clientWidth,controls:controls.length,below44:controls.filter(r=>Math.min(r.width,r.height)<43.9).length,below24:controls.filter(r=>Math.min(r.width,r.height)<23.9).length,rings:document.querySelectorAll('.ta311rings > *').length,firstGraph:rect('.ta330bar'),topRings:rect('.ta311rings'),topKpi:rect('.ta310kpi'),unitsRequired:document.querySelector('[name="units"]')?.required};
+    });
+    expect.soft(m.overflow,'Sin desplazamiento del documento').toBeLessThanOrEqual(2);
+    console.log('RESUMEN-UX '+testInfo.project.name+' '+label+' '+JSON.stringify(m));
+    await page.screenshot({path:testInfo.outputPath(label,'teacher-classroom.png'),scale:'css',animations:'disabled'});
+  };
+  await snapshot('01-inicio');
+  await page.evaluate(ids=>window.TribecaRenderInlineSection('classSubjectDetail',{classId:ids.classId,classSubjectId:ids.subjectId,subject:'Matemáticas'}),QA_IDS);
+  await snapshot('02-materia');
+  await page.evaluate(ids=>{
+    const st=window.TribecaAuth;
+    st.data.resourceProgress[0].state={bridge:{activity:{studyBook329:true,exam:true,submitted:false,run:{submitted:false},examDraft:{answered:2,total:4}},activityPercent:0}};
+    window.TribecaRenderInlineSection('classSubjectDetail',{classId:ids.classId,classSubjectId:ids.subjectId,subject:'Matemáticas'});
+  },QA_IDS);
+  await snapshot('02b-borrador');
+  await expect(page.locator('#inicio')).toContainText('2/4 respondidas');
+  await page.evaluate(()=>{
+    const st=window.TribecaAuth;
+    st.ta282={id:st.profile.id,filter:'all',classId:'',compose:'exam',editing:'',loaded:true,loading:false,error:'',saving:false,draft:null};
+    window.TribecaRenderInlineSection('newDate',{});
+  });
+  await expect(page.locator('[name="units"]').first()).toHaveAttribute('required',/.*/);
+  await snapshot('03-examen',await page.locator('[name="units"]').count()?'[name="units"]':null);
+  await page.evaluate(()=>{
+    const st=window.TribecaAuth,d=st.data;
+    d.students=['Álex Demo','Cris Demo','Noa Demo','Dani Demo'].map((full_name,i)=>({...st.profile,full_name,preferred_name:full_name.split(' ')[0],id:i?'95000000-0000-4000-8000-00000000004'+i:st.profile.id}));
+    st.profile={...st.profile,role:'teacher',full_name:'Docente Demo',preferred_name:'Docente',id:'95000000-0000-4000-8000-000000000099'};
+    document.body.classList.add('is-teacher');
+    window.openTool('home');
+  });
+  await snapshot('04-docente');
+  await page.evaluate(()=>{
+    const st=window.TribecaAuth,d=st.data;
+    const tables={teacher_activity_log:[],exam_attempts:[],tribeca_study_intervals:[]};
+    for(let i=0;i<5;i++){
+      const ts=i===2?new Date(new Date(Date.now()-i*86400000).toISOString().slice(0,10)+'T12:00Z').valueOf():Date.now()-i*86400000-300000;
+      const date=new Date(ts).toISOString();
+      const p=d.students[i%3],mat=d.materials[i%2];
+      const row={id:'demo-'+i,user_id:p.id,material_id:mat.id,title:mat.title,subject:mat.subject,created_at:date};
+      tables.teacher_activity_log.push({...row,actor_id:p.id,action_type:'resource_open',details:{material_id:mat.id}});
+      tables.exam_attempts.push({...row,score:[8,5,7,9,6][i],max_score:10,completed_at:date,correction:{},answers:[]});
+      tables.tribeca_study_intervals.push({...row,session_id:'demo-'+i,started_at:new Date(ts-30000-i*5000).toISOString(),ended_at:date,checks:i===2?[{k:'1-1',status:'wrong',at:ts-23000},{k:'1-1',status:'ok',at:ts-21000}]:i===1?[{k:'1-1',status:'wrong',at:ts-13000},{k:'1-1',status:'wrong',at:ts-8000},{k:'1-1',status:'wrong',at:ts-1000}]:[{k:'1-1',status:i%3===1?'wrong':'ok',at:ts-5000}]});
+    }
+    st.client={from(t){const query=new Proxy({},{get:(_,key)=>key==='then'?ok=>ok({data:tables[t]||[],error:null}):()=>query});return query}};
+    window.TribecaRenderInlineSection('activityAnalytics',{});
+  });
+  await expect(page.locator('.ta310kpi').first()).toBeVisible();
+  await snapshot('05-seguimiento');
+  await expect(page.locator('.ta330intro')).toContainText('2 pendientes');
+  await expect(page.locator('.ta330learning')).toContainText('Volver a comprobar otro día (1)');
+  if(page.viewportSize().width<=760){
+    const summary=page.locator('.ta330filters > summary');
+    await expect(summary).toContainText('Filtros');
+    await summary.click();
+    await expect(page.locator('.ta310tools [data-f="from"]')).toBeVisible();
+    await page.locator('.ta310tools [data-f="person"]').selectOption({label:'Cris Demo'});
+    await expect(summary).toContainText('Cris Demo');
+    await page.locator('.ta310tools [data-f="person"]').selectOption({index:0});
+    await expect(summary).not.toContainText('Cris Demo');
+    await summary.click();
+    await expect(page.locator('.ta310tools [data-f="from"]')).not.toBeVisible();
+  }
+  await page.locator('.ta330charts > summary').click();
+  await snapshot('06-graficas','.ta311rings');
+  await page.locator('.ta330charts > summary').click();
+  await page.locator('.ta330learning details').first().locator('summary').click();
+  await snapshot('06b-pendientes','.ta330learning details[open]');
+  await page.locator('[data-310tab="detail"]').first().click();
+  await snapshot('07-detalle');
+  await page.setViewportSize({width:320,height:680});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await snapshot('08-estrecha');
+});
+
+
+test('Filosofía · secuencia completa, índice, corrección local y recuperación',async({page,baseURL},testInfo)=>{
+  test.skip(!baseURL||new URL(baseURL).hostname!=='127.0.0.1','Solo servidor de pruebas local');
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.setContent('<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}iframe{display:block;width:100%;height:100dvh;border:0}</style><iframe title="Lectura" sandbox="allow-scripts"></iframe>');
+  await page.addScriptTag({path:'tribeca-estudio.js'});
+  await page.addScriptTag({path:'resource-progress.js'});
+  await page.evaluate(()=>{
+    const f=document.querySelector('iframe');
+    f.dataset.tribecaProgressMaterial='lectura-demo';
+    const rows=new Map();
+    const st=window.TribecaAuth={profile:{id:'lectora-demo',role:'student'},data:{resourceProgress:[]}};
+    st.client={from(){let row;return {insert(v){row=v;return this},update(v){row=v;return this},eq(){return this},select(){return this},async single(){rows.set(row.material_id,row);return {data:row}},maybeSingle(){return this.single()}}}};
+    const pages=['As preguntas da filosofía','A razón e a experiencia','Un argumento propio','Vocabulario'].map((heading,i)=>({heading,body:'Unha afirmación precisa razóns. Ao ler un argumento, distingue o que se intenta demostrar das razóns que se ofrecen para sostelo.',aside:'Todos os cisnes que observei eran brancos. Chega esta observación para afirmar que todos o son?',ask:'Que terías que comprobar para poñer a proba a afirmación?',model:'Abondaría un cisne doutra cor para refutar unha afirmación universal.',check:['Distingue observación e conclusión.']}));
+    const h={kind:'filosofia',title:'Tema de proba · Secuencia didáctica',exam:false,pages};
+    window.openRead331=()=>{f.srcdoc=window.TribecaProgress.injectBridgeIntoHtml(window.TribecaEstudo('<html></html>','tribeca-estudo-327:'+JSON.stringify(h)),'lectura-demo')};
+    window.openRead331();
+  });
+  const doc=page.frameLocator('iframe'),main=doc.locator('#main');
+  await expect(doc.locator('textarea')).toHaveCount(4);
+  await expect(doc.locator('#next')).toHaveCount(0);
+  await expect(doc.locator('#heading-3')).toBeVisible();
+  expect(await main.evaluate(e=>Array.from(e.querySelectorAll('h2')).every((n,i,l)=>!i||n.offsetTop>l[i-1].offsetTop))).toBe(true);
+  if(process.env.TRIBECA_QA_SCREENSHOTS==='1')await page.screenshot({path:testInfo.outputPath('10-lectura','teacher-classroom.png'),scale:'css'});
+  await doc.locator('#writing-0').fill('Primeira resposta');
+  await doc.locator('#compare-0').click();
+  await expect(doc.locator('[data-chapter="0"] .review')).toBeVisible();
+  await doc.locator('#menu summary').click();
+  await doc.locator('#index [data-go="2"]').click();
+  await doc.locator('#writing-2').fill('Segunda resposta');
+  await expect(doc.locator('#writing-0')).toHaveValue('Primeira resposta');
+  await doc.locator('#zoom').click();
+  expect(await doc.locator('html').evaluate(e=>e.scrollWidth-e.clientWidth)).toBeLessThan(2);
+  await doc.locator('#heading-2').evaluate(x=>x.scrollIntoView({block:'start'}));
+  await expect.poll(()=>page.evaluate(()=>window.TribecaAuth.data.resourceProgress[0]?.state.bridge.activity.run.location331?.section)).toBe(2);
+  await page.evaluate(async()=>{await window.TribecaProgress.flushAll();document.querySelector('iframe').srcdoc='<html></html>'});
+  await expect(doc.locator('textarea')).toHaveCount(0);
+  await page.evaluate(()=>window.openRead331());
+  await expect(doc.locator('#writing-2')).toHaveValue('Segunda resposta');
+  await expect(doc.locator('#writing-0')).toHaveValue('Primeira resposta');
+  await expect(doc.locator('[data-chapter="0"] .review')).toBeVisible();
+  await expect(doc.locator('#menu #index [data-go="2"]')).toHaveAttribute('aria-current','location');
+  await expect.poll(()=>main.evaluate(el=>el.ownerDocument.defaultView.scrollY)).toBeGreaterThan(0);
+  await doc.locator('#writing-2').fill('Revisión');
+  await expect(doc.locator('#writing-0')).toHaveValue('Primeira resposta');
+  expect(errors).toEqual([]);
+});
+
+
+// Anexar a tests/teacher-classroom.spec.mjs. Sin cuentas ni escrituras.
+test('El acceso y la navegación siguen disponibles si se pierde el tema',async({page,baseURL})=>{
+  test.skip(!baseURL||new URL(baseURL).hostname!=='127.0.0.1','Solo servidor de pruebas local');
+  let failed=false;
+  await page.route(/\/rest\/v1\//,route=>route.abort());
+  await page.route(/\/tribeca-varsity-minimal-v274\.css(?:\?|$)/,route=>{failed=true;return route.abort()});
+  await page.goto('./#inicio',{waitUntil:'domcontentloaded'});
+  await expect(page.locator('#t16LoginForm')).toBeVisible({timeout:45000});
+  expect(failed).toBe(true);
+  await expect(page.locator('html')).toHaveAttribute('data-tribeca-basic','');
+  await expect(page.locator('#inicio')).toBeHidden();
+  await installAnonymousSyntheticStudent(page);
+  await expect(page.locator('#inicio')).toBeVisible();
+  const narrow=await page.evaluate(()=>matchMedia('(max-width:900px)').matches);
+  if(narrow)await page.locator('#ta276-toggle').click();
+  await expect(page.locator('#ta276-nav [data-ta276-route="home"]')).toBeVisible();
+  if(narrow){
+    await page.locator('#ta276-close').click();
+    await expect(page.locator('#ta276-sidebar')).toBeHidden();
+  }
+});
+
+
+// El ensayo solo opera sobre la copia local de CI. No se inicia sesión ni se guardan capturas.
+test('Inicio · retomar, pedir ejercicios, preparar, corregir y previsualizar sin cambiar de identidad',async({page,baseURL})=>{
+  test.skip(!baseURL||new URL(baseURL).hostname!=='127.0.0.1','Solo servidor local de pruebas');
+  await page.route(/\/rest\/v1\//,r=>r.abort());
+  await page.goto('./#inicio',{waitUntil:'domcontentloaded'});
+  await expect(page.locator('#t16LoginForm')).toBeVisible({timeout:45000});
+  await installAnonymousSyntheticStudent(page);
+  const home=()=>page.evaluate(()=>window.openTool('home'));
+  const studentId=await page.evaluate(ids=>{
+    const s=window.TribecaAuth,d=s.data;
+    if(location.hostname!=='127.0.0.1'||s.session||s.client||s.profile?.username!=='tribeca_qa_alumno')throw Error('Sesión de prueba no disponible');
+    s.profile.full_name='Álex Demo';s.profile.preferred_name='Álex';
+    d.resourceProgress=[{user_id:s.profile.id,material_id:ids.interactiveId,completed:false,updated_at:new Date().toISOString(),
+      state:{bridge:{activity:{studyBook329:true,exam:true,submitted:false,run:{submitted:false},examDraft:{answered:2,total:4}},activityPercent:0}}}];
+    window.openTool('home');
+    return s.profile.id;
+  },QA_IDS);
+  const resume=page.locator('.ta331-resume [data-t33-open-mat]');
+  await expect(resume).toHaveAttribute('data-t33-open-mat',QA_IDS.interactiveId);
+  await expect(resume).toContainText('2/4');
+  await expect(page.locator('.ta331-start')).toHaveCount(0);
+  await page.locator('.ta331-student-tools [data-t16-tool="requestHelp"]').click();
+  await expect(page.locator('[data-ta294-form="request"]')).toBeVisible();
+  await home();
+  await resume.click();
+  const viewer=page.locator('#ta267MaterialViewer');
+  await expect(viewer).toBeVisible();
+  await expect(viewer).toHaveAttribute('data-material-id',QA_IDS.interactiveId);
+  await viewer.locator('[data-ta267-viewer-close]').click();
+  await expect(viewer).toHaveCount(0);
+  await expect.poll(()=>page.evaluate(()=>!window.TribecaAuth.ta267ViewerBackPending)).toBe(true);
+  const teacherId=await page.evaluate(ids=>{
+    const s=window.TribecaAuth,d=s.data;
+    if(s.session||s.client||s.profile?.username!=='tribeca_qa_alumno')throw Error('Solo se admite el perfil sintético');
+    const original={...s.profile},second={...original,id:'95000000-0000-4000-8000-000000000046',full_name:'Cris Demo',preferred_name:'Cris'};
+    d.students=[original,second];
+    d.classStudents.push({class_id:ids.classId,user_id:second.id,active:true,id:'95000000-0000-4000-8000-000000000047'});
+    s.profile={...original,id:'95000000-0000-4000-8000-000000000099',role:'teacher',full_name:'Docente Demo',preferred_name:'Docente'};
+    document.body.classList.remove('is-student');document.body.classList.add('is-teacher');
+    const now=Date.now()-10000,stamp=new Date(now).toISOString();
+    const row={id:'submission-331',user_id:original.id,material_id:ids.materialId,title:'Práctica para revisar',subject:'Matemáticas',created_at:stamp};
+    const tables={
+      exam_attempts:[{...row,completed_at:stamp,max_score:10,score:0,correction:{manual_pending:true,objective_max:0},answers:[]}],
+      tribeca_study_intervals:[{...row,session_id:'qa-331',started_at:new Date(now-30000).toISOString(),ended_at:stamp,checks:[{k:'0-0',status:'wrong',at:now-3500}]}]
+    };
+    s.client={from(t){const query=new Proxy({},{get:(_,key)=>key==='then'?ok=>ok({data:tables[t]||[],error:null}):()=>query});return query}};
+    window.openTool('home');
+    return s.profile.id;
+  },QA_IDS);
+  await expect(page.locator('.ta331-resume')).toHaveCount(0);
+  await page.locator('[data-ta331-analytics="sessions"]').click();
+  await expect(page.locator('.ta330intro')).toContainText('1 pendiente');
+  await home();
+  await page.locator('[data-ta331-analytics="pending"]').click();
+  await expect(page.locator('.ta279-head')).toBeVisible();
+  await expect(page.locator('[data-ta279-change="status"]')).toHaveValue('pending');
+  await expect(page.locator('[data-ta279-change="period"]')).toHaveValue('all');
+  await expect(page.locator('.ta279-task[open] .ta279-attempt > summary').first()).toContainText('Pendiente de valoración docente');
+  await expect(page.locator('[data-ta279-student]')).toHaveCount(1);
+  await home();
+  await page.locator('[data-ta331-request]').click();
+  await expect(page.locator('.resourceRequests-inline .ta294-tabs [data-id="requests"]')).toHaveAttribute('aria-pressed','true');
+  await home();
+  await page.locator('.ta283-class[data-t90-open-class-button="'+QA_IDS.classId+'"]').click();
+  const selection=page.locator('[data-preview331]').first();
+  await expect(selection).toBeVisible();
+  await selection.selectOption({value:studentId});
+  await expect(selection).toHaveValue(studentId);
+  expect(await page.evaluate(()=>window.TribecaAuth.profile.id)).toBe(teacherId);
+  await selection.selectOption({value:''});
+  await expect(selection).toHaveValue('');
+  expect(await page.evaluate(()=>window.TribecaAuth.profile.role)).toBe('teacher');
+});
+
+test('Atrás recoge la última edición y Adelante reabre solo el visor',async({page,baseURL})=>{
+  test.skip(!baseURL||new URL(baseURL).hostname!=='127.0.0.1','Solo servidor de pruebas local');
+  await page.route(/\/rest\/v1\//,r=>r.abort());
+  await page.goto('./#inicio',{waitUntil:'domcontentloaded'});
+  await expect(page.locator('#t16LoginForm')).toBeVisible({timeout:45000});
+  await installAnonymousSyntheticStudent(page);
+  await page.evaluate(ids=>{
+    const s=window.TribecaAuth;
+    if(s.session||s.client||s.profile?.username!=='tribeca_qa_alumno')throw Error('Solo prueba local');
+    window.TribecaRenderInlineSection('classSubjectDetail',{classId:ids.classId,classSubjectId:ids.subjectId,subject:'Matemáticas'});
+    const finish=window.TribecaProgress.finishFrame;
+    window.qaCloseCount=0;
+    window.TribecaProgress.finishFrame=async scope=>{await finish(scope);window.qaCloseCount++};
+  },QA_IDS);
+  const viewer=page.locator('#ta267MaterialViewer');
+  const row=page.locator('.ta268-studio [data-ta268-id="'+QA_IDS.interactiveId+'"]');
+  await row.click();
+  await expect(viewer.frameLocator('iframe[title="Recurso interactivo"]').locator('#qa-interactive-proof')).toBeVisible();
+  await page.evaluate(()=>history.back());
+  await expect(viewer).toHaveCount(0);
+  await expect(row).toBeVisible();
+  expect(await page.evaluate(()=>window.qaCloseCount)).toBe(1);
+  await page.evaluate(()=>history.forward());
+  await expect(viewer).toHaveAttribute('data-material-id',QA_IDS.interactiveId);
+  await viewer.locator('[data-ta267-viewer-close]').click();
+  await expect(viewer).toHaveCount(0);
+  await expect.poll(()=>page.evaluate(()=>!window.TribecaAuth.ta267ViewerBackPending)).toBe(true);
+  await expect(row).toBeVisible();
+  expect(await page.evaluate(()=>window.qaCloseCount)).toBe(2);
 });

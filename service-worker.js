@@ -1,5 +1,5 @@
 /* Tribeca Aula · v278 · arranque y respuestas offline coherentes */
-const TRIBECA_CACHE = 'tribeca-aula-static-v329-3';
+const TRIBECA_CACHE = 'tribeca-aula-static-v331-0';
 const TRIBECA_STATIC_MATCH = /\.(?:html|css|js|webmanifest|png|webp|svg|ico|mp3|wav|ogg)$/i;
 const TRIBECA_INSTALL_ASSETS = [
   './',
@@ -21,19 +21,19 @@ const TRIBECA_INSTALL_ASSETS = [
   './daily-vocab.css?v=318',
   './tribeca-learning-evidence-v320.css?v=321',
   './tribeca-publisher-v262.css?v=262',
-  './tribeca-aulas.css?v=324.2',
+  './tribeca-aulas.css?v=331.0',
   './assets/materias.svg?v=324',
   './app.js?v=323',
   './supabase-config.js',
   './seeded-auth-bootstrap.js?v=325.1',
-  './resource-progress.js?v=329.1',
+  './resource-progress.js?v=331.0',
   './tribeca-publisher-v262.js?v=263.2',
   './tribeca-student-payments-v263.js?v=264',
   './tribeca-studio.css?v=326.0',
   './tribeca-studio.js?v=326.0',
-  './tribeca-estudio.js?v=329.3',
-  './supabase-auth.js?v=329.0',
-  './actividad-docente-v310.js?v=320',
+  './tribeca-estudio.js?v=331.0',
+  './supabase-auth.js?v=331.0',
+  './actividad-docente-v310.js?v=331.0',
   './daily-vocab.js?v=318',
   './profile-ui.js?v=229',
   './tribeca-ui-accessibility-v253.js?v=263.2',
@@ -53,33 +53,115 @@ const TRIBECA_INSTALL_ASSETS = [
   './recursos/lingua-galega-2eso-fernando-blanco-unidade-1-repaso-exame.html',
 ];
 
+// El paquete de inicio se identifica por versión. Materiales, ilustraciones y
+// funciones diferidas se precargan aparte y nunca deciden si se puede arrancar.
+const APP_ROOT = new URL('./', self.location.href);
+const ENTRY = './index.html';
+const CORE = TRIBECA_INSTALL_ASSETS.filter(s => /\.(?:css|js)(?:\?|$)/i.test(s) && !s.startsWith('./daily-vocab.js'));
+const CORE_URLS = new Set(CORE.map(s => new URL(s, APP_ROOT).href));
+const OPTIONAL = TRIBECA_INSTALL_ASSETS.filter(s => s !== './' && s !== ENTRY && !CORE.includes(s));
+
+async function preload(path, wait = 25000) {
+  const controller = new AbortController();
+  const timer = setTimeout(()=>controller.abort(), wait);
+  try {
+    const response = await fetch(path, {cache:'reload', credentials:'omit',signal:controller.signal});
+    if (response.ok) await response.clone().arrayBuffer();
+    return response;
+  } finally { clearTimeout(timer); }
+}
+
+async function requiredFile(path) {
+  const response = await preload(path);
+  const mime = (response.headers.get('content-type') || '').split(';')[0].trim();
+  const expected = path === ENTRY ? /^text\/html$/i :
+    path.includes('.css') ? /^text\/css$/i : /^(?:application|text)\/(?:x-)?(?:java|ecma)script$/i;
+  if (response.status !== 200 || response.redirected || !expected.test(mime)) {
+    throw Error('Archivo esencial no disponible: ' + path);
+  }
+  const body = await response.clone().text();
+  if (!body.trim() || (path !== ENTRY && /^\s*<(?:!doctype|html)/i.test(body))) {
+    throw Error('Contenido inesperado en ' + path);
+  }
+  if (path === ENTRY) {
+    const version = TRIBECA_CACHE.split('-v').pop().replace(/-/g,'.');
+    const resources = Array.from(body.matchAll(/<(?:script\b[^>]*?\bsrc|link\b[^>]*?\bhref)=["']([^"']+\.(?:js|css)(?:\?[^"']*)?)["']/gi),
+      m => new URL(m[1], APP_ROOT).href);
+    if (!body.includes('data-ui-version="' + version + '"') || !/<\/html>\s*$/i.test(body) ||
+        resources.some(url => !CORE_URLS.has(url)) || [...CORE_URLS].some(url => !resources.includes(url))) {
+      throw Error('Actualización del aula todavía incompleta');
+    }
+  }
+  return response;
+}
+
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
+    // Solo se escribe en la nueva versión. El índice es el último archivo
+    // esencial que se guarda y la versión anterior se conserva ante fallos.
+    const exists = (await caches.keys()).includes(TRIBECA_CACHE);
     const cache = await caches.open(TRIBECA_CACHE);
-    await Promise.allSettled(TRIBECA_INSTALL_ASSETS.map(async url => {
-      try {
-        const response = await fetch(url, { cache: 'reload' });
-        if (response && response.ok) await cache.put(url, response.clone());
-      } catch (_error) {}
-    }));
-    await self.skipWaiting();
+    if (exists && await cache.match(ENTRY)) {
+      // Si una instalación se interrumpió después de guardar el índice, no
+      // bloquear sus reintentos ni sobrescribir una versión ya utilizable.
+      for (const path of [ENTRY, ...CORE]) {
+        const cached = await cache.match(path);
+        const remote = await requiredFile(path);
+        if (!cached || await cached.text() !== await remote.text()) {
+          throw Error('Se necesita una versión de caché distinta');
+        }
+      }
+      await self.skipWaiting();
+      return;
+    }
+    try {
+      const entry = await requiredFile(ENTRY);
+      const results = await Promise.allSettled(CORE.map(async url => cache.put(url, await requiredFile(url))));
+      const failure = results.find(item => item.status === 'rejected');
+      if (failure) throw failure.reason;
+      await cache.put(ENTRY, entry);
+      await Promise.allSettled(OPTIONAL.map(async url => {
+        const response = await preload(url, 8000);
+        if (response.ok && !response.redirected) await cache.put(url, response);
+      }));
+      await self.skipWaiting();
+    } catch (error) {
+      await caches.delete(TRIBECA_CACHE).catch(()=>{});
+      throw error;
+    }
   })());
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
+    const cache = await caches.open(TRIBECA_CACHE);
+    const entries = await Promise.all([ENTRY,...CORE].map(url => cache.match(url)));
+    if (entries.some(file => !file)) return;
     const keys = await caches.keys();
-    await Promise.all(keys.filter(key => key.startsWith('tribeca-aula-static-') && key !== TRIBECA_CACHE).map(key => caches.delete(key)));
-    // A pending exercise or unsaved teacher form must not be interrupted by an update.
-    // New assets load on the next ordinary navigation or reload.
+    await Promise.allSettled(keys.filter(key => key.startsWith('tribeca-aula-static-') && key !== TRIBECA_CACHE).map(key => caches.delete(key)));
+    // El trabajo en curso no se recarga ni se descarta al activar el paquete.
     await self.clients.claim();
   })());
 });
 
+async function packaged(request, key) {
+  // No sustituir el índice comprobado por el de un despliegue a medio publicar.
+  // Los parámetros de navegación no se escriben en la caché del dispositivo.
+  try {
+    const cache = await caches.open(TRIBECA_CACHE);
+    const cached = await cache.match(key);
+    if (cached) return cached;
+  } catch (_) {}
+  try { return await fetch(request, {cache:'no-cache'}); }
+  catch (_) { return new Response('No se pudo cargar el aula. Comprueba tu conexión.', {
+    status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}
+  }); }
+}
+
 function shouldHandle(request) {
   if (request.method !== 'GET') return false;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return false;
+  if (url.origin !== self.location.origin || !url.pathname.startsWith(APP_ROOT.pathname)) return false;
   return true;
 }
 
@@ -115,7 +197,7 @@ async function networkFirst(request, fallbackUrl, maxWait = 3500) {
 
 async function staleWhileRevalidate(request, event) {
   const cache = await caches.open(TRIBECA_CACHE);
-  const cached = await caches.match(request);
+  const cached = await cache.match(request);
   const freshPromise = fetch(request).then(async response => {
     if (response && response.ok) await cache.put(request, response.clone()).catch(() => {});
     return response;
@@ -142,14 +224,21 @@ self.addEventListener('fetch', event => {
   if (!shouldHandle(event.request)) return;
   const request = event.request;
   const url = new URL(request.url);
+  if (CORE_URLS.has(url.href)) {
+    event.respondWith(packaged(request, url.href));
+    return;
+  }
   if (request.mode === 'navigate') {
     // Only the application entry point can fall back to the app shell.
     // Lessons also live in /recursos/ and /assets/, not just /resources/.
     const appRoot = new URL('./', self.location.href);
     const isAppEntry = url.pathname === appRoot.pathname ||
       url.pathname === new URL('index.html', appRoot).pathname;
-    event.respondWith(networkFirst(request, isAppEntry ? './index.html' : null,
-      isAppEntry ? 3000 : 8000));
+    event.respondWith(isAppEntry ? packaged(request, ENTRY) : networkFirst(request, null, 8000));
+    return;
+  }
+  if (url.pathname === new URL(ENTRY, APP_ROOT).pathname || url.pathname === APP_ROOT.pathname) {
+    event.respondWith(packaged(request, ENTRY));
     return;
   }
   if (/\.(?:js|css)$/i.test(url.pathname)) {
