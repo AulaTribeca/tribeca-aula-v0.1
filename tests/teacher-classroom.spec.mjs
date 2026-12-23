@@ -143,3 +143,37 @@ test('Edición privada de ciencias sociales, contraste visual y lectura de fuent
   await lab.locator('#close').click();
   await expect(lab).toBeHidden();
 });
+
+test('El atlas privado conserva el aislamiento y los controles en el visor',async({page})=>{
+  await page.route(/\/rest\/v1\//,route=>route.abort());
+  await page.goto('./');
+  await expect(page.locator('#t16LoginForm')).toBeVisible({timeout:45000});
+  await installAnonymousSyntheticStudent(page);
+  await page.evaluate(({id,classId})=>{
+    const state=window.TribecaAuth;
+    if(state.client || state.session) throw new Error('Requiere contexto ficticio');
+    const m=state.data.materials.find(m=>m.id===id);
+    m.subject='Historia de España';m.embed_url='';
+    m.embed_code='<!doctype html><html lang="gl"><body><nav id="quick"></nav><main>Lectura de fontes</main></body></html>';
+    m.embed_code=window.TribecaEstudo(m.embed_code,'tribeca-estudo-327:'+JSON.stringify({kind:'historia',n:1,question:'Pregunta',timeline:[['1812','Feito']],answer:'Modelo',read:'Documento',trap:'Erro'}));
+    state.profile.role='teacher';document.body.classList.add('is-teacher');
+    window.TribecaRenderInlineSection('classroomDetail',{classId,manageClass:'1'});
+  },{id:QA_IDS.interactiveId,classId:QA_IDS.classId});
+  const subject=page.locator('.classroom-subject-card-v92');
+  await subject.locator(':scope > summary').click();
+  await subject.locator('.classroom-unit-card-v92 > summary').click();
+  await subject.locator('.classroom-material-row').filter({hasText:'Actividad interactiva de prueba QA'}).getByRole('button',{name:'Abrir',exact:true}).click();
+  const viewer=page.locator('#ta267MaterialViewer');
+  await expect(viewer).toBeVisible();
+  const f=viewer.locator('iframe');
+  await expect(f).toHaveAttribute('sandbox',/allow-scripts/);
+  expect(await f.getAttribute('sandbox')).not.toContain('allow-same-origin');
+  const doc=viewer.frameLocator('iframe');
+  await doc.getByRole('button',{name:/Obradoiro de fontes/}).click();
+  await expect(doc.locator('ol b')).toHaveText('1812');
+  await doc.locator('#practice').click();
+  await expect(doc.locator('ol b')).toBeHidden();
+  await doc.locator('#close').click();
+  await viewer.locator('[data-ta267-viewer-close]').click();
+  await expect(viewer).toHaveCount(0);
+});
