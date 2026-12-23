@@ -1,5 +1,5 @@
 /* Tribeca Aula · v278 · arranque y respuestas offline coherentes */
-const TRIBECA_CACHE = 'tribeca-aula-static-v331-0';
+const TRIBECA_CACHE = 'tribeca-aula-static-v331-1';
 const TRIBECA_STATIC_MATCH = /\.(?:html|css|js|webmanifest|png|webp|svg|ico|mp3|wav|ogg)$/i;
 const TRIBECA_INSTALL_ASSETS = [
   './',
@@ -32,8 +32,8 @@ const TRIBECA_INSTALL_ASSETS = [
   './tribeca-studio.css?v=326.0',
   './tribeca-studio.js?v=326.0',
   './tribeca-estudio.js?v=331.0',
-  './supabase-auth.js?v=331.0',
-  './actividad-docente-v310.js?v=331.0',
+  './supabase-auth.js?v=331.1',
+  './actividad-docente-v310.js?v=331.1',
   './daily-vocab.js?v=318',
   './profile-ui.js?v=229',
   './tribeca-ui-accessibility-v253.js?v=263.2',
