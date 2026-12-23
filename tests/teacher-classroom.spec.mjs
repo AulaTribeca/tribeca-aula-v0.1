@@ -255,7 +255,7 @@ test('Caderno privado · escritura, recuperación, conceptos e proba',async({pag
     const f=document.querySelector('iframe');
     const qa=window.TribecaAuth;
     qa.client={from(){return {upsert(row){return {select(){return {single:async()=>({data:row})}}}}}}};
-    const text={heading:'Argumentar',ask:'Unha proba?',name:'A',model:'Modelo <sen código>',check:['Criterio']};
+    const text={heading:'Argumentar',flow:['Análise',['Inicio','Primeiro paso'],['Fin','Segundo paso']],ask:'Unha proba?',name:'A',model:'Modelo <sen código>',check:['Criterio']};
     const bank={heading:'Distinguir',items:['Un','Dous'],bank:[['Concepto','Dous','Explicación']]};
     window.openQA329=(exam=false)=>{
       const h={kind:'filosofia',title:'Proba',exam,pages:exam?[{heading:'Opcional',options:[text,{...text,name:'B',model:'Segundo modelo'}]},bank]:[text,bank]};
@@ -265,6 +265,8 @@ test('Caderno privado · escritura, recuperación, conceptos e proba',async({pag
     window.openQA329();
   });
   const doc=page.frameLocator('iframe'),w=doc.locator('#writing');
+  await expect(doc.locator('figure')).toContainText('Segundo paso');
+  expect(await doc.locator('#main').evaluate(el=>el.clientWidth)).toBeLessThanOrEqual(790);
   await doc.locator('#compare').click();
   await expect(doc.locator('#warn')).not.toBeEmpty();
   await w.fill('Texto <em>propio</em>');
