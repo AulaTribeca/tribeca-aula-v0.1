@@ -5838,10 +5838,11 @@ render();
       if(!full) return current;
       // A shared publication retains its own classroom, unit and progress IDs.
       // Resolve only the HTML and only through the same student's RLS-protected client.
+      let edition327=full.content;
       const shared=/^tribeca-shared-html-v1:([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/i.exec(full.embed_code||'');
       if(shared){
         const source = await tribecaWithTimeout(
-          table('subject_materials').select('target_class_ids,embed_code,active,hidden,scheduled_at')
+          table('subject_materials').select('target_class_ids,embed_code,active,hidden,scheduled_at,content')
             .eq('id',shared[1]).single(),20000,'Carga del recurso compartido');
         const item=source?.data;
         if(source?.error || !item?.active || item.hidden || !scheduledVisibleForStudents(item)
@@ -5850,6 +5851,10 @@ render();
           throw new Error('El recurso compartido no está disponible en esta clase.');
         }
         full._sharedHtml326=item.embed_code;
+        edition327=item.content;
+      }
+      if(typeof edition327==='string' && edition327.startsWith('tribeca-estudo-327:') && window.TribecaEstudo){
+        full._sharedHtml326=window.TribecaEstudo(full._sharedHtml326 || full.embed_code,edition327);
       }
       State.data.materials=(State.data.materials||[]).map(m=>String(m.id)===id?{...m,...full,_metadata_only_v237:false}:m);
       return {...current,...full,_metadata_only_v237:false};
@@ -7065,7 +7070,7 @@ render();
       title:fd.get('title') || originalEdit.title || 'Publicación sin título',
       body:fd.get('body')||'',
       description:fd.get('body')||'',
-      content:fd.get('body')||'',
+      content:!isAnnouncement && originalEdit.content?.startsWith?.('tribeca-estudo-327:') ? originalEdit.content : (fd.get('body')||''),
       image_url:fd.get('imageUrl')||originalEdit.image_url||null,
       link_url:fd.get('linkUrl')||originalEdit.link_url||null,
       font_size:Number(fd.get('fontSize')||originalEdit.font_size||16),

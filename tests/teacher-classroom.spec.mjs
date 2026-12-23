@@ -105,3 +105,41 @@ test('Talleres privados, cambio de herramienta y trazos temporales', async ({pag
   await root.locator('[data-ta309-back]').click();
   await expect(root.locator('.ts-continue')).toContainText('Movimiento');
 });
+
+test('Edición privada de ciencias sociales, contraste visual y lectura de fuentes', async ({page})=>{
+  await page.route(/\/rest\/v1\//,route=>route.abort());
+  await page.goto('./#inicio',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>typeof window.TribecaEstudo==='function');
+  const docs=await page.evaluate(()=>{
+    const apply=(html,object)=>window.TribecaEstudo(html,'tribeca-estudo-327:'+JSON.stringify(object));
+    const a=`<!doctype html><html><body><main></main><script>
+      const D={code:'qa',works:[{id:'a01'}]},G={names:{a01:['A','A'],a02:['B','B'],a03:['C','C']}};
+      const api=window.TribecaResourceState,key='arte.gl.1.'+D.code;
+      const esc=String,cap=String,para=String,link=String,srcNote=()=>'',thumb=()=>'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
+      const w=D.works[0];
+      document.querySelector('main').innerHTML=\`\${para(w.form)}\${para(w.sense)}\`;
+    </script></body></html>`;
+    return [apply(a,{kind:'arte',records:{a01:{form:'Lectura formal',sense:'Sentido',compare:'Comparación',diagram:'<figure>Esquema</figure>',pair:'a02'}}}),
+      apply('<!doctype html><html><body><nav id="quick"></nav></body></html>',{kind:'historia',n:12,question:'Pregunta',source:'Documento',timeline:[['1812','Feito']],read:'Lectura',answer:'Modelo',trap:'Exemplo'})];
+  });
+  await page.setContent(docs[0]);
+  await expect(page.locator('main')).toContainText('Lectura formal');
+  await page.locator('summary').click();
+  await expect(page.locator('.pair327 figure')).toHaveCount(2);
+  await page.locator('select').selectOption('a03');
+  await expect(page.locator('.pair327 figure').last()).toContainText('C · C');
+  await page.setContent(docs[1]);
+  await page.locator('#estudo327 #open').click();
+  const lab=page.locator('#estudo327 dialog');
+  await expect(lab).toBeVisible();
+  await lab.getByText('Practicar sen as datas').click();
+  await expect(lab.locator('ol b')).toBeHidden();
+  await lab.getByText('Redactar',{exact:true}).click();
+  await lab.locator('textarea').fill('Proba escrita');
+  await expect(lab.locator('output')).toHaveText('2 palabras');
+  await lab.locator('#step2 summary').click();
+  await expect(lab.locator('#step2 details')).toContainText('Modelo');
+  expect(await lab.evaluate(d=>d.scrollWidth<=d.clientWidth+1)).toBeTruthy();
+  await lab.locator('#close').click();
+  await expect(lab).toBeHidden();
+});
