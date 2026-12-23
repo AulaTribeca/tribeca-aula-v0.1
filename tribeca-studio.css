@@ -1,0 +1,71 @@
+/* Tribeca · Láminas de trabajo */
+#inicio #ta309-workshops { --ts-text:var(--text,#1d332c);--ts-green:var(--index-green,#103f30);--ts-bg:var(--panel-solid,#fffdf7);--ts-rule:var(--line,#d6dbd5);container-type:inline-size;color:var(--ts-text);max-width:1220px;margin:auto }
+#inicio #ta309-workshops * {box-sizing:border-box;min-width:0}
+#inicio #ta309-workshops [hidden] {display:none!important}
+#inicio #ta309-workshops :is(button,select){min-height:44px;white-space:normal!important;cursor:pointer;text-transform:none!important;letter-spacing:normal;border:0;box-shadow:none!important;font:600 calc(14px * var(--a11y-font-scale,1))/1.3 system-ui,sans-serif;color:var(--ts-green);background:none;padding:7px 10px;width:auto;max-width:100%;margin:0;border-radius:6px;overflow-wrap:anywhere}
+#inicio #ta309-workshops :is(button,select):focus-visible{outline:3px solid var(--ts-green)!important;outline-offset:3px}
+#inicio #ta309-workshops :is(button,select):hover{background-color:color-mix(in srgb,var(--ts-green) 8%,transparent)}
+#inicio #ta309-workshops .ts-heading{display:flex;flex-flow:row wrap;align-items:center;justify-content:space-between;gap:4px 12px;padding:4px 0 17px;border-bottom:1px solid var(--ts-rule)}
+#inicio #ta309-workshops h1{font:500 clamp(31px,4cqw,46px)/1.07 var(--index-type,Georgia),serif;color:var(--ts-green);letter-spacing:-.03em;margin:0 0 6px}
+#inicio #ta309-workshops .ts-heading p,#inicio #ta309-workshops [data-studio-loading]{margin:0;color:var(--muted);font:400 14px/1.5 system-ui,sans-serif}
+#inicio #ta309-workshops .ts-options{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+#inicio #ta309-workshops button.ts-continue{background:#123d32;color:#fffaf0;padding:9px 16px}
+#inicio #ta309-workshops button[data-motion]{font-size:13px;font-weight:500;text-decoration:underline;text-underline-offset:4px}
+#inicio #ta309-workshops .ts-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 22px;align-items:stretch;padding:19px 0 25px;margin:0;width:100%;background:none;border:0}
+#inicio #ta309-workshops .ts-grid button.ts-plate{display:flex!important;position:relative;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;min-height:0!important;height:auto!important;width:100%!important;text-align:left!important;padding:0 0 13px!important;border-radius:0!important;border:0!important;border-bottom:1px solid var(--ts-rule)!important;background:none!important;color:var(--ts-text)!important;transition:border-color .22s}
+#inicio #ta309-workshops .ts-print{width:100%;display:grid;place-items:center;overflow:hidden;position:relative;background:radial-gradient(ellipse at 50% 30%,#fffcf582,transparent 68%),var(--ts-paper);border-radius:8px;color:var(--ts-ink);padding:7px 0;isolation:isolate}
+#inicio #ta309-workshops .ts-print:before{content:"";position:absolute;inset:0;background-image:radial-gradient(currentColor .72px,transparent .85px);background-size:9px 9px;opacity:.13;z-index:-1}
+#inicio #ta309-workshops .ts-print .ts-art{width:100%!important;height:clamp(124px,14cqw,164px)!important;max-width:100%!important;max-height:none;display:block;position:static;color:var(--ts-ink);transition:transform .35s ease}
+#inicio #ta309-workshops .ts-copy{display:grid;gap:6px;padding:13px 0 0}
+#inicio #ta309-workshops .ts-copy strong{font:600 calc(clamp(20px,2.25cqw,26px)*var(--a11y-font-scale,1))/1.15 var(--index-type,Georgia),serif;color:var(--ts-text);letter-spacing:-.02em;overflow-wrap:anywhere}
+#inicio #ta309-workshops .ts-topic{font:650 12px/1.4 system-ui,sans-serif;letter-spacing:.07em;color:var(--ts-ink);text-transform:uppercase}
+.ta291-dark #inicio #ta309-workshops .ts-topic{color:var(--ts-paper)}
+#inicio #ta309-workshops .ts-desc{font:400 calc(14px * var(--a11y-font-scale,1))/1.48 system-ui,sans-serif;color:var(--muted);overflow-wrap:anywhere}
+#inicio #ta309-workshops .ts-arrow{position:absolute;right:9px;top:7px;color:var(--ts-ink);font:500 21px/1.1 system-ui;transition:transform .25s}
+#inicio #ta309-workshops .ts-plate:is(:hover,:focus-visible) .ts-copy strong{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+#inicio #ta309-workshops .ts-plate:is(:hover,:focus-visible) .ts-art{transform:scale(1.055)}
+#inicio #ta309-workshops .ts-plate:is(:hover,:focus-visible) .ts-arrow{transform:translate(2px,-2px)}
+#inicio #ta309-workshops .ts-grid .ts-plate:disabled{opacity:.6;cursor:default}
+@keyframes tsSwing{from{transform:rotate(-43deg)}to{transform:rotate(43deg)}}
+@keyframes tsRise{0%{opacity:0;transform:translateY(3px)}30%{opacity:1}90%,100%{opacity:0;transform:translateY(-42px)}}
+@keyframes tsWave{from{transform:scaleY(.38)}to{transform:scaleY(1.06)}}
+@keyframes tsTrace{0%{stroke-dashoffset:240}60%,100%{stroke-dashoffset:0}}
+@keyframes tsLift{0%,30%,100%{transform:translateY(0)}60%,75%{transform:translateY(-12px)}}
+#ta309-workshops .ts-swing{animation:tsSwing 1.65s ease-in-out infinite alternate;transform-origin:150px 17px}
+#ta309-workshops .ts-block{animation:tsLift 4.5s ease-in-out infinite}
+#ta309-workshops .ts-bubble{animation:tsRise 3.2s ease-out infinite}
+#ta309-workshops .ts-wave{animation:tsWave .84s ease-in-out infinite alternate;transform-origin:center;transform-box:fill-box}
+#ta309-workshops .ts-trace{stroke-dasharray:240;animation:tsTrace 5s ease-in-out infinite}
+#ta309-workshops.ts-paused .ts-art *{animation-play-state:paused!important}
+#inicio #ta309-workshops .ts-bar,#inicio #ta309-workshops .ts-pens{position:sticky;top:var(--ts-top,0px);z-index:5;display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;padding:6px 0;background:var(--ts-bg);border-bottom:1px solid var(--ts-rule)}
+#inicio #ta309-workshops .ts-bar select{flex:1 1 11rem;background-color:var(--ts-bg);border:1px solid var(--ts-rule);font-size:16px;text-overflow:ellipsis}
+#inicio #ta309-workshops :is(.ts-bar,.ts-pens) [aria-pressed=true]:not([data-color]){color:white;background:#103f30}
+#inicio #ta309-workshops .ts-saved,#inicio #ta309-workshops .ts-pens span{font-size:13px;color:var(--muted)}
+#inicio #ta309-workshops .ts-saved[data-warn]{color:#a72924}
+#inicio #ta309-workshops .ts-pens{top:calc(var(--ts-top,0px) + var(--bar-h,57px));justify-content:center;gap:0}
+#inicio #ta309-workshops .ts-pens [data-color]{width:44px!important;padding:9px!important;display:grid;place-content:center}
+#inicio #ta309-workshops [data-color]:before{display:block;content:"";width:20px;height:20px;border-radius:50%;background:var(--pen)}
+#inicio #ta309-workshops [data-color][aria-pressed=true]:before{outline:2px solid currentColor;outline-offset:3px}
+#inicio #ta309-workshops .ts-page{position:relative;width:100%;min-height:0;isolation:isolate}
+#inicio #ta309-workshops [data-studio-loading]{padding:4rem 1rem;text-align:center}
+#inicio #ta309-workshops .ts-overlay{display:none;position:absolute;inset:0;width:100%!important;height:100%!important;max-height:none!important;z-index:3;touch-action:none;cursor:crosshair;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#inicio #ta309-workshops.ts-draw .ts-overlay{display:block}
+#inicio #ta309-workshops:is(:fullscreen,.ts-full){position:fixed;inset:0;display:flex;flex-direction:column;z-index:2147480000;width:100vw!important;height:100dvh!important;max-width:none;overflow:auto;background:var(--ts-bg);padding:0 8px;--ts-top:0px!important}
+#inicio #ta309-workshops:is(:fullscreen,.ts-full) :is(.ts-bar,.ts-pens){flex:none}
+#inicio #ta309-workshops:is(:fullscreen,.ts-full) .ts-page{flex:1 1 0}
+#inicio #ta309-workshops:is(:fullscreen,.ts-full) .ta309-frame{height:100%!important;min-height:0!important}
+@container(max-width:850px){#inicio #ta309-workshops .ts-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}}
+@container(max-width:610px){
+#inicio #ta309-workshops .ts-grid{grid-template-columns:minmax(0,1fr);gap:14px;padding-top:14px}
+#inicio #ta309-workshops .ts-grid button.ts-plate{display:grid!important;grid-template-columns:31% minmax(0,1fr);gap:14px;align-items:stretch}
+#inicio #ta309-workshops .ts-print .ts-art{height:auto!important;transform:scale(1.13)}
+#inicio #ta309-workshops .ts-copy{padding:3px 0;gap:4px}
+#inicio #ta309-workshops .ts-topic{font-size:11px}
+#inicio #ta309-workshops .ts-arrow{display:none}
+#inicio #ta309-workshops .ts-bar{gap:3px;justify-content:space-between}
+#inicio #ta309-workshops .ts-bar select{order:5;flex:1 0 100%;width:100%!important}
+#inicio #ta309-workshops .ts-bar button,#inicio #ta309-workshops .ts-pens button{font-size:13px;padding:5px}
+#inicio #ta309-workshops .ts-saved,#inicio #ta309-workshops .ts-pens span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#inicio #ta309-workshops .ts-saved[data-warn]{position:static;clip-path:none;width:auto;height:auto}}
+@container(max-width:330px){#inicio #ta309-workshops .ts-grid button.ts-plate{grid-template-columns:1fr}#inicio #ta309-workshops .ts-print .ts-art{height:108px!important}}
+@media(prefers-reduced-motion:reduce){#inicio #ta309-workshops *{animation:none!important;transition:none!important}}
