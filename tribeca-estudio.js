@@ -412,7 +412,7 @@
       if($('#words'))$('#words').textContent=(s?s.split(/\s+/).length:0)+' palabras';
     }
     function show(move=false){
-      const i=r.at,page=pages[i],p=branch(page,i),k=key(i);
+      const i=r.at,page=pages[i],p=page&&branch(page,i),k=key(i);
       if(!page){
         const open=tasks.filter(i=>d.exam?!attempted(i):!done(i));
         const retry=tasks.filter(i=>{const p=branch(pages[i],i);return p.bank?.some((v,j)=>r.answers[key(i)+'b'+j]!==v[1])});
@@ -442,11 +442,11 @@
     function warn(t){$('#warn').textContent=t}
     document.addEventListener('input',e=>{
       if(e.target.id!=='writing'||r.submitted)return;
-      r.answers[key(r.at)]=e.target.value;words();persist();
+      r.answers[key(r.at)]=e.target.value;if(!e.target.value.trim()&&!r.hand[key(r.at)])delete r.review[key(r.at)];words();persist();
     });
     document.addEventListener('change',e=>{
       const el=e.target,k=key(r.at);
-      if(el.id==='paper')r.hand[k]=el.checked;
+      if(el.id==='paper'){r.hand[k]=el.checked;if(!attempted(r.at))delete r.review[k]}
       if(el.dataset.mark)r.marks[el.dataset.mark]=el.checked;
       if(el.dataset.bank&&!r.submitted){r.answers[el.dataset.bank]=el.value;delete r.review[el.dataset.bank];el.closest('section').querySelector('[role=status]')?.remove()}
       persist();
