@@ -253,15 +253,13 @@ test('Caderno privado · escritura, recuperación, conceptos e proba',async({pag
     const m='caderno-qa';
     window.TribecaAuth={profile:{id:'qa',role:'student'},data:{resourceProgress:[]}};
     const f=document.querySelector('iframe');
-    addEventListener('message',e=>{
-      if(e.source===f.contentWindow&&e.data?.state?.activity){
-        window.TribecaAuth.data.resourceProgress=[{material_id:m,user_id:'qa',state:{bridge:e.data.state}}];
-      }
-    });
+    const qa=window.TribecaAuth;
+    qa.client={from(){return {upsert(row){return {select(){return {single:async()=>({data:row})}}}}}}};
     const text={heading:'Argumentar',ask:'Unha proba?',name:'A',model:'Modelo <sen código>',check:['Criterio']};
     const bank={heading:'Distinguir',items:['Un','Dous'],bank:[['Concepto','Dous','Explicación']]};
     window.openQA329=(exam=false)=>{
       const h={kind:'filosofia',title:'Proba',exam,pages:exam?[{heading:'Opcional',options:[text,{...text,name:'B',model:'Segundo modelo'}]},bank]:[text,bank]};
+      f.dataset.tribecaProgressMaterial=exam?'exam-qa':m;
       f.srcdoc=window.TribecaProgress.injectBridgeIntoHtml(window.TribecaEstudo('<!doctype html><html lang="gl"><body></body></html>','tribeca-estudo-327:'+JSON.stringify(h)),exam?'exam-qa':m);
     };
     window.openQA329();
@@ -282,6 +280,7 @@ test('Caderno privado · escritura, recuperación, conceptos e proba',async({pag
   await doc.locator('#zoom').click();
   expect(await doc.locator('html').evaluate(e=>e.scrollWidth-e.clientWidth)).toBeLessThan(2);
   await expect.poll(()=>page.evaluate(()=>window.TribecaAuth.data.resourceProgress[0]?.state.bridge.activity.run.at)).toBe(1);
+  await expect.poll(()=>page.evaluate(()=>window.TribecaAuth.data.resourceProgress[0]?.completed)).toBe(true);
   await page.evaluate(()=>window.openQA329());
   await expect(doc.locator('body')).toHaveClass(/big/);
   await doc.locator('#prev').click();
@@ -297,5 +296,6 @@ test('Caderno privado · escritura, recuperación, conceptos e proba',async({pag
   await expect(doc.locator('.review')).toContainText('Segundo modelo');
   await expect(w).toHaveValue('Texto B');
   await expect(w).not.toBeEditable();
+  await expect.poll(()=>page.evaluate(()=>window.TribecaAuth.data.resourceProgress.find(v=>v.material_id==='exam-qa')?.completed)).toBe(true);
   expect(errors).toEqual([]);
 });

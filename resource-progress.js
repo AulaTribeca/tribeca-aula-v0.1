@@ -70,11 +70,24 @@
     const job=pendingWrites.get(key);if(!job||profile()?.id!==job.uid)return;
     pendingWrites.delete(key);
     const chain=(writeChains.get(key)||Promise.resolve()).catch(()=>{}).then(()=>profile()?.id===job.uid?save(job.materialId,job.payload,job.meta):null);
+    if(job.payload?.bridge?.activity?.studyBook329&&client()){
+      const retry=()=>{
+        // Un borrador máis recente ou outro usuario nunca se substitúe por este intento.
+        if(writeChains.get(key)!==chain||pendingWrites.has(key)||profile()?.id!==job.uid)return;
+        pendingWrites.set(key,job);
+        job.retries=(job.retries||0)+1;
+        if(job.retries<=3)timers.set(key,setTimeout(()=>flushPending(key),2000*job.retries));
+      };
+      chain.then(result=>{if(!result)retry()},retry);
+    }
     writeChains.set(key,chain);chain.finally(()=>{if(writeChains.get(key)===chain)writeChains.delete(key);}).catch(()=>{});
   }
   function flushAll(){for(const key of pendingWrites.keys())flushPending(key);}
   document.addEventListener('visibilitychange',()=>{if(document.hidden)flushAll();});
   window.addEventListener('pagehide',flushAll);
+  window.addEventListener('online',()=>{
+    for(const [key,job] of pendingWrites)if(job.payload?.bridge?.activity?.studyBook329)flushPending(key);
+  });
   function fieldKey(el,index){
     const id=el.id ? 'id:'+el.id : '';
     const name=el.name ? 'name:'+el.name : '';
@@ -282,7 +295,10 @@ try{new MutationObserver(schedule).observe(document.documentElement,{subtree:tru
     const raw=responsiveResourceHtmlV287(html);
     const p=profile();
     if(!p?.id || p.role==='teacher' || !materialId) return raw;
-    const saved=pageSnapshots.get(p.id+':'+String(materialId)) || getState(materialId);
+    const key=p.id+':'+String(materialId);
+    const snapshot=pageSnapshots.get(key);
+    const saved=snapshot?.bridge?.activity?.studyBook329&&!pendingWrites.has(key)&&!writeChains.has(key)
+      ? getState(materialId) : snapshot || getState(materialId);
     const initial=pageKey ? {bridge:saved.pages?.[pageKey] || {}} : saved;
     const script='<script>'+childBridgeSource(materialId,initial,p.id).replace(/<\/script/gi,'<\\/script')+'</script>';
     if(/<head[^>]*>/i.test(raw)) return raw.replace(/<head[^>]*>/i,m=>m+script);
@@ -303,7 +319,7 @@ try{new MutationObserver(schedule).observe(document.documentElement,{subtree:tru
       const payload=page ? {...previous,kind:'embedded',pages:{...previous.pages,[page]:d.state}} : {...previous,kind:'embedded',bridge:d.state};
       pageSnapshots.set(snapshotKey,payload);
       queueSave(key,payload,{progressPercent:pct});
-    }else {const payload={kind:'embedded',bridge:d.state};pageSnapshots.set(profile().id+':'+String(d.materialId),payload);queueSave(d.materialId,payload,{progressPercent:pct});}
+    }else {const payload={kind:'embedded',bridge:d.state};pageSnapshots.set(profile().id+':'+String(d.materialId),payload);queueSave(d.materialId,payload,{progressPercent:pct,completed:pct===100&&d.state.activity?.studyBook329===true&&d.state.activity?.submitted===true});}
   });
 
   window.TribecaProgress={rowFor,getState,save,queueSave,bindRoot,markCompleted,injectBridgeIntoHtml,flushWithin,flushAll};

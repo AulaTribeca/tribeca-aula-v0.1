@@ -369,7 +369,9 @@
       const n=tasks.filter(i=>d.exam?r.submitted&&attempted(i):done(i)).length;
       const percent=tasks.length?Math.round(n*100/tasks.length):0;
       $('#meter').value=percent;
-      $('#progress').textContent=n+' de '+tasks.length+(d.exam?' entregadas':' revisadas');
+      $('#progress').textContent=n+' de '+tasks.length+(d.exam?' pechadas':' revisadas');
+      state.studyBook329=true;
+      state.submitted=tasks.length>0&&n===tasks.length;
       api?.save(state,percent);
     }
     const checks=(p,k)=>'<ul class="checks">'+(p.check||[]).map((text,j)=>'<li><label><input type="checkbox" data-mark="'+k+'c'+j+'" '+(r.marks[k+'c'+j]?'checked':'')+'>'+escape(text)+'</label></li>').join('')+'</ul>';
@@ -380,7 +382,7 @@
       return '<div class="bank">'+p.bank.map(([clue,answer,why],j)=>{
         const id=k+'b'+j, show=r.review[id]||r.submitted, correct=r.answers[id]===answer;
         return '<section><label for="q'+j+'">'+escape(clue)+'</label><select data-bank="'+id+'" id="q'+j+'" '+(r.submitted?'disabled':'')+'><option value="">Escolle…</option>'+p.items.map(v=>'<option '+(v===r.answers[id]?'selected':'')+'>'+escape(v)+'</option>').join('')+'</select>'+
-          (!d.exam?'<button data-judge="'+j+'">Comprobar</button>':'')+
+          (!r.submitted?'<button data-judge="'+j+'">Comprobar</button>':'')+
           (show?'<p role="status" class="'+(correct?'right':'retry')+'"><b>'+(correct?'Correcto':'Revisa a relación')+' · '+escape(answer)+'</b> '+escape(why)+'</p>':'')+'</section>';
       }).join('')+'</div>';
     }
@@ -400,7 +402,7 @@
         '<textarea id="writing" rows="'+(d.exam?9:5)+'" '+(r.submitted?'readonly':'')+' placeholder="Escribe aquí a túa resposta…">'+escape(r.answers[k])+'</textarea>'+
         '<div class="row"><small id="words"></small>'+
         (!r.submitted?'<label class="paper"><input id="paper" type="checkbox" '+(r.hand[k]?'checked':'')+'>Respondín en papel</label>':'')+'</div>'+
-        (!d.exam?'<button class="primary" id="compare">Contrastar a resposta</button> <button id="sample">'+(review||r.seen[k]?'Pechar modelo':'Estudar o modelo')+'</button>':'')+
+        (!r.submitted?'<button class="primary" id="compare">Contrastar a resposta</button> '+(d.exam?'':'<button id="sample">'+(review||r.seen[k]?'Pechar modelo':'Estudar o modelo')+'</button>'):'')+
         '<div role="status" id="warn"></div></div>';
       if(review||r.seen[k])html+=feedback(p,k);
       if(!d.exam&&review)html+='<button id="again">Practicar outra vez</button>';
@@ -418,11 +420,11 @@
         const retry=tasks.filter(i=>{const p=branch(pages[i],i);return p.bank?.some((v,j)=>r.answers[key(i)+'b'+j]!==v[1])});
         $('#main').innerHTML='<h1 tabindex="-1">'+(d.exam?r.submitted?'Revisión da proba':'Antes de rematar':'Balance da práctica')+'</h1>'+
           '<p>'+String(tasks.length-open.length)+' de '+tasks.length+(d.exam?' apartados respondidos.':' apartados revisados.')+'</p>'+
-          (open.length?'<h3>'+ (d.exam?'Sen resposta':'Pendentes de revisión')+'</h3>'+open.map(j=>jump(j)).join(''):'')+
-          (d.exam&&!r.submitted?'<p>Ao rematar poderás consultar as solucións e os criterios de corrección. Quedarán gardadas as respostas deste intento.</p><button class="primary" id="submit">Rematar e revisar</button>':
+          (open.length?'<h3>'+ (d.exam?'Podes volver ás tarefas sen resposta':'Pendentes de revisión')+'</h3>'+open.map(j=>jump(j)).join(''):'')+
+          (d.exam&&!r.submitted?'<p>Ao rematar poderás consultar as solucións e os criterios de corrección. Unha vez pechado o intento, a redacción quedará só para lectura.</p>'+(open.length?'<p>Podes contrastar cada resposta por separado. Completa o resto na pantalla ou en papel para pechar o intento.</p>':'<button class="primary" id="submit">Rematar e revisar</button>'):
           (retry.length?'<h3>Conceptos que cómpre revisar</h3>'+retry.map(j=>jump(j)).join(''):'')+
           lines(d.next)+ (d.exam?'<button id="start">Revisar dende o inicio</button> <button id="reset">Novo intento</button>':''))+
-          (state.prior.length?'<details><summary>Último intento</summary>'+state.prior.map(s=>'<h3>'+escape(s[0])+'</h3>'+lines(s[1])).join('')+'</details>':'');
+          (state.prior.length?'<details><summary>Intentos anteriores</summary>'+state.prior.map(s=>'<h3>'+escape(s[0])+'</h3>'+lines(s[1])).join('')+'</details>':'');
       }else{
         $('#main').innerHTML='<div class="overline">'+escape(d.title)+'</div><h1 tabindex="-1">'+escape(page.heading)+'</h1>'+
             (page.options?choose(page):'')+content(p);
@@ -442,7 +444,14 @@
     function warn(t){$('#warn').textContent=t}
     document.addEventListener('input',e=>{
       if(e.target.id!=='writing'||r.submitted)return;
-      r.answers[key(r.at)]=e.target.value;if(!e.target.value.trim()&&!r.hand[key(r.at)])delete r.review[key(r.at)];words();persist();
+      const k=key(r.at);r.answers[k]=e.target.value;
+      if(r.review[k]){
+        delete r.review[k];r.seen[k]=false;
+        Object.keys(r.marks).filter(x=>x.startsWith(k+'c')).forEach(x=>delete r.marks[x]);
+        $('.review')?.remove();$('#again')?.remove();
+        if($('#sample'))$('#sample').textContent='Estudar o modelo';
+      }
+      words();persist();
     });
     document.addEventListener('change',e=>{
       const el=e.target,k=key(r.at);
@@ -468,17 +477,17 @@
         case 'next':return go(i+1);
         case 'start':return go(0);
         case 'compare':
-          if(!attempted(i))return warn('Escribe a resposta ou indica que a fixeches en papel. Tamén podes ler o modelo por separado.');
+          if(!attempted(i))return warn('Escribe a resposta ou indica que a fixeches en papel.');
           r.review[k]=true;break;
         case 'sample':if(r.review[k]){const e=$('.review');e.hidden=!e.hidden;b.textContent=e.hidden?'Ver modelo':'Pechar modelo';return}r.seen[k]=!r.seen[k];break;
         case 'again':
           (r.hist[k]??=[]).push(r.answers[k]||'Resposta en papel');
-          r.hist[k]=r.hist[k].slice(-3);
+          // Os borradores voluntarios anteriores quedan no historial desta tarefa.
           delete r.answers[k];delete r.review[k];delete r.seen[k];delete r.hand[k];
           Object.keys(r.marks).filter(x=>x.startsWith(k+'c')).forEach(x=>delete r.marks[x]);break;
-        case 'submit':r.submitted=true;return go(0);
+        case 'submit':if(!tasks.every(attempted))return;r.submitted=true;return go(0);
         case 'reset':
-          state.prior=tasks.map(j=>[pages[j].heading,branch(pages[j],j).bank?.map(([v],n)=>v+' · '+(r.answers[key(j)+'b'+n]||'—')).join('\n')||r.answers[key(j)]||(r.hand[key(j)]?'Resposta en papel':'—')]);
+          state.prior.push(...tasks.map(j=>['Intento '+(1+state.prior.length/tasks.length)+' · '+pages[j].heading+' · '+(branch(pages[j],j).name||''),branch(pages[j],j).bank?.map(([v],n)=>v+' · '+(r.answers[key(j)+'b'+n]||'—')).join('\n')||r.answers[key(j)]||(r.hand[key(j)]?'Resposta en papel':'—')]));
           r=state.run=fresh();return go(0);
         case 'zoom':state.big=!state.big;document.body.classList.toggle('big',!!state.big);b.setAttribute('aria-pressed',String(!!state.big));persist();return;
         default:return;
