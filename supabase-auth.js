@@ -6615,32 +6615,111 @@ render();
       let state=null;try{state=JSON.parse(localStorage.getItem(f.key)||'null')}catch(_){}
       f.node.contentWindow.postMessage({type:'tribeca-workshop-init-v1',state},'*');
     }else if(d.type==='tribeca-workshop-state-v1'){
-      try{const json=JSON.stringify(d.state);if(json.length<500000)localStorage.setItem(f.key,json)}catch(_){}
+      const notice=f.node.parentElement?.querySelector('[data-ta325-saved]');
+      try{const json=JSON.stringify(d.state);if(!json||json.length>=500000)throw Error('size');
+        localStorage.setItem(f.key,json);
+        if(notice){notice.textContent='Guardado local';notice.removeAttribute('data-warn')}
+      }catch(_){if(notice){notice.textContent='Sin guardar';notice.dataset.warn='';notice.title='Comprueba el espacio de este navegador antes de salir.'}}
     }else if(d.type==='tribeca-workshop-height-v1'){
       const h=Number(d.height);if(Number.isFinite(h)&&h>0){const next=Math.max(360,Math.min(8000,Math.ceil(h)));if(Math.abs(f.node.height-next)>3)f.node.height=String(next);}
     }
   });
+  function ta325Icon(slug){
+    const paths={
+      syntagma:'M3 4h18M12 4v5M5 14V9h14v5M2 14h6v6H2zM16 14h6v6h-6z',
+      vistas:'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7 4.8l9 5v4.6',
+      quimica:'M8 3h8M10 3v6L3.8 19Q3 21 5.2 21h13.6q2 0 1.4-2L14 9V3M7 14c4-3 6 3 10 0M11 18h.1M14 16h.1',
+      fisica:'M2 12h3l3-8 5 16 3-12 2 4h4M3 20h4M19 4h2',
+      english:'M3 13v-2a9 9 0 0 1 18 0v2M3 12h4v8H5a2 2 0 0 1-2-2zM21 12h-4v8h2a2 2 0 0 0 2-2zM10 12v4M14 10v8',
+      atlas:'M12 2a10 10 0 1 0 .1 0M12 2c-6 4-6 16 0 20 6-4 6-16 0-20M2 12h20M4 6q8 3 16 0M4 18q8-3 16 0'
+    };
+    return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="'+(paths[slug]||paths.syntagma)+'"/></svg>';
+  }
+  function ta325Desk(root,rows,uid){
+    const key='ta325-last:'+uid;
+    let last='';try{last=localStorage.getItem(key)}catch(_){}
+    const topic={syntagma:'Lengua castellana',english:'Inglés',vistas:'Dibujo técnico',quimica:'Química',fisica:'Física',atlas:'Geografía'};
+    const hidden=rows.filter(r=>r.hidden).length;
+    const visibility=hidden===rows.length?'Solo visibles para el profesorado':hidden+' de '+rows.length+' ocultos';
+    root.innerHTML='<header class="ta325-head"><h1>Talleres</h1><p>'+safe(visibility)+' · El trabajo se guarda en este navegador.</p></header><nav class="ta325-list" aria-label="Talleres docentes">'+rows.map(r=>
+      '<button class="ta325-entry" type="button" data-ta309-open="'+safe(r.slug)+'" '+(r.version?'':'disabled')+'><span class="ta325-symbol">'+ta325Icon(r.slug)+'</span><span class="ta325-info"><span class="ta325-label">'+safe(topic[r.slug]||'Taller')+(r.slug===last?' · Última sesión':'')+(hidden!==rows.length?(r.hidden?' · Oculto':' · Visible'):'')+'</span><strong>'+safe(r.title)+'</strong><span class="ta325-brief">'+safe(r.description)+'</span></span><span class="ta325-link">'+(r.version?(r.slug===last?'Volver a abrir':'Abrir')+' <span aria-hidden="true">→</span>':'En preparación')+'</span></button>').join('')+'</nav>';
+    root.querySelectorAll('[data-ta309-open]').forEach(b=>b.onclick=()=>openTool('workshops',{workshop:b.dataset.ta309Open}));
+  }
+  function ta325Mount(root,active,uid){
+    root.innerHTML='<div class="ta309-top ta325-controls"><button type="button" data-ta309-back>← Talleres</button><strong>'+safe(active.title)+'</strong><span class="ta325-status" data-ta325-saved>'+safe(active.hidden?'Privado':'Visible')+'</span><button type="button" aria-pressed="false" data-ta325-focus>Ampliar</button></div><p class="meta" role="status">Abriendo taller…</p>';
+    let focus=root.querySelector('[data-ta325-focus]'),back=root.querySelector('[data-ta309-back]');
+    function render(){
+      const on=root===document.fullscreenElement||root.classList.contains('ta325-full');
+      focus.setAttribute('aria-pressed',String(on));focus.textContent=on?'Reducir':'Ampliar';
+    }
+    function exit(){
+      root.classList.remove('ta325-full');
+      if(root===document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+      render()
+    }
+    back.onclick=()=>{exit();openTool('workshops')};
+    root.onfullscreenchange=render;
+    root.onkeydown=e=>{if(e.key==='Escape'&&root.classList.contains('ta325-full')){exit();focus.focus()}};
+    focus.onclick=async()=>{
+      if(root===document.fullscreenElement||root.classList.contains('ta325-full')){exit();return}
+      if(document.fullscreenEnabled&&root.requestFullscreen){try{await root.requestFullscreen();render();return}catch(_){}}
+      root.classList.add('ta325-full');render()
+    };
+  }
+  function ta325Style(){
+    if(document.getElementById('ta325-css'))return;
+    const s=document.createElement('style');s.id='ta325-css';
+    s.textContent=`
+#inicio .ta325-head{margin:0;padding:4px 0 18px;border-bottom:1px solid var(--line);display:flex;flex-flow:row wrap;gap:8px 20px;align-items:baseline;justify-content:space-between}
+#inicio .ta325-head h1{font:600 clamp(25px,3vw,34px)/1.12 Georgia,serif;margin:0;color:var(--text)}
+#inicio .ta325-head p{font-size:14px;color:var(--muted);margin:0}
+#inicio .ta325-list{display:block;color:var(--text)}
+#inicio .ta325-list button.ta325-entry{display:grid!important;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;width:100%;text-align:left;gap:18px;white-space:normal!important;height:auto!important;padding:17px 6px;min-height:70px;color:var(--text);background:none;border:0;border-bottom:1px solid var(--line);box-shadow:none!important;border-radius:0!important;cursor:pointer;line-height:1.35;transition:background .18s ease}
+#inicio .ta325-list button.ta325-entry:hover,#inicio .ta325-list button.ta325-entry:focus-visible{background:color-mix(in srgb,#7ab397 12%,transparent)}
+#inicio .ta325-entry:focus-visible,#inicio .ta325-controls button:focus-visible{outline:3px solid #a36927;outline-offset:-3px}
+#inicio .ta325-info{display:grid;gap:4px;min-width:0}
+#inicio .ta325-info strong{font:600 clamp(18px,2vw,22px)/1.17 Georgia,serif;letter-spacing:-.02em;overflow-wrap:anywhere}
+#inicio .ta325-brief{font:400 14px/1.49 system-ui,sans-serif;max-width:83ch;overflow-wrap:anywhere}
+#inicio .ta325-symbol{display:grid;place-items:center}
+#inicio .ta325-symbol svg{width:31px;height:31px}
+#inicio .ta325-link,#inicio .ta325-symbol,#inicio .ta325-label{color:color-mix(in srgb,var(--text) 52%,#16835f)}
+#inicio .ta325-label{font:700 11px/1.3 system-ui,sans-serif;letter-spacing:.085em;text-transform:uppercase}
+#inicio .ta325-link{font:600 14px/1.32 system-ui,sans-serif;white-space:nowrap}
+#inicio .ta325-link span{font-size:19px}
+#inicio .ta309-top.ta325-controls{padding:3px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-start;background:#fffefa;color:#173c31;border-bottom:1px solid #d5ddd9;margin:0}
+#inicio .ta309-top.ta325-controls button{min-height:44px;background:transparent;border:0;box-shadow:none;padding:6px 9px;color:#114638;font-weight:600;cursor:pointer;font-size:14px}
+#inicio .ta309-top.ta325-controls button:is(:hover,[aria-pressed=true]){background:#e2eee8}
+#inicio .ta325-controls strong{font:600 18px/1.2 Georgia,serif;padding-left:9px}
+#inicio .ta325-status{margin-left:auto;font-size:13px;color:#4e625c}
+#inicio .ta325-status[data-warn]{color:#8c3115}
+#inicio #ta309-workshops:is(.ta325-full,:fullscreen){display:flex;flex-direction:column;position:fixed;inset:0;z-index:2147480000;width:100vw!important;height:100dvh!important;max-width:none;max-height:none;background:#fffefa;padding:0!important;margin:0!important;overflow:hidden}
+body:has(.ta325-full){overflow:hidden!important}
+#inicio #ta309-workshops:is(.ta325-full,:fullscreen) .ta309-frame{flex:1 1 0;min-height:0!important;height:100%!important}
+@media(max-width:730px){#inicio .ta325-head{padding-bottom:12px}#inicio .ta325-head p{font-size:13px}#inicio .ta325-list button.ta325-entry{grid-template-columns:28px minmax(0,1fr) 16px;gap:8px;padding:14px 0}#inicio .ta325-symbol{align-self:start;padding-top:12px}#inicio .ta325-symbol svg{width:26px;height:26px}#inicio .ta325-info strong{font-size:19px}#inicio .ta325-link{font-size:0}#inicio .ta325-link span{font-size:17px}#inicio .ta325-controls strong{display:none}#inicio .ta325-status{font-size:12px}#inicio .ta309-top.ta325-controls button{padding:6px 5px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){#inicio .ta325-list button.ta325-entry{transition:none}}
+`;document.head.appendChild(s)
+  }
+
   async function ta309LoadWorkshops(root,opts={}){
-    if(!root||!roleTeacher())return;const uid=String(State.profile.id);
+    if(!root||!roleTeacher())return;const uid=String(State.profile.id);ta325Style();
     const valid=()=>root.isConnected&&roleTeacher()&&String(State.profile?.id)===uid&&State.activeInlineSection==='workshops';
     try{
       const {data,error}=await table('tribeca_workshops').select('slug,title,description,sort_order,hidden,version').order('sort_order');
       if(!valid())return;if(error)throw error;
       const rows=data||[],active=rows.find(x=>x.slug===opts.workshop);
       if(active&&active.version){
-        root.innerHTML='<div class="ta309-top"><button class="secondary-btn" data-ta309-back type="button">← Talleres</button><span class="ta309-state">Borrador privado · '+safe(active.version)+'</span></div><p class="meta">Cargando laboratorio…</p>';
-        root.querySelector('[data-ta309-back]').onclick=()=>openTool('workshops');
+        ta325Mount(root,active,uid);
         const result=await table('tribeca_workshops').select('html').eq('slug',active.slug).single();
         if(!valid())return;if(result.error||!result.data?.html)throw result.error||new Error('No hay contenido disponible');
         const frame=document.createElement('iframe');frame.title=active.title;frame.className='ta309-frame';frame.height='600';frame.setAttribute('sandbox','allow-scripts allow-modals');frame.setAttribute('referrerpolicy','no-referrer');
         ta309Frame={node:frame,uid,key:'tribeca-workshop-draft-v1:'+uid+':'+active.slug};
         const status=root.querySelector('p.meta');status.replaceWith(frame);
         frame.srcdoc=result.data.html;
+        try{localStorage.setItem('ta325-last:'+uid,active.slug)}catch(_){}
         return;
       }
       ta309Frame=null;
-      root.innerHTML='<div class="ta309-catalog-head"><h1>Talleres</h1><p>Espacio de desarrollo docente. Ningún laboratorio está visible para el alumnado.</p></div><div class="ta309-catalog">'+rows.map(row=>'<article class="ta309-workshop-row"><span class="ta309-workshop-icon">'+ta276NavIcon(row.slug==='syntagma'?'book':row.slug==='atlas'?'file':'lab')+'</span><div><h2>'+safe(row.title)+'</h2><p>'+safe(row.description)+'</p><small>'+safe(row.version?'En desarrollo · '+row.version:'Pendiente de desarrollo')+' · Oculto</small></div>'+(row.version?'<button type="button" class="secondary-btn" data-ta309-open="'+safe(row.slug)+'">Abrir</button>':'')+'</article>').join('')+'</div>';
-      root.querySelectorAll('[data-ta309-open]').forEach(b=>b.onclick=()=>openTool('workshops',{workshop:b.dataset.ta309Open}));
+      ta325Desk(root,rows,uid);
     }catch(error){if(valid())root.innerHTML='<div class="empty-state"><p>No se pudo cargar el espacio docente: '+safe(error?.message||'Error de conexión')+'</p><button class="secondary-btn" type="button" data-ta309-retry>Reintentar</button></div>';root.querySelector('[data-ta309-retry]')?.addEventListener('click',()=>ta309LoadWorkshops(root,opts));}
   }
 
