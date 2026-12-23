@@ -816,3 +816,83 @@ dialog.tribeca-compare331{margin:auto;box-sizing:border-box;max-width:min(94vw,4
     min-height:44px!important;
   }
 }
+/* Mantener nativas las casillas y permitir que se pulse toda la etiqueta. */
+@media screen {
+  html body.tribeca-preserve-v253 #inicio .ta268-studio details.ta286-filters:not([open]) > .ta286-filter-options {
+    display:none!important;
+  }
+  html body.tribeca-preserve-v253 #inicio :is(.ta268-studio label.ta268-pending,.ta279-task-controls label.ta279-check) {
+    box-sizing:border-box;
+    min-height:44px!important;
+    max-width:100%;
+    overflow-wrap:anywhere;
+    cursor:pointer;
+  }
+  html body.tribeca-preserve-v253 #inicio :is(.ta268-studio label.ta268-pending,.ta279-task-controls label.ta279-check) > input[type="checkbox"] {
+    box-sizing:border-box;
+    flex:0 0 24px;
+    width:24px!important;
+    height:24px!important;
+    min-width:24px!important;
+    min-height:24px!important;
+    margin:0;
+    color:inherit;
+    cursor:pointer;
+  }
+  html body.tribeca-preserve-v253 #inicio :is(.ta268-studio label.ta268-pending,.ta279-task-controls label.ta279-check) > input[type="checkbox"]:focus-visible {
+    outline:2px solid currentColor!important;
+    outline-offset:3px;
+  }
+}
+/* Igualar el borde de los filtros de seguimiento al buscador de la materia. */
+@media screen and (forced-colors:none) {
+  html:not(.ta291-dark):not([data-theme=dark]) body.tribeca-preserve-v253:not(.is-dark):not(.a11y-custom-text):not(.a11y-custom-bg) #inicio .ta279-analytics :is(.ta279-controls select,.ta279-task-controls select,input[data-ta279-search]) {
+    border-color:#778781!important;
+  }
+}
+
+/* Un único desplazamiento en los documentos de estudio. La cabecera conserva Volver y el estado de guardado. */
+@media screen {
+  body.tribeca-preserve-v253 #ta267MaterialViewer.ta332-reader .ta267-viewer-body {
+    display:block!important; min-height:0!important; overflow:hidden!important;
+  }
+  body.tribeca-preserve-v253 #ta267MaterialViewer.ta332-reader :is(.ta267-viewer-content,.ta303-immersive,.ta303-immersive > iframe) {
+    display:block!important; box-sizing:border-box!important; width:100%!important;
+    height:100%!important; min-height:0!important; max-height:none!important;
+    padding:0!important; margin:0!important; border:0!important;
+  }
+  #ta267MaterialViewer.ta332-reader .ta286-viewer-actions:empty{ display:none!important }
+  body.tribeca-preserve-v253 #ta267MaterialViewer.ta332-reader .ta267-viewer-head button[data-info332] {
+    display:grid!important;place-items:center;flex:0 0 44px;min-width:44px!important;min-height:44px!important;
+    border-radius:50%!important;padding:0!important;box-shadow:none!important;
+  }
+  #ta267MaterialViewer.ta332-reader .ta332-info {
+    box-sizing:border-box;margin:auto;inset:0;width:min(31rem,calc(100vw - 24px));max-width:calc(100vw - 24px);
+    max-height:calc(100dvh - 28px);overscroll-behavior:contain;border:1px solid #bec9c2;
+    border-radius:18px;background:#fffdf7;color:#203a32;
+    padding:clamp(14px,3vw,24px);overflow:auto;font:400 1rem/1.53 system-ui;overflow-wrap:anywhere;
+  }
+  #ta267MaterialViewer .ta332-info:not([open]){display:none!important}
+  #ta267MaterialViewer .ta332-info::backdrop{background:rgba(13,32,28,.38)}
+  #ta267MaterialViewer .ta332-info>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  #ta267MaterialViewer .ta332-info h2{color:inherit;margin:0;font:650 1.16rem/1.25 system-ui}
+  #ta267MaterialViewer .ta332-info p{margin:.75rem 0;white-space:pre-line;color:inherit}
+  #ta267MaterialViewer .ta332-info p:first-of-type{font-size:.92em;font-weight:600}
+  #ta267MaterialViewer .ta332-info button,#ta267MaterialViewer [data-pdf332] a {
+    display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:8px 14px;
+    background:transparent;border:1px solid currentColor;border-radius:10px;color:inherit;white-space:normal;
+    cursor:pointer;max-width:100%;text-decoration:none;font:600 .94rem/1.32 system-ui;
+  }
+  #ta267MaterialViewer .ta332-info button.ta267-compat {margin-top:14px}
+  #ta267MaterialViewer [data-pdf332] {
+    display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-start;
+    width:100%;padding:16px;box-sizing:border-box;color:inherit;
+  }
+  #ta267MaterialViewer [data-pdf332]>span{width:100%;font-weight:600;overflow-wrap:anywhere}
+  #ta267MaterialViewer [data-pdf332] a:first-of-type{background:#1b503f;color:white;border-color:#1b503f}
+  #ta267MaterialViewer :is(.ta332-info button,[data-info332],[data-pdf332] a):focus-visible {
+    outline:3px solid #3577bd!important;outline-offset:3px;
+  }
+  html.ta291-dark #ta267MaterialViewer.ta332-reader .ta332-info{background:#1e2b23;color:#edf3ef;border-color:#789284}
+  html.ta291-dark #ta267MaterialViewer [data-pdf332] a:first-of-type{background:#c9e8d8;color:#142c22}
+}
