@@ -11,13 +11,13 @@
   function practiceDesk(list, model, changed, art) {
     if(!list?.length)return;
     const host=document.createElement('div');
-    host.id='caderno328';document.body.append(host);
+    host.id=list[0].kind==='extension'?'ampliacion328':'caderno328';document.body.append(host);
     const root=host.attachShadow({mode:'open'});
     const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
     const para=x=>String(x??'').split(/\n+/).filter(Boolean).map(s=>'<p>'+esc(s)+'</p>').join('');
     const href=(url,text)=>/^https:\/\//.test(url)?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(text)+' ↗</a>':'';
     const words=s=>(s.match(/\S+/g)||[]).length;
-    const notes=model.practice328??={};
+    const notes=list[0].kind==='extension'?(model.ext328??={}):(model.practice328??={});
     const q=s=>root.querySelector(s);
     root.innerHTML=`<style>
       :host{font:1rem/1.58 system-ui;color:#172e29;--ink:#143e36;--paper:#fffdf6;--label:#8b442a;--hair:#d1d9d3}
@@ -79,26 +79,28 @@
       if(!list[i])return;
       selected=i;
       const item=list[i],{kind,title,task,check,url}=item;
-      const article=kind==='article',visual=kind==='visual',compare=kind==='compare',mistake=kind==='error';
+      const extension=kind==='extension',article=kind==='article',visual=kind==='visual',compare=kind==='compare',mistake=kind==='error';
       const memory=notes[item.key]??={};
       notes.current=item.key;
-      const label=visual?'Lectura comparada':article?'Artigo divulgativo · 2 puntos':compare?'Comparación en prosa':mistake?'Dous erros conceptuais':'Comentario de fonte';
+      const label=extension?'Outras obras · Comentario':visual?'Lectura comparada':article?'Artigo divulgativo · 2 puntos':compare?'Comparación en prosa':mistake?'Dous erros conceptuais':'Comentario de fonte';
       q('header b').textContent=label;
       const source=item.excerpt?'<div class="source">'+tab(item.excerpt)+'<div class="ref">'+esc(item.source)+' '+href(url,'Consultar a fonte')+'</div></div>':'';
-      const help=article?'<p>'+esc(item.thesis)+'</p><ol>'+item.plan.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>':compare?item.axes.map(([point,a,b])=>'<div class="axes"><b>'+esc(point)+'</b>'+para(a)+para(b)+'</div>').join(''):visual?item.ids.map(id=>'<p><b>'+caption(id)+'</b> '+esc(art.hint(id))+'</p>').join(''):para(item.analysis);
-      const advice=article?'Xustifica a elección do tema. Escribe para o público indicado e ponlle título ao artigo. Ata 400 palabras. Ideas e argumentación, 1,5 puntos. Comunicación, 0,5.':compare?'Entrelaza os dous casos en cada parágrafo. Aposta por unha semellanza e unha diferenza explicadas con feitos. A resposta final debe estar redactada en prosa.':mistake?'Identificación, 0,5 puntos. Argumentación, 1,5. Rectificación, 0,5.':visual?'Amplía as dúas láminas. Apoia a resposta nun detalle de cada obra e explica por que a diferenza importa.':item.excerpt.includes('|')?'Le as unidades e cita cifras concretas. Análise dos datos, 1 punto. Explicación histórica, 1,5.':'Delimita o tema, sitúao no seu contexto e explica o proceso con probas. Tema, 0,5 puntos. Contexto, 0,5. Comentario, 1,5.';
+      const help=extension?para(item.look):article?'<p>'+esc(item.thesis)+'</p><ol>'+item.plan.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>':compare?item.axes.map(([point,a,b])=>'<div class="axes"><b>'+esc(point)+'</b>'+para(a)+para(b)+'</div>').join(''):visual?item.ids.map(id=>'<p><b>'+caption(id)+'</b> '+esc(art.hint(id))+'</p>').join(''):para(item.analysis);
+      const advice=extension?'Consulta a imaxe na páxina da obra. Para estudar, abre o comentario. Para practicar de memoria, escribe antes de lelo.':article?'Xustifica a elección do tema. Escribe para o público indicado e ponlle título ao artigo. Ata 400 palabras. Ideas e argumentación, 1,5 puntos. Comunicación, 0,5.':compare?'Entrelaza os dous casos en cada parágrafo. Aposta por unha semellanza e unha diferenza explicadas con feitos. A resposta final debe estar redactada en prosa.':mistake?'Identificación, 0,5 puntos. Argumentación, 1,5. Rectificación, 0,5.':visual?'Amplía as dúas láminas. Apoia a resposta nun detalle de cada obra e explica por que a diferenza importa.':item.excerpt.includes('|')?'Le as unidades e cita cifras concretas. Análise dos datos, 1 punto. Explicación histórica, 1,5.':'Delimita o tema, sitúao no seu contexto e explica o proceso con probas. Tema, 0,5 puntos. Contexto, 0,5. Comentario, 1,5.';
       const modelText=article?'<h3>'+esc(item.model.split('\n')[0])+'</h3>'+para(item.model.split('\n').slice(1).join('\n')):para(item.model);
       main.className=visual?'visual':'';
       main.innerHTML=(list.length>1?'<select aria-label="Escoller práctica">'+list.map((v,j)=>'<option value="'+j+'" '+(i===j?'selected':'')+'>'+(j+1)+' · '+esc(v.title)+'</option>').join('')+'</select>':'')+
         '<small>'+(article?'Tema '+item.n+' · PAU 2027':visual?'Historia da Arte':compare?'Temas da aula · '+item.ids.join(' e '):'Tema '+item.n+' · Historia de España')+'</small><h2 id="question">'+esc(title)+'</h2>'+
+        (extension?'<div class="source"><h3>'+esc(item.author)+'</h3>'+para(item.date+' · '+item.tech)+para(item.site)+href(item.url,'Ver a obra e a referencia')+'</div>':'')+
         (visual?'<div class="pair">'+item.ids.map(plate).join('')+'</div>':'')+
         '<div class="text">'+(!mistake?source:'')+'<div class="task">'+para(task)+'</div><p class="ref">'+esc(advice)+'</p>'+
         (article?'<details><summary>Repasar as obras da sala</summary><div class="thumbs">'+art.ids.map(id=>'<button data-zoom="'+esc(id)+'"><img alt="" src="'+esc(art.img(id))+'"><span>'+caption(id)+'</span></button>').join('')+'</div></details>':'')+
         '<details class="help"><summary>'+(compare?'Preparar os eixes da comparación':article?'Planificar o artigo':visual?'Onde mirar':'Unha pista de lectura')+'</summary>'+help+'</details>'+
+        (extension?'<details class="reading"><summary>Ler o comentario da obra</summary>'+modelText+'</details>':'')+
         '<div class="line"><label for="response">A túa resposta</label><output for="response"></output></div><textarea id="response" maxlength="8500" rows="'+(article?10:6)+'" spellcheck="true"></textarea>'+
         '<div class="line"><button class="strong" id="review">Revisar a resposta</button><button id="paper">Respondín en papel</button></div><div class="sub" role="status"></div>'+
         '<div class="review" tabindex="-1" '+(memory.seen?'':'hidden')+'><h3>Revisión persoal</h3>'+check.map((line,j)=>'<label><input type="checkbox" data-criterion="'+j+'" '+(memory.checks?.[j]?'checked':'')+'><span>'+esc(line)+'</span></label>').join('')+'<p class="feedback" aria-live="polite"></p>'+
-        (mistake?'<h3>Contrasta coa fonte</h3>'+source:'')+'<details><summary>Comparar cunha resposta razoada</summary>'+modelText+'</details>'+
+        (mistake?'<h3>Contrasta coa fonte</h3>'+source:'')+(extension?'<button id="reread">Volver ao comentario</button>':'<details><summary>Comparar cunha resposta razoada</summary>'+modelText+'</details>')+
         (article||compare?href(url,'Ampliar a lectura'):'')+'</div>'+
         (list.length>1?'<footer class="line"><button id="prev" '+(i===0?'disabled':'')+'>← Anterior</button><span>'+(i+1)+' / '+list.length+'</span><button id="next" '+(i===list.length-1?'disabled':'')+'>Seguinte →</button></footer>':'')+'</div>';
       box.scrollTop=0;
@@ -108,6 +110,8 @@
       function reflect(){const j=check.findIndex((s,j)=>!memory.checks?.[j]);q('.feedback').textContent=j===-1?'Revisaches os tres criterios. Rele a resposta e comproba se a conclusión se sostén nas probas.':'Por revisar · '+check[j];}
       count();reflect();
       field.oninput=()=>{memory.draft=field.value;memory.checks=[];root.querySelectorAll('[data-criterion]').forEach(c=>c.checked=false);reflect();count();changed()};
+      if(extension)q('#reread').onclick=()=>{const el=q('.reading');el.open=true;el.scrollIntoView({block:'center'});el.querySelector('summary').focus({preventScroll:true})};
+      if(extension)q('.reading').ontoggle=e=>{if(e.target.open){memory.read=true;changed()}};
       q('.help').ontoggle=e=>{if(e.target.open){memory.help=true;changed()}};
       function reveal(paper){
         if(!paper&&!field.value.trim()){field.focus();q('.sub').textContent='Escribe unha resposta ou indica que traballaches en papel.';return}
@@ -192,6 +196,8 @@
       const view={ids:(D.works||[]).map(w=>w.id),name:id=>G.names[id].filter(Boolean).join(' · '),
         img:thumb,credit:srcNote,hint:id=>lab.hints?.[id]||''};
       const open=createDesk(practice,S,()=>persist(),view);
+      const extras=lab?.extras||[];
+      const expand=extras.length?createDesk(extras,S,()=>persist(),view):null;
       const lead=document.querySelector('#sec0 h1');
       if(lead){
         const actions=document.createElement('div');actions.className='start328';
@@ -201,6 +207,11 @@
         };
         if(articleTask)add('Escribir un artigo · PAU',articleTask.key);
         if(duos.length)add(D.type==='atlas'?'Practicar · '+duos.length+' comparacións':'Comparar láminas',S.practice328?.current?.startsWith('pair-')?S.practice328.current:duos[0].key);
+        if(expand){
+          const b=document.createElement('button');b.type='button';
+          b.textContent=extras.length===1?'Outra obra · '+extras[0].title:'Outras obras · '+extras.length+' comentarios';
+          b.onclick=()=>expand();actions.append(b);
+        }
         (lead.nextElementSibling?.classList.contains('foliohead')?lead.nextElementSibling:lead).after(actions);
       }
       document.addEventListener('click',ev=>{
@@ -250,6 +261,10 @@
     const topics=lab?.titles||[];
     const inSchool=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,25,26,17,18,27,28,19,20,21,29,22,23,24,30,32,31,33,34];
     const other=inSchool.indexOf(data.n)+1;
+    // Las antologías están organizadas según el índice del centro.
+    const notebook=other<=10?'url/70023':other<=13?'page/92986':other<=16?'page/95698':other<=18?'url/72325':other<=22?'page/98014':other<=24?'url/37028':other<=27?'url/37887':other<=30?'url/38358':'url/38761';
+    const [format,which]=notebook.split('/');
+    const collection='https://centros.edu.xunta.gal/iesguia/aulavirtual/mod/'+format+'/view.php?id='+which;
     const taskName=data.n<=10?'Localizar dous erros':data.n>=25&&data.n<=31?'Comentar unha táboa':'Comentar un texto';
     root.innerHTML=`<style>
       :host{display:block;min-width:0;font:1rem/1.6 system-ui;color:#183e39;--leaf:#144735;--copper:#91502f;--cream:#fffdf7}
@@ -296,6 +311,8 @@
     <aside class="note"><b>Evita esta confusión</b>${para(data.trap)}</aside></section>
     <section id="step3" hidden><small>04 · Conexións entre temas</small><h3>Onde encaixa este proceso?</h3>
     <p>A aula segue a numeración da CiUG. O tema ${data.n} corresponde ao tema ${other} do índice do IES A Guía. Busca sempre polo título cando cambies de material.</p>
+    <p><a href="${collection}" target="_blank" rel="noopener noreferrer">${other<=10?'Textos para corrixir':'Documentos do bloque'} · IES A Guía ↗</a></p>
+    <p>${other<=10?'Escribe por separado a frase que cómpre revisar, o feito que a contradí e a rectificación.':'Escolle un documento relacionado co tema. Que dato engade á fonte do obradoiro? Anota unha conclusión que poidas defender cos dous e outra que esixiría máis probas.'}</p>
     <ul>${blocks.map(([name,ids])=>'<li><b>'+name+'</b>'+ids.map(i=>'<span class="topic '+(i===data.n?'here':'')+'">'+i+' · '+esc(topics[i-1]||'Tema '+i)+'</span>').join('')+'</li>').join('')}</ul>
     <details><summary>Un exemplo de comparación</summary><p>Os moderados e os progresistas defendían unha monarquía constitucional. Os primeiros reservaban máis iniciativa á Coroa, mentres os segundos defendían a soberanía nacional e maior autonomía municipal. A diferenza axuda a explicar quen controlaba as decisións locais. Compara os dous casos dentro de cada parágrafo e escolle feitos que sosteñan a túa explicación.</p></details>
     <p><a href="https://centros.edu.xunta.gal/iesguia/aulavirtual/course/view.php?id=37" target="_blank" rel="noopener noreferrer">Índice do IES A Guía ↗</a></p>

@@ -205,7 +205,7 @@ test('Práctica de fontes e láminas · revisión e recuperación sen sesión',a
       const D={code:'qa',works:[{id:'a01'}],type:'atlas'},G={names:{a01:['Primeira'],a02:['Segunda']}};
       const api=window.TribecaResourceState,key='arte.gl.1.'+D.code;
       const S={},thumb=()=>'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=',srcNote=()=>'',persist=()=>{};
-    </script></body></html>`,{kind:'arte',records:{},lab328:{tasks:[{...task,kind:'visual',excerpt:'',ids:['a01','a02'],key:'pair-qa'}]}});
+    </script></body></html>`,{kind:'arte',records:{},lab328:{tasks:[{...task,kind:'visual',excerpt:'',ids:['a01','a02'],key:'pair-qa'}],extras:[{kind:'extension',key:'work-qa',title:'Estudo',look:'Debuxa o ritmo',author:'Anónimo',tech:'Acuarela',site:'Colección',date:'1900',url:'https://example.org/',task:'Analiza',model:'Lectura ampliada',check}]}});
     window.loadQAHistory();
   });
   const doc=page.frameLocator('iframe'),desk=doc.locator('#caderno328');
@@ -224,7 +224,7 @@ test('Práctica de fontes e láminas · revisión e recuperación sen sesión',a
   await expect(desk.locator('textarea')).toHaveValue('Unha proba persoal');
   await expect(desk.locator('[data-criterion]').first()).toBeChecked();
   await page.evaluate(()=>window.loadQAArt());
-  await doc.locator('.start328 button').click();
+  await doc.locator('.start328 button').first().click();
   await expect(desk.locator('.pair img')).toHaveCount(2);
   await desk.locator('[data-zoom]').first().click();
   await desk.locator('#plus').click();
@@ -232,5 +232,13 @@ test('Práctica de fontes e láminas · revisión e recuperación sen sesión',a
   await desk.locator('#paper').click();
   await expect(desk.locator('.review')).toBeVisible();
   expect(await desk.locator('#desk').evaluate(d=>d.scrollWidth<=d.clientWidth+1)).toBeTruthy();
+  await desk.locator('#close').click();
+  await doc.getByRole('button',{name:/Outra obra/}).click();
+  const extra=doc.locator('#ampliacion328');
+  await extra.locator('.reading summary').click();
+  await expect(extra.locator('.reading')).toContainText('Lectura ampliada');
+  await extra.locator('#paper').click();
+  await extra.locator('#reread').click();
+  await expect(extra.locator('.reading')).toHaveAttribute('open','');
   expect(errors).toEqual([]);
 });
