@@ -57,8 +57,11 @@ function savedAnswer(a,k){
  for(const section of Object.values(a||{}))if(section&&typeof section==='object'&&Object.prototype.hasOwnProperty.call(section.answers||{},k))return section.answers[k];
  return undefined
 }
+function compatibleKey(k){return /^(?:\d{1,4}[-:]\d{1,4}|\d{1,4}_\d{1,4}b\d{1,4})$/.test(k)}
 function recordCheck(mid,k,status,help,meta={}){
- if(!student()||mid!==mat()||!valid(mid)||!/^\d{1,4}[-:]\d{1,4}$/.test(k)||!['ok','wrong','form','paper-ok','paper-no','shown'].includes(status)||document.hidden)return;
+ if(status==='correct')status='ok';
+ if(status==='incorrect')status='wrong';
+ if(!student()||mid!==mat()||!valid(mid)||!compatibleKey(k)||!['ok','wrong','form','paper-ok','paper-no','shown'].includes(status)||document.hidden)return;
  track(true);let t=Date.now(),check={k,status,help:!!help,at:t};
  for(const [key,limit] of Object.entries({answer:300,expected:300,question:220,source:40,version:60})){
   const value=brief(meta[key],limit);if(value!==undefined)check[key]=value
@@ -76,7 +79,7 @@ window.addEventListener('message',e=>{
  if(d.type==='TA320_ATTEMPT'){explicitFrames.add(f);recordCheck(d.materialId,String(d.key||''),d.status,d.help===true,d);return}
  explicitFrames.add(f);recordCheck(d.materialId,String(d.k||''),d.status,d.help===true,d)
 });
-function code(k){let [a,b]=k.split(/[-:]/).map(Number);return (a+1)+' · '+(b<26?String.fromCharCode(97+b):b+1)}
+function code(k){let bank=/^(\d+)_(\d+)b(\d+)$/.exec(k);if(bank)return (+bank[1]+1)+' · opción '+(+bank[2]+1)+' · pregunta '+(+bank[3]+1);let [a,b]=k.split(/[-:]/).map(Number);return (a+1)+' · '+(b<26?String.fromCharCode(97+b):b+1)}
 window.addEventListener('message',e=>{
  let d=e.data;if(!student()||d?.type!=='TRIBECA_RESOURCE_PROGRESS_SAVE'||!d.materialId||d.materialId!==mat())return;
  let f=Array.from(document.querySelectorAll('iframe[data-tribeca-progress-material]')).find(el=>el.contentWindow===e.source&&el.dataset.tribecaProgressMaterial===d.materialId);if(!f)return;
@@ -113,6 +116,9 @@ const style=document.createElement('style');style.textContent=[
 '.ta310 details{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0;background:transparent}.ta310 summary{cursor:pointer;min-height:44px;padding:10px 0}.ta310 summary:focus-visible,.ta310 button:focus-visible,.ta310switch button:focus-visible{outline:3px solid #408afb}.ta310 summary::marker{color:var(--blue)}.ta310time{font-variant-numeric:tabular-nums;font-size:13px}.ta310item{margin:6px 0 12px;padding-left:12px;border-left:3px solid var(--tone)}.ta310tag{font-size:13px;font-weight:650;color:var(--tone)}.ta310note{padding:10px 12px;background:#819be315;border-radius:8px;font-size:13px;margin:9px 0}.ta310 button{cursor:pointer}.ta310 [hidden]{display:none!important}',
 '@media(prefers-color-scheme:dark){.ta310{--blue:#689ef6;--teal:#44c7ac;--gold:#ffaf72;--purple:#b99af7}}.ta310.dark{--blue:#8eb8ff;--teal:#63d8b8;--gold:#ffb37a;--purple:#cfafff}.ta310.light{--blue:#2256ad;--teal:#006859;--gold:#993e06;--purple:#6340a6}'
 ,".ta311rings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px;margin:12px 0}.ta311ringcard{border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0;background:#8395b50a}.ta311ringcard h3{margin:0 0 9px!important;font-size:14px!important;font-weight:750}.ta311ringbody{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.ta311circle{width:112px;height:112px;position:relative;flex:none}.ta311circle svg{width:112px;height:112px;display:block}.ta311center{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;line-height:1.15;text-align:center}.ta311center b{font-size:20px;font-variant-numeric:tabular-nums}.ta311center small{font-size:10px;max-width:76px}.ta311ringlegend{flex:1 1 130px;display:grid;gap:7px}.ta311ringlegend>div{display:grid;grid-template-columns:9px 1fr auto;align-items:center;gap:6px;font-size:12px}.ta311ringlegend i{width:9px;height:9px;border-radius:50%}.ta311ringlegend b{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}.ta311ringlegend span{overflow-wrap:anywhere}@media(max-width:390px){.ta311ringbody{gap:8px}.ta311circle{width:100px;height:100px}.ta311circle svg{width:100px;height:100px}.ta311ringlegend{flex-basis:110px}}"
+,'.ta330bar{display:grid;align-items:center;gap:12px;grid-template-columns:9em 1fr auto;margin:10px 0;font-size:15px;font-variant-numeric:tabular-nums}.ta330bar .ta310rail{height:12px}.ta330bar b{min-width:6em;text-align:end}.ta330intro{font-size:16px;margin-bottom:12px}.ta330intro strong{color:var(--gold)}.ta330caption{font-size:14px;padding-block:4px 10px}.ta310.light .ta330bar{--blue:#466b9a;--teal:#086448}.ta310.light .ta330bar .ta310rail{background:#e2ebe6}.ta310.light .ta330bar .ta310rail i{background:var(--tone)}.ta330learning{padding-block-end:6px}.ta310switch button[aria-pressed=true]{background:#103f30;color:white;border-color:#103f30}'
+,'@media (max-width:520px){.ta330bar{grid-template-columns:1fr auto;gap:5px}.ta330bar .ta310rail{grid-row:2;grid-column:1/-1}.ta310tools label{flex:1 1 43%;max-width:100%}.ta310tools :is(select,input){font-size:16px}.ta310tools label>input{width:100%}}'
+,'@media (prefers-reduced-motion:no-preference){.ta330bar .ta310rail i{transform-origin:left center;animation:ta330rise 180ms ease-out}.ta310switch button{transition:background-color 140ms ease,color 140ms ease}@keyframes ta330rise{from{transform:scaleX(.95);opacity:.75}to{transform:none;opacity:1}}}'
 ].join('\n');document.head.append(style);
 
 function installBridge(){
@@ -141,6 +147,13 @@ async function rows(tableName,fields,stamp,from,to,filter){
 }
 function summarySaved(a,m){
  if(!a||typeof a!=='object')return null;
+ if(a.studyBook329&&a.run){
+  const run=a.run,active=k=>{const parts=/^(\d+)_(\d+)$/.exec(k);return parts&&+parts[2]===Number(run.choices?.[parts[1]]||0)};
+  const words=Object.entries(run.answers||{}).filter(([k,v])=>active(k)&&typeof v==='string'&&v.trim());
+  const paper=Object.keys(run.hand||{}).filter(k=>active(k)&&run.hand[k]&&!run.answers?.[k]?.trim?.()).length;
+  if(words.length||paper)return {items:[],written:words.length,paper,submitted:run.submitted===true,study:a.exam===false,legacy:a.exam==null&&!run.submitted};
+  return null;
+ }
  const pqTries=a.pq5?.tries||{},pqRows=Object.entries(pqTries).filter(([k,v])=>/^\d{1,4}[-:]\d{1,4}$/.test(k)&&Array.isArray(v)&&v.some(t=>typeof t?.ok==='boolean'));
  if(pqRows.length){
   const first=pqRows.map(([k,v])=>({k,topic:'Ejercicios de la unidad',ok:v[0].ok===true,help:v[0].help===true,attempts:v.length}));
@@ -200,7 +213,7 @@ async function enrich(progress,intervals,gen){
   for(let m of response.data)context.set(m.id,m)
  }
  for(let r of progress)r.practice=summarySaved(data.get(r.id),context.get(r.material_id));
- for(let row of intervals)for(let c of row.checks||[])if(c&&typeof c.k==='string')c.title=exercise(context.get(row.material_id),c.k);
+ for(let row of intervals)for(let c of row.checks||[])if(c&&typeof c.k==='string')c.title=String(c.question||exercise(context.get(row.material_id),c.k)||'').slice(0,320);
 }
 function firstSkillCard(s){
  const first=s.first||[];if(!first.length)return '';
@@ -213,7 +226,7 @@ function firstSkillCard(s){
 function practiceCard(s){
  const items=s.items||[],ok=items.filter(x=>x.status==='ok').length,bad=items.filter(x=>['wrong','form'].includes(x.status)).length;
  const count=ok+bad;
- if(s.written!=null)return '<div class="ta310note"><b>'+s.written+' respuestas escritas</b> · '+(s.submitted?'Entregado; requiere revisión':'Borrador sin entregar')+'. No equivale a una calificación.</div>';
+ if(s.written!=null)return '<div class="ta310note"><b>'+s.written+(s.written===1?' respuesta escrita':' respuestas escritas')+(s.paper?' · '+s.paper+' en papel':'')+'</b> · '+(s.submitted?'Entregado para revisión':s.study?'Práctica de escritura':s.legacy?'Escritura guardada':'Borrador sin entregar')+'. Sin calificación automática.</div>';
  const rounds=s.rounds?'<p class="ta310note">'+s.rounds.count+' rondas guardadas · '+s.rounds.hits+'/'+s.rounds.total+' aciertos acumulados. No se suman a las comprobaciones ni a la última ronda.</p>':'';
  const seq=s.sequence?'<p class="ta310note"><b>Secuencia:</b> '+s.sequence.done+'/'+s.sequence.total+' tareas comunes cerradas · '+s.sequence.practiceDone+'/'+s.sequence.practiceTotal+' de práctica. '+(s.sequence.pending.length?'Pendientes: '+s.sequence.pending.join(', ')+'.':'')+' La barra de avance puede medir otra cosa.</p>':'';
  const pq=s.pq5?'<p class="ta310note"><b>Respuestas conservadas:</b> '+s.pq5.attempted+' preguntas · '+s.pq5.firstOk+' aciertos iniciales · '+s.pq5.finalOk+' tras revisar. '+(s.pq5.cards==null?'':s.pq5.cards+' tarjetas visitadas. ')+'Estado acumulado del recurso; contrasta la fecha de cada sesión.</p>':'';
@@ -255,7 +268,7 @@ function model(){
  events.push({id,p,mid,sub,unit,title,kind,ts,key:day(ts),...extra})
  }
  for(const r of intervals){let a=Date.parse(r.started_at),b=Date.parse(r.ended_at);if(!Number.isFinite(a)||b<a||!Number.isFinite(b)||b-a>90000)continue;
- push(r,'time',new Date(Math.max(a,b-1)).toISOString(),{sid:r.session_id,range:[a,b],checks:(Array.isArray(r.checks)?r.checks:[]).filter(v=>v&&/^\d{1,4}[-:]\d{1,4}$/.test(v.k)&&Object.prototype.hasOwnProperty.call(statusLabel,v.status))})}
+ push(r,'time',new Date(Math.max(a,b-1)).toISOString(),{sid:r.session_id,range:[a,b],checks:(Array.isArray(r.checks)?r.checks:[]).filter(v=>v&&compatibleKey(v.k)&&Object.prototype.hasOwnProperty.call(statusLabel,v.status))})}
  for(const r of logs)push(r,r.action_type==='resource_open'?'open':'access',r.created_at,{access:r.action_type==='login'?'Inicio de sesión':'Acceso al aula'});
  for(const r of attempts)if(!r.hidden&&!r.deleted_at)push(r,'exam',r.completed_at||r.created_at,{mark:score(r),answers:Array.isArray(r.correction?.answers)?r.correction.answers:Array.isArray(r.answers)?r.answers:[],pending:!!r.correction?.manual_pending});
  for(const r of progress)push(r,'progress',r.updated_at,{pct:r.progress_percent,practice:r.practice,syn:r.syn});
@@ -292,25 +305,31 @@ function evidenceOf(events){
 function evidencePanel(events){
  const result=evidenceOf(events);if(!result.total)return '<p class="ta310note"><b>Respuestas iniciales y finales:</b> sin comprobaciones compatibles en este período. Las aperturas y el tiempo no se convierten en aciertos.</p>';
  const perPerson=grouped(result.items,x=>x.person.id).map(rows=>({name:name(rows[0].person),total:rows.length,initial:rows.filter(x=>x.first.status==='ok').length,final:rows.filter(x=>x.last.status==='ok').length,pending:rows.filter(x=>x.last.status!=='ok').length})).sort((a,b)=>b.pending-a.pending||b.total-a.total);
- return '<section class="ta320evidence"><h3>Aprendizaje comprobable · preguntas distintas</h3><div class="ta310kpi">'+
-  '<div style="--tone:var(--teal)"><small>Primer intento correcto</small><b>'+result.initial+' / '+result.total+'</b></div>'+
-  '<div style="--tone:var(--teal)"><small>Último intento correcto</small><b>'+result.final+' / '+result.total+'</b></div>'+
-  '<div style="--tone:var(--gold)"><small>Sin resolver al cerrar</small><b>'+result.unresolved+'</b></div></div>'+
-  '<p class="ta310note">'+result.independent+' aciertos iniciales sin botón de ayuda registrado. Son comprobaciones del período filtrado, no una nota ni una prueba de recuerdo posterior. Los estados de recursos sin comprobaciones se muestran aparte.</p>'+
+ const pending=result.items.filter(x=>x.last.status!=='ok').sort((x,y)=>y.errors-x.errors);
+ const repeated=pending.filter(x=>x.errors>=3).length;
+ const fixed=result.items.filter(x=>x.first.status!=='ok'&&x.last.status==='ok').length;
+ const row=(label,n,color)=>'<div class="ta330bar"><span>'+label+'</span>'+rail([[color,n]],result.total)+'<b>'+n+' / '+result.total+'</b></div>';
+ const queue=pending.map(x=>'<div class="ta310item" style="--tone:var(--gold)"><b>'+esc(name(x.person))+'</b> · '+esc(x.material)+'<br>'+esc(x.question||'Apartado '+code(x.key))+'<br><small>'+x.errors+(x.errors===1?' error':' errores')+' · '+(x.last.status==='form'?'Comprobar el formato de la respuesta':'Pedir el primer paso y probar un ejemplo equivalente')+'</small></div>').join('');
+ return '<section class="ta320evidence ta330learning"><h3>Qué conviene repasar</h3>'+
+  '<div class="ta330intro" role="status"><strong>'+result.unresolved+(result.unresolved===1?' pendiente':' pendientes')+'</strong> · '+repeated+' con tres o más errores · '+fixed+(fixed===1?' corregida':' corregidas')+'</div>'+
+  row('Acierto inicial',result.initial,'blue')+row('Último acierto',result.final,'teal')+
+  '<p class="ta330caption">'+perPerson.length+(perPerson.length===1?' estudiante':' estudiantes')+' con respuestas comprobadas. Cada pregunta cuenta una vez por persona y material. El último acierto no demuestra recuerdo posterior.</p>'+
+  (pending.length?'<details><summary><b>Revisar pendientes por orden de repetición ('+pending.length+')</b></summary>'+queue+'</details>':'')+
+  '<details><summary>Cómo se cuentan las respuestas</summary><p class="ta310note">'+result.independent+' aciertos iniciales sin uso registrado del botón de ayuda. Una pregunta corregida pasó de error a acierto dentro del periodo. Las respuestas en papel y las aperturas quedan fuera de estas barras.</p></details>'+
   '<details><summary>Ver por alumno y respuestas concretas</summary>'+perPerson.map(x=>'<div class="ta310row ta320person"><b>'+esc(x.name)+'</b><span>'+x.initial+'/'+x.total+' iniciales · '+x.final+'/'+x.total+' finales · '+x.pending+' pendientes</span></div>').join('')+
   result.items.filter(x=>x.errors||x.first.help).sort((a,b)=>b.errors-a.errors).slice(0,40).map(x=>'<div class="ta310item" style="--tone:var(--'+(x.last.status==='ok'?'teal':'gold')+')"><b>'+esc(name(x.person))+'</b> · '+esc(x.material)+' · '+esc(x.question||'Apartado '+code(x.key))+'<br><small>'+x.checks.length+' intentos; '+x.errors+' errores o problemas de formato. Primera: '+esc(x.first.answer??statusLabel[x.first.status])+' · Última: '+esc(x.last.answer??statusLabel[x.last.status])+(x.last.help?' · con ayuda':'')+'</small></div>').join('')+'</details></section>'
 }
 function qualityPanel(events){
  const groups=grouped(events.filter(e=>e.mid),e=>e.id+'|'+e.mid),flags=[];
  for(const rows of groups){
-  const e=rows[0],s=stats(rows),p=rows.find(x=>x.kind==='progress'),saved=p?.practice,hasSaved=!!(saved?.items?.length||saved?.written||saved?.rounds||saved?.sequence);
-  if(saved?.written&&!saved.submitted)flags.push({e,text:'Respuestas redactadas guardadas, pero el simulacro sigue sin entregar. La barra no es una nota.'});
+  const e=rows[0],s=stats(rows),p=rows.find(x=>x.kind==='progress'),saved=p?.practice,hasSaved=!!(saved?.items?.length||saved?.written||saved?.paper||saved?.rounds||saved?.sequence);
+  if((saved?.written||saved?.paper)&&!saved.submitted&&!saved.study&&!saved.legacy)flags.push({e,text:'Hay trabajo en el simulacro y falta entregarlo.'});
   if(p?.pct>=100&&saved?.sequence&&saved.sequence.done<saved.sequence.total)flags.push({e,text:'La barra marca 100 %, pero '+(saved.sequence.total-saved.sequence.done)+' tareas comunes siguen abiertas.'});
   if(s.total>=10*60000&&!s.checks.length&&!hasSaved&&!rows.some(x=>x.kind==='exam'))flags.push({e,text:'Más de 10 minutos registrados sin respuestas corregibles. Revisar la persistencia de este recurso y pedir una muestra independiente.'});
   if(rows.some(x=>x.kind==='done')&&!s.checks.length&&!hasSaved&&!rows.some(x=>x.kind==='exam'))flags.push({e,text:'Registro anterior de «hecho» sin respuestas verificables. Se conserva para revisión, pero no acredita finalización.'});
  }
  if(!flags.length)return '';
- return '<details class="ta320quality" open><summary><b>Materiales que necesitan comprobación · '+flags.length+'</b></summary><p class="ta310note">Son alertas sobre la calidad de la evidencia, no juicios sobre el alumno.</p>'+flags.slice(0,30).map(f=>'<div class="ta310item" style="--tone:var(--gold)"><b>'+esc(name(f.e.p))+'</b> · '+esc(f.e.title)+'<br><small>'+esc(f.text)+'</small></div>').join('')+'</details>'
+ return '<details class="ta320quality"><summary><b>Materiales que necesitan comprobación · '+flags.length+'</b></summary><p class="ta310note">Son alertas sobre la calidad de la evidencia, no juicios sobre el alumno.</p>'+flags.slice(0,30).map(f=>'<div class="ta310item" style="--tone:var(--gold)"><b>'+esc(name(f.e.p))+'</b> · '+esc(f.e.title)+'<br><small>'+esc(f.text)+'</small></div>').join('')+'</details>'
 }
 function rail(parts,max){return '<span class="ta310rail" aria-hidden="true">'+parts.map(([color,n])=>'<i style="--tone:var(--'+color+');width:'+Math.min(100,Math.max(0,100*n/Math.max(1,max)))+'%"></i>').join('')+'</span>'}
 function bar(label,parts,max,right){return '<div class="ta310bar"><span>'+esc(label)+'</span>'+rail(parts,max)+'<b>'+esc(right)+'</b></div>'}
@@ -375,7 +394,7 @@ function advice(events){
  }
  if(s.ok>=3&&s.checks.filter(c=>c.status==='ok'&&c.help).length>=3)signals.push(prefix+'Hay al menos tres aciertos con ayuda registrada. Prueba un ejercicio equivalente retirando una pista cada vez.');
  }
- return signals.length?'<details open><summary><b>Seguimiento · '+signals.length+' observaciones</b></summary>'+signals.map(x=>'<div class="ta310note">'+x+'</div>').join('')+'</details>':'<p class="ta310note">No se han detectado señales repetidas con los formatos de actividad disponibles en este periodo. La ausencia de comprobaciones no permite descartar dificultades.</p>'
+ return signals.length?'<details><summary><b>Seguimiento · '+signals.length+' observaciones</b></summary>'+signals.map(x=>'<div class="ta310note">'+x+'</div>').join('')+'</details>':'<p class="ta310note">No se han detectado señales repetidas con los formatos de actividad disponibles en este periodo. La ausencia de comprobaciones no permite descartar dificultades.</p>'
 }
 
 
@@ -410,11 +429,14 @@ function ring(title,parts,center,sub){
  return '<section class="ta311ringcard"><h3>'+esc(title)+'</h3><div class="ta311ringbody"><div class="ta311circle"><svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="43" fill="none" stroke="#94a3b84d" stroke-width="12"/>'+arcs+'</svg><div class="ta311center"><b>'+esc(center)+'</b><small>'+esc(sub)+'</small></div></div><div class="ta311ringlegend">'+parts.map(p=>'<div><i style="background:'+p.color+'"></i><span>'+esc(p.label)+'</span><b>'+esc(p.value??number(p.n))+'</b></div>').join('')+'</div></div></section>'
 }
 function visualSummary(events,s){
- const roster=(state().data.students||[]).filter(p=>p.active!==false&&!p.archived&&(!opt.person||p.id===opt.person)&&(!opt.group||group(p)===opt.group));
+ const assigned=window.TribecaAudience330||(typeof visibleForProfile==='function'?((m,p)=>visibleForProfile(m,p,true)):null);
+ const materials=(state().data.materials||[]).filter(m=>m.active!==false&&!m.hidden&&m.subject===opt.subject);
+ const roster=(state().data.students||[]).filter(p=>p.active!==false&&!p.archived&&(!opt.person||p.id===opt.person)&&(!opt.group||group(p)===opt.group)&&(!opt.subject||(assigned&&materials.some(m=>assigned(m,p)))));
  const activity=events.filter(e=>e.mid&&(e.kind==='time'||e.kind==='progress'||e.kind==='open'||e.kind==='exam'||e.kind==='done'));
  const engaged=new Set(activity.map(e=>e.id)),n=roster.length,active=roster.filter(p=>engaged.has(p.id)).length;
  const colors=['#287e80','#3863bd','#a76a1b','#8058b3','#c76a76','#7b8fa6'];
- let html=ring('Participación en materiales',[{n:active,label:'Con actividad',color:colors[0]},{n:Math.max(0,n-active),label:'Sin evidencia en los filtros',color:'#94a3b8'}],active+'/'+n,'alumnado');
+ let html=opt.subject&&!n?'<p class="ta310note">'+engaged.size+' con actividad en la materia. No hay una base actual para calcular un porcentaje.</p>':ring(opt.subject?'Participación · asignación actual':'Participación en materiales',[{n:active,label:'Con actividad',color:colors[0]},{n:Math.max(0,n-active),label:'Sin evidencia en los filtros',color:'#94a3b8'}],active+'/'+n,'alumnado');
+ if(opt.subject&&n)html+='<p class="ta310note">Base actual de alumnado con acceso a algún material de esta materia. La asignación pudo cambiar durante el periodo. Actividad fuera de esa base · '+(engaged.size-active)+'.</p>';
  const timeGroups=grouped(events.filter(e=>e.range),e=>e.id).map(a=>({n:stats(a).total||0,label:name(a[0].p)})).filter(p=>p.n>0).sort((a,b)=>b.n-a.n);
  const timeParts=timeGroups.slice(0,5).map((p,i)=>({...p,color:colors[i],value:duration(p.n)}));if(timeGroups.length>5){let rest=timeGroups.slice(5).reduce((a,p)=>a+p.n,0);timeParts.push({n:rest,label:'Resto',color:colors[5],value:duration(rest)})}
  html+=ring('Tiempo registrado',timeParts.length?timeParts:[{n:0,label:'Sin intervalos disponibles',color:'#94a3b8',value:'—'}],s.total==null?'—':Math.round(s.total/60000)+' min','tiempo medido');
@@ -426,9 +448,15 @@ function visualSummary(events,s){
  return '<div class="ta311rings">'+html+'</div><p class="ta310note">Los gráficos tienen denominadores distintos: actividad, tiempo, comprobaciones, último estado y notas. No se suman entre sí. '+paper+' autoevaluaciones en papel · '+shown+' consultas de solución registradas. Cero comprobaciones significa ausencia de datos compatibles, no cero aprendizaje.</p>'
 }
 function pedagogicalNotes(){
- const notes=(loaded.observations||[]).filter(n=>!opt.person||(state().data.students||[]).some(p=>p.id===opt.person&&n.title.endsWith(name(p)))).filter(n=>!opt.group||(state().data.students||[]).some(p=>group(p)===opt.group&&n.title.endsWith(name(p))));
+ if(opt.subject)return '';
+ const people=state().data.students||[];
+ const notes=(loaded.observations||[]).filter(n=>{
+  if(!opt.person&&!opt.group)return true;
+  const matches=people.filter(p=>n.title==='Seguimiento pedagógico · '+name(p));
+  return matches.length===1&&(!opt.person||matches[0].id===opt.person)&&(!opt.group||group(matches[0])===opt.group)
+ });
  if(!notes.length)return '';
- return '<h3>Orientaciones pedagógicas guardadas</h3><p class="ta310note">Hipótesis revisables a partir de evidencias concretas, no diagnósticos. Aplicar a nuevas tareas y comprobar la transferencia. Solo visibles para el perfil docente.</p>'+notes.map(n=>'<details><summary><b>'+esc(n.title.replace('Seguimiento pedagógico · ',''))+'</b> · '+esc(n.task_date)+'</summary><p class="ta310note">'+esc(n.notes||'')+'</p></details>').join('')
+ return '<h3>Orientaciones pedagógicas guardadas</h3><p class="ta310note">Observaciones docentes fuera del filtro de fechas. Las antiguas se asocian por nombre completo solo si la coincidencia es única.</p>'+notes.map(n=>'<details><summary><b>'+esc(n.title.replace('Seguimiento pedagógico · ',''))+'</b> · '+esc(n.task_date)+'</summary><p class="ta310note">'+esc(n.notes||'')+'</p></details>').join('')
 }
 
 function draw(){
@@ -439,7 +467,7 @@ function draw(){
  let agg=sections.slice(0,10).map(set=>({label:byP?name(set[0].p):set[0].key.slice(5).split('-').reverse().join('/'),...stats(set)}));
  let max=Math.max(1,...agg.map(x=>x.total||0)),mx=Math.max(1,...agg.map(x=>x.ok+x.bad+x.opens));
  let kpi=(title,v,c)=>'<div style="--tone:var(--'+c+')"><small>'+title+'</small><b>'+esc(v)+'</b></div>';
- let head=(loaded.errors.length?'<p role="alert">Datos parciales · '+esc(loaded.errors.join(', '))+' sin cargar. Vuelve a actualizar.</p>':'')+'<div class="ta310kpi">'+kpi('Tiempo medido',s.total===null?'—':duration(s.total),'blue')+kpi('Sesiones medidas',s.sessions||'—','blue')+kpi('Aperturas',s.opens,'blue')+kpi('Intentos comprobados',s.ok+s.bad?s.ok+' de '+(s.ok+s.bad)+' correctos':'—','teal')+kpi('Media · '+s.marks.length+' notas',s.average===null?'—':number(s.average)+' / 10','purple')+'</div>';
+ let head=(loaded.errors.length?'<p role="alert">Datos parciales · '+esc(loaded.errors.join(', '))+' sin cargar. Vuelve a actualizar.</p>':'')+'<div class="ta310kpi">'+kpi('Tiempo medido',s.total===null?'—':duration(s.total),'blue')+kpi('Sesiones medidas',s.sessions||'—','blue')+kpi('Aperturas',s.opens,'blue')+kpi('Intentos comprobados',s.ok+s.bad?s.ok+' de '+(s.ok+s.bad)+' correctos':'—','teal')+kpi('Media · '+s.marks.length+(s.marks.length===1?' nota':' notas'),s.average===null?'—':number(s.average)+' / 10','purple')+'</div>';
  let legend=[['blue','Aperturas'],['teal','Aciertos'],['gold','Revisar'],['purple','Calificaciones']].map(([c,v])=>'<span><i style="--tone:var(--'+c+')"></i>'+v+'</span>').join('');
  let charts='<div class="ta310legend">'+legend+'</div><h3>Actividad por '+(byP?'alumno':'día')+(sections.length>10?' · 10 más recientes':'')+'</h3><div class="ta310bars">'+agg.map(x=>bar(x.label,[['blue',x.opens],['teal',x.ok],['gold',x.bad]],mx,[x.opens,x.ok,x.bad].join(' · '))).join('')+'</div>';
  const practice=events.filter(e=>e.practice?.items?.some(x=>['ok','wrong','form'].includes(x.status)));
@@ -456,9 +484,11 @@ function draw(){
  let parts=grouped(sub,r=>r.sid?'s'+r.sid:r).map(items=>items[0].sid?session(items):detail(items[0])).join('');
  return '<h3>'+esc(byP?label(sub[0].key):name(sub[0].p))+'</h3>'+parts
  }).join('');
- return '<details '+(i===0?'open':'')+'><summary><b>'+esc(byP?name(e.p):label(e.key))+'</b> · '+esc(duration(x.total))+' · '+x.opens+' aperturas · '+x.marks.length+' notas</summary>'+log+'</details>'
+ return '<details><summary><b>'+esc(byP?name(e.p):label(e.key))+'</b> · '+esc(duration(x.total))+' · '+x.opens+' aperturas · '+x.marks.length+' notas</summary>'+log+'</details>'
  }).join('');
- el.innerHTML=head+evidencePanel(events)+qualityPanel(events)+visualSummary(events,s)+pedagogicalNotes()+syntaxDash(events)+'<details><summary>Cómo interpretar los datos · actualización '+time(loaded.at)+'</summary><div class="ta310note">Horas de Madrid. El reloj suma tramos con la pestaña visible y enfocada, sin contar simultáneamente dos ventanas del mismo alumno. Se detiene tras dos minutos sin interacción y se inicia otra sesión tras treinta minutos de pausa. La duración es el tiempo registrado, no una medida de atención. Al filtrar una materia solo se suman sus materiales. Los datos antiguos, las pestañas sin conexión y los cierres bruscos pueden no tener duración o dejar tramos incompletos. El guardado recoge la última versión, no todas las visitas.<br>El porcentaje del recurso indica avance según su propio diseño. Las comprobaciones compatibles separan intentos repetidos de preguntas distintas; algunos recursos solo conservan el estado acumulado y otros no guardan respuestas corregibles. Una marca «hecho» no acredita dominio. La media incluye cada intento calificado sobre 10 y excluye correcciones pendientes.</div></details>'+(events.length?charts+advice(events)+'<h3>Registro · más reciente primero</h3>'+cards+(sections.length>opt.limit?'<button type="button" data-more>Ver más registros</button>':''):'<p class="ta310note">No hay actividad registrada para estos filtros.</p>');
+ el.innerHTML=(loaded.errors.length?head+evidencePanel(events):evidencePanel(events)+head)+qualityPanel(events)+
+ (events.length?'<details class="ta330charts"><summary><b>Gráficos de participación, tiempo y resultados</b></summary>'+visualSummary(events,s)+charts+'</details>':'')+
+ pedagogicalNotes()+syntaxDash(events)+'<details><summary>Cómo interpretar los datos · actualización '+time(loaded.at)+'</summary><div class="ta310note">Horas de Madrid. El reloj suma tramos con la pestaña visible y enfocada, sin contar simultáneamente dos ventanas del mismo alumno. Se detiene tras dos minutos sin interacción y se inicia otra sesión tras treinta minutos de pausa. La duración es el tiempo registrado, no una medida de atención. Al filtrar una materia solo se suman sus materiales. Los datos antiguos, las pestañas sin conexión y los cierres bruscos pueden no tener duración o dejar tramos incompletos. El guardado recoge la última versión, no todas las visitas.<br>El porcentaje del recurso indica avance según su propio diseño. Las comprobaciones compatibles separan intentos repetidos de preguntas distintas; algunos recursos solo conservan el estado acumulado y otros no guardan respuestas corregibles. Una marca «hecho» no acredita dominio. La media incluye cada intento calificado sobre 10 y excluye correcciones pendientes.</div></details>'+(events.length?advice(events)+'<h3>Registro · más reciente primero</h3>'+cards+(sections.length>opt.limit?'<button type="button" data-more>Ver más registros</button>':''):'<p class="ta310note">No hay actividad registrada para estos filtros.</p>');
 }
 function show(root){
  let p=root.querySelector('.ta310');if(!p)return;

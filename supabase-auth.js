@@ -805,17 +805,17 @@
       <section class="tribeca-a11y-panel" data-a11y-panel hidden aria-label="${safe(a11yText('accessibility'))}">
         <header><strong>♿ ${safe(a11yText('accessibility'))}</strong><button type="button" data-a11y-close aria-label="${safe(a11yText('close'))}">×</button></header>
         <div class="tribeca-a11y-grid">
-          <article><h3>⌁ ${safe(a11yText('background'))}</h3><div class="a11y-control-row"><input type="color" value="${safe(s.background||A11Y_DEFAULTS.background)}" data-a11y-field="background"><button type="button" data-a11y-reset="background">${safe(a11yText('reset'))}</button></div></article>
+          <article><h3>⌁ ${safe(a11yText('background'))}</h3><div class="a11y-control-row"><input type="color" value="${safe(s.background||A11Y_DEFAULTS.background)}" data-a11y-field="background" aria-label="${safe(a11yText('background'))}"><button type="button" data-a11y-reset="background">${safe(a11yText('reset'))}</button></div></article>
           
           <article><h3>A ${safe(a11yText('fontFace'))}</h3><div class="a11y-button-stack">${button('reset',a11yText('reset'))}${button('serif',a11yText('serif'))}${button('sans',a11yText('sans'))}${button('dyslexic',a11yText('dyslexic'))}</div></article>
-          <article><h3>👁 ${safe(a11yText('readingMode') || 'Tipo de lectura')}</h3><select data-a11y-reading-mode><option value="default" ${(s.readingMode||'default')==='default'?'selected':''}>${safe(a11yText('defaultMode') || 'Por defecto')}</option><option value="comfortable" ${s.readingMode==='comfortable'?'selected':''}>${safe(a11yText('comfortableMode') || 'Lectura cómoda')}</option><option value="focus" ${s.readingMode==='focus'?'selected':''}>${safe(a11yText('focusMode') || 'Lectura enfocada')}</option></select></article>
+          <article><h3>👁 ${safe(a11yText('readingMode') || 'Tipo de lectura')}</h3><select data-a11y-reading-mode aria-label="${safe(a11yText('readingMode')||'Tipo de lectura')}"><option value="default" ${(s.readingMode||'default')==='default'?'selected':''}>${safe(a11yText('defaultMode') || 'Por defecto')}</option><option value="comfortable" ${s.readingMode==='comfortable'?'selected':''}>${safe(a11yText('comfortableMode') || 'Lectura cómoda')}</option><option value="focus" ${s.readingMode==='focus'?'selected':''}>${safe(a11yText('focusMode') || 'Lectura enfocada')}</option></select></article>
           <article><h3>V/A ${safe(a11yText('kerning'))}</h3><button type="button" data-a11y-toggle-setting="kerning">${safe(s.kerning?a11yText('turnOff'):a11yText('turnOn'))}</button></article>
-          <article><h3>Aa ${safe(a11yText('fontSize'))} / Zoom</h3><div class="a11y-slider-row"><button type="button" data-a11y-step="fontSize" data-step="-0.1">−</button><input type="range" min=".75" max="1.8" step=".05" value="${safe(s.fontSize||1)}" data-a11y-range="fontSize"><output>${safe(Number(s.fontSize||1).toFixed(2).replace(/\.00$/,''))}</output><button type="button" data-a11y-step="fontSize" data-step="0.1">+</button></div><button type="button" data-a11y-reset="fontSize">${safe(a11yText('reset'))}</button></article>
+          <article><h3>Aa ${safe(a11yText('fontSize'))} / Zoom</h3><div class="a11y-slider-row"><button type="button" data-a11y-step="fontSize" data-step="-0.1" aria-label="− ${safe(a11yText('fontSize'))}">−</button><input type="range" min=".75" max="1.8" step=".05" value="${safe(s.fontSize||1)}" data-a11y-range="fontSize" aria-label="${safe(a11yText('fontSize'))}"><output>${safe(Number(s.fontSize||1).toFixed(2).replace(/\.00$/,''))}</output><button type="button" data-a11y-step="fontSize" data-step="0.1" aria-label="+ ${safe(a11yText('fontSize'))}">+</button></div><button type="button" data-a11y-reset="fontSize">${safe(a11yText('reset'))}</button></article>
           <article><h3>▧ ${safe(a11yText('imageVisibility'))}</h3><button type="button" data-a11y-toggle-setting="hideImages">${safe(s.hideImages?a11yText('showImages'):a11yText('hideImages'))}</button></article>
-          <article><h3>↔ ${safe(a11yText('letterSpacing'))}</h3><div class="a11y-slider-row"><button type="button" data-a11y-step="letterSpacing" data-step="-0.01">−</button><input type="range" min="0" max=".18" step=".01" value="${safe(s.letterSpacing||0)}" data-a11y-range="letterSpacing"><output>${safe(Number(s.letterSpacing||0).toFixed(2))}</output><button type="button" data-a11y-step="letterSpacing" data-step="0.01">+</button></div><button type="button" data-a11y-reset="letterSpacing">${safe(a11yText('reset'))}</button></article>
-          <article><h3>↕ ${safe(a11yText('lineHeight'))}</h3><div class="a11y-slider-row"><button type="button" data-a11y-step="lineHeight" data-step="-0.1">−</button><input type="range" min="1" max="2.2" step=".05" value="${safe(s.lineHeight||1.2)}" data-a11y-range="lineHeight"><output>${safe(Number(s.lineHeight||1.2).toFixed(2).replace(/\.00$/,''))}</output><button type="button" data-a11y-step="lineHeight" data-step="0.1">+</button></div><button type="button" data-a11y-reset="lineHeight">${safe(a11yText('reset'))}</button></article>
+          <article><h3>↔ ${safe(a11yText('letterSpacing'))}</h3><div class="a11y-slider-row"><button type="button" data-a11y-step="letterSpacing" data-step="-0.01" aria-label="− ${safe(a11yText('letterSpacing'))}">−</button><input type="range" min="0" max=".18" step=".01" value="${safe(s.letterSpacing||0)}" data-a11y-range="letterSpacing" aria-label="${safe(a11yText('letterSpacing'))}"><output>${safe(Number(s.letterSpacing||0).toFixed(2))}</output><button type="button" data-a11y-step="letterSpacing" data-step="0.01" aria-label="+ ${safe(a11yText('letterSpacing'))}">+</button></div><button type="button" data-a11y-reset="letterSpacing">${safe(a11yText('reset'))}</button></article>
+          <article><h3>↕ ${safe(a11yText('lineHeight'))}</h3><div class="a11y-slider-row"><button type="button" data-a11y-step="lineHeight" data-step="-0.1" aria-label="− ${safe(a11yText('lineHeight'))}">−</button><input type="range" min="1" max="2.2" step=".05" value="${safe(s.lineHeight||1.2)}" data-a11y-range="lineHeight" aria-label="${safe(a11yText('lineHeight'))}"><output>${safe(Number(s.lineHeight||1.2).toFixed(2).replace(/\.00$/,''))}</output><button type="button" data-a11y-step="lineHeight" data-step="0.1" aria-label="+ ${safe(a11yText('lineHeight'))}">+</button></div><button type="button" data-a11y-reset="lineHeight">${safe(a11yText('reset'))}</button></article>
           <article><h3>🔗 ${safe(a11yText('linkHighlight'))}</h3><button type="button" data-a11y-toggle-setting="linkHighlight">${safe(s.linkHighlight?a11yText('enabled'):a11yText('disabled'))}</button></article>
-          <article><h3>A ${safe(a11yText('text'))}</h3><div class="a11y-control-row"><input type="color" value="${safe(s.text||A11Y_DEFAULTS.text)}" data-a11y-field="text"><button type="button" data-a11y-reset="text">${safe(a11yText('reset'))}</button></div></article>
+          <article><h3>A ${safe(a11yText('text'))}</h3><div class="a11y-control-row"><input type="color" value="${safe(s.text||A11Y_DEFAULTS.text)}" data-a11y-field="text" aria-label="${safe(a11yText('text'))}"><button type="button" data-a11y-reset="text">${safe(a11yText('reset'))}</button></div></article>
         </div>
       </section>`;
   }
@@ -830,7 +830,6 @@
   }
   function ensureAccessibilityWidget(){
     if(!document.body) return;
-    if(studentFocusModeEnabled(State.profile)) { document.getElementById('tribecaAccessibilityWidget')?.remove?.(); return; }
     let root=document.getElementById('tribecaAccessibilityWidget');
     if(!root){
       root=document.createElement('div');
@@ -1733,6 +1732,7 @@
     }
     return true;
   }
+  window.TribecaAudience330=(item,p)=>roleTeacher()&&item?.active!==false&&visibleForProfile(item,p,true);
   function focusModeEnabledForProfile(profile = State.profile){
     if(!profile || typeof profile !== 'object') return false;
     // La preferencia oficial solo proviene de profiles.focus_mode_enabled.
@@ -1757,8 +1757,6 @@
       document.querySelectorAll('.public-tool-lumen,.public-tool-itinera,.public-tools-strip,[data-public-tool-link]').forEach(el=>{ el.hidden=active; el.setAttribute('aria-hidden', active?'true':'false'); });
       document.querySelectorAll('.utility-bar .control-field').forEach(el=>{ if(focusModeShouldHideControl(el)) { el.hidden=active; el.setAttribute('aria-hidden', active?'true':'false'); } });
       document.querySelectorAll('.site-footer,.tribeca-footer-v41,footer.site-footer,.hero-watermark,.hero-quote-block').forEach(el=>{ el.hidden=active; el.setAttribute('aria-hidden', active?'true':'false'); });
-      const a11y=document.getElementById('tribecaAccessibilityWidget');
-      if(active && a11y) a11y.remove();
     }catch(_e){}
   }
   function syncFocusModeClass(){
@@ -2171,7 +2169,7 @@
     if(!rail||!toggle)return;
     document.body.classList.add('ta276-drawer-open');toggle.setAttribute('aria-expanded','true');rail.inert=false;
     const main=document.getElementById('inicio');if(main)main.inert=true;
-    rail.querySelector('[aria-current="page"],[data-ta276-route]')?.focus();
+    (rail.querySelector('[aria-current="page"]')||rail.querySelector('[data-ta276-route]'))?.focus();
   }
   function ta276Routes(){
     const L=workspaceLabelV267;
@@ -3476,7 +3474,20 @@ function studentAssignedClasses(studentId=State.profile?.id){
     const recorded=sheetSteps.length?100*sheetSteps.filter(step=>step?.finished===true).length/sheetSteps.length:
       Number.isFinite(explicit)&&activity?explicit*verifiableShare:0;
     const percent=attempt?100:Math.max(0,Math.min(completed?100:99,Math.round(recorded)));
-    return {percent,completed,progress};
+    // Las respuestas a un simulacro aún abierto no acreditan una entrega ni una nota.
+    let draft=null;
+    if(!completed && activity?.studyBook329===true && activity.run?.submitted!==true){
+      const counts=activity.examDraft;
+      if(counts && Number.isSafeInteger(counts.total) && Number.isSafeInteger(counts.answered)
+          && counts.answered>0 && counts.answered<=counts.total){
+        draft={answered:counts.answered,total:counts.total};
+      }else if(!counts && !percent && (Object.values(activity.run?.answers||{}).some(v=>typeof v==='string'&&v.trim())
+          || Object.values(activity.run?.hand||{}).some(v=>v===true))){
+        // Un borrador anterior a la inclusión de los contadores no permite inferir el total.
+        draft={};
+      }
+    }
+    return {percent,completed,progress,draft};
   }
   function isMaterialCompleted(materialId, userId=State.profile?.id){
     if(!materialId || !userId) return false;
@@ -3489,23 +3500,39 @@ function studentAssignedClasses(studentId=State.profile?.id){
     const percent = total ? Math.round((done/total)*100) : 0;
     return {total, done, percent};
   }
+  function materialProgressView(evidence){
+    const {completed,progress,percent,draft}=evidence,L=workspaceLabelV267;
+    if(draft?.total){
+      const count=draft.answered+'/'+draft.total;
+      const label=L('En curso · '+count+' respondidas · Sin entregar','En curso · '+count+' respondidas · Sen entregar','In progress · '+count+' answered · Not submitted');
+      return {label,level:'draft',percent:Math.round(draft.answered*100/draft.total)};
+    }
+    const label=draft?L('En curso · Borrador','En curso · Borrador','In progress · Draft'):
+      `${percent} % · ${completed?'Completado':percent?'En curso':progress?'Sin avance verificable':'Sin empezar'}`;
+    return {label,percent,level:completed?'complete':percent>=65?'high':percent>=25?'mid':'low'};
+  }
+  function updateMaterialProgressBar(bar,evidence){
+    if(!bar)return;
+    const {percent,label,level}=materialProgressView(evidence);
+    bar.dataset.level=level;
+    const meter=bar.querySelector('[role=progressbar]');
+    meter?.setAttribute('aria-valuenow',String(percent));
+    meter?.setAttribute('aria-label',label);
+    meter?.setAttribute('aria-valuetext',label);
+    const fill=bar.querySelector('.ta320-progress-track > span');if(fill)fill.style.width=percent+'%';
+    const caption=bar.querySelector('small');if(caption)caption.textContent=label;
+  }
   function materialProgressBar(materialId){
     if(roleTeacher())return '';
-    const evidence=materialEvidence(materialId),percent=evidence.percent;
-    const label=`${percent} % · ${evidence.completed?'Completado':percent?'En curso':evidence.progress?'Sin avance verificable':'Sin empezar'}`;
-    return `<span class="ta320-resource-progress" data-ta320-progress="${safe(materialId)}" data-level="${evidence.completed?'complete':percent>=65?'high':percent>=25?'mid':'low'}"><span class="ta320-progress-track" role="progressbar" aria-label="${safe(label)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><span style="width:${percent}%"></span></span><small>${safe(label)}</small></span>`;
+    const {percent,label,level}=materialProgressView(materialEvidence(materialId));
+    return `<span class="ta320-resource-progress" data-ta320-progress="${safe(materialId)}" data-level="${level}"><span class="ta320-progress-track" role="progressbar" aria-label="${safe(label)}" aria-valuetext="${safe(label)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><span style="width:${percent}%"></span></span><small>${safe(label)}</small></span>`;
   }
   window.addEventListener('tribeca-resource-progress',event=>{
     if(String(event.detail?.userId)!==String(State.profile?.id))return;
     const id=String(event.detail?.materialId||''),evidence=materialEvidence(id);
     for(const bar of document.querySelectorAll('[data-ta320-progress]')){
       if(bar.dataset.ta320Progress!==id)continue;
-      const label=`${evidence.percent} % · ${evidence.completed?'Completado':evidence.percent?'En curso':'Sin avance verificable'}`;
-      bar.dataset.level=evidence.completed?'complete':evidence.percent>=65?'high':evidence.percent>=25?'mid':'low';
-      bar.querySelector('[role=progressbar]')?.setAttribute('aria-valuenow',String(evidence.percent));
-      bar.querySelector('[role=progressbar]')?.setAttribute('aria-label',label);
-      const fill=bar.querySelector('.ta320-progress-track > span');if(fill)fill.style.width=evidence.percent+'%';
-      const caption=bar.querySelector('small');if(caption)caption.textContent=label;
+      updateMaterialProgressBar(bar,evidence);
     }
     studioRefreshV268(document.querySelector('#inicio .ta268-studio'));
   });
@@ -4119,7 +4146,7 @@ function studentAssignedClasses(studentId=State.profile?.id){
     return caseSensitive ? base : base.toLowerCase();
   }
   function normalizeExamQuestion(q={}, idx=0, parentPassage=''){
-    const type=normalizeExamType(q.type || q.kind || q.exerciseType || q.exercise_type || q.formato || '');
+    const type=q.manualWriting===true?'writing':normalizeExamType(q.type || q.kind || q.exerciseType || q.exercise_type || q.formato || '');
     const prompt=String(q.question || q.q || q.prompt || q.statement || q.text || q.enunciado || q.pregunta || '').trim() || `Pregunta ${idx+1}`;
     const passage=String(q.passage || q.texto || q.reading || parentPassage || '').trim();
     const options=(q.options || q.answerOptions || q.answer_options || q.choices || q.opts || q.opciones || []).map((o,i)=>{
@@ -4263,7 +4290,7 @@ function studentAssignedClasses(studentId=State.profile?.id){
     const rows=attempts.map((a,i)=>{
       const when=a.completed_at ? new Date(a.completed_at).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) : 'sin fecha';
       const teacherNote=(a.teacher_feedback||a.teacher_comment)?`<p class="attempt-teacher-note-v163"><strong>Comentario de la profesora:</strong> ${safe(a.teacher_feedback||a.teacher_comment)}</p>`:'';
-      return `<li><span>Intento ${count-i}</span><strong>${Number(a.score||0).toFixed(2)}/${a.correction?.manual_pending?9:10}${a.correction?.manual_pending?" · Writing pendiente":""}</strong><small>${safe(when)}</small>${teacherNote}${attemptPrintButton(a,'Descargar PDF')}</li>`;
+      return `<li><span>Intento ${count-i}</span><strong>${safe(ta279Mark(a))}</strong><small>${safe(when)}</small>${teacherNote}${attemptPrintButton(a,'Descargar PDF')}</li>`;
     }).join('');
     return `<details class="exam-attempt-history exam-attempt-history-v148"><summary>Intentos realizados${count?` (${count})`:''}</summary>${count?`<ol>${rows}</ol>`:'<p>Todavía no hay intentos guardados.</p>'}</details>`;
   }
@@ -4306,9 +4333,9 @@ function studentAssignedClasses(studentId=State.profile?.id){
     const subject=a.subject || mat.subject || 'Materia';
     const unit=a.unit_title || mat.unit_title || mat.unit || 'Unidad';
     return `<h1>Actividad realizada</h1><p class="muted">Documento de intento autocorregible generado desde Tribeca Aula. Este documento no forma parte de las calificaciones oficiales del centro educativo.</p>
-      <table><tbody><tr><th>Alumno/a</th><td>${safe(displayName(st)||'Alumno/a')}</td><th>Intento</th><td>${safe(attemptNo)}</td></tr><tr><th>Materia</th><td>${safe(subject)}</td><th>Unidad</th><td>${safe(unit)}</td></tr><tr><th>Actividad</th><td>${safe(title)}</td><th>Fecha</th><td>${safe(when?fmtDT(when):'Sin fecha')}</td></tr><tr><th>Resultado</th><td><strong>${score.toFixed(2)}/10</strong></td><th>Porcentaje</th><td>${safe(a.percent ?? Math.round(score*10))}%</td></tr></tbody></table>
+      <table><tbody><tr><th>Alumno/a</th><td>${safe(displayName(st)||'Alumno/a')}</td><th>Intento</th><td>${safe(attemptNo)}</td></tr><tr><th>Materia</th><td>${safe(subject)}</td><th>Unidad</th><td>${safe(unit)}</td></tr><tr><th>Actividad</th><td>${safe(title)}</td><th>Fecha</th><td>${safe(when?fmtDT(when):'Sin fecha')}</td></tr><tr><th>Resultado</th><td><strong>${a.correction?.manual_pending?'Pendiente de valoración docente':score.toFixed(2)+'/10'}</strong></td><th>Porcentaje</th><td>${a.correction?.manual_pending?'—':safe(a.percent ?? Math.round(score*10))+'%'}</td></tr></tbody></table>
       <h2>Respuestas y corrección</h2><table class="attempt-pdf-table"><thead><tr><th>N.º</th><th>Pregunta</th><th>Respuesta dada</th><th>Respuesta correcta</th><th>Resultado</th><th>Feedback</th></tr></thead><tbody>${attemptRowsForPdf(a)}</tbody></table>
-      <h2>Observación pedagógica</h2><div class="field">${score<5?'Conviene revisar la actividad con apoyo docente y comprobar si el error se debe a comprensión, técnica de estudio, lectura del enunciado o falta de consolidación.':score<7?'Resultado suficiente, aunque conviene repasar los errores para consolidar el aprendizaje.':'Buen resultado. Puede usarse como evidencia de avance y consolidación.'}</div>${(a.teacher_feedback||a.teacher_comment)?`<h2>Comentario de la profesora</h2><div class="field"><strong>Retroalimentación:</strong> ${safe(a.teacher_feedback||'Sin retroalimentación específica.')}<br><strong>Comentario:</strong> ${safe(a.teacher_comment||'Sin comentario adicional.')}</div>`:''}`;
+      <h2>Observación pedagógica</h2><div class="field">${a.correction?.manual_pending?'El resultado final requiere valoración docente.':score<5?'Conviene revisar la actividad con apoyo docente y comprobar si el error se debe a comprensión, técnica de estudio, lectura del enunciado o falta de consolidación.':score<7?'Resultado suficiente, aunque conviene repasar los errores para consolidar el aprendizaje.':'Buen resultado. Puede usarse como evidencia de avance y consolidación.'}</div>${(a.teacher_feedback||a.teacher_comment)?`<h2>Comentario de la profesora</h2><div class="field"><strong>Retroalimentación:</strong> ${safe(a.teacher_feedback||'Sin retroalimentación específica.')}<br><strong>Comentario:</strong> ${safe(a.teacher_comment||'Sin comentario adicional.')}</div>`:''}`;
   }
   function printAttemptPdf(ref=''){
     const a=attemptByPrintRef(ref);
@@ -4505,8 +4532,20 @@ return mount;
     const total=exam.questions.length;
     const perQuestion=total ? 10/total : 0;
     const englishPaper=exam.questions.some(q=>q.manualWriting&&(/^(fb-options2-|pq5-safari-|pq5-town-|pq5-core-|mr3-yw-)/.test(q.id)));
-    const weight=q=>englishPaper?Number(q.points||0):perQuestion;
-    const manualMax=englishPaper?exam.questions.filter(q=>q.manualWriting).reduce((a,q)=>a+weight(q),0):0;
+    // El identificador selecciona la plantilla. La rúbrica determina la puntuación.
+    const manualQuestions=exam.questions.filter(q=>q.manualWriting);
+    const hasPoints=q=>Number.isFinite(Number(q.points))&&Number(q.points)>0;
+    const configured=exam.questions.filter(hasPoints);
+    const pointSum=configured.reduce((sum,q)=>sum+Number(q.points),0);
+    const missing=total-configured.length;
+    const weight=q=>{
+      if(!manualQuestions.length||!pointSum||!Number.isFinite(pointSum))return perQuestion;
+      if(!missing)return 10*(Number(q.points)/pointSum);
+      if(pointSum>=10)return perQuestion;
+      return hasPoints(q)?Number(q.points):(10-pointSum)/missing;
+    };
+    const manualMax=Number(manualQuestions.reduce((a,q)=>a+weight(q),0).toFixed(2));
+    const objectiveMax=Number((10-manualMax).toFixed(2));
     const optionsForPairs=q=>q.pairs.map(p=>p.right).slice().sort((a,b)=>String(a).localeCompare(String(b),'es',{numeric:true}));
     const questionTypeLabel=q=>({single_choice:'Elige la respuesta correcta',multiple_choice:'Selecciona todas las correctas',true_false:'Verdadero o falso',short_text:'Completa',writing:'Writing',matching:'Relaciona',ordering:'Ordena'})[q.type] || 'Ejercicio';
     const sectionLabel=q=>String(q.section||'Simulacro').trim() || 'Simulacro';
@@ -4534,7 +4573,7 @@ return mount;
       const raw=group.name, number=raw.match(/^\d+/)?.[0]||'', rest=raw.replace(/^\d+\.\s*/,''), bank=rest.match(/^(.*?):\s*([^:]+)\.$/i);
       const heading=bank?(bank[1].toLowerCase().endsWith('with')?bank[1]+' the words in the box.':bank[1]+'. Use the words in the box.'):rest, tableMode=group.items.every(({q})=>q.type==='short_text'&&q.prompt.includes('→'));
       const showReference=new Set(group.items.map(({q})=>q.passage).filter(Boolean)).size>1;
-      const category=Number(number)<=5?'VOCABULARY':Number(number)<=9?'GRAMMAR':'READING', pts=group.items.length*perQuestion;
+      const category=Number(number)<=5?'VOCABULARY':Number(number)<=9?'GRAMMAR':'READING', pts=group.items.reduce((sum,item)=>sum+weight(item.q),0);
       return `<section class="exam-paper-section wb-section" data-wb-category="${category}"><header class="wb-section-head"><span class="wb-section-number">${safe(number)}</span><div><small>${category}</small><h5>${safe(heading)}</h5></div><span class="wb-points">${pts.toFixed(1)} points</span></header>${bank?`<div class="wb-bank" aria-label="Word bank">${bank[2].split(',').map(w=>w.trim()).sort((a,b)=>a.localeCompare(b,'en')).map(w=>`<span>${safe(w)}</span>`).join('')}</div>`:''}${readingLayout.section(group.items)}${tableMode?`<div class="wb-table" role="table" aria-label="Noun and adjective table"><div class="wb-table-head" role="row"><span role="columnheader">No.</span><span role="columnheader">Noun</span><span role="columnheader">Adjective</span></div>${group.items.map(({q,idx},i)=>workbookQuestion(q,idx,i,true,showReference)).join('')}</div>`:`<div class="wb-items">${group.items.map(({q,idx},i)=>workbookQuestion(q,idx,i,false,showReference)).join('')}</div>`}</section>`;
     };
     const workbookStyle=`<style>
@@ -4564,7 +4603,7 @@ body.is-dark .wb-exam{--wb-border:#46566a;--wb-muted:#c1ccd7;--wb-surface:#17233
       if(q.type==='matching') return `<fieldset class="exam-question" data-exam-q="${idx}" data-type="matching">${head}${title}${legend}${passage}${imageHtml}<div class="exam-matching">${q.pairs.map((p,i)=>`<label><span>${safe(p.left)}</span><select name="q${idx}_${i}"><option value="">Seleccionar</option>${optionsForPairs(q).map(o=>`<option value="${safe(o)}">${safe(o)}</option>`).join('')}</select></label>`).join('')}</div>${feedback}</fieldset>`;
       if(q.type==='ordering') return `<fieldset class="exam-question" data-exam-q="${idx}" data-type="ordering">${head}${title}${legend}${passage}${imageHtml}<div class="exam-ordering">${q.items.map((_,i)=>`<label><span>${i+1}.</span><select name="q${idx}_${i}"><option value="">Seleccionar</option>${q.items.map(o=>`<option value="${safe(o)}">${safe(o)}</option>`).join('')}</select></label>`).join('')}</div>${feedback}</fieldset>`;
       if(q.type==='short_text') return `<fieldset class="exam-question" data-exam-q="${idx}" data-type="short_text">${head}${title}${legend}${passage}${imageHtml}<input name="q${idx}" type="text" placeholder="Escribe tu respuesta">${feedback}</fieldset>`;
-      if(q.type==='writing') return `<fieldset class="exam-question" data-exam-q="${idx}" data-type="writing">${head}${title}${legend}${passage}${imageHtml}<textarea name="q${idx}" rows="7" placeholder="Escribe tu respuesta"></textarea>${q.keywords?.length?`<small class="exam-help">Se autocorrige por criterios configurados.</small>`:''}${feedback}</fieldset>`;
+      if(q.type==='writing') return `<fieldset class="exam-question" data-exam-q="${idx}" data-type="writing">${head}${title}${legend}${passage}${imageHtml}<textarea name="q${idx}" rows="7" placeholder="Escribe tu respuesta"></textarea>${q.manualWriting?'<small class="exam-help">Valoración docente pendiente.</small>':q.keywords?.length?`<small class="exam-help">Se autocorrige por criterios configurados.</small>`:''}${feedback}</fieldset>`;
       const multiple=q.type==='multiple_choice';
       const type=multiple?'checkbox':'radio';
       return `<fieldset class="exam-question" data-exam-q="${idx}" data-type="${safe(q.type)}">${head}${title}${legend}${passage}${imageHtml}<div class="exam-options">${q.options.map((o,i)=>`<label><input type="${type}" name="q${idx}${multiple?'[]':''}" value="${i}"><span>${safe(o.text)}</span></label>`).join('')}</div>${feedback}</fieldset>`;
@@ -4585,10 +4624,10 @@ body.is-dark .wb-exam{--wb-border:#46566a;--wb-muted:#c1ccd7;--wb-surface:#17233
       return `<section class="exam-paper-section wb-section" data-wb-category="${cat}"><header class="wb-section-head"><span class="wb-section-number">${n}</span><div><small>${cat}</small><h5>${safe(group.name.replace(/^\d+\.\s*/,''))}</h5></div><span class="wb-points">${points.toFixed(1)} point${points===1?'':'s'}${!group.items[0].q.manualWriting?' · '+weight(group.items[0].q).toFixed(1)+' each':''}</span></header>${readingLayout.section(group.items)}${image}${player}<div class="wb-items">${rows}</div></section>`;
     };
     const sectionsHtml=englishPaper?grouped.map(englishSection).join(''):workbookUnit2?grouped.map(workbookSection).join(''):grouped.map(group=>{
-      const pts=group.items.length*perQuestion;
+      const pts=group.items.reduce((sum,item)=>sum+weight(item.q),0);
       return `<section class="exam-paper-section"><header><h5>${safe(group.name)}</h5><span>${pts.toFixed(2)} / 10</span></header>${readingLayout.section(group.items)}<div class="exam-question-list-v266">${group.items.map(({q,idx},localIdx)=>questionHtml(q,idx,localIdx)).join('')}</div></section>`;
     }).join('');
-    container.innerHTML=`<style>${examReadingCssV266}</style>${workbookUnit2||englishPaper?workbookStyle:''}<form class="native-exam-form exam-paper-form${workbookUnit2||englishPaper?' wb-exam':''}"><header class="native-exam-header exam-paper-header"><div class="exam-paper-topline"><span>Simulacro de examen</span><span>Calificación sobre 10</span></div><h4>${safe(exam.title)}</h4><p>${safe(exam.instructions)}</p><div data-exam-attempt-history-slot>${examAttemptHistoryMarkup(materialId)}</div></header><div class="native-exam-questions exam-paper-body">${sectionsHtml}</div><footer class="native-exam-footer exam-paper-footer"><button type="button" class="primary-btn" data-t129-grade-exam>Finalizar y corregir</button><span>${englishPaper?grouped.length+' ejercicios · '+(10-manualMax)+' puntos objetivos + '+manualMax+' de writing':total+' preguntas · corrección automática sobre 10'}</span>${englishPaper?'<button type="button" class="secondary-btn" data-eng-print>Imprimir / Guardar PDF</button>':''}</footer></form><div class="native-exam-result" hidden></div>`;
+    container.innerHTML=`<style>${examReadingCssV266}</style>${workbookUnit2||englishPaper?workbookStyle:''}<form class="native-exam-form exam-paper-form${workbookUnit2||englishPaper?' wb-exam':''}"><header class="native-exam-header exam-paper-header"><div class="exam-paper-topline"><span>Simulacro de examen</span><span>Calificación sobre 10</span></div><h4>${safe(exam.title)}</h4><p>${safe(exam.instructions)}</p><div data-exam-attempt-history-slot>${examAttemptHistoryMarkup(materialId)}</div></header><div class="native-exam-questions exam-paper-body">${sectionsHtml}</div><footer class="native-exam-footer exam-paper-footer"><button type="button" class="primary-btn" data-t129-grade-exam>Finalizar y corregir</button><span>${manualMax?(englishPaper?grouped.length+' ejercicios':total+' preguntas')+' · '+objectiveMax+' puntos objetivos + '+manualMax+' de valoración docente':total+' preguntas · corrección automática sobre 10'}</span>${englishPaper?'<button type="button" class="secondary-btn" data-eng-print>Imprimir / Guardar PDF</button>':''}</footer></form><div class="native-exam-result" hidden></div>`;
     const form=container.querySelector('form');
     form.addEventListener('click',ev=>{
       const link=ev.target.closest?.('a.exam-reading-link');
@@ -4714,23 +4753,23 @@ body.is-dark .wb-exam{--wb-border:#46566a;--wb-muted:#c1ccd7;--wb-surface:#17233
           htmlParts=addGeneralFeedback(q, htmlParts);
         }
         rawScore += fraction*weight(q);
-        if(q.manualWriting){const box=form.querySelector(`[data-exam-feedback="${idx}"]`);if(box){box.hidden=false;box.innerHTML=htmlParts.join('');}answers.push({question:q.prompt,type:q.type,value,correct:null,fraction:0,manual_pending:true,points:weight(q),feedback:'Pendiente de valoración docente'});return;}
+        if(q.manualWriting){const box=form.querySelector(`[data-exam-feedback="${idx}"]`);if(box){box.hidden=false;box.innerHTML=htmlParts.join('');}answers.push({question:q.prompt,type:q.type,value,correct:null,fraction:0,manual_pending:true,manual_writing:true,points:weight(q),feedback:'Pendiente de valoración docente'});return;}
         const feedbackHtml=`<div class="exam-feedback-card ${fraction===1?'is-correct':fraction>0?'is-partial':'is-wrong'}">${htmlParts.join('')}</div>`;
         markQuestion(idx,fraction,feedbackHtml);
         answers.push({question:q.prompt,type:q.type,value,correct,fraction,feedback:htmlParts.map(x=>x.replace(/<[^>]+>/g,' ')).join(' ').replace(/\s+/g,' ').trim()});
       });
-      const score=Math.max(0, Math.min(10, Number(rawScore.toFixed(2))));
-      const result={score, max_score:10, answers, completed_at:new Date().toISOString(),...(manualMax?{manual_pending:true,manual_max:manualMax,objective_score:score}:{})};
+      const score=Math.max(0, Math.min(objectiveMax, Number(rawScore.toFixed(2))));
+      const result={score, max_score:10, answers, completed_at:new Date().toISOString(),...(manualMax?{manual_pending:true,manual_max:manualMax,objective_max:objectiveMax,objective_score:score}:{})};
       const resultBox=container.querySelector('.native-exam-result');
       resultBox.hidden=false;
-      resultBox.innerHTML=`<div class="exam-score-card"><strong>${score.toFixed(2)}/${manualMax?10-manualMax:10}</strong><span>${manualMax?"Nota provisional · writing pendiente":"Ejercicio corregido"}</span><p>${answers.filter(a=>a.fraction===1).length}/${answers.length} preguntas completamente correctas. Revisa debajo de cada pregunta el feedback en verde, rojo o dorado.</p><button type="button" class="secondary-btn" data-t111-retake-exam>Rehacer ejercicio</button></div>`;
+      resultBox.innerHTML=`<div class="exam-score-card"><strong>${objectiveMax?score.toFixed(2)+'/'+objectiveMax:'Pendiente'}</strong><span>${manualMax?"Resultado provisional · falta la valoración docente":"Ejercicio corregido"}</span><p>${objectiveMax?answers.filter(a=>a.fraction===1).length+'/'+(answers.length-manualQuestions.length)+' preguntas objetivas completamente correctas.':'La redacción se conserva para su valoración.'} Revisa debajo de cada pregunta el feedback en verde, rojo o dorado.</p><button type="button" class="secondary-btn" data-t111-retake-exam>Rehacer ejercicio</button></div>`;
       if(englishPaper){if('speechSynthesis' in window)window.speechSynthesis.cancel();form.querySelectorAll('[data-eng-transcript]').forEach(x=>x.hidden=false);}
       form.dataset.t103Finished='1';
       form.querySelectorAll('input,textarea,select,button').forEach(el=>el.disabled=true);
       resultBox.querySelector('[data-t111-retake-exam]')?.addEventListener('click',()=>{
         delete container.dataset.t103Rendered;
         renderNativeExam(container);
-        container.scrollIntoView?.({behavior:'smooth', block:'start'});
+        container.scrollIntoView?.({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth', block:'start'});
       });
       let savedAttempt;
       if(workbookUnit2||englishPaper){
@@ -4812,7 +4851,7 @@ body.is-dark .wb-exam{--wb-border:#46566a;--wb-muted:#c1ccd7;--wb-surface:#17233
       });
     }
     await loadData(true);
-    toast(`Ejercicio corregido: ${Number(row.score).toFixed(2)}/10. Intento guardado.`);
+    toast(result.manual_pending?'Intento guardado. Falta la valoración docente.':`Ejercicio corregido: ${Number(row.score).toFixed(2)}/10. Intento guardado.`);
     return savedAttempt;
   }
 
@@ -5340,9 +5379,40 @@ body.is-dark .wb-exam{--wb-border:#46566a;--wb-muted:#c1ccd7;--wb-surface:#17233
       container.querySelectorAll('[data-t133-zone] input').forEach(input=>{ input.addEventListener('input',()=>{ updateProgress(); const zone=input.closest('[data-t133-zone]'); if(input.value.trim()) markZone(zone); }); input.addEventListener('blur',()=>markZone(input.closest('[data-t133-zone]'))); });
     }
     const collectResult=()=>{ let correct=0, answered=0; const rows=[...container.querySelectorAll('[data-t133-zone]')].map(zone=>{ const zoneId=String(zone.dataset.t133Zone||''); const z=answerByZone.get(zoneId)||{}; const value=currentTextFor(zone).trim(); if(value) answered++; const ok=!!value && zoneOk(zone); if(ok) correct++; markZone(zone); return {zoneId, section:z.section||'', question:z.label||zoneId, type:mode==='write'?'schema_write':'schema_drag_drop', value, correct:answerTextFor(zoneId), fraction:ok?1:0, feedback:ok?'Correcto.':`Respuesta correcta: ${answerTextFor(zoneId)}`}; }); const score=total?Number(((correct/total)*10).toFixed(2)):0; return {correct, answered, total, score, rows}; };
-    const showFinal=async ()=>{ const result=collectResult(); const fb=activity.feedback||{}; const mainMessage=result.answered===0?(fb.empty||'Completa al menos un oco antes de finalizar.'):(result.correct===result.total?(fb.allCorrect||'Muy bien. Has completado correctamente el esquema.'):(fb.someIncorrect||'Revisa los conceptos marcados en rojo.')); finalBox.hidden=false; finalBox.innerHTML=`<div class="schema-score-card ${result.correct===result.total?'is-correct':'is-partial'}"><h4>Resultado</h4><strong>${result.correct}/${result.total} · ${result.score.toFixed(2)}/10</strong><p>${safe(mainMessage)}</p></div><details class="schema-answer-review" open><summary>Feedback completo</summary><ol>${result.rows.map((r,i)=>`<li class="${r.fraction?'is-correct':'is-wrong'}"><span>${i+1}. ${safe(r.question)}</span><b>${r.fraction?'Correcto':'Incorrecto'}</b><small>Tu respuesta: ${safe(r.value||'sin respuesta')} · Correcta: ${safe(r.correct||'sin configurar')}</small></li>`).join('')}</ol></details>`; if(canPersist){ const saved=await saveSchemaActivityAttempt(materialId, activity, {score:result.score, max_score:10, answers:result.rows, completed_at:new Date().toISOString(), activity_type:'schema'}); if(saved){ if(typeof attemptPrintButton==='function') finalBox.insertAdjacentHTML('beforeend', `<div class="attempt-pdf-actions-v148">${attemptPrintButton(saved,'Descargar este intento en PDF')}</div>`); if(typeof updateAttemptHistoryBox==='function') updateAttemptHistoryBox(container, materialId); } } };
-    container.querySelector('[data-t133-check]')?.addEventListener('click',ev=>{ ev.preventDefault(); showFinal().catch(error=>{ console.error(error); finalBox.hidden=false; finalBox.innerHTML=`<div class="schema-score-card is-error"><strong>No se pudo corregir el esquema</strong><p>${safe(error?.message||'Error desconocido')}</p></div>`; }); });
-    container.querySelector('[data-t133-reset]')?.addEventListener('click',ev=>{ ev.preventDefault(); container.querySelectorAll('[data-t133-zone]').forEach(zone=>{ if(mode==='write'){ const input=zone.querySelector('input'); if(input) input.value=''; zone.classList.remove('is-correct','is-wrong','is-empty'); } else clearZone(zone); }); setSelectedItem(''); refreshUsedItems(); updateProgress(); live.innerHTML=''; finalBox.hidden=true; finalBox.innerHTML=''; });
+    let sendingSchema=false, savedSchema='';
+    const finishSchema=container.querySelector('[data-t133-check]');
+    const resetSchema=container.querySelector('[data-t133-reset]');
+    const showFinal=async ()=>{
+      if(sendingSchema)return;
+      const result=collectResult(), fb=activity.feedback||{};
+      if(!result.answered){
+        finalBox.hidden=false;
+        finalBox.innerHTML='<p role="status">'+safe(fb.empty||'Completa al menos un hueco antes de finalizar.')+'</p>';
+        return;
+      }
+      const signature=JSON.stringify(result.rows.map(r=>[r.zoneId,r.value]));
+      const mainMessage=result.correct===result.total?(fb.allCorrect||'Muy bien. Has completado correctamente el esquema.'):(fb.someIncorrect||'Revisa los conceptos marcados en rojo.');
+      finalBox.hidden=false; finalBox.innerHTML=`<div class="schema-score-card ${result.correct===result.total?'is-correct':'is-partial'}"><h4>Resultado</h4><strong>${result.correct}/${result.total} · ${result.score.toFixed(2)}/10</strong><p>${safe(mainMessage)}</p></div><details class="schema-answer-review" open><summary>Feedback completo</summary><ol>${result.rows.map((r,i)=>`<li class="${r.fraction?'is-correct':'is-wrong'}"><span>${i+1}. ${safe(r.question)}</span><b>${r.fraction?'Correcto':'Incorrecto'}</b><small>Tu respuesta: ${safe(r.value||'sin respuesta')} · Correcta: ${safe(r.correct||'sin configurar')}</small></li>`).join('')}</ol></details>`;
+      if(canPersist && !roleTeacher() && signature===savedSchema){
+        finalBox.insertAdjacentHTML('beforeend','<p role="status">Estas respuestas ya están guardadas. Para iniciar otro intento, pulsa «Rehacer esquema».</p>');
+        return;
+      }
+      if(!canPersist)return;
+      sendingSchema=true;
+      finishSchema.disabled=resetSchema.disabled=true;
+      try{
+        const saved=await saveSchemaActivityAttempt(materialId, activity, {score:result.score, max_score:10, answers:result.rows, completed_at:new Date().toISOString(), activity_type:'schema'});
+        if(saved){
+          savedSchema=signature;
+          if(typeof attemptPrintButton==='function') finalBox.insertAdjacentHTML('beforeend', `<div class="attempt-pdf-actions-v148">${attemptPrintButton(saved,'Descargar este intento en PDF')}</div>`); if(typeof updateAttemptHistoryBox==='function') updateAttemptHistoryBox(container, materialId);
+        }
+      }finally{
+        sendingSchema=false;
+        finishSchema.disabled=resetSchema.disabled=false;
+      }
+    };
+    finishSchema?.addEventListener('click',ev=>{ ev.preventDefault(); showFinal().catch(error=>{ console.error(error); finalBox.hidden=false; finalBox.innerHTML=`<div class="schema-score-card is-error"><strong>No se pudo confirmar el intento. Revisa el historial antes de volver a enviarlo.</strong><p>${safe(error?.message||'Error desconocido')}</p></div>`; }); });
+    resetSchema?.addEventListener('click',ev=>{ ev.preventDefault(); if(sendingSchema)return; savedSchema=''; container.querySelectorAll('[data-t133-zone]').forEach(zone=>{ if(mode==='write'){ const input=zone.querySelector('input'); if(input) input.value=''; zone.classList.remove('is-correct','is-wrong','is-empty'); } else clearZone(zone); }); setSelectedItem(''); refreshUsedItems(); updateProgress(); live.innerHTML=''; finalBox.hidden=true; finalBox.innerHTML=''; });
     window.TribecaProgress?.bindRoot?.(container,materialId,'schema-activity');
     updateProgress();
     fitSchemaActivityMaps(container);
@@ -5601,7 +5671,7 @@ body.is-dark .wb-exam{--wb-border:#46566a;--wb-muted:#c1ccd7;--wb-surface:#17233
           if(savedAttempt && typeof attemptPrintButton==='function') result.insertAdjacentHTML('beforeend', `<div class="attempt-pdf-actions-v148">${attemptPrintButton(savedAttempt,'Descargar este intento en PDF')}</div>`);
           if(typeof updateAttemptHistoryBox==='function') updateAttemptHistoryBox(container, materialId);
         }
-        result.querySelector('[data-t130-retake-quiz]')?.addEventListener('click',()=>{ delete container.dataset.t99Rendered; renderNativeQuiz(container); container.scrollIntoView?.({behavior:'smooth',block:'start'}); });
+        result.querySelector('[data-t130-retake-quiz]')?.addEventListener('click',()=>{ delete container.dataset.t99Rendered; renderNativeQuiz(container); container.scrollIntoView?.({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'}); });
       }catch(error){
         console.error('[Tribeca Aula] Error al corregir test nativo:', error);
         const result=form.querySelector('.native-quiz-result');
@@ -5782,7 +5852,7 @@ function score(ev){
   var finalScore=Math.max(0,Math.min(10,Number(raw.toFixed(2))));
   document.getElementById('result').innerHTML='<div class="exam-score-card"><strong>'+finalScore.toFixed(2)+'/10</strong><span>'+(finalScore>=5?'Simulacro superado':'Simulacro no superado')+'</span><p>'+answers.filter(function(a){return a.fraction===1;}).length+'/'+answers.length+' preguntas completamente correctas. Revisa debajo de cada pregunta el feedback.</p><button type="button" class="secondary-btn" id="retake">Rehacer simulacro</button></div>';
   form.querySelectorAll('input,textarea,select,button').forEach(function(el){el.disabled=true;});
-  document.getElementById('retake').addEventListener('click',function(){render(); window.scrollTo({top:0,behavior:'smooth'});});
+  document.getElementById('retake').addEventListener('click',function(){render(); window.scrollTo({top:0,behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});});
   }catch(error){
     console.error(error);
     document.getElementById('result').innerHTML='<div class="exam-score-card"><strong>No se pudo corregir</strong><span>Ha ocurrido un error al procesar el cuestionario.</span><p>'+esc(error&&error.message?error.message:'Error de corrección')+'</p><button type="button" class="secondary-btn" id="retryGrade">Intentar de nuevo</button></div>';
@@ -6090,1701 +6160,9 @@ render();
         if(match)try{
           const data=JSON.parse(match[1]);
           if(data.rules&&data.guides&&data.transfer&&data.bank&&data.v&&data.listen&&data.read&&data.g){
-            source.html="<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>English · Your World 3</title>\n<style>\n*{box-sizing:border-box}body{margin:0;color:#192838;background:#fff;font:17px/1.53 system-ui,sans-serif;overflow-wrap:anywhere;--ink:#123b51;--paper:#eef6fa;--line:#cbd6db}main,nav{max-width:850px;margin:auto;padding:12px clamp(12px,3vw,26px)}nav{display:flex;gap:6px;align-items:center;background:white;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3;padding-block:6px}nav select{flex:1;min-width:0}button,select,input,textarea{font:inherit;color:var(--ink);background:white;border:1px solid #879ba3;max-width:100%;border-radius:8px;min-height:44px;padding:8px 11px}button{cursor:pointer;font-weight:650;font-size:15px}button:disabled{opacity:.55;cursor:default}button.primary{background:var(--ink);color:white;border-color:var(--ink)}button:hover:not(:disabled){box-shadow:inset 0 0 0 2px #8397a8}button[aria-pressed=true]{background:var(--paper)}:focus-visible{outline:3px solid #a34a08;outline-offset:3px}input,textarea{width:100%;min-width:0}textarea{min-height:180px}input[type=checkbox]{width:22px;min-height:22px;vertical-align:middle}label{display:block;padding:6px 0}audio{display:block;width:100%;margin:12px 0}h1,h2,h3{font-family:Georgia,serif;line-height:1.16;color:var(--ink);margin:14px 0 10px}h1{font-size:clamp(25px,5vw,36px)}h2{font-size:24px}p{margin:9px 0}small,.small{font-size:14px;color:#425465}.cap{font:700 12px/1.5 system-ui;letter-spacing:1.35px;text-transform:uppercase;color:var(--ink)}.strip,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.strip,footer{justify-content:space-between}footer{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}.ex,blockquote{background:var(--paper);padding:14px 16px;border-left:4px solid var(--ink);margin:14px 0}.ex{font:20px/1.5 Georgia,serif}summary{cursor:pointer;color:var(--ink);min-height:44px;padding:10px 0;font-weight:650}.task{padding:16px 0 20px;border-bottom:1px solid var(--line);scroll-margin-top:70px}.task b{color:var(--ink)}.good,.bad{padding:9px 12px;margin:9px 0;border-radius:4px}.good{color:#134f37;background:#e3f6eb}.bad{color:#7a2a19;background:#fff0e6}.flash{width:100%;min-height:200px;background:var(--paper);font:700 clamp(26px,5vw,36px)/1.24 Georgia;border:0;margin:12px 0;text-align:center}.flash small{display:block;font:15px system-ui;margin:13px 0}.passage{white-space:pre-line}.toc{width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;display:flex;align-items:center;gap:12px;padding:13px 3px}.toc span{color:#506877;font-variant-numeric:tabular-nums}.toc i{margin-left:auto;font-style:normal}a{color:var(--ink)}.prompt{white-space:pre-line}.note{border-left:3px solid #bf7634;padding-left:13px}button.word{border:0;text-align:left;border-bottom:1px solid var(--line);border-radius:0;width:100%}#status{min-height:1.3em}nav button{font-size:21px;padding:5px 13px}main{padding-bottom:60px}body:not(.practice) .task:last-of-type{border-bottom:0}\n@media(min-width:650px){.answer{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}@media print{nav,button,footer,audio{display:none}.task{break-inside:avoid}}\n@media(max-width:540px){.answer{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.answer input{flex:1 0 100%;min-width:0}}body{font:16px/1.58 system-ui;background:#fffefa}main,nav{max-width:780px}nav{background:#fffefa}main{padding-top:22px}.cap{letter-spacing:.1em;color:var(--ink)}h1{font:700 clamp(28px,5vw,41px)/1.1 Georgia;color:var(--ink);letter-spacing:-.03em;margin:12px 0 18px}h2{font:700 23px/1.2 Georgia;color:var(--ink);margin-top:24px}.goal,.passage{font:19px/1.65 Georgia;background:transparent;border:0;padding:0}.goal{border-left:4px solid var(--ink);padding-left:14px}.task{background:none;border:0;border-top:1px solid #dfe4e6;padding:14px 0;margin:0;border-radius:0}.help{padding:0;border:0;margin:4px 0;background:none}.help summary{font-size:14px;color:var(--ink);font-weight:500;min-height:40px;padding:8px 0}.answer{grid-template-columns:1fr auto;gap:8px;margin:6px 0}.primary{background:var(--ink);color:white}button{border-radius:8px}footer{flex-wrap:wrap}button,select{max-width:100%;white-space:normal}button[hidden],.task[hidden]{display:none!important}.ex{border-radius:4px;background:var(--paper)}.strip{flex-wrap:wrap}.toc{display:block;text-align:left}details{margin-top:18px}nav select{min-width:0}footer button{overflow-wrap:anywhere}</style>\n<body><nav aria-label=\"Apartados\"><button id=\"prev\" aria-label=\"Anterior\">‹</button><select id=\"index\" aria-label=\"Índice\"></select><button id=\"next\" aria-label=\"Siguiente\">›</button></nav><main id=\"root\"></main>\n<script id=\"data\" type=\"application/json\">BANK</script>\n<script>\n(()=>{\nconst $=s=>document.getElementById(s),D=JSON.parse($('data').textContent),E=v=>String(v??'').replace(/[<>&\"']/g,x=>({'<':'&lt;','>':'&gt;','&':'&amp;','\"':'&quot;',\"'\":'&#39;'}[x])),norm=v=>String(v).toLowerCase().trim().replace(/[‘’]/g,\"'\").replace(/[.!?]+$/,'').replace(/\\s+/g,' '),root=$('root'),key='yw3:common:'+D.n+':'+D.start,con=D.start==='rapid',sequence=D.start==='home',B=(label,a,c='')=>'<button type=\"button\" class=\"'+c+'\" data-action=\"'+E(a)+'\">'+E(label)+'</button>',cap=t=>'<div class=\"cap\">'+E(t)+'</div>',ex=t=>'<p class=\"ex\" lang=\"en\">'+E(t)+'</p>';\ndocument.body.classList.toggle('practice',con);document.body.style.setProperty('--ink',D.color);document.body.style.setProperty('--paper',D.tint)\nconst sections=[['home','Ruta de trabajo'],['deck','Vocabulary · Tarjetas'],['words','Vocabulary · En contexto'],...D.rules.map((r,j)=>['g'+j,r[0]]),['read','Reading'],['listen','Listening'],['write','Writing'],['speak','Speaking'],['mix','Práctica integrada'],['review','Resultados y repaso']]\nconst lists={words:D.bank.filter(x=>x.t==='Vocabulary'),read:D.read.items,listen:D.listen.items};\nD.rules.forEach(([t],i)=>{lists['g'+i]=D.g.filter(x=>x.t===t).map(q=>({...q}));const g=D.guides[i];lists['g'+i].push({q:(g[2].includes('___')?'Complete. ':'Correct the sentence. ')+g[2],a:[g[3]],f:g[0]})})\nlists.words.forEach((q,i)=>q.category=D.v.find(w=>q.q.endsWith(': '+w[0])||q.q.endsWith(': '+w[1]))?.[2]||'Otros');lists.mix=D.rules.flatMap((_,i)=>[lists['g'+i][1],lists['g'+i].at(-1)]).concat(lists.words.slice(0,4))\nconst scope={grammar:['g0','g1','g2','g3','mix','review'],vocab:['deck','words','review'],skills:['read','listen','write','speak','review']};\nif(scope[D.start]){for(let j=sections.length-1;j>=0;j--)if(!scope[D.start].includes(sections[j][0]))sections.splice(j,1);for(let k in lists)if(!scope[D.start].includes(k))delete lists[k]}\nif(sequence||con){\n const sample=lists.words.filter((q,i)=>i%Math.max(1,Math.floor(lists.words.length/8))===0).slice(0,8).concat(D.rules.flatMap((_,i)=>lists['g'+i].slice(-5,-1)))\n lists.diag=sample;sections.splice(sequence?1:sections.length-1,0,['diag',con?'Ronda relámpago':'Diagnóstico inicial'])\n}\nif(sequence){lists.words=lists.words.filter((q,i)=>i%2===0).slice(0,12);for(let j=0;j<4;j++)lists['g'+j]=lists['g'+j].slice(0,3);lists.read=lists.read.slice(0,5);lists.listen=lists.listen.slice(0,5)}\nif(con){D.read=D.transfer;lists.read=D.read.items;D.write=D.transfer.write}\nif(sequence||con){\n const order=['home','read','words','g0','g1','g2','g3','listen','speak','write','mix','review','deck','diag']\n sections.sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0]))\n}\nif(sequence||con){sections.shift();sections[0][1]='Lectura y proyecto'}\nconst start=({home:'read',rapid:'read',grammar:'g0',vocab:'deck',skills:'read'})[D.start]||'home'\nlet prior={},state={page:start,records:{},draft:{},events:[],known:[],card:0,reverse:false,cat:'All',flags:{},text:'',versions:[],scroll:0},flip=false,active=[],page='',timer\ntry{prior=window.TribecaResourceState?.load()||{};const v=prior.english3||JSON.parse(localStorage.getItem(key)||'null');if(v&&v.records)Object.assign(state,v);else{state.known=JSON.parse(localStorage.getItem('mr3-yw-'+D.n+'-known')||'[]');state.text=localStorage.getItem('mr3-yw-'+D.n+'-draft')||''}}catch{}\nconst count=()=>Object.values(state.records).filter(r=>r.attempts?.length||r.paper).length\nconst total=Object.values(lists).reduce((a,v)=>a+v.length,0)\nfunction save(){try{if(window.TribecaResourceState)window.TribecaResourceState.save({...prior,english3:state},Math.floor(100*count()/total));else localStorage.setItem(key,JSON.stringify(state))}catch{}}\nfunction record(id){return state.records[id]??={attempts:[],assisted:false,solution:false,paper:''}}\nfunction note(id,text){return '<details data-help=\"'+id+'\"><summary>Volver a la explicación</summary><p>'+E(text)+'</p></details>'}\nfunction task(q,i){\n const id=page+'-'+i,r=record(id),last=r.attempts.at(-1),v=state.draft[id]??'',hint=page.startsWith('g')?D.guides[Number(page[1])][0]:page==='read'?'Localiza la frase que permite justificar tu respuesta. Comprueba quién realiza la acción.':page==='listen'?'Reproduce de nuevo el fragmento. Distingue la primera propuesta de la decisión final.':'Comprueba qué tipo de palabra necesitas y qué lengua pide la consigna.'\n return '<section class=\"task\" id=\"task'+i+'\"><label for=\"q'+i+'\"><b>'+(i+1)+'.</b> <span class=\"prompt\">'+E(q.q)+'</span></label><div class=\"answer\"><input id=\"q'+i+'\" data-i=\"'+i+'\" value=\"'+E(v)+'\" autocomplete=\"off\" spellcheck=\"false\" autocapitalize=\"off\">'+B('Comprobar','check:'+i,'primary')+'</div><div role=\"status\" id=\"out'+i+'\">'+(last&&last.value===v?feedback(q,last):'')+'</div><details class=\"help\"><summary>Ayuda y corrección en papel</summary><div class=\"row\">'+B('Pista','hint:'+i)+B('En papel','paper:'+i)+B('Solución','solution:'+i)+'</div></details><div id=\"more'+i+'\"></div><small id=\"paper'+i+'\">'+E(r.paper)+'</small></section>'\n}\nfunction feedback(q,x){return '<div class=\"'+(x.ok?'good':'bad')+'\">'+(x.ok?'Correcto. '+E(q.f||''):'Revisa tu respuesta. Comprueba la forma y el sentido. Puedes volver a intentarlo.')+'</div>'}\nfunction audio(){return '<h2>'+E(D.listen.title)+'</h2><p>Primera escucha: identifica quién habla y qué necesita. En la segunda, busca las pruebas que justifican cada respuesta.</p><audio id=\"audio\" controls preload=\"none\" src=\"'+E(D.listen.audio)+'\"></audio><p id=\"aerr\" role=\"status\"></p><small>'+E(D.n===6?'British Council · LearnEnglish Teens':'Oxford Online English')+'</small>'}\nfunction deck(){\n active=D.v.filter(w=>state.cat==='All'||w[2]===state.cat);state.card=Math.min(state.card,active.length-1);let w=active[state.card];const a=state.reverse?1:0\n return '<label>Categoría <select id=\"cat\">'+['All',...new Set(D.v.map(v=>v[2]))].map(t=>'<option '+(state.cat===t?'selected':'')+'>'+E(t)+'</option>').join('')+'</select></label><div class=\"strip\"><small>'+(state.card+1)+' de '+active.length+'</small>'+B(state.reverse?'ES → EN':'EN → ES','reverse')+'</div><button class=\"flash\" data-action=\"flip\"><small>'+E(w[2])+'</small>'+E(w[flip?1-a:a])+'<small>'+(flip?'Volver':'Girar tarjeta')+'</small></button><div class=\"row\">'+B('Anterior','backcard')+B('▶ Escuchar','say')+B('Más despacio','slow')+B('Siguiente','nextcard')+'</div><div id=\"status\" role=\"status\"></div><div class=\"row\">'+(flip?B('Volver a estudiar','again')+B('La recuerdo','known','primary'):'')+'</div><p class=\"small\">'+state.known.length+' de '+D.v.length+' marcadas como recordadas. Comprueba después si puedes escribirlas sin mirar.</p><details><summary>Lista completa y pronunciación</summary>'+D.v.map((v,i)=>'<button class=\"word\" data-action=\"word:'+i+'\">▷ '+E(v[0])+' · '+E(v[1])+'</button>').join('')+'</details>'\n}\nfunction say(w,rate){if(!window.speechSynthesis){$('status').textContent='Este navegador no dispone de voz.';return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(w);u.lang='en-GB';u.rate=rate;u.onerror=()=>{if($('status'))$('status').textContent='No se ha podido reproducir la palabra.'};speechSynthesis.speak(u)}\nfunction output(){\n const writing=page==='write',checks=writing?['He respondido a todas las partes de la consigna.','He organizado las ideas y utilizado conectores.','He comprobado sujetos, tiempos verbales y orden.','He revisado vocabulario, ortografía y puntuación.']:['He explicado mi idea y he dado un ejemplo.','He formulado una pregunta y respondido a otra.','He aclarado una duda sin leer un guion.']\n return ex(writing?D.write:D.speak)+(writing?'<p>Planifica el destinatario, la idea principal y dos detalles. Escribe sin copiar el modelo. Guarda el borrador y revisa una decisión en cada frase.</p><details data-help=\"model\"><summary>Leer un fragmento modelo</summary>'+ex(D.model)+'<p>Identifica dónde cambia el tiempo verbal o aparece una conexión entre ideas. Escribe después sobre otra situación.</p></details><label>Tu texto<textarea id=\"draft\" lang=\"en\" spellcheck=\"false\">'+E(state.text)+'</textarea></label><div class=\"strip\"><small id=\"wc\"></small>'+B('Guardar versión','version','primary')+'</div><div id=\"versions\"></div>':'<p>En parejas, una persona plantea la situación y la otra pide detalles. Cambiad los papeles y repetid con información diferente.</p>'+ex('Could you explain what you mean? · What would you suggest? · I agree because…'))+'<h2>Autoevaluación</h2>'+checks.map((s,i)=>'<label><input type=\"checkbox\" data-flag=\"'+page+i+'\" '+(state.flags[page+i]?'checked':'')+'> '+s+'</label>').join('')+'<p class=\"small\">Esta tarea requiere valoración docente. La extensión y la autoevaluación no generan una nota.</p>'\n}\nfunction results(){let rows=Object.values(state.records),first=rows.map(r=>r.attempts[0]).filter(Boolean);return '<h2>Primer intento</h2><p>'+first.filter(a=>a.ok&&!a.help).length+' aciertos sin ayuda · '+first.filter(a=>a.ok&&a.help).length+' con apoyo · '+first.filter(a=>!a.ok).length+' para revisar.</p><p>'+rows.filter(r=>r.paper).length+' comprobaciones en papel. No se suman como aciertos automáticos.</p>'+sections.filter(([k])=>lists[k]).map(([k,t])=>{let pending=lists[k].findIndex((q,i)=>{const a=state.records[k+'-'+i]?.attempts.at(-1);return !a||!a.ok||a.help});return '<p>'+B((pending<0?'Repetir · ':'Continuar · ')+t,'jump:'+k+':'+Math.max(0,pending))+'</p>'}).join('')}\nfunction render(restore=false){\n if(!sections.some(x=>x[0]===state.page))state.page=start;page=state.page;let index=sections.findIndex(x=>x[0]===page)\n $('index').innerHTML=sections.map(([k,t],i)=>'<option value=\"'+k+'\" '+(k===page?'selected':'')+'>'+(i+1)+' · '+E(t)+'</option>').join('');$('prev').disabled=!index;$('next').disabled=index===sections.length-1\n let h=cap('Your World 3 · Unit '+D.n+' · '+D.title)+'<h1>'+E(page==='home'?(con?'Actividades de consolidación':'Secuencia didáctica'):sections[index][1])+'</h1>'\n if(page==='deck')h+=deck()\n else if(page==='review')h+=results()\n else if(['write','speak'].includes(page))h+=output()\n else{\n let items=lists[page]\n if(page.startsWith('g')){let j=+page[1],g=D.guides[j],r=D.rules[j],explain='<p>'+E(g[0])+'</p>'+ex(g[1])+'<p>'+E(r[1])+'</p>'+ex(r[2]);h+=con?'<details data-help=\"'+page+'\"><summary>Recuperar la explicación y el ejemplo</summary>'+explain+'</details>':explain+'<h2>Práctica guiada</h2><p>Identifica el sujeto y busca la pista de tiempo o significado. Antes de comprobar, lee la oración completa.</p>'}\n if(page==='read'){\n const scenario=['','¿Cómo cambia tu rutina cuando estudias con el móvil?','¿Qué pasó durante la excursión?','','¿Qué hace que una escena funcione?','¿Cómo organizamos un encuentro deportivo?','¿Cómo se repara una injusticia?','¿Qué habría cambiado si hubieras actuado de otro modo?','¿Qué necesitas saber antes de viajar?','¿Cómo pedirías información por escrito?'][D.n];\n\n const prompts=con?['','¿Qué cambia al silenciar los avisos? Busca una prueba del resultado.','Identifica el recorrido y el cambio de tiempo.','','Compara lo que transmite la escena con sonido y en silencio.','Distingue los horarios del evento y los acuerdos del equipo.','¿Qué se sabe del daño y qué queda por demostrar?','¿Qué habría ocurrido si el personaje hubiera actuado de otro modo?','Separa las normas del alojamiento de las recomendaciones.','¿Qué información te falta para participar? Prepara una pregunta.'][D.n]:['','Piensa en una acción que haces todos los días y otra que estás probando esta semana.','Dibuja mentalmente el recorrido. ¿Qué estaba ocurriendo cuando cambió el tiempo?','','Ordena los hechos antes de escribir tu crítica. Distingue lo que ocurrió primero de la opinión de quien vio la película.','Localiza el horario fijo y el acuerdo entre personas. Tendrás que diferenciarlos al enviar tu invitación.','Subraya mentalmente las acciones. ¿Qué información se pierde si no sabemos quién actuó?','Separa el conflicto de su desenlace. Imagina una decisión que habría cambiado la historia.','Anota una obligación y una posibilidad. Tu acompañante necesita saber qué preparar antes de salir.','Identifica quién habla y a quién se dirige. Convierte una de sus dudas en una pregunta cortés.'][D.n];\n h=cap('Unit '+D.n+'   /   '+D.title+'   ·   '+(con?'Consolidación':sequence?'Secuencia didáctica':'Destrezas'))+'<h1>'+E(scenario)+'</h1><p>'+E(prompts)+'</p><h2>'+E(D.read.title)+'</h2><p class=\"passage\" lang=\"en\">'+E(D.read.text)+'</p><h2>Comprueba la lectura</h2>'\n }\n if(page==='listen')h+=audio()\n if(page==='words')h+='<div class=\"row\"><label>Grupo de palabras <select id=\"wordgroup\"><option value=\"all\">Todas</option>'+[...new Set(D.v.map(w=>w[2]))].map(c=>'<option>'+E(c)+'</option>').join('')+'</select></label></div>';\n if(page==='diag')h+='<p>Resuelve las 24 preguntas sin consultar los apuntes. Si necesitas apoyo, podrás revisar esas respuestas por separado.</p>'+(con?B('Iniciar reto de 90 segundos','clock')+' <output id=\"clock\"></output>':'')\n if(page==='words'&&(sequence||con))h+='<p>Elige tres expresiones del tema y úsalas para reformular una idea de la lectura.</p>';if(page==='mix')h+='<p>Combina los contenidos de la unidad. Al terminar, redacta un texto nuevo que conecte dos de las situaciones.</p>'\n const shown=page==='words'?10:6\n h+='<div class=\"tasks\">'+items.map((q,i)=>((i===2&&page.startsWith('g')&&!con)?'<h2>Ahora sin apoyo</h2>':'')+task(q,i)).join('')+'</div>'\n if(items.length>shown)h+=B('Ver más ejercicios','expand')\n\n }\n if(page==='read'||page==='write'){\n const bridges=['','I usually …, but this week I’m …','We were … when …','','By the time …, … had already …','The event starts at … . We’re meeting …','The damage was … . In my view, …','If … had …, … would have …','You must …, but you don’t have to …','Could you tell me whether …?'];\n h+='<h2>'+(page==='read'?'De la lectura a tu texto':'Revisa tu primera idea')+'</h2>'+(page==='read'?ex(D.write):'')+'<label>Prueba una frase propia<textarea id=\"seed316\" style=\"min-height:84px\" lang=\"en\">'+E(state.seed316||'')+'</textarea></label><details data-help=\"starter\"><summary>Necesito un comienzo</summary>'+ex(bridges[D.n])+'</details>'\n if(page==='read')h+='<div class=\"strip\">'+B(sequence||con?'Seguir con vocabulario':'Seguir con la escucha',sequence||con?'go:words':'go:listen','primary')+B('Ir al borrador','go:write')+'</div>'\n }\n root.innerHTML=h+(page==='read'?'':'<footer>'+B('Inicio','go:'+sections[0][0])+(index?B('Anterior','prev'):'')+(index<sections.length-1?B(sections[index+1][1]+' →','next','primary'):'')+'</footer>')\n let limit=page==='words'?10:6;const savedIndex=Object.keys(state.draft).filter(k=>k.startsWith(page+'-')).map(k=>Number(k.split('-')[1])+1);limit=Math.max(limit,...savedIndex)\n const fold=()=>{const group=$('wordgroup')?.value||'all';let n=0;root.querySelectorAll('.task').forEach((el,i)=>{const ok=group==='all'||lists[page][i].category===group;el.hidden=!ok||++n>limit});let btn=root.querySelector('[data-action=\"expand\"]');if(btn)btn.hidden=n<=limit}\n root.fold315=(all=false)=>{limit=all?Infinity:limit+10;fold()};root.group315=()=>{limit=10;fold()};fold()\n if($('audio'))$('audio').onerror=()=>{$('aerr').textContent='No se ha podido cargar el audio. Comprueba la conexión y vuelve a intentarlo.'}\n if($('draft'))versions()\n root.querySelectorAll('details[data-help]').forEach(n=>n.ontoggle=()=>{if(n.open){state.events.push({page,help:n.dataset.help,at:Date.now()});save()}})\n if(restore)requestAnimationFrame(()=>scrollTo(0,state.scroll||0));save()\n}\nfunction versions(){$('wc').textContent=(state.text.trim()?state.text.trim().split(/\\s+/).length:0)+' palabras';$('versions').innerHTML=state.versions.map((v,i)=>'<details><summary>Versión '+(i+1)+'</summary><p class=\"passage\">'+E(v)+'</p></details>').join('')}\nfunction go(k){window.speechSynthesis?.cancel();flip=false;state.page=k;state.scroll=0;render();scrollTo(0,0);root.querySelector('h1').tabIndex=-1;root.querySelector('h1').focus({preventScroll:true})}\nfunction step(n){let a=sections[sections.findIndex(x=>x[0]===page)+n];if(a)go(a[0])}\n$('index').onchange=e=>go(e.target.value);$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1)\nroot.oninput=e=>{let t=e.target;if(t.id==='seed316')state.seed316=t.value;if(t.dataset.i!=null){state.draft[page+'-'+t.dataset.i]=t.value;$('out'+t.dataset.i).innerHTML=''}if(t.id==='draft'){state.text=t.value;versions()}if(t.dataset.flag)state.flags[t.dataset.flag]=t.checked;save()}\nroot.onchange=e=>{if(e.target.id==='wordgroup'){root.group315();return}if(e.target.id==='cat'){state.cat=e.target.value;state.card=0;flip=false;render()}}\nroot.onkeydown=e=>{if(e.key==='Enter'&&e.target.dataset.i!=null){e.preventDefault();root.querySelector('[data-action=\"check:'+e.target.dataset.i+'\"]').click()}}\nroot.onclick=e=>{\n const btn=e.target.closest('[data-action]');if(!btn)return;const [k,v,z]=btn.dataset.action.split(':'),i=Number(v)\n if(k==='expand')return root.fold315();\n if(k==='clock'){root.fold315(true);const o=$('clock'),end=Date.now()+90000;btn.disabled=true;o.textContent='90 s';const iv=setInterval(()=>{let n=Math.max(0,Math.ceil((end-Date.now())/1000));o.textContent=n?n+' s':'Tiempo cumplido. Puedes continuar sin límite.';if(!o.isConnected||!n){clearInterval(iv);btn.disabled=false}},250);return}\n if(k==='go'||k==='jump'){go(v);if(k==='jump'){root.fold315(true);$('task'+z)?.scrollIntoView()}return}\n if(k==='prev'||k==='next')return step(k==='prev'?-1:1)\n if(k==='version'){if(state.text.trim()&&state.text!==state.versions.at(-1))state.versions.push(state.text);versions();save();return}\n if(page==='deck'){\n let w=active[state.card];if(k==='word'||k==='say'||k==='slow')return say(k==='word'?D.v[i][0]:w[0],k==='slow'?.78:1)\n if(k==='flip')flip=!flip;else if(k==='reverse'){state.reverse=!state.reverse;flip=false}else{if(k==='known'&&!state.known.includes(w[0]))state.known.push(w[0]);if(k==='again')state.known=state.known.filter(x=>x!==w[0]);state.card=(state.card+active.length+(k==='backcard'?-1:1))%active.length;flip=false}render();return}\n const q=lists[page]?.[i];if(!q)return\n const id=page+'-'+i,r=record(id),out=$('out'+i),more=$('more'+i)\n if(k==='check'){const value=$('q'+i).value.trim();if(!value){out.textContent='Escribe una respuesta o elige En papel.';return}\n const trial={value,at:Date.now(),ok:q.a.some(a=>norm(a)===norm(value)),help:r.assisted||r.solution||state.events.some(x=>x.page===page&&x.help===page),solution:r.solution};r.attempts.push(trial);out.innerHTML=feedback(q,trial)}\n if(k==='hint'){r.assisted=true;more.innerHTML='<p class=\"note\">'+E(page.startsWith('g')?D.guides[+page[1]][0]:page==='read'?'Busca en el texto el sujeto y la acción de la pregunta.':page==='listen'?'Escucha una segunda vez y anota solo palabras clave.':'Distingue si necesitas un nombre, una acción o una descripción. Revisa la lengua de destino.')+'</p>'}\n if(k==='solution'||k==='paper'){r.solution=true;more.innerHTML=ex(q.a.join(' · '))+'<p>'+E(q.f||'')+'</p>'+(k==='paper'?B('Lo hice bien','yes:'+i)+' '+B('Necesito repasar','no:'+i):'')}\n if(k==='yes'||k==='no'){r.paper=k==='yes'?'Bien en papel':'Revisar en papel';$('paper'+i).textContent=r.paper;more.innerHTML=''}\n state.events.push({page,id,k,at:Date.now()});save()\n}\nwindow.addEventListener('scroll',()=>{clearTimeout(timer);timer=setTimeout(()=>{state.scroll=scrollY;save()},220)},{passive:true});addEventListener('pagehide',save);render(true)\n})()\n</script></body></html>\n".replace('BANK',()=>JSON.stringify(data).replace(/</g,'\\u003c'));source.flow315=true;
-          }
-        }catch{}
-      }
-      if(m.class_subject_id==='ef561aab-3cbd-4420-9c0a-ac413ec353b6'&&source?.html?.includes('mr3-yw-u3-secuencia-v2')){const old="function learnHtml(){const l=lesson(),i=Math.max(0,Math.min(l.steps.length+1,Number(state.micro)||0)),total=l.steps.length+2;\nlet content=i===0?'<p class=\"micro-kicker\">Qu\u00e9 vas a aprender</p><p class=\"micro-main\">'+esc(info()[1])+'</p><p class=\"intro\">'+esc(l.intro)+'</p>':i===total-1?schema():'<span class=\"micro-kicker\">Idea '+i+' de '+l.steps.length+'</span><div class=\"micro-explanation\">'+esc(l.steps[i-1])+'</div>';\nreturn '<section class=\"stage stage-learn micro-stage\"><div class=\"micro-counter\">Comprende \u00b7 '+(i+1)+'/'+total+'</div>'+content+bottom(i===total-1?\"Ver un ejemplo \u2192\":\"Continuar \u2192\",i===total-1?\"phase:examples\":\"micronext\",i?[\"Anterior\",\"microprev\"]:null)+'</section>';}\nfunction exampleHtml(){const l=lesson(),v=DATA.visual[state.lesson],extra=v?.worked||[],i=Math.max(0,Math.min(l.examples.length+extra.length-1,Number(state.micro)||0)),total=l.examples.length+extra.length,steps=phases(),n=steps[steps.indexOf(\"examples\")+1];const content=i<l.examples.length?'<div class=\"micro-kicker\">Ejemplo '+(i+1)+'</div><div class=\"example micro-example\"><div class=\"example-text\">'+esc(l.examples[i]).replace(/\\n/g,\"<br>\")+'</div></div>':'<div class=\"micro-kicker\">Resoluci\u00f3n paso a paso \u00b7 '+(i-l.examples.length+1)+'/'+extra.length+'</div><div class=\"worked micro-worked\">'+extra.slice(0,i-l.examples.length+1).map((w,j)=>'<div class=\"worked-step\"><b>'+(j+1)+'</b><span>'+esc(w)+'</span></div>').join(\"\")+'</div>';\nreturn '<section class=\"stage stage-examples micro-stage\"><div class=\"micro-counter\">Observa \u00b7 '+(i+1)+'/'+total+'</div>'+content+bottom(i===total-1?(n===\"study\"?\"Entrenar \u2192\":\"Practicar \u2192\"):\"Continuar \u2192\",i===total-1?\"phase:\"+n:\"micronext\",i?[\"Anterior\",\"microprev\"]:[\"Comprende\",\"phase:learn\"])+'</section>';}\n";if(source.html.includes(old)){source.html=source.html.replace(old,()=>"function learnHtml(){const l=lesson();return '<section class=\"stage stage-learn\"><p class=\"intro\">'+esc(l.intro)+'</p><p>'+esc(info()[1])+'</p><ol>'+l.steps.map(s=>'<li style=\"margin:12px 0\">'+esc(s)+'</li>').join('')+'</ol>'+schema()+exampleHtml()+'</section>'}\nfunction exampleHtml(){const l=lesson(),v=DATA.visual[state.lesson],extra=v?.worked||[],steps=phases(),n=steps[steps.indexOf('examples')+1]||'practice';return '<div class=\"stage-examples\"><h2>En contexto</h2>'+l.examples.map(x=>'<p style=\"border-left:3px solid #6f9c97;padding:5px 14px;white-space:pre-line\">'+esc(x)+'</p>').join('')+(extra.length?'<h3>C\u00f3mo se resuelve</h3><ol>'+extra.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ol>':'')+bottom(n==='study'?'Entrenar \u2192':'Practicar \u2192','phase:'+n,state.phase==='examples'?['Comprende','phase:learn']:null)+'</div>'}\n");source.flow315=true;}}
-      const paper314=source.studyDocument||source.flow315||source?.html?.includes('<style id="paper313">')&&!nativeSelector;
-      // Evita una doble navegación en el marco al abrir la unidad de átomos.
-      const atomicFrame=source.mode==='presentation' && source.src && window.TribecaPublisherV262?.ownHtml(source.src) && source.src.includes('/recursos/fq3/') && !roleTeacher() && window.TribecaProgress;
-      const embedded=atomicFrame?'<section class="material-embed-block material-presentation-block t262-standalone-html"><iframe title="'+safe(m.title||'Átomos e iones')+'" sandbox="allow-scripts allow-forms allow-popups allow-downloads" referrerpolicy="no-referrer" style="border:0;width:100%;height:100%"></iframe></section>':paper314?'<section class="material-embed-block material-presentation-block"><iframe data-paper314 title="'+safe(m.title)+'" sandbox="allow-scripts allow-forms allow-popups allow-downloads allow-modals" data-tribeca-progress-material="'+safe(id)+'" style="width:100%;height:100%;border:0"></iframe></section>':reusedShell?'<div data-ta267-reuse></div>':materialEmbedMarkup(m);
-      body.innerHTML='<article class="ta267-viewer-content">'+notes+img+embedded+attachmentList(m)+(external||fallback?'<div class="ta267-viewer-links">'+external+fallback+'</div>':'')+(!notes&&!img&&!embedded&&!normalizeAttachments(m).length&&!external?'<p>'+L('No hay contenido disponible.','Non hai contido dispoñible.','No content available.')+'</p>':'')+'</article>';
-      if(reusedShell)body.querySelector('[data-ta267-reuse]').replaceWith(reusedShell);
-      if(paper314){
-        const frame=body.querySelector('iframe[data-paper314]');
-        frame.srcdoc=window.TribecaProgress?window.TribecaProgress.injectBridgeIntoHtml(source.html,id):source.html;
-      }
-      if(materialIsMath(m))body.setAttribute('data-math-material','1');
-      body.querySelectorAll('.material-embed-block:has(iframe)').forEach(el=>{el.classList.add('ta303-immersive');});
-      // Same-origin/publicly hosted HTML is fetched by the parent and injected into an opaque sandbox.
-      // Never give an untrusted resource same-origin access to the authenticated aula.
-      if(source?.src && source.mode==='presentation' && tribecaProgressInjectableHtmlV234(source.src) && !roleTeacher() && window.TribecaProgress){
-        try{
-          const url=new URL(source.src,location.href),response=await fetch(url.href,{mode:'cors',credentials:'omit'});
-          if(!response.ok)throw Error('HTTP '+response.status);
-          let raw=await response.text();
-          if(!d.open||State.profile?.id!==userId)return;
-          if(!/<base\b/i.test(raw)){const base='<base href="'+safe(new URL('.',url).href)+'">';raw=/<head\b[^>]*>/i.test(raw)?raw.replace(/<head\b[^>]*>/i,m=>m+base):'<head>'+base+'</head>'+raw;}
-          const frame=body.querySelector('.material-presentation-block iframe');
-          if(frame){frame.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-downloads');frame.setAttribute('data-tribeca-progress-material',id);frame.removeAttribute('src');frame.removeAttribute('data-t203-package-html');frame.srcdoc=window.TribecaProgress.injectBridgeIntoHtml(raw,id);}
-        }catch(e){
-          if(atomicFrame && d.open && State.profile?.id===userId){
-            const frame=body.querySelector('.material-presentation-block iframe');
-            if(frame){frame.removeAttribute('srcdoc');frame.src=source.src;}
-          }
-          console.warn('No se pudo activar el guardado en el HTML alojado; se conserva el visor original.',e);}
-      }
-      hydrateInteractiveEmbeds(body);
-      if(!roleTeacher())log('resource_open','Apertura de recurso',{material_id:id,title:m.title||'',subject:m.subject||'',unit_title:m.unit_title||m.unit||''}).catch(()=>{});
-      if(materialIsMath(m)){calculator=document.getElementById('tribecaMathCalculator');if(calculator){d.append(calculator);calculator.hidden=false;}}
-      if(!roleTeacher())body.insertAdjacentHTML('beforeend',materialProgressBar(id));
-      if(source?.html&&tribecaUseDirectTouchMaterialViewerV242()){
-        const btn=document.createElement('button');btn.type='button';btn.className='secondary-btn ta267-compat';btn.textContent=L('Modo de compatibilidad (solo si no funciona)','Modo de compatibilidade (só se non funciona)','Compatibility mode (if needed)');btn.addEventListener('click',()=>{if(confirm(L('¿Salir del visor para abrir este recurso en modo compatible?','Saír do visor para abrir este recurso en modo compatible?','Leave this viewer to open compatibility mode?'))){if(history.state?.ta267Viewer===id){const state={...history.state};delete state.ta267Viewer;history.replaceState(state,'',location.href);}d.close();openMaterialInAppleViewerV240(id);}});body.append(btn);
-      }
-    }catch(error){if(d.open)body.innerHTML='<p role="alert">'+L('No se pudo abrir la publicación.','Non se puido abrir a publicación.','Could not open resource.')+'</p>';console.error('[Tribeca Aula] v267 viewer',error);}
-  }
-  async function openMaterialInNewWindow(materialId){
-    const material=(State.data.materials||[]).find(m=>String(m.id)===String(materialId));
-    if(material&&!roleTeacher()&&!materialUnitAccessible(material))return toast('Todavía no tienes acceso a esta unidad.');
-    // The Unit 2 workbook uses the same authenticated native renderer on every device.
-    // The legacy standalone exam iframe does not share the native attempt persistence.
-    if(tribecaWorkbookUnit2Ids.has(String(materialId)) || tribecaUseDirectTouchMaterialViewerV242()){
-      await openMaterialInAppleViewerV240(materialId);
-      return;
-    }
-    const existing=(State.data.materials||[]).find(x=>String(x.id)===String(materialId));
-    if(!existing) return toast('No se encontró la publicación.');
-    const w=window.open('', '_blank');
-    if(!w) return toast('El navegador ha bloqueado la ventana emergente.');
-    try{
-      w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Cargando…</title><style>body{font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:#f7f4ec;color:#173b2b}strong{font-size:18px}</style></head><body><strong>Cargando recurso…</strong></body></html>');
-      w.document.close();
-    }catch(_e){}
-    const m=await loadFullMaterialByIdV237(materialId) || existing;
-    const meta=materialTypeMeta(materialVisualKind(m));
-    const attachments=normalizeAttachments(m);
-    const body=m.body||m.description||m.content||m.text||'';
-    const attachmentHtml=attachments.length?`<section class="files"><h2>Archivos adjuntos</h2>${attachments.map((att,i)=>{ const url=att.url||att.href||att.path||att.publicUrl||att.public_url||''; const name=att.name||att.filename||att.file_name||`Archivo ${i+1}`; const type=String(att.type||att.mime_type||'').toLowerCase(); const href=url?tribecaPackageViewerUrlV204(url,m.title||name,m.id||''):''; return url?`<a class="attachment" href="${safe(href)}" target="_blank" rel="noopener">${/^image\//.test(type)?`<img src="${safe(url)}" alt="">`:''}<span>📎 ${safe(name)}</span></a>`:`<p>📎 ${safe(name)}</p>`; }).join('')}</section>`:'';
-    const openEmbedSource=materialEmbedSource(m);
-    const isSchemaOpen=openEmbedSource?.mode==='schemaActivity' || materialVisualKind(m)==='schema';
-    if(isSchemaOpen && openEmbedSource?.activity){
-      w.document.open('text/html','replace');
-      w.document.write(schemaActivityStandaloneHtml(openEmbedSource.activity, m));
-      w.document.close();
-      return;
-    }
-    const embedHtml=materialEmbedMarkupForNewWindow(m);
-    const hasWideEmbeddedResource = !!embedHtml && /material-(?:presentation|embed|video)-block|native-(?:quiz|exam)-shell|schema-activity-shell|exam-preview-shell/.test(embedHtml);
-    const standaloneWrapWidth = hasWideEmbeddedResource ? 'min(96vw, 1480px)' : (isSchemaOpen ? 'min(98vw, 1500px)' : 'min(92vw, 1040px)');
-    const standaloneEmbedHeight = hasWideEmbeddedResource ? 'clamp(560px, 74vh, 980px)' : '420px';
-    const fontSize = 12.5;
-    w.document.open('text/html','replace');
-    w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safe(m.title||'Publicación')}</title><style>:root{font-size:12.5px}*{box-sizing:border-box}body{margin:0;background:#f7f4ec;color:#172018;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.5}.back-btn{position:fixed;top:16px;left:16px;z-index:20;display:inline-flex;align-items:center;gap:7px;border:1px solid #d7ccb5;border-radius:999px;background:#fffdf7;color:#0b3d22;text-decoration:none;font-weight:900;padding:8px 13px;box-shadow:0 8px 20px rgba(34,27,12,.09);font-size:13px}.back-btn:hover{background:#eef4e9}.wrap{max-width:${standaloneWrapWidth};margin:0 auto;padding:64px 16px 28px}.head{border-left:6px solid #0b3d22;background:#fffdf7;border-radius:16px;padding:18px 22px;box-shadow:0 10px 26px rgba(35,28,12,.075)}.tag{display:inline-flex;border-radius:999px;background:#fff1df;color:#7b3c00;border:1px solid #f0c894;padding:4px 9px;font-weight:900;font-size:12px}h1{font-family:Georgia,serif;font-size:clamp(26px,2.4vw,38px);line-height:1.08;margin:14px 0 8px;letter-spacing:.005em;color:#0b3d22}.meta{color:#6a6458;font-weight:750;font-size:13px;margin:0}.body,.files{background:#fffdf7;border:1px solid #e0d7c0;border-radius:13px;padding:13px 16px;margin-top:12px}.body{font-size:${fontSize}px}.body p{margin:0 0 12px}.image{display:block;max-width:100%;max-height:240px;object-fit:contain;border-radius:12px;margin:12px 0}.link,.attachment{display:flex;align-items:center;gap:8px;width:fit-content;margin:9px 0 0;padding:7px 11px;border-radius:999px;background:#eef4e9;color:#0b3d22;font-weight:900;text-decoration:none;font-size:13px}.files h2{font-size:16px;margin:0 0 10px}.material-embed-block{background:#fffdf7;border:1px solid #e0d7c0;border-radius:13px;padding:13px 16px;margin-top:12px}.material-embed-block strong,.material-embed-block small{display:block}.material-embed-block small{color:#6a6458;font-weight:750}.material-embed-block iframe{width:100%;min-height:${standaloneEmbedHeight};border:1px solid #d7ccb5;border-radius:12px;background:#fff;margin-top:10px}.exam-preview{margin-top:12px}.exam-preview>header{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid #1f1e1a;padding-bottom:10px;margin-bottom:12px}.exam-preview>header strong{display:block;color:#0b3d22;font-family:Georgia,serif;font-size:24px}.exam-preview>header p{margin:4px 0 0;color:#6a6458;font-weight:750}.exam-preview>header span{white-space:nowrap;font-weight:900;color:#6a4f14}.exam-preview section{margin-top:14px}.exam-preview h2{font-size:18px;margin:0 0 8px;border-bottom:1px solid #d7ccb5;padding-bottom:4px;color:#1f1e1a}.exam-preview-question{border-bottom:1px solid #eee4d0;padding:8px 0 12px}.exam-preview-question .q-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}.exam-preview-question .q-head span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#f0eadc;font-weight:900}.exam-preview-question .q-head em{font-style:normal;color:#6a6458;font-weight:800;font-size:12px}.exam-preview-question h3{font-size:16px;margin:4px 0 8px;color:#1f1e1a}.exercise-title{margin:0;color:#0b3d22;font-weight:900}.exam-preview blockquote{margin:8px 0;padding:10px 12px;border-left:4px solid #0b3d22;background:#faf8f1}.exam-preview-image{margin:8px 0;padding:8px;border:1px solid #d7ccb5;border-radius:10px;background:#fff}.exam-preview-image img{display:block;width:100%;max-height:420px;object-fit:contain}.exam-preview-image figcaption{text-align:center;color:#6a6458;font-weight:750;font-size:12px;margin-top:5px}.exam-preview-options{margin:6px 0 0 22px}.exam-preview-options li{margin:4px 0}.exam-preview-table{width:100%;border-collapse:collapse;margin-top:8px}.exam-preview-table td{border:1px solid #e2d8c2;padding:7px}.exam-preview-line{height:36px;border-bottom:1px solid #aaa}.exam-preview-writing{min-height:150px;border:1px solid #d7ccb5;border-radius:8px;background:#fff}.attachment img{width:64px;height:48px;object-fit:cover;border-radius:8px}@media (max-width:680px){.wrap{width:100%;max-width:100%;padding:66px 12px 24px}.back-btn{top:10px;left:10px}.body,.files,.head{padding:14px}.material-embed-block{padding:10px;margin-top:10px}.material-embed-block iframe{min-height:520px;border-radius:10px}}@media print{.back-btn,.link{display:none}}</style></head><body><a class="back-btn" href="#" onclick="if(history.length>1){history.back();}else{window.close();}return false;">← Atrás</a><main class="wrap"><header class="head"><span class="tag">${safe(meta.icon)} ${safe(meta.label)}</span><h1>${safe(m.title||'Publicación')}</h1><p class="meta">${safe(m.subject||'Materia')} · ${safe(m.unit_title||m.unit||'Unidad 1')}</p></header><section class="body">${m.image_url?`<img class="image" src="${safe(m.image_url)}" alt="">`:''}<p>${safe(body).replace(/\n/g,'<br>')}</p>${m.link_url?`<a class="link" href="${safe(m.link_url)}" target="_blank" rel="noopener">Abrir enlace externo</a>`:''}</section>${embedHtml}${attachmentHtml}</main></body></html>`);
-    w.document.close();
-  }
-
-  const titleMap = {workshops:'Talleres',resourceRequests:'Solicitudes y recursos',requestHelp:'Pedir ejercicios a Patri',homeNotices:'Tablón de anuncios',newPublication:'Nueva publicación',newDate:'Nueva fecha',activityLog:'Actividad del aula',teacherAlerts:'Alertas docentes',teacherDocuments:'Documentación',activityAnalytics:'Actividad del alumnado',passwordRequests:'Solicitudes de recuperación',studentProfiles:'Alumnado',classrooms:'Clases',classroomDetail:'Clase',studentClassDetail:'Aula',payments:'Mensualidades',attendance:'Asistencia y pausas',myPayments:'Mis mensualidades',teacherSubjects:'Materias y materiales',videoclasses:'Videoclases',guidance:'Orientación académica',calendar:'Calendario',messages:'Mensajes',announcements:'Anuncios',profile:'Mi cuenta',difficulties:'Materias con dificultades',grades:'Notas del centro',subjectDetail:'Materia',aboutTribeca:'Detrás de Tribeca',legal:'Aviso legal',support:'Soporte',contact:'Contacto'};
-  function openTool(id, opts={}) {
-    ta275CloseSidebar();
-    if(ta275RetiredTool(id)) return showHomePage();
-    if(String(id)==='classOverview') id='home';
-    if(['calendar','newDate'].includes(String(id))&&!['calendar','newDate'].includes(State.activeInlineSection)){const s=ta282State();s.loaded=false;s.error='';s.forceSeen=false;s.compose='';s.editing='';s.draft=null;}
-    if(String(id)==='attendance'&&roleTeacher()&&State.activeInlineSection!=='attendance'){const s=ta281State();if(!s.saving){s.loadedMonth='';s.error='';}}
-    if(State.activeInlineSection==='studentProfiles'&&String(id)!=='studentProfiles'&&State.ta280?.dirty){if(!confirm('Hay cambios sin guardar. ¿Salir de la ficha?'))return;State.ta280.dirty=false;State.ta280.draft=null;}
-    if(!roleTeacher() && State.profile && activePauseFor(State.profile.id)) { renderApp(); return; }
-    closeAccountMenu();
-    setTribecaHistory(id, opts || {});
-    renderInlineSection(id, opts || {});
-  }
-  window.openTool = openTool;
-  function baseAppUrl(){ return location.href.split('?')[0].split('#')[0]; }
-  function tribecaHistoryUrl(id='home', opts={}){
-    if(id==='home') return baseAppUrl();
-    const params=new URLSearchParams();
-    params.set('ta_section', String(id||'home'));
-    Object.entries(opts||{}).forEach(([k,v])=>{ if(v!==undefined && v!==null && v!=='') params.set(`ta_${k}`, String(v)); });
-    return `${baseAppUrl()}#${params.toString()}`;
-  }
-  function tribecaStateFromUrl(){
-    const hash=String(location.hash||'').replace(/^#/,'');
-    const params=new URLSearchParams(hash);
-    const id=params.get('ta_section') || '';
-    if(!id) return {id:'home', opts:{}};
-    const opts={};
-    params.forEach((v,k)=>{ if(k.startsWith('ta_') && k!=='ta_section') opts[k.slice(3)]=v; });
-    return {id, opts};
-  }
-  function setTribecaHistory(id='home', opts={}, mode='push'){
-    if(State.historyNavigating || State.suppressHistoryPush) return;
-    const state={tribeca:true, id:String(id||'home'), opts:opts||{}};
-    const url=tribecaHistoryUrl(state.id, state.opts);
-    const current=history.state;
-    const same=current?.tribeca && current.id===state.id && JSON.stringify(current.opts||{})===JSON.stringify(state.opts||{});
-    if(same && mode!=='replace') return;
-    try{ history[mode==='replace'?'replaceState':'pushState'](state,'',url); }catch(_e){}
-  }
-  function ensureTribecaHistoryState(id='home', opts={}){
-    if(!history.state?.tribeca) setTribecaHistory(id, opts, 'replace');
-  }
-  function openAppSectionInNewTab(section){
-    openTool(String(section || 'subjects'));
-  }
-  function openedPageTarget(){
-    const params = new URLSearchParams(location.search);
-    return params.get('t39_page') || params.get('t37_page') || params.get('t36_page') || params.get('t35_open') || '';
-  }
-  function ensureOpenedTabBackButton(){
-    if(!openedPageTarget() || document.getElementById('t36OpenedPageBack')) return;
-    const btn = document.createElement('button');
-    btn.id = 't36OpenedPageBack';
-    btn.className = 't35-opened-tab-back t36-opened-page-back';
-    btn.type = 'button';
-    btn.textContent = '← Atrás';
-    btn.addEventListener('click', ev => {
-      ev.preventDefault();
-      if(history.length > 1) history.back(); else window.close();
-    });
-    document.body.appendChild(btn);
-  }
-  function standaloneSubjectsContent(){
-    const p=State.profile;
-    const classes=!roleTeacher()?studentAssignedClasses(p?.id):[];
-    if(classes.length)return studentFocusModeEnabled(p)?focusStudentClassesMarkup(classes):workspaceClassGroupsV267(classes);
-    const subjects=subjectList(p);
-    if(studentFocusModeEnabled(p))return `<section class="t36-standalone-head panel"><h1>${safe(uiLabel('mySubjects'))}</h1></section><section class="subjects-grid t36-standalone-subjects" id="subjectsGrid">${subjects.map(focusPersonalSubjectCard).join('')||'<div class="empty-state">Todavía no tienes materias asignadas.</div>'}</section>`;
-    return `<section class="ta-index"><header class="ta-index-head"><div><h1 class="ta-index-title">${safe(uiLabel('mySubjects'))}</h1><p>${safe(academicLine(p))}</p></div></header>${personalIndex(subjects)}</section>`;
-  }
-  function renderStandalonePage(target){
-    const main = $('#inicio');
-    if(!main || !State.profile) return;
-    if(!roleTeacher() && activePauseFor(State.profile.id)){ renderApp(); return; }
-    const id = String(target || 'subjects');
-    if(id === 'home') { showHomePage(); return; }
-    document.body.classList.add('is-standalone-page');
-    ensureMainNavHomeButton();
-    ensureOpenedTabBackButton();
-    setActiveMainNav(id);
-    if(id === 'subjects') {
-      wireWorkspaceV267(main);
-      main.innerHTML = standaloneSubjectsContent();
-      bindSubjectCards();
-    } else if(titleMap[id]) {
-      let bodyHtml = '';
-      try { bodyHtml = toolContent(id); }
-      catch(error) { console.error(`[Tribeca Aula] Error al abrir página ${id}:`, error); bodyHtml = `<section class="window-panel"><h3>No se pudo cargar esta página</h3><p class="login-note">${safe(error?.message || 'Error desconocido')}</p></section>`; }
-      main.innerHTML = `<section class="t36-standalone-head panel"><p class="eyebrow">Tribeca Aula</p><h1>${safe((id==='grades'&&roleTeacher()?'Calificaciones':titleMap[id])||id)}</h1></section><section class="t36-standalone-tool">${bodyHtml}</section>`;
-      wireManagedForms(main);
-      bindSubjectCards();
-      if(id==='announcements') visibleAnnouncements().forEach(a=>localStorage.setItem(`tribeca-ann-seen-${a.id}`,'1'));
-    }
-    updateBadges();
-    applyTranslations();
-    hydrateInteractiveEmbeds(main);
-  }
-  function teacherSectionNavV219(id=''){return '';}
-
-  function renderInlineSection(target, opts={}) {
-    ta275CloseSidebar();
-    if(State.profile&&ta275RetiredTool(target)){history.replaceState({tribeca:true,id:'home',opts:{}},'',baseAppUrl());target='home';opts={};}
-    if(String(target)==='classOverview') target='home';
-    const main = $('#inicio');
-    if(!main || !State.profile) return;
-    if(!roleTeacher() && activePauseFor(State.profile.id)) { renderApp(); return; }
-    const id = String(target || 'home');
-    const viewKey=ta273ViewKey(id,opts),sameView=main.dataset.ta273ViewKey===viewKey;
-    ta273RememberView(main);
-    syncFocusModeClass();
-    if(id && id !== 'home') setTribecaHistory(id, opts || {});
-    if(id==='activityAnalytics'&&roleTeacher()){const s=ta279State();if(opts.studentId&&String(opts.studentId)!==s.lastRouteStudent){s.selected=String(opts.studentId);s.lastRouteStudent=String(opts.studentId);s.group='';s.subject='';}if(State.activeInlineSection!==id&&s.loaded&&!s.loading&&Date.now()-s.loadedAt>60000)s.loaded=false;}
-    State.activeInlineSection = id;
-    State.activeInlineOptions = opts || {};
-    main.classList.toggle('ta303-pupil-preview',!!ta303Shared(opts.classId));
-    if(opts.subject) State.currentSubject = opts.subject;
-    if(opts.classSubjectId) State.currentClassSubjectId = opts.classSubjectId;
-    if(opts.classId) State.currentClassId = opts.classId;
-    State.windows.forEach(win => win?.remove?.());
-    State.windows.clear();
-    document.body.classList.remove('is-standalone-page');
-    document.body.classList.add('is-inline-section');
-    ensureMainNavHomeButton();
-    setActiveMainNav(['subjectDetail','classSubjectDetail','studentClassDetail'].includes(id)&&!roleTeacher()?'subjects':id);
-
-    if(id === 'home') {
-      State.activeInlineSection = null;
-      State.activeInlineOptions = {};
-      renderApp();
-      return;
-    }
-
-    if(id === 'subjects') {
-      wireWorkspaceV267(main);
-      main.innerHTML = standaloneSubjectsContent();
-      bindSubjectCards();
-      updateBadges();
-      applyTranslations();
-      hydrateInteractiveEmbeds(main);
-      ta273RestoreView(main,viewKey,sameView||State.historyNavigating,!sameView);
-      return;
-    }
-
-    let bodyHtml = '';
-    try { bodyHtml = toolContent(id); }
-    catch(error) {
-      console.error(`[Tribeca Aula] Error al abrir sección ${id}:`, error);
-      bodyHtml = `<section class="window-panel"><h3>No se pudo cargar esta sección</h3><p class="login-note">${safe(error?.message || 'Error desconocido')}</p></section>`;
-    }
-
-    const title = ((id === 'classroomDetail' || id === 'studentClassDetail') && State.currentClassId) ? (classroomLabel(classById(State.currentClassId)||{}) || 'Aula') : ((id === 'classSubjectDetail' && State.currentSubject) ? State.currentSubject : (id === 'subjectDetail' && State.currentSubject ? State.currentSubject : ((id==='grades'&&roleTeacher()?'Calificaciones':titleMap[id]) || id)));
-    const L=workspaceLabelV267;
-    const c=classById(State.currentClassId);
-    const crumbClass=id==='classSubjectDetail'&&c?'<span aria-hidden="true">/</span><button type="button" data-ta267-class="'+safe(c.id)+'">'+safe(classroomLabel(c))+'</button>':'';
-    const classPage=c&&(
-      (id==='classroomDetail'&&roleTeacher())||
-      (id==='studentClassDetail'&&!studentFocusModeEnabled(State.profile)&&studentAssignedClasses().some(cl=>String(cl.id)===String(c.id)))
-    );
-    const headHtml = classPage?'':'<nav class="ta267-breadcrumb" aria-label="'+L('Ruta de navegación','Ruta de navegación','Breadcrumb')+'"><button type="button" data-ta267-home>'+L('Inicio','Inicio','Home')+'</button>'+crumbClass+'<span aria-hidden="true">/</span><span aria-current="page">'+safe(title)+'</span></nav>';
-    const teacherNav=teacherSectionNavV219(id);
-    wireWorkspaceV267(main);
-    main.innerHTML = `${headHtml}${teacherNav}<section class="t52-inline-tool ${safe(id)}-inline teacher-section-clean-v147" data-section-title="${safe(title)}">${bodyHtml}</section>`;
-
-    wireManagedForms(main);
-    ta296TeacherWire(main);
-    if(['resourceRequests','requestHelp','homeNotices'].includes(id))ta294Load(false);
-    if(id==='workshops'&&roleTeacher())ta309LoadWorkshops(main.querySelector('#ta309-workshops'),opts);
-    if(id==='grades'&&roleTeacher())bindTeacherGrades(main.querySelector('.tg322'));
-    if(id==='grades'&&!roleTeacher()){const root=main.querySelector('.ta290-grades');if(root){root.addEventListener('click',ev=>{const button=ev.target.closest('button');if(!button)return;if(button.hasAttribute('data-ta290-new')){ta290ResetGradeForm(root);ta290GradeFormOpen(root,true);}else if(button.hasAttribute('data-ta290-cancel')){ta290ResetGradeForm(root);ta290GradeFormOpen(root,false);root.querySelector('[data-ta290-new]').focus();}else if(button.hasAttribute('data-ta290-clear')){const st=ta290GradesViewState();st.evaluation=st.subject=st.query='';root.querySelector('[data-ta290-evaluation]').value='';root.querySelector('[data-ta290-subject]').value='';root.querySelector('[data-ta290-search]').value='';ta290RefreshGrades(root);}});root.addEventListener('change',ev=>{const st=ta290GradesViewState();if(ev.target.matches('[data-ta290-evaluation]'))st.evaluation=ev.target.value;else if(ev.target.matches('[data-ta290-subject]'))st.subject=ev.target.value;else return;ta290RefreshGrades(root);});root.addEventListener('input',ev=>{if(ev.target.matches('[data-ta290-search]')){ta290GradesViewState().query=ev.target.value;ta290RefreshGrades(root);}});}}
-    managementSummaryV269(main.querySelector('.ta269-publisher'));
-    bindSubjectCards();
-    if(id === 'announcements') visibleAnnouncements().forEach(a => localStorage.setItem(`tribeca-ann-seen-${a.id}`, '1'));
-    if(id === 'teacherAlerts' && roleTeacher()) localStorage.setItem(`tribeca-alerts-seen-${State.profile.id}`, String(teacherAlertCount()));
-    updateBadges();
-    applyTranslations();
-    hydrateInteractiveEmbeds(main);
-    syncFocusModeClass();
-    ta273RestoreView(main,viewKey,sameView||State.historyNavigating,!sameView);
-  }
-  window.TribecaRenderInlineSection = renderInlineSection;
-
-  function handleInitialOpenRequest(){
-    const target = openedPageTarget();
-    if(!target || !State.profile) return;
-    setTimeout(() => renderInlineSection(target), 80);
-  }
-  function refreshCalendarAfterNavigation(){
-    if(State.activeInlineSection) renderInlineSection(State.activeInlineSection, State.activeInlineOptions || {});
-    else rerender();
-  }
-  function parseCalendarInput(value){
-    const raw = String(value || '').trim();
-    if(!raw) return null;
-    if(/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
-    const m = raw.match(/^(\d{1,2})[\/\-. ](\d{1,2})[\/\-. ](\d{4})$/);
-    if(!m) return null;
-    const day = Number(m[1]);
-    const month = Number(m[2]);
-    const year = Number(m[3]);
-    const date = new Date(year, month - 1, day);
-    if(date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
-    return toIso(date);
-  }
-  function chooseCalendarDate(){
-    const current = parseIso(State.selectedDate || todayIso());
-    const defaultValue = current.toLocaleDateString('es-ES');
-    const answer = prompt('Introduce una fecha concreta en formato día/mes/año:', defaultValue);
-    if(answer === null) return;
-    const iso = parseCalendarInput(answer);
-    if(!iso){ toast('Fecha no válida. Usa el formato día/mes/año, por ejemplo 31/05/2026.'); return; }
-    State.selectedDate = iso;
-    State.selectedEventId = null;
-    State.calendarMonth = startMonth(parseIso(iso));
-    refreshCalendarAfterNavigation();
-  }
-  function rerender(){
-    if(State.activeInlineSection) {
-      if(State.activeInlineSection==='studentProfiles'&&State.ta280?.dirty&&State.ta280.section==='management')return;
-      renderInlineSection(State.activeInlineSection, State.activeInlineOptions || {});
-      return;
-    }
-    State.windows.forEach((_,id)=>openTool(id));
-    updateBadges();
-  }
-  window.rerenderOpenWindows = rerender;
-  function enableDrag(win){ const bar=$('.window-titlebar',win); if(!bar || bar.dataset.dragReady) return; bar.dataset.dragReady='1'; bar.addEventListener('pointerdown', e=>{ if(e.target.closest('button')||win.classList.contains('is-maximized')) return; const r=win.getBoundingClientRect(); const ox=e.clientX-r.left, oy=e.clientY-r.top; win.style.transform='none'; const move=me=>{win.style.left=`${me.clientX-ox}px`;win.style.top=`${me.clientY-oy}px`;}; const up=()=>{document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);}; document.addEventListener('pointermove',move); document.addEventListener('pointerup',up); }); }
-
-  // v294 - Solicitudes, tablón y revisión docente. Los borradores nunca se consultan desde el alumnado.
-  function ta302Pending(d){return ['pending','approved'].includes(d.status);}
-  function ta294State(){
-    const uid=String(State.profile?.id||'');
-    if(State.ta294?.uid!==uid)State.ta294={uid,notices:[],requests:[],drafts:[],loaded:false,loading:false,error:'',busy:false,tab:'requests',last:0};
-    return State.ta294;
-  }
-  function ta294Today(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
-  function ta294Count(){const x=ta294State();return x.requests.filter(r=>r.status==='new').length+x.drafts.filter(ta302Pending).length;}
-  function ta294Badge(){
-    const b=document.querySelector('[data-ta276-route="resourceRequests"]');if(!b)return;
-    let badge=b.querySelector('.ta294-nav-badge');const count=ta294Count();
-    if(!badge){badge=document.createElement('span');badge.className='ta276-badge ta294-nav-badge';b.append(badge);}
-    badge.hidden=!count;badge.textContent=String(count);scheduleTribecaAppBadgeSync(count);
-  }
-  function ta294MountHome(){
-    const main=document.getElementById('inicio');if(!main||!State.profile||document.body.classList.contains('auth-locked'))return;
-    if(!main.querySelector('.ta283-home,.hero-welcome-card,.focus-hero-card'))return;
-    const s=ta294State();let block=main.querySelector('#ta294-home-notices');
-    if(!block){block=document.createElement('section');block.id='ta294-home-notices';main.prepend(block);}
-    const now=ta294Today(),visible=s.notices.filter(n=>n.active&&n.starts_on<=now&&(!n.ends_on||n.ends_on>=now));
-    const signature=JSON.stringify([visible,roleTeacher(),ta294Count()]);
-    if(block.dataset.signature!==signature){
-      block.dataset.signature=signature;
-      const mark='<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="6" width="20" height="23" rx="2" fill="#e1c686" transform="rotate(-7 17 17)"/><rect x="4" y="4" width="20" height="24" rx="2" fill="#fffdf5" stroke="#ad995f"/><path d="M8 11h12M8 16h12M8 21h8" stroke="#587260" stroke-width="1.5" stroke-linecap="round"/><path d="M10 2h10v5H10z" fill="#d2a65f"/></svg>';
-      const text=visible.map(n=>'<span class="ta296-message"><strong>'+safe(n.title)+'</strong> · '+safe(String(n.body).replace(/\s+/g,' ').trim())+'</span>').join('<span class="ta296-separator" aria-hidden="true"> ◆ </span>');
-      const paused=!!s.noticePaused,open=!!s.noticeOpen;
-      block.innerHTML=(visible.length?'<div class="ta296-notice-strip'+(paused?' is-paused':'')+'"><span class="ta296-art">'+mark+'</span><div class="ta296-viewport" aria-hidden="true"><div class="ta296-track">'+text+'</div></div><div class="ta296-notice-controls"><button type="button" data-ta296-notice-pause aria-label="'+(paused?'Reanudar movimiento':'Pausar movimiento')+'" aria-pressed="'+paused+'">'+(paused?'▶':'Ⅱ')+'</button><button type="button" data-ta296-notice-details aria-expanded="'+open+'" aria-controls="ta296-full-notices">Leer aviso'+(visible.length>1?'s':'')+'</button>'+(roleTeacher()?'<button type="button" data-ta294-action="notices">Gestionar</button>':'')+'</div></div><div id="ta296-full-notices" '+(open?'':'hidden')+'>'+visible.map(n=>'<article><strong>'+safe(n.title)+'</strong><p>'+safe(n.body)+'</p></article>').join('')+'</div>':roleTeacher()?'<button type="button" class="ta296-manage-empty" data-ta294-action="notices">+ Crear aviso</button>':'')+(roleTeacher()&&ta294Count()?'<button type="button" class="ta294-inbox-link" data-ta294-action="inbox">'+ta294Count()+' solicitudes o borradores pendientes · Revisar</button>':'');
-      const track=block.querySelector('.ta296-track');if(track){track.style.setProperty('--ta296-duration',Math.max(20,Math.round(text.replace(/<[^>]*>/g,'').length/12))+'s');}
-    }
-    block.hidden=!roleTeacher()&&!visible.length;
-    ta294Badge();if(!s.loaded&&!s.loading)ta294Load(false);
-  }
-  async function ta294Load(force=false){
-    if(!State.profile||!State.client)return;const s=ta294State();
-    if(s.loading||(!force&&s.loaded&&Date.now()-s.last<30000))return;
-    s.loading=true;s.error='';
-    try{
-      const jobs=[table('tribeca_home_notices').select('*').order('created_at',{ascending:false}),table('tribeca_resource_requests').select('id,requester_id,class_subject_id,class_id,subject,request_type,textbook,edition,units,exam_date,description,status,created_at').order('created_at',{ascending:false})];
-      if(roleTeacher())jobs.push(table('tribeca_resource_drafts').select('id,source_kind,request_id,class_subject_id,title,units,summary,status,created_at,reviewed_at,published_material_id').order('created_at',{ascending:false}));
-      const results=await Promise.all(jobs);for(const r of results)if(r.error)throw r.error;
-      if(State.ta294!==s||String(State.profile?.id||'')!==s.uid)return;
-      s.notices=results[0].data||[];s.requests=results[1].data||[];s.drafts=(results[2]?.data||[]).map(d=>s.publishedIds?.has(String(d.id))?{...d,status:'published'}:d);s.loaded=true;s.last=Date.now();
-    }catch(e){if(State.ta294===s){s.error='No se han podido consultar los avisos o solicitudes. Pulsa Actualizar.';s.loaded=true;}}
-    finally{if(State.ta294===s){s.loading=false;ta294Badge();ta294MountHome();const id=State.activeInlineSection;if(['resourceRequests','requestHelp','homeNotices'].includes(id)&&!s.busy){const root=document.querySelector('.'+id+'-inline .ta294-live');if(root)root.innerHTML=ta294Live(id);}}}
-  }
-  function ta294Status(status){return ({new:'Recibida',reviewed:'En revisión',completed:'Atendida',pending:'Pendiente de autorización',approved:'Autorizado',rejected:'Devuelto para revisión',published:'Publicado'})[status]||status;}
-  function ta294ClassLabel(id){const sub=classSubjectById(id);return sub?classroomLabel(classById(sub.class_id)||{})+' · '+sub.subject:'';}
-  function ta294Live(id){
-    const s=ta294State();const loading=!s.loaded?'<p role="status">Cargando…</p>':'';
-    const error=s.error?'<p role="alert">'+safe(s.error)+'</p>':'';
-    if(id==='homeNotices')return error+loading+s.notices.map(n=>'<article class="ta294-list-row"><div><strong>'+safe(n.title)+'</strong><p>'+safe(n.body)+'</p><small>'+safe(n.starts_on)+' · '+safe(n.ends_on||'Sin fecha de fin')+' · '+(n.active?'Habilitado':'Desactivado')+'</small></div><div class="ta294-actions"><button type="button" data-ta294-action="edit-notice" data-id="'+safe(n.id)+'">Editar</button><button type="button" data-ta294-action="toggle-notice" data-id="'+safe(n.id)+'">'+(n.active?'Desactivar':'Activar')+'</button></div></article>').join('');
-    if(id==='requestHelp')return error+loading+'<h2>Mis peticiones</h2>'+(s.requests.map(r=>'<article class="ta294-list-row"><div><strong>'+safe(r.subject)+' · '+safe(r.units)+'</strong><p>'+safe(r.request_type)+' · '+safe(fmtDate(String(r.created_at).slice(0,10)))+'</p></div><small>'+safe(ta294Status(r.status))+'</small></article>').join('')||'<p class="meta">Aún no has enviado ninguna petición.</p>');
-    if(!roleTeacher())return '';
-    const counts=[['requests','Solicitudes nuevas',s.requests.filter(x=>x.status==='new').length],['drafts','Borradores pendientes',s.drafts.filter(ta302Pending).length]];
-    const tabs='<div class="ta294-tabs">'+counts.map(([k,label,n])=>'<button type="button" data-ta294-action="tab" data-id="'+k+'" aria-pressed="'+(s.tab===k)+'">'+label+' <strong>'+n+'</strong></button>').join('')+'</div>';
-    const rows=s.tab==='requests'?s.requests.map(r=>{
-      const student=(State.data.students||[]).find(p=>String(p.id)===String(r.requester_id));
-      return '<article class="ta294-list-row"><div><small>'+safe(student?displayName(student):'Alumno/a')+' · '+safe((ta294ClassLabel(r.class_subject_id)|| (r.class_id?classroomLabel(classById(r.class_id)||{}):'')))+'</small><h3>'+safe(r.subject)+' · '+safe(r.units)+'</h3><span class="ta294-status">'+safe(ta294Status(r.status))+'</span><p>'+safe(r.request_type)+' · '+safe(r.textbook)+(r.edition?' · '+safe(r.edition):'')+'</p>'+(r.exam_date?'<p>Examen: '+safe(fmtDate(r.exam_date))+'</p>':'')+'<p class="ta294-message">'+safe(r.description)+'</p></div><div class="ta294-actions"><button type="button" data-ta294-action="attachments" data-id="'+safe(r.id)+'">Ver adjuntos</button>'+(r.status==='new'?'<button type="button" data-ta294-action="review-request" data-id="'+safe(r.id)+'">Marcar en revisión</button>':'')+(r.status!=='completed'?'<button type="button" data-ta294-action="complete-request" data-id="'+safe(r.id)+'">Marcar atendida</button>':'')+'</div></article>';
-    }):s.drafts.filter(ta302Pending).map(d=>'<article class="ta294-list-row"><div><small>'+safe(ta294ClassLabel(d.class_subject_id)||'Destino por confirmar')+' · '+safe(d.units)+'</small><h3>'+safe(d.title)+'</h3><span class="ta294-status">'+safe(ta294Status(d.status))+'</span><p class="ta294-message">'+safe(d.summary)+'</p></div><div class="ta294-actions"><button type="button" class="primary-btn ta302-publish-btn" data-ta294-action="publish" data-id="'+safe(d.id)+'" '+(s.publishing?.has(String(d.id))?'disabled aria-busy="true"':'')+'>'+(s.publishing?.has(String(d.id))?'Publicando…':'Publicar')+'</button><button type="button" data-ta294-action="preview" data-id="'+safe(d.id)+'">Revisar material</button><button type="button" data-ta294-action="download" data-id="'+safe(d.id)+'">Descargar HTML</button>'+(['pending','approved'].includes(d.status)?'<button type="button" data-ta294-action="reject" data-id="'+safe(d.id)+'">Devolver</button>':'')+'</div></article>');
-    return error+loading+tabs+(rows.join('')||(s.tab==='drafts'?'<p class="ta294-empty">No hay borradores pendientes de publicación.</p>':'<p class="ta294-empty">No hay elementos en este apartado.</p>'));
-  }
-  function ta294Content(id){
-    if((id==='resourceRequests'||id==='homeNotices')&&!roleTeacher())return '<p>Sección no disponible.</p>';
-    if(id==='requestHelp'&&roleTeacher())return '<p>Sección del alumnado.</p>';
-    let head='',form='';
-    if(id==='requestHelp'){
-      head='<h1>Pedir ejercicios a Patri</h1><p>Cuéntame qué necesitas y adjunta el temario, si lo tienes. Tu petición es privada.</p>';
-      const classes=studentAssignedClasses(),options=classes.map(c=>'<option value="'+safe(c.id)+'">'+safe(classroomLabel(c))+'</option>').join('');const suggestions=[...new Set(classes.flatMap(c=>classSubjectsForStudentClass(c.id).map(sub=>sub.subject)))].map(n=>'<option value="'+safe(n)+'"></option>').join('');
-      form='<form data-ta294-form="request" class="ta294-form"><label>¿Qué necesitas?<select name="request_type" required><option>Repaso</option><option>Preparación de examen</option><option>Explicación</option><option>Ejercicios</option><option>Simulacro</option><option>Otro</option></select></label><label>Clase<select name="class_id" '+(classes.length?'required':'')+'>'+(classes.length>1?'<option value="">Selecciona tu clase</option>':'')+options+'</select></label><label>Asignatura<input name="subject" list="ta296-request-subjects" required maxlength="150" placeholder="Escribe el nombre de la asignatura"><datalist id="ta296-request-subjects">'+suggestions+'</datalist><small>También puedes indicar una materia que aún no tenemos registrada.</small></label><label>Libro de texto<input name="textbook" required maxlength="250" placeholder="Título o No utilizamos libro"></label><label>Editorial y edición (si la sabes)<input name="edition" maxlength="200"></label><label>Unidad o unidades<input name="units" required maxlength="200" placeholder="Ej.: 3 y 4"></label><label>Fecha del examen (si procede)<input name="exam_date" type="date"></label><label class="ta294-wide">¿Qué entra exactamente o qué quieres practicar?<textarea name="description" rows="4" required maxlength="4000" placeholder="Contenidos, páginas, dudas y ejercicios…"></textarea></label><div class="ta294-wide ta294-upload"><strong>Adjuntar temario o fotografías</strong><small>PDF o imágenes. Hasta 20 archivos y 30 MB en total. Puedes añadir fotos o documentos en varias tandas. No adjuntes información personal innecesaria.</small><label>Elegir archivos o fotos de la galería<input name="files" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif" multiple></label><label>Hacer una foto<input name="camera" type="file" accept="image/*" capture="environment"></label><div data-ta294-files aria-live="polite"></div></div><div class="ta294-wide"><button type="submit" class="primary-btn">Enviar a Patri</button><p data-ta294-status role="status" aria-live="polite"></p></div></form>';
-    }else if(id==='homeNotices'){
-      head='<h1>Tablón de anuncios</h1><p>Los avisos activos se muestran en la portada del alumnado y en tu panel.</p>';
-      form='<form data-ta294-form="notice" class="ta294-form"><input type="hidden" name="id"><label class="ta294-wide">Título<input name="title" required maxlength="120"></label><label>Desde<input type="date" name="starts_on" required value="'+ta294Today()+'"></label><label>Hasta (opcional)<input type="date" name="ends_on"></label><label class="ta294-wide">Texto<textarea name="body" required rows="4" maxlength="3000"></textarea></label><div class="ta294-wide"><button type="submit" class="primary-btn">Guardar aviso</button><button type="reset" class="secondary-btn">Nuevo aviso</button><p data-ta294-status role="status"></p></div></form>';
-    }else head='<h1>Solicitudes y recursos</h1><p>Revisa las peticiones y publica los borradores directamente en su aula. Los publicados desaparecen de la bandeja.</p>';
-    return '<div class="ta294-section"><header class="ta294-section-head"><div>'+head+'</div><button type="button" class="secondary-btn" data-ta294-action="refresh">Actualizar</button></header>'+form+'<div class="ta294-live">'+ta294Live(id)+'</div></div>';
-  }
-  function ta294ReadFile(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(Error('No se pudo leer '+file.name));reader.onload=()=>resolve({name:file.name.slice(0,180),mime:file.type,size:file.size,data:String(reader.result).split(',')[1]});reader.readAsDataURL(file);});}
-  const ta299RequestFiles=new WeakMap();
-  const ta299MaxCount=20,ta299MaxBytes=30*1024*1024;
-  function ta294Files(form){return ta299RequestFiles.get(form)||[];}
-  function ta299ValidateFiles(files){
-    if(files.length>ta299MaxCount||files.reduce((n,f)=>n+f.size,0)>ta299MaxBytes)throw Error('Máximo 20 archivos y 30 MB en total.');
-    for(const f of files){if(!/^(application\/pdf|image\/(jpeg|png|webp|heic|heif))$/i.test(f.type)||!f.size)throw Error('Formato de archivo no admitido: '+f.name);}
-  }
-  function ta299RenderFiles(form,message=''){
-    const root=form.querySelector('[data-ta294-files]'),files=ta294Files(form);if(!root)return;
-    const total=files.reduce((n,f)=>n+f.size,0);
-    root.replaceChildren();
-    const count=document.createElement('p');count.textContent=files.length+' / 20 archivos · '+(total/1024/1024).toFixed(1)+' / 30 MB';root.append(count);
-    if(message){const notice=document.createElement('p');notice.setAttribute('role','alert');notice.textContent=message;root.append(notice);}
-    files.forEach((f,i)=>{
-      const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:8px;margin:6px 0;min-width:0';
-      const name=document.createElement('span');name.style.cssText='flex:1;min-width:0;overflow-wrap:anywhere';name.textContent=f.name+' · '+(f.size/1024/1024).toFixed(1)+' MB';
-      const btn=document.createElement('button');btn.type='button';btn.className='secondary-btn';btn.textContent='Quitar';btn.setAttribute('aria-label','Quitar '+f.name);
-      btn.onclick=()=>{if(ta294State().busy)return;ta299RequestFiles.set(form,ta294Files(form).filter((_,j)=>j!==i));ta299RenderFiles(form);};
-      row.append(name,btn);root.append(row);
-    });
-  }
-  function ta299AddFiles(form,input){
-    if(ta294State().busy){input.value='';return;}
-    const files=[...ta294Files(form),...Array.from(input.files||[])];input.value='';
-    try{ta299ValidateFiles(files);ta299RequestFiles.set(form,files);ta299RenderFiles(form);}
-    catch(e){ta299RenderFiles(form,e.message);}
-  }
-  async function ta294Send(form){
-    if(!State.profile||!form.reportValidity())return;const s=ta294State(),kind=form.dataset.ta294Form,status=form.querySelector('[data-ta294-status]'),button=form.querySelector('[type=submit]');
-    if(s.busy)return;s.busy=true;button.disabled=true;status.textContent='Guardando…';
-    try{
-      const fd=new FormData(form),v=k=>String(fd.get(k)||'').trim();
-      if(kind==='request'){
-        if(roleTeacher())throw Error('Solo el alumnado puede enviar peticiones.');
-        const cid=v('class_id'),subject=v('subject'),classes=studentAssignedClasses();if(!subject||subject.length>150|| (classes.length&&!classes.some(c=>String(c.id)===cid)))throw Error('Indica tu clase y asignatura.');const sub=ta296SubjectMatch(subject,classSubjectsForStudentClass(cid));
-        const files=ta294Files(form);ta299ValidateFiles(files);
-        const allowed=/^(application\/pdf|image\/(jpeg|png|webp|heic|heif))$/i;
-        const attachments=[];for(const f of files){if(!allowed.test(f.type)||!f.size)throw Error('Formato de archivo no admitido: '+f.name);attachments.push(await ta294ReadFile(f));}
-        const requestId=form.dataset.requestId||(form.dataset.requestId=crypto.randomUUID());
-        const row={id:requestId,class_subject_id:sub?.id||null,class_id:cid||null,subject,request_type:v('request_type'),textbook:v('textbook'),edition:v('edition'),units:v('units'),exam_date:v('exam_date')||null,description:v('description'),attachments};
-        const result=await table('tribeca_resource_requests').insert(row).select('id').single();
-        if(result.error){if(result.error.code!=='23505')throw result.error;const check=await table('tribeca_resource_requests').select('id').eq('id',requestId).single();if(check.error||!check.data)throw result.error;}
-        form.reset();ta299RequestFiles.delete(form);delete form.dataset.requestId;ta299RenderFiles(form);status.textContent='Petición enviada a Patri correctamente.';
-      }else if(kind==='notice'){
-        if(!roleTeacher())throw Error('Acceso reservado.');
-        const row={title:v('title'),body:v('body'),starts_on:v('starts_on'),ends_on:v('ends_on')||null};
-        if(row.ends_on&&row.ends_on<row.starts_on)throw Error('La fecha final no puede ser anterior a la inicial.');
-        const result=await (v('id')?table('tribeca_home_notices').update(row).eq('id',v('id')):table('tribeca_home_notices').insert(row)).select('id').single();
-        if(result.error)throw result.error;form.reset();form.elements.id.value='';status.textContent='Aviso guardado.';
-      }
-      s.busy=false;await ta294Load(true);
-    }catch(e){status.textContent=e?.message||'No se pudo guardar.';}finally{s.busy=false;button.disabled=false;}
-  }
-  function ta294Download(data,name,mime){const blob=data instanceof Blob?data:new Blob([data],{type:mime});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
-  async function ta294Draft(id){const r=await table('tribeca_resource_drafts').select('*').eq('id',id).single();if(r.error||!r.data)throw Error('No se ha podido abrir el borrador.');return r.data;}
-  function ta302Units(d){return (State.data.classUnits||[]).filter(u=>String(u.class_subject_id)===String(d.class_subject_id)&&u.active!==false&&!u.hidden);}
-  function ta302NormalizeUnit(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
-  function ta302MatchUnit(d,units){const key=ta302NormalizeUnit(d.units);if(!key)return null;const matches=units.filter(u=>ta302NormalizeUnit(u.title)===key);return matches.length===1?matches[0]:null;}
-  function ta302RefreshInbox(s){
-    if(State.ta294!==s)return;
-    ta294Badge();ta294MountHome();const root=document.querySelector('.resourceRequests-inline .ta294-live');if(root)root.innerHTML=ta294Live('resourceRequests');
-  }
-  function ta302MarkPublished(s,id,materialId){
-    if(State.ta294!==s)return;
-    (s.publishedIds??=new Set()).add(String(id));s.drafts=s.drafts.map(x=>String(x.id)===String(id)?{...x,status:'published',published_material_id:materialId||x.published_material_id}:x);ta302RefreshInbox(s);
-  }
-  async function ta302PublishDraft(d,unitId){
-    if(!roleTeacher())throw Error('Acceso reservado a la profesora.');
-    const id=String(d.id),s=ta294State(),uid=String(State.profile.id);
-    const locks=s.publishing??=new Set();if(locks.has(id))throw Error('Este material ya se está publicando.');
-    const sub=classSubjectById(d.class_subject_id),unit=ta302Units(d).find(u=>String(u.id)===String(unitId));
-    if(!sub||!unit)throw Error('Selecciona una unidad válida de la asignatura.');
-    locks.add(id);ta302RefreshInbox(s);
-    try{
-      const current=await ta294Draft(id);
-      if(current.status==='published'&&current.published_material_id){ta302MarkPublished(s,id,current.published_material_id);return {already:true};}
-      if(!ta302Pending(current)||current.html!==d.html||current.class_subject_id!==d.class_subject_id)throw Error('El borrador ha cambiado. Actualiza la bandeja y revísalo de nuevo.');
-      if(State.ta294!==s||String(State.profile?.id||'')!==uid||!roleTeacher())throw Error('La sesión ha cambiado.');
-      const path='interactive-packages/'+uid+'/draft-'+id+'/index.html';
-      await tribecaUploadPublicAssetV197(path,new Blob([current.html],{type:'text/html'}),{contentType:'text/html'});
-      if(State.ta294!==s||String(State.profile?.id||'')!==uid)throw Error('La sesión ha cambiado.');
-      const r=await State.client.rpc('tribeca_publish_resource_draft_v294',{p_draft_id:id,p_unit_id:unit.id});if(r.error||!r.data)throw Error(r.error?.message||'No se confirmó la publicación.');
-      ta302MarkPublished(s,id,r.data);
-      try{await tribecaDispatchPushNotification('material',{title:'Nuevo material de repaso',body:'Tienes un nuevo recurso en tu asignatura.',targetScope:'class',classIds:[sub.class_id],section:'classSubjectDetail',opts:{classSubjectId:sub.id,classId:sub.class_id,subject:sub.subject}});}catch(e){console.warn('Material publicado; aviso no confirmado.',e);}
-      try{await loadData(true);await ta294Load(true);}catch(e){console.warn('Material publicado; actualización de datos pendiente.',e);}
-      return {already:false};
-    }finally{locks.delete(id);ta302RefreshInbox(s);}
-  }
-  async function ta302DirectPublish(id){
-    const d=await ta294Draft(id),s=ta294State();
-    if(d.status==='published'&&d.published_material_id){ta302MarkPublished(s,id,d.published_material_id);toast('El material ya estaba publicado.');return;}
-    if(!ta302Pending(d))throw Error('Este borrador ya no está disponible para publicar.');
-    const units=ta302Units(d),dest=ta294ClassLabel(d.class_subject_id);
-    if(!units.length||!dest)throw Error('No hay una unidad de destino válida. Crea o vincula la asignatura antes de publicar.');
-    const exact=ta302MatchUnit(d,units);
-    if(exact){
-      if(!confirm('¿Autorizar y publicar «'+d.title+'» para toda la clase?\n\n'+dest+'\n'+exact.title+'\n\nAl confirmar declaras que has revisado el material, sus respuestas y que no contiene datos personales.'))return;
-      const r=await ta302PublishDraft(d,exact.id);toast(r.already?'El material ya estaba publicado.':'Material publicado correctamente.');return;
-    }
-    const dialog=document.createElement('dialog');dialog.className='ta294-files-dialog ta302-destination-dialog';
-    dialog.innerHTML='<h2>Publicar material</h2><p><strong>'+safe(d.title)+'</strong></p><p>'+safe(dest)+'</p><p class="meta">Indicación del borrador: '+safe(d.units)+'</p><label>Unidad de destino<select data-ta302-unit><option value="">Selecciona la unidad</option>'+units.map(u=>'<option value="'+safe(u.id)+'">'+safe(u.title)+'</option>').join('')+'</select></label><p class="meta">Al publicar confirmas que has revisado el material, sus respuestas y que no contiene datos personales.</p><div class="ta294-actions"><button type="button" class="primary-btn" data-ta302-submit>Autorizar y publicar</button><button type="button" data-ta302-close>Cancelar</button></div><p role="status" data-ta302-status></p>';
-    const btn=dialog.querySelector('[data-ta302-submit]'),status=dialog.querySelector('[data-ta302-status]');
-    dialog.querySelector('[data-ta302-close]').onclick=()=>dialog.close();
-    dialog.addEventListener('cancel',e=>{if(btn.disabled)e.preventDefault();});
-    dialog.addEventListener('close',()=>dialog.remove(),{once:true});
-    btn.onclick=async()=>{const unit=dialog.querySelector('[data-ta302-unit]').value;if(!unit){status.textContent='Selecciona una unidad.';return;}btn.disabled=true;dialog.querySelector('[data-ta302-close]').disabled=true;status.textContent='Publicando…';try{const r=await ta302PublishDraft(d,unit);dialog.close();toast(r.already?'El material ya estaba publicado.':'Material publicado correctamente.');}catch(e){status.textContent=e?.message||'No se pudo publicar.';}finally{btn.disabled=false;dialog.querySelector('[data-ta302-close]').disabled=false;}};
-    document.body.append(dialog);dialog.showModal();
-  }
-  async function ta294Preview(id){
-    const d=await ta294Draft(id),units=ta302Units(d);
-    const dialog=document.createElement('dialog');dialog.className='ta294-preview';const approved=ta302Pending(d);
-    dialog.innerHTML='<header><div><h2>'+safe(d.title)+'</h2><small>'+safe(ta294ClassLabel(d.class_subject_id))+' · '+safe(d.units)+'</small></div><button type="button" data-ta294-close aria-label="Cerrar">×</button></header><iframe title="Vista previa del material" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe><footer>'+(approved?'<label>Unidad de destino<select data-ta294-unit><option value="">Selecciona la unidad</option>'+units.map(u=>'<option value="'+safe(u.id)+'">'+safe(u.title)+'</option>').join('')+'</select></label><label class="ta294-check"><input type="checkbox" data-ta294-confirm> He revisado el material, sus respuestas y que no contiene datos personales.</label><button type="button" class="primary-btn" data-ta294-publish '+(!units.length?'disabled':'')+'>Autorizar y publicar</button>'+(!units.length?'<p>No hay una unidad de destino válida. Créala antes de publicar.</p>':''):'')+'<p data-ta294-preview-status role="status"></p></footer>';
-    const selected=ta302MatchUnit(d,units);if(selected&&approved)dialog.querySelector('[data-ta294-unit]').value=selected.id;
-    const frame=dialog.querySelector('iframe');
-    const policy='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">';
-    const html=d.html;frame.srcdoc=/<head\b[^>]*>/i.test(html)?html.replace(/<head\b[^>]*>/i,m=>m+policy):policy+html;
-    dialog.querySelector('[data-ta294-close]').onclick=()=>dialog.close();dialog.addEventListener('close',()=>dialog.remove(),{once:true});
-    const publish=dialog.querySelector('[data-ta294-publish]');if(publish)publish.onclick=async()=>{
-      const unit=dialog.querySelector('[data-ta294-unit]').value,status=dialog.querySelector('[data-ta294-preview-status]');
-      if(!unit||!dialog.querySelector('[data-ta294-confirm]').checked){status.textContent='Selecciona la unidad y confirma la revisión.';return;}
-      if(!confirm('¿Publicar este material para toda la clase? El archivo educativo se alojará en el servidor habitual de materiales.'))return;
-      publish.disabled=true;status.textContent='Publicando…';
-      try{
-        const r=await ta302PublishDraft(d,unit);dialog.close();toast(r.already?'El material ya estaba publicado.':'Material publicado correctamente.');
-      }catch(e){status.textContent=e?.message||'No se pudo publicar.';}finally{publish.disabled=false;}
-    };
-    document.body.append(dialog);dialog.showModal();
-  }
-  async function ta294Action(b){
-    const action=b.dataset.ta294Action,id=b.dataset.id,s=ta294State();
-    if(action==='notices'){openTool('homeNotices');return;}if(action==='inbox'){openTool('resourceRequests');return;}if(action==='refresh'){await ta294Load(true);return;}if(!roleTeacher())return;
-    if(action==='tab'){s.tab=id;document.querySelector('.resourceRequests-inline .ta294-live').innerHTML=ta294Live('resourceRequests');return;}
-    if(action==='edit-notice'){const r=s.notices.find(n=>n.id===id),f=document.querySelector('[data-ta294-form=notice]');if(r&&f){for(const k of ['id','title','body','starts_on','ends_on'])f.elements[k].value=r[k]||'';f.scrollIntoView({block:'nearest'});}return;}
-    if(action==='publish'){await ta302DirectPublish(id);return;}
-    if(action==='preview'){await ta294Preview(id);return;}
-    if(action==='download'){const d=await ta294Draft(id);ta294Download(d.html,'recurso-'+id+'.html','text/html');return;}
-    if(action==='attachments'){
-      const r=await table('tribeca_resource_requests').select('attachments').eq('id',id).single();if(r.error)throw r.error;
-      const files=r.data?.attachments||[];if(!files.length){toast('Esta petición no tiene adjuntos.');return;}
-      const dialog=document.createElement('dialog');dialog.className='ta294-files-dialog';dialog.innerHTML='<h2>Archivos adjuntos</h2><div class="ta294-files-list"></div><button type="button" data-close>Cerrar</button>';
-      for(const f of files){const item=document.createElement('button');item.type='button';item.textContent='Descargar '+String(f.name);item.onclick=()=>{try{if(!/^(application\/pdf|image\/(jpeg|png|webp|heic|heif))$/i.test(f.mime))throw Error('Formato no admitido');const bytes=Uint8Array.from(atob(f.data),c=>c.charCodeAt(0));ta294Download(new Blob([bytes],{type:f.mime}),f.name,f.mime);}catch(e){toast('No se pudo abrir el archivo.');}};dialog.querySelector('.ta294-files-list').append(item);}
-      dialog.querySelector('[data-close]').onclick=()=>dialog.close();dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();return;
-    }
-    let r;
-    if(action==='toggle-notice'){const n=s.notices.find(x=>x.id===id);if(!n)return;r=await table('tribeca_home_notices').update({active:!n.active}).eq('id',id).select('id').single();}
-    else if(action==='review-request'||action==='complete-request')r=await table('tribeca_resource_requests').update({status:action==='review-request'?'reviewed':'completed'}).eq('id',id).select('id').single();
-    else if(action==='reject'){if(!confirm('¿Devolver este borrador para revisión? No se publicará.'))return;r=await table('tribeca_resource_drafts').update({status:'rejected',reviewed_at:new Date().toISOString()}).eq('id',id).in('status',['pending','approved']).select('id').single();}
-    if(r?.error)throw r.error;if(r)await ta294Load(true);
-  }
-  function ta294Bind(){
-    if(window.__ta294Bound)return;window.__ta294Bound=true;
-    document.addEventListener('submit',ev=>{const f=ev.target;if(!f.matches?.('[data-ta294-form]'))return;ev.preventDefault();ev.stopImmediatePropagation();ta294Send(f);},true);
-    document.addEventListener('change',ev=>{const f=ev.target.closest?.('[data-ta294-form=request]');if(!f)return;if(['files','camera'].includes(ev.target.name))ta299AddFiles(f,ev.target);});
-    document.addEventListener('click',ev=>{const p=ev.target.closest?.('[data-ta296-notice-pause]'),d=ev.target.closest?.('[data-ta296-notice-details]');if(p||d){const st=ta294State();if(p){st.noticePaused=!st.noticePaused;p.setAttribute('aria-pressed',String(st.noticePaused));p.setAttribute('aria-label',st.noticePaused?'Reanudar movimiento':'Pausar movimiento');p.textContent=st.noticePaused?'▶':'Ⅱ';p.closest('.ta296-notice-strip').classList.toggle('is-paused',st.noticePaused);}else{st.noticeOpen=!st.noticeOpen;d.setAttribute('aria-expanded',String(st.noticeOpen));document.getElementById('ta296-full-notices').hidden=!st.noticeOpen;}return;}const b=ev.target.closest?.('[data-ta294-action]');if(!b)return;ev.preventDefault();if(b.disabled)return;ta294Action(b).catch(e=>toast(e?.message||'No se pudo completar la acción.'));});
-    const refresh=()=>{if(State.profile&&!document.hidden)ta294Load(true);};window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);setInterval(refresh,45000);
-    navigator.serviceWorker?.addEventListener('message',ev=>{if(ev.data?.type==='TRIBECA_PUSH_RECEIVED')refresh();});
-  }
-
-
-  // Talleres docentes: el HTML se recupera exclusivamente tras autorización de Supabase.
-  let ta309Frame=null;
-  window.addEventListener('message',ev=>{
-    const f=ta309Frame;if(!f||!roleTeacher()||String(State.profile?.id)!==f.uid||!f.node.isConnected||ev.source!==f.node.contentWindow)return;
-    const d=ev.data;if(!d||typeof d!=='object')return;
-    if(d.type==='tribeca-workshop-ready-v1'){
-      let state=null;try{state=JSON.parse(localStorage.getItem(f.key)||'null')}catch(_){}
-      f.node.contentWindow.postMessage({type:'tribeca-workshop-init-v1',state},'*');
-    }else if(d.type==='tribeca-workshop-state-v1'){
-      const notice=f.node.closest('#ta309-workshops')?.querySelector('[data-ta325-saved]');
-      try{const json=JSON.stringify(d.state);if(!json||json.length>=500000)throw Error('size');
-        localStorage.setItem(f.key,json);
-        if(notice){notice.textContent='Guardado local';notice.removeAttribute('data-warn')}
-      }catch(_){if(notice){notice.textContent='Sin guardar';notice.dataset.warn='';notice.title='Comprueba el espacio de este navegador antes de salir.'}}
-    }else if(d.type==='tribeca-workshop-height-v1'){
-      const h=Number(d.height);if(Number.isFinite(h)&&h>0){const next=Math.max(360,Math.min(8000,Math.ceil(h)));if(Math.abs(f.node.height-next)>3)f.node.height=String(next);}
-    }
-  });
-  async function ta309LoadWorkshops(root,opts={}){
-    if(!root||!roleTeacher())return;const uid=String(State.profile.id);
-    const valid=()=>root.isConnected&&roleTeacher()&&String(State.profile?.id)===uid&&State.activeInlineSection==='workshops';
-    try{
-      const {data,error}=await table('tribeca_workshops').select('slug,title,description,sort_order,hidden,version').order('sort_order');
-      if(!valid())return;if(error)throw error;
-      const rows=data||[],active=rows.find(x=>x.slug===opts.workshop);
-      if(active&&active.version){
-        window.TribecaStudio.mount(root,active,rows,slug=>openTool('workshops',slug?{workshop:slug}:{}));
-        const result=await table('tribeca_workshops').select('html').eq('slug',active.slug).single();
-        if(!valid())return;if(result.error||!result.data?.html)throw result.error||new Error('No hay contenido disponible');
-        const frame=document.createElement('iframe');frame.title=active.title;frame.className='ta309-frame';frame.height='600';frame.setAttribute('sandbox','allow-scripts allow-modals');frame.setAttribute('referrerpolicy','no-referrer');
-        ta309Frame={node:frame,uid,key:'tribeca-workshop-draft-v1:'+uid+':'+active.slug};
-        const status=root.querySelector('[data-studio-loading]');status.replaceWith(frame);
-        window.TribecaStudio.ink(root,frame);
-        frame.srcdoc=result.data.html;
-        try{localStorage.setItem('ta325-last:'+uid,active.slug)}catch(_){}
-        return;
-      }
-      ta309Frame=null;
-      window.TribecaStudio.catalog(root,rows,uid,slug=>openTool('workshops',{workshop:slug}));
-    }catch(error){if(valid())root.innerHTML='<div class="empty-state"><p>No se pudo cargar el espacio docente: '+safe(error?.message||'Error de conexión')+'</p><button class="secondary-btn" type="button" data-ta309-retry>Reintentar</button></div>';root.querySelector('[data-ta309-retry]')?.addEventListener('click',()=>ta309LoadWorkshops(root,opts));}
-  }
-
-  function toolContent(id) {
-    if(id==='workshops')return roleTeacher()?'<section id="ta309-workshops" class="ta309-workshops"><p class="meta">Cargando talleres…</p></section>':'<div class="empty-state">Apartado no disponible.</div>';
-    if(['resourceRequests','requestHelp','homeNotices'].includes(id))return ta294Content(id);
-    if(id==='badges' || id==='assignBadge') return '<div class="empty-state">Este apartado ya no está disponible en Tribeca Aula.</div>';
-    if(id==='myPayments') return roleTeacher()?'<div class="empty-state">Apartado exclusivo del alumnado.</div>':(window.TribecaStudentPaymentsV263?.detail(State.data.studentPaymentSummaryV263)||'');
-    if(id==='newPublication') return newPublicationContent(); if(id==='newDate') return calendarContent(true); if(id==='calendar') return calendarContent(false); if(id==='activityLog') return activityContent(); if(id==='teacherAlerts') return alertsContent(); if(id==='activityAnalytics') return activityAnalyticsContent(); if(id==='teacherDocuments') return teacherDocumentsContent(); if(id==='passwordRequests') return passwordRequestsContent(); if(id==='studentProfiles') return studentProfilesContent(); if(id==='classrooms') return classroomsContent(); if(id==='classroomDetail') return classroomDetailContent(State.currentClassId); if(id==='studentClassDetail') return studentClassDetailContent(State.currentClassId); if(id==='teacherSubjects') return teacherSubjectsContent(); if(id==='videoclasses') return videoclassesContent(); if(id==='materialRepository') return materialRepositoryContent(); if(id==='guidance') return guidanceContent(); if(id==='payments') return paymentsContent(); if(id==='attendance') return attendanceContent(); if(id==='messages') return messagesContent(); if(id==='announcements') return announcementsContent(); if(id==='profile') return profileContent(); if(id==='difficulties') return roleTeacher()?difficultiesContent():'<p>Este apartado ya no está disponible.</p>'; if(id==='grades') return gradesContent(); if(id==='subjectDetail') return subjectDetailContent(State.currentSubject); if(id==='classSubjectDetail') return classSubjectDetailContent(State.currentClassSubjectId); if(id==='aboutTribeca') return aboutTribecaContent(); if(id==='legal') return legalContent(); if(id==='support') return supportContent(); if(id==='contact') return contactContent(); return '<div class="empty-state">Herramienta sin contenido.</div>';
-  }
-
-  function classSubjectOptions(stage = State.selectedSubjectStage, course = State.selectedSubjectCourse) {
-    return (subjectCatalog[`${stage}-${course}`] || []).map(x => `<option>${safe(x)}</option>`).join('');
-  }
-  function recipientSelector(prefix='pub') {
-    const students=State.data.students||[];
-    return `<section class="window-panel recipient-panel"><h3>3. Destinatarios</h3><p class="meta">Primero elige el alcance. Si eliges alumnos concretos, marca uno o varios perfiles.</p><div class="t16-scope-grid premium-scope"><label><input type="radio" name="targetScope" value="all" checked> Todo el alumnado</label><label><input type="radio" name="targetScope" value="class"> Centro, etapa y curso</label><label><input type="radio" name="targetScope" value="selected"> Alumnos concretos</label></div><div class="window-grid"><label>Centro<select name="center"><option value="">Sin filtrar</option>${options(centers)}</select></label><label>Etapa<select name="stage"><option value="">Sin filtrar</option>${options(stages)}</select></label><label>Curso<select name="course"><option value="">Sin filtrar</option>${options(courses)}</select></label></div><input class="t16-search" type="search" placeholder="Filtrar alumnado por nombre o usuario..." data-t16-student-search><div class="recipient-scroll">${groups(students).map(g=>`<details class="recipient-group" open><summary>${safe(g.label)} <span>${g.items.length}</span></summary><div class="recipient-pills">${g.items.map(s=>`<label data-student-name="${safe((displayName(s)+' '+s.username+' '+academicLine(s)).toLowerCase())}"><input type="checkbox" name="targetUserIds" value="${safe(s.id)}"><span>${safe(displayName(s))}<small>${safe(s.username||'')} · ${safe(s.course||'')}</small></span></label>`).join('')}</div></details>`).join('')}</div></section>`;
-  }
-  function normalizeMaterialKind(value='') {
-    const v = String(value || '').trim().toLowerCase();
-    if(!v) return 'material';
-    if(['announcement','notice','news','anuncio','aviso','noticia'].includes(v)) return 'announcement';
-    if(['video','vídeo','videoclase','video_clase','clase_video','clase en vídeo','clase en video'].includes(v) || /v[ií]deo|video|videoclase/.test(v)) return 'video';
-    if(['presentation','presentacion','presentación','slides','slide','diapositivas','powerpoint','power point','canva','genially','google slides'].includes(v) || /presentaci[oó]n|diapositiva|power.?point|canva|genially|google.?slides|slides?/.test(v)) return 'presentation';
-    if(['schema','scheme','esquema','esquema_interactivo','interactive_schema','drag_drop_schema','fill_schema','complete_schema','mapa_conceptual'].includes(v) || /esquema|schema|mapa.?conceptual/.test(v)) return 'schema';
-    if(['game','juego','jocs','play','gamified','ludico','lúdico'].includes(v) || /juego|game|l[uú]dic/.test(v)) return 'game';
-    if(['exam','simulacro','mock_exam','simulacro_examen','mock','examen'].includes(v) || /simulacro|mock.?exam|examen/.test(v)) return 'exam';
-    if(['test','quiz','external_test','prueba','cuestionario','daypo'].includes(v) || /test|quiz|cuestionario|prueba/.test(v)) return 'test';
-    if(['task','tarea','actividad','activity','assignment','exercise','ejercicio'].includes(v) || /tarea|actividad|assignment|ejercicio/.test(v)) return 'task';
-    if(['link','url','external_link','enlace','recurso','resource'].includes(v) || /enlace|link|url|recurso/.test(v)) return 'material';
-    return 'material';
-  }
-  function dbMaterialType(kind='material') {
-    const k = normalizeMaterialKind(kind);
-    return ({ material:'apuntes', task:'tarea', test:'test', exam:'simulacro', game:'juego', video:'video', schema:'esquema', presentation:'presentacion' }[k] || 'apuntes');
-  }
-  function materialTypeMeta(value='material') {
-    const k = normalizeMaterialKind(value);
-    const map = {
-      material: { key:'material', label:'Material', icon:'📄' },
-      task: { key:'task', label:'Tarea', icon:'✅' },
-      test: { key:'test', label:'Test externo', icon:'🧪' },
-      exam: { key:'exam', label:'Simulacro de examen', icon:'📝' },
-      game: { key:'game', label:'Juego', icon:'🎮' },
-      video: { key:'video', label:'Vídeo', icon:'🎥' },
-      presentation: { key:'presentation', label:'Presentación', icon:'🖥️' },
-      schema: { key:'schema', label:'Esquema', icon:'🧩' },
-      announcement: { key:'announcement', label:'Anuncio', icon:'📣' }
-    };
-    return map[k] || map.material;
-  }
-  function selectedAttr(a,b){ return String(a||'')===String(b||'') ? 'selected' : ''; }
-  async function persistSupabaseRecord(tableName, payload, id=null) {
-    let current = {...payload};
-    const materialFallbacks = ['presentacion','apuntes','tarea','test','simulacro','juego','video','esquema','actividad','recurso','documento','document','link','material'];
-    for(let attempt=0; attempt<12; attempt++) {
-      const res = id ? await table(tableName).update(current).eq('id', id) : await table(tableName).insert(current);
-      if(!res.error) return res;
-      const msg = String(res.error.message || res.error.details || res.error.hint || '');
-      const col = (msg.match(/'([^']+)' column/) || msg.match(/column "?([a-zA-Z0-9_]+)"?/) || [])[1];
-      if(col && Object.prototype.hasOwnProperty.call(current, col)) { delete current[col]; continue; }
-      if(tableName === 'subject_materials' && /material_type.*check|check constraint|violates check/i.test(msg)) {
-        const next = materialFallbacks.find(x => x !== current.material_type);
-        if(next) { current.material_type = next; materialFallbacks.splice(materialFallbacks.indexOf(next), 1); continue; }
-      }
-      throw res.error;
-    }
-    throw new Error('No se pudo guardar la publicación después de adaptar los campos a Supabase.');
-  }
-  function repositoryContextFromItem(item={}){
-    const stage = item.stage || State.selectedSubjectStage || State.profile?.stage || '';
-    const course = item.course || State.selectedSubjectCourse || State.profile?.course || '';
-    const subject = State.prefillPublicationSubject || item.subject || '';
-    const unit = item.unit_title || item.unit || '';
-    const itemCenter = String(item.center || '').trim();
-    const matchingStudents = (State.data.students||[]).filter(s=>
-      (!stage || s.stage===stage) &&
-      (!course || s.course===course)
-    );
-    const matchingCenters = repoUnique(matchingStudents.map(s=>s.center));
-    const center = itemCenter && !/tribeca academia/i.test(itemCenter)
-      ? itemCenter
-      : (matchingCenters.length===1 ? matchingCenters[0] : '');
-    return {center, stage, course, subject, unit};
-  }
-  function repositoryClassificationFields(ctx={}, prefix='repo'){
-    const centerValues = repoUnique([...centersFromStudents(), ...(State.data.materialRepository||[]).map(r=>r.center), ...centers]);
-    const stageValue = ctx.stage || '';
-    const courseValue = ctx.course || '';
-    const courseValues = stageValue ? coursesForStage(stageValue) : dynamicCourses();
-    const stageValues = courseValue ? stagesForCourse(courseValue) : stages;
-    return `<section class="window-panel repo-classification-panel">
-      <h3>Clasificación para el repositorio</h3>
-      <p class="meta">Asocia este material al centro, etapa y curso reales. Esto no es decorativo: determina dónde quedará guardado para reutilizarlo otros años.</p>
-      <div class="window-grid">
-        <label>Centro educativo<select name="${prefix}Center"><option value="">Seleccionar centro</option>${repoOptions(centerValues, ctx.center||'', false)}</select></label>
-        <label>Etapa<select name="${prefix}Stage"><option value="">Seleccionar etapa</option>${repoOptions(stageValues, stageValue, false)}</select></label>
-        <label>Curso<select name="${prefix}Course"><option value="">Seleccionar curso</option>${repoOptions(courseValues, courseValue, false)}</select></label>
-      </div>
-    </section>`;
-  }
-
-  function classroomLabel(c={}){
-    return c?.name || classroomAutoName(c?.center, c?.stage, c?.course);
-  }
-  function publicationClassroomSelector(item={}){
-    const classes=(State.data.classrooms||[]).filter(c=>c && c.active!==false).sort((a,b)=>String(a.center||'').localeCompare(String(b.center||''),'es') || String(a.course||'').localeCompare(String(b.course||''),'es',{numeric:true}));
-    const editing=!!State.pendingPublicationEdit?.id;
-    // V185/V186: en edición, la ubicación original manda siempre.
-    const selected=editing ? (item.class_id || '') : (State.prefillPublicationClassId || item.class_id || '');
-    const selectedClass=selected ? classes.find(c=>String(c.id)===String(selected)) : null;
-    const selectedLevel = selectedClass ? `${selectedClass.stage||''}||${selectedClass.course||''}` : '';
-    const targetSet=new Set([selected, ...targetClassIds(item)].filter(Boolean).map(String));
-    const multiTargets = !editing ? `<details class="publication-multi-class-v186" ${targetSet.size>1?'open':''}>
-        <summary><span>Publicar también en otras clases del mismo nivel</span><em>opcional</em></summary>
-        <p class="meta">Marca una o varias clases. Tribeca creará una copia independiente en cada clase, dentro de la misma materia, unidad y numeración. Todas las clases elegidas deben pertenecer al mismo curso/nivel.</p>
-        <div class="calendar-class-grid-v163 publication-class-grid-v186">${classes.map(c=>`<label class="${selectedLevel && `${c.stage||''}||${c.course||''}`!==selectedLevel?'is-other-level-v186':''}"><input type="checkbox" name="targetClassIds" value="${safe(c.id)}" ${targetSet.has(String(c.id))?'checked':''}><span><strong>${safe(classroomLabel(c))}</strong><small>${safe([c.center,c.stage,c.course].filter(Boolean).join(' · '))}</small></span></label>`).join('')}</div>
-      </details>` : '';
-    return `<section class="window-panel classroom-publication-panel publication-location-lock-v186 publication-targets-v186 ${editing?'is-editing-publication':''}">
-      <h3>${editing?'Ubicación de esta publicación':'Clase o clases de destino'}</h3>
-      ${editing
-        ? `<p class="meta">Edición segura: esta publicación se guardará en su aula original salvo que marques expresamente la opción de moverla.</p>${selectedClass?`<div class="publication-location-current-v186"><strong>${safe(classroomLabel(selectedClass))}</strong><span>${safe([selectedClass.center,selectedClass.stage,selectedClass.course].filter(Boolean).join(' · '))}</span></div>`:''}<label class="publication-move-toggle-v186"><input type="checkbox" name="allowClassMove" value="1"> Quiero mover esta publicación a otra clase</label>`
-        : '<p class="meta">Para materiales, selecciona la clase principal y, si quieres, marca otras clases del mismo nivel para publicar el mismo contenido a la vez. Los anuncios pueden seguir publicándose sin clase.</p>'}
-      <label>Clase principal<select name="classId" ${editing?'disabled data-t185-class-select':''}><option value="">Seleccionar clase</option>${classes.map(c=>`<option value="${safe(c.id)}" ${selectedAttr(c.id,selected)}>${safe(classroomLabel(c))} · ${safe([c.center,c.stage,c.course].filter(Boolean).join(' · '))}</option>`).join('')}</select></label>
-      ${multiTargets}
-    </section>`;
-  }
-  async function ensureClassSubjectAndUnit(classId, subject, unit='Unidad 1'){
-    if(!classId || !subject) return {classSubjectId:null, classUnitId:null};
-    let classSubject=(State.data.classSubjects||[]).find(s=>String(s.class_id)===String(classId) && String(s.subject||'').trim().toLowerCase()===String(subject||'').trim().toLowerCase());
-    if(!classSubject){
-      const inserted=await maybe(table('tribeca_class_subjects').insert({class_id:classId, subject:String(subject).trim(), sort_order:0, hidden:false, active:true}).select('id,class_id,subject').single(), null);
-      classSubject=inserted;
-      if(classSubject) State.data.classSubjects=[...(State.data.classSubjects||[]), classSubject];
-    }
-    let classUnitId=null;
-    if(classSubject?.id){
-      const unitTitle=String(unit||'Unidad 1').trim() || 'Unidad 1';
-      let classUnit=(State.data.classUnits||[]).find(u=>String(u.class_subject_id)===String(classSubject.id) && String(u.title||'').trim().toLowerCase()===unitTitle.toLowerCase());
-      if(!classUnit){
-        const insertedUnit=await maybe(table('tribeca_class_units').insert({class_subject_id:classSubject.id, title:unitTitle, sort_order:0, hidden:false, active:true}).select('id,class_subject_id,title').single(), null);
-        classUnit=insertedUnit;
-        if(classUnit) State.data.classUnits=[...(State.data.classUnits||[]), classUnit];
-      }
-      classUnitId=classUnit?.id || null;
-    }
-    return {classSubjectId:classSubject?.id || null, classUnitId};
-  }
-  function newPublicationContent() {
-    const edit = State.pendingPublicationEdit || null;
-    const item = edit?.item || {};
-    const editing = !!edit?.id;
-    const kind = editing ? (edit.kind || (edit.table === 'announcements' ? 'announcement' : normalizeMaterialKind(item.material_type || item.type))) : (State.prefillPublicationKind || 'material');
-    const subjectValue = State.prefillPublicationSubject || item.subject || '';
-    const dynamic = (State.data.subjects || []).map(s => s.subject).filter(Boolean);
-    const classDynamic = (State.data.classSubjects || []).map(s => s.subject).filter(Boolean);
-    const allSubjects = [...new Set(Object.values(subjectCatalog).flat().concat(dynamic, classDynamic, ['Apoyo personalizado','Tutoría', subjectValue].filter(Boolean)))].sort((a,b)=>a.localeCompare(b,'es'));
-    const unitValue = State.prefillPublicationUnit || item.unit_title || item.unit || '';
-    const attachments = normalizeAttachments(item);
-    const attachmentsJson = JSON.stringify(attachments).replace(/"/g, '&quot;');
-    const typeCard = (value, icon, title, desc) => `<label><input type="radio" name="publicationKind" value="${value}" ${normalizeMaterialKind(kind)===normalizeMaterialKind(value)?'checked':''}><span>${icon} ${title}<small>${desc}</small></span></label>`;
-    const embedUrl = item.embed_url || item.interactive_url || item.game_url || '';
-    const embedCode = item.embed_code || item.interactive_embed || item.game_embed || '';
-    return `<form id="t16PublicationForm" method="post" action="javascript:void(0)" onsubmit="return window.TribecaSubmitForm ? window.TribecaSubmitForm(this,event) : false;" class="t18-publication-wizard t94-publication-wizard ta269-publisher">
-      <input type="hidden" name="editId" value="${safe(edit?.id||'')}">
-      <input type="hidden" name="editTable" value="${safe(edit?.table||'')}">
-      <header class="ta269-section-heading"><div><p class="eyebrow">Editor de materiales</p><h1>${editing?'Editar publicación':'Nueva publicación'}</h1></div></header><nav class="ta269-local-nav ta269-publish-nav" aria-label="Apartados de publicación"><button type="button" data-ta269-jump=".ta269-pub-location">Destino</button><button type="button" data-ta269-jump=".ta269-pub-content">Contenido</button><button type="button" data-ta269-jump=".publication-files-panel">Archivos</button><button type="button" data-ta269-jump=".publication-schedule-panel-v173">Programación</button></nav><section class="window-panel t18-publish-main">
-        <h3>Tipo de publicación</h3>
-        ${editing?'<p class="meta">Estás modificando una publicación existente. Al guardar no se creará una copia duplicada.</p>':''}
-        <div class="t18-type-cards t262-publisher-types">
-          ${typeCard('material','📄','Documento','PDF, boletín o apuntes.')}
-          ${typeCard('task','✅','Tarea','Indicaciones de trabajo.')}
-          ${typeCard('presentation','🖥️','Interactivo','HTML, ZIP o presentación.')}
-          ${typeCard('video','🎥','Vídeo','Enlace HTTPS.')}
-          ${typeCard('game','🎮','Juego','HTML, ZIP o enlace.')}
-          ${typeCard('announcement','📣','Anuncio','Aviso a la clase.')}
-          <details class="tribeca-publisher-extra-v262" ${['schema','test','exam'].includes(normalizeMaterialKind(kind))?'open':''}>
-            <summary>Test, esquema o examen nativo (JSON)</summary>
-            <div class="t262-extra-types">
-              ${typeCard('schema','🧩','Esquema','Actividad en JSON.')}
-              ${typeCard('test','🧪','Test','Preguntas en JSON.')}
-              ${typeCard('exam','📝','Simulacro','Examen en JSON.')}
-            </div>
-          </details>
-        </div>
-        <div class="ta269-pub-location">${publicationClassroomSelector(item)}
-        <div class="window-grid">
-          <label>Materia<select name="subject"><option value="">Sin materia</option>${allSubjects.map(s=>`<option value="${safe(s)}" ${selectedAttr(s,subjectValue)}>${safe(s)}</option>`).join('')}</select></label>
-          <label>Unidad didáctica<input name="unit" placeholder="Unidad 1" value="${safe(unitValue)}"></label>
-        </div>
-        </div><div class="ta269-pub-content"><h3>Contenido de la publicación</h3><div class="window-grid publication-order-grid-v180">
-          <label>Título<input name="title" class="title-input" maxlength="120" required placeholder="Título claro de la publicación" value="${safe(item.title||'')}"></label>
-          <label>Numeración / lugar dentro de la unidad<input name="displayOrder" maxlength="24" placeholder="Ej.: 1.1, 1.1.1, 2.3" value="${safe(item.display_order || item.order_label || inferredMaterialOrderLabel(item) || '')}"><small>Sirve para ordenar. También puedes arrastrar publicaciones dentro de la unidad.</small></label>
-        </div>
-        <label>Indicaciones para el alumnado<textarea name="body" rows="6" maxlength="1800" placeholder="Explica qué debe hacer el alumnado, qué debe leer o cómo debe usar el recurso.">${safe(item.body||item.description||item.content||item.text||'')}</textarea></label>
-        <details class="ta269-writing-tools"><summary>Opciones de texto y enlace</summary><div class="t16-emoji-row">${['😀','🙂','👏','💡','⭐','📌','📚','🧠','🎯','🏅','✅','🔥','⚠️','📝','🔗'].map(e=>`<button type="button" data-t16-emoji="${e}">${e}</button>`).join('')}</div>
-        <div class="window-grid"><label>Tamaño de texto<select name="fontSize">${[15,16,18,20,22].map(n=>`<option ${Number(item.font_size||16)===n?'selected':''}>${n}</option>`).join('')}</select></label><label>Enlace externo<input name="linkUrl" type="url" placeholder="https://..." value="${safe(item.link_url||item.url||'')}"></label></div></details></div>
-      </section>
-      <section class="window-panel publication-files-panel publication-files-panel-v94">
-        <h3>Archivos y recursos interactivos</h3>
-        <p class="meta">Adjunta documentos o inserta un esquema, test, vídeo o juego interactivo. Los esquemas en JSON de Tribeca Aula se corrigen automáticamente.</p>
-        <div class="publication-upload-grid">
-          <label class="publication-upload-card">
-            <strong>Imagen de portada</strong>
-            <small>Se verá dentro de la publicación.</small>
-            <input name="imageFile" type="file" accept="image/png,image/jpeg,image/webp">
-            <input type="hidden" name="imageUrl" value="${safe(item.image_url||'')}">
-            <span id="t16ImagePreview" class="t16-image-preview">${item.image_url?`<img src="${safe(item.image_url)}" alt="">`:'Sin imagen seleccionada'}</span>
-          </label>
-          <label class="publication-upload-card">
-            <strong>Archivos adjuntos</strong>
-            <small>PDF, Word o imágenes. Los HTML y ZIP interactivos van en «Archivo HTML / ZIP».</small>
-            <input name="attachmentFiles" type="file" accept=".pdf,.doc,.docx,image/png,image/jpeg,image/webp" multiple>
-            <input type="hidden" name="attachmentsJson" value="${attachmentsJson}">
-            <span class="attachment-preview-pill" id="attachmentPreview">${attachments.length?attachments.map(a=>safe(a.name||a.filename||'Archivo adjunto')).join(', '):'Ningún archivo seleccionado.'}</span>
-          </label>
-        </div>
-        <div class="interactive-embed-panel interactive-embed-panel-v99 tribeca-publisher-compatible-v262">
-          <h4>Archivos interactivos y enlaces</h4>
-          <p class="meta">Elige una sola fuente. Nunca pegues HTML: súbelo como archivo para que funcione en ordenador, móvil y tablet.</p>
-          <div class="publication-full-resource-card-v197">
-            <strong>1 · Subir recurso HTML o ZIP</strong>
-            <p class="meta">HTML independiente o ZIP con index.html y sus carpetas de imágenes, sonido y código.</p>
-            <div class="publication-full-resource-grid-v197">
-              <label>Archivo HTML<input name="resourceIndexFile" type="file" accept=".html,.htm,text/html"></label>
-              <label>ZIP completo<input name="resourceZipPackage" type="file" accept=".zip,application/zip,application/x-zip-compressed"></label>
-            </div>
-            <input type="hidden" name="resourcePackageJson" value="">
-            <div class="publication-full-resource-preview-v197" id="resourcePackagePreview" role="status" aria-live="polite">Ningún recurso seleccionado.</div>
-          </div>
-          <div class="window-grid">
-            <label>2 · URL HTTPS<input name="embedUrl" type="url" inputmode="url" placeholder="https://..." value="${safe(embedUrl)}"></label>
-            <label>Alto del visor<input name="embedHeight" type="number" min="420" max="1600" value="${safe(Math.max(420,Number(item.embed_height||960)))}"></label>
-          </div>
-          <details class="t262-native-json-panel" ${['schema','test','exam'].includes(normalizeMaterialKind(kind))?'open':''}>
-            <summary>3 · Test, esquema o examen en JSON</summary>
-            <p class="meta">Solo para actividades nativas autocorregibles. Los archivos HTML van en la opción 1.</p>
-            <label>Archivo JSON<input name="interactiveFile" type="file" accept=".json,application/json"></label>
-            <span class="attachment-preview-pill" id="interactiveFilePreview">Ningún JSON seleccionado.</span>
-          </details>
-          <textarea name="embedCode" hidden aria-hidden="true" tabindex="-1">${safe(embedCode)}</textarea>
-          ${embedCode?'<p class="meta">El código de los materiales antiguos se conserva como respaldo. Los nuevos recursos deben subirse como archivos.</p>':''}
-        </div>
-      </section>
-      <footer class="publish-sticky-footer"><span class="ta269-publish-summary" aria-live="polite">Revisa el destino antes de guardar.</span><button class="primary-btn" type="submit">${editing?'Guardar cambios':'Publicar ahora'}</button>${editing?'<button class="secondary-btn" type="button" data-t32-cancel-publication-edit>Cancelar edición</button>':''}</footer>
-    </form>`;
-  }
-
-  function normalizedPublicationTargetClassIdsV186(classId='', rawIds=[]){
-    const ids=[classId, ...(rawIds||[])].map(x=>String(x||'').trim()).filter(Boolean);
-    return [...new Set(ids)];
-  }
-  function assertSameLevelPublicationTargetsV186(ids=[]){
-    const classes=ids.map(id=>classById(id)).filter(Boolean);
-    if(classes.length<=1) return true;
-    const key=`${classes[0].stage||''}||${classes[0].course||''}`;
-    const bad=classes.find(c=>`${c.stage||''}||${c.course||''}`!==key);
-    if(bad) throw new Error('Para publicar el mismo material en varias clases, todas deben ser del mismo nivel/curso. Publica por tandas si son niveles distintos.');
-    return true;
-  }
-
-  async function autoSaveMaterialPayloadToRepository(payload={}, sourceId=null){
-    if(!roleTeacher()) return false;
-    try {
-      const repositoryPayload={
-        source_material_id:sourceId || null,
-        title:payload.title || 'Material sin título',
-        body:payload.body || payload.description || payload.content || '',
-        description:payload.description || payload.body || payload.content || '',
-        content:payload.content || payload.body || payload.description || '',
-        image_url:payload.image_url || null,
-        link_url:payload.link_url || null,
-        font_size:Number(payload.font_size||16),
-        center:String(payload.center||'').trim() || null,
-        stage:String(payload.stage||'').trim() || null,
-        course:String(payload.course||'').trim() || null,
-        subject:payload.subject || 'Apoyo personalizado',
-        unit_title:payload.unit_title || payload.unit || 'Unidad 1',
-        unit:payload.unit || payload.unit_title || 'Unidad 1',
-        material_type:payload.material_type || payload.type || 'material',
-        attachments:normalizeAttachments(payload),
-        created_by:State.profile.id,
-        active:true,
-        notes:'Guardado automáticamente al publicar o modificar el material.'
-      };
-      let existing=[];
-      if(sourceId) existing = await maybe(table('teacher_material_repository').select('id').eq('source_material_id',sourceId).limit(1), []);
-      if(existing?.[0]?.id) await persistSupabaseRecord('teacher_material_repository', repositoryPayload, existing[0].id);
-      else await persistSupabaseRecord('teacher_material_repository', repositoryPayload, null);
-      await log('repository','Material guardado automáticamente en repositorio',{title:repositoryPayload.title,subject:repositoryPayload.subject,center:repositoryPayload.center,stage:repositoryPayload.stage,course:repositoryPayload.course});
-      return true;
-    } catch(error) {
-      console.warn('[Tribeca Aula] No se pudo guardar automáticamente en el repositorio docente:', error);
-      return false;
-    }
-  }
-
-  async function tribecaPackageSelectedV201(form){
-    if(!form) return false;
-    const zip=form.elements?.resourceZipPackage;
-    const folder=form.elements?.resourceFolderPackage;
-    const index=form.elements?.resourceIndexFile;
-    const assets=form.elements?.resourceAssetFolder;
-    const attachments=form.elements?.attachmentFiles;
-    if(zip?.files?.[0]) return true;
-    if(folder?.files?.length) return true;
-    if(index?.files?.[0]) return true;
-    if(assets?.files?.length && form.__tribecaResourceIndexFile) return true;
-    if(attachments?.files?.length){
-      return Array.from(attachments.files).some(file=>/\.zip$/i.test(file.name||'') || /zip/i.test(file.type||''));
-    }
-    return false;
-  }
-  async function tribecaEnsurePackageUploadedBeforeSaveV201(form, kind=''){
-    if(!form || form.dataset.tribecaResourceUploading==='1') return null;
-    const existingUrl=String(form.elements?.embedUrl?.value || form.dataset?.tribecaResourceIndexUrl || '').trim();
-    let existingPackage=null;
-    try{ existingPackage=JSON.parse(form.elements?.resourcePackageJson?.value || 'null'); }catch(_e){ existingPackage=null; }
-    if(existingUrl || existingPackage?.indexUrl || form.__tribecaResourcePackageLast?.indexUrl) return existingPackage || form.__tribecaResourcePackageLast || null;
-    const normalizedKind=normalizeMaterialKind(kind || form.querySelector?.('input[name="publicationKind"]:checked')?.value || '');
-    const wantsViewer=['presentation','game','test','exam','schema','video'].includes(normalizedKind);
-    const zip=form.elements?.resourceZipPackage;
-    const folder=form.elements?.resourceFolderPackage;
-    const index=form.elements?.resourceIndexFile;
-    const assets=form.elements?.resourceAssetFolder;
-    const attachmentFiles=form.elements?.attachmentFiles;
-    const box=$('#resourcePackagePreview', form);
-    if(zip?.files?.[0]){
-      if(box) box.textContent='Subiendo ZIP completo antes de guardar…';
-      return await tribecaHandleZipPackageV197(zip.files[0], form);
-    }
-    if(folder?.files?.length){
-      if(box) box.textContent='Subiendo carpeta completa antes de guardar…';
-      return await tribecaHandleFolderPackageV197(folder.files, form);
-    }
-    if(index?.files?.[0]){
-      form.__tribecaResourceIndexFile=index.files[0];
-      if(assets?.files?.length) form.__tribecaResourceAssetFiles=Array.from(assets.files);
-      if(box) box.textContent='Subiendo HTML principal y assets antes de guardar…';
-      return await tribecaTrySeparatePackageUploadV197(form);
-    }
-    const zips=attachmentFiles?.files?.length ? Array.from(attachmentFiles.files).filter(file=>/\.zip$/i.test(file.name||'') || /zip/i.test(file.type||'')) : [];
-    if(wantsViewer && zips.length){
-      if(box) box.innerHTML='<strong>ZIP detectado en archivos adjuntos.</strong><span>Lo estoy tratando como recurso completo con assets antes de guardar…</span>';
-      const pack=await tribecaHandleZipPackageV197(zips[0], form);
-      const preview=$('#attachmentPreview', form);
-      if(preview) preview.textContent='ZIP subido como recurso completo con visor. Puedes conservar otros adjuntos si los añadiste.';
-      return pack;
-    }
-    return null;
-  }
-  function tribecaResolveViewerFromFormV201(form, fd, attachments=[], resourcePackage=null, originalEdit={}){
-    const last=form?.__tribecaResourcePackageLast || null;
-    const datasetUrl=String(form?.dataset?.tribecaResourceIndexUrl || '').trim();
-    const candidate=tribecaFirstEmbeddableAttachmentV198({attachments});
-    return String(
-      fd.get('embedUrl')
-      || resourcePackage?.indexUrl
-      || last?.indexUrl
-      || datasetUrl
-      || candidate?.url
-      || originalEdit.embed_url
-      || originalEdit.interactive_url
-      || originalEdit.game_url
-      || ''
-    ).trim();
-  }
-
-  async function savePublication(form) {
-    if(form?.dataset?.tribecaResourceUploading==='1') throw new Error('Espera a que termine de subirse el recurso completo antes de publicar.');
-    const initialFd=new FormData(form);
-    const initialKind=normalizeMaterialKind(initialFd.get('publicationKind') || '');
-    if(await tribecaPackageSelectedV201(form)){
-      await tribecaEnsurePackageUploadedBeforeSaveV201(form, initialKind);
-    }
-    if(form?.dataset?.tribecaResourceUploading==='1') throw new Error('Espera a que termine de subirse el recurso completo antes de publicar.');
-    const fd=new FormData(form);
-    const editId=String(fd.get('editId')||'').trim();
-    const editTable=String(fd.get('editTable')||'').trim();
-    const originalEdit = editId ? ((State.pendingPublicationEdit?.item) || ((State.data.materials||[]).find(m=>String(m.id)===String(editId))) || ((State.data.announcements||[]).find(a=>String(a.id)===String(editId))) || {}) : {};
-    const rawKind=fd.get('publicationKind') || normalizeMaterialKind(originalEdit.material_type || originalEdit.type || (editTable==='announcements'?'announcement':'material'));
-    const kind=normalizeMaterialKind(rawKind);
-    const allowClassMove = editId && fd.get('allowClassMove') === '1';
-    // V185: en edición no se usa el prellenado de otra aula ni un valor accidental
-    // del selector. La clase solo cambia si se marca expresamente "mover".
-    const targetClassIdsFromForm=[...new Set(fd.getAll('targetClassIds').map(String).map(x=>x.trim()).filter(Boolean))];
-    let classId=String((editId && originalEdit.class_id && !allowClassMove) ? originalEdit.class_id : (fd.get('classId') || originalEdit.class_id || State.prefillPublicationClassId || targetClassIdsFromForm[0] || '')).trim();
-    if(editId && originalEdit.class_id && !allowClassMove) classId=String(originalEdit.class_id).trim();
-    const isAnnouncement = kind === 'announcement' || editTable === 'announcements';
-    const publishClassIds=(!editId && !isAnnouncement) ? normalizedPublicationTargetClassIdsV186(classId, targetClassIdsFromForm) : (classId ? [classId] : []);
-    if(!editId && !isAnnouncement && publishClassIds.length) { assertSameLevelPublicationTargetsV186(publishClassIds); classId=publishClassIds[0]; }
-    const selectedClass=classId ? (State.data.classrooms||[]).find(c=>String(c.id)===String(classId)) : null;
-    const hasClassModel = (State.data.classrooms||[]).some(c=>c && c.active!==false);
-    if(!isAnnouncement && hasClassModel && !classId) throw new Error('Selecciona una clase antes de publicar materiales.');
-    const scope = classId ? 'class' : 'all';
-    const rec={
-      title:fd.get('title') || originalEdit.title || 'Publicación sin título',
-      body:fd.get('body')||'',
-      description:fd.get('body')||'',
-      content:!isAnnouncement && originalEdit.content?.startsWith?.('tribeca-estudo-327:') ? originalEdit.content : (fd.get('body')||''),
-      image_url:fd.get('imageUrl')||originalEdit.image_url||null,
-      link_url:fd.get('linkUrl')||originalEdit.link_url||null,
-      font_size:Number(fd.get('fontSize')||originalEdit.font_size||16),
-      target_scope:scope,
-      target_user_ids:parseArrayField(originalEdit.target_user_ids || []),
-      target_class_ids: classId ? [classId] : targetClassIds(originalEdit),
-      center:selectedClass?.center || originalEdit.center || null,
-      stage:selectedClass?.stage || originalEdit.stage || null,
-      course:selectedClass?.course || originalEdit.course || null,
-      created_by:State.profile.id,
-      hidden:false,
-      active:true,
-      scheduled_at: null
-    };
-    let attachments = [];
-    try { attachments = JSON.parse(fd.get('attachmentsJson')||'[]'); } catch(_e) { attachments = []; }
-    let resourcePackage = null;
-    try { resourcePackage = JSON.parse(fd.get('resourcePackageJson')||'null'); } catch(_e) { resourcePackage = null; }
-    const tableName = isAnnouncement ? 'announcements' : 'subject_materials';
-    const subject=String(fd.get('subject') || originalEdit.subject || State.prefillPublicationSubject || 'Apoyo personalizado').trim() || 'Apoyo personalizado';
-    const unit=String(fd.get('unit') || originalEdit.unit_title || originalEdit.unit || State.prefillPublicationUnit || 'Unidad 1').trim() || 'Unidad 1';
-    const displayOrder=normalizeOrderLabel(fd.get('displayOrder') || originalEdit.display_order || originalEdit.order_label || '');
-    const inferredOrder=displayOrder || inferredMaterialOrderLabel({title:rec.title});
-    const embedUrlV198 = tribecaResolveViewerFromFormV201(form, fd, attachments, resourcePackage, originalEdit);
-    const embedCodeV198 = String(fd.get('embedCode') || originalEdit.embed_code || originalEdit.interactive_embed || originalEdit.game_embed || '').trim();
-    const compatible=window.TribecaPublisherV262?.check({
-      kind,isAnnouncement,editId,originalInline:originalEdit.embed_code,
-      url:embedUrlV198,code:embedCodeV198,
-      uploadPending:form?.dataset?.tribecaResourceUploading==='1'
-    });
-    if(compatible && !compatible.ok) throw new Error(compatible.reason);
-    if(!editId && /<!doctype\s+html|<html[\s>]|<iframe[\s>]/i.test(embedCodeV198))
-      throw new Error('HTML no compatible: sube el archivo HTML o ZIP completo.');
-    const kindNeedsViewerV201 = ['presentation','game','video','schema','test','exam'].includes(normalizeMaterialKind(kind));
-    if(!isAnnouncement && kindNeedsViewerV201 && !embedUrlV198 && !embedCodeV198){
-      throw new Error('Esta publicación está marcada como recurso interactivo/presentación, pero no tiene visor. Sube el ZIP o la carpeta completa y espera a ver “Recurso completo subido correctamente”, o pega una URL/iframe antes de publicar.');
-    }
-    const payload = isAnnouncement
-      ? {...rec, announcement_type:'announcement', attachments}
-      : {...rec, subject, unit_title:unit, unit, material_type:dbMaterialType(kind), display_order:inferredOrder || null, sort_order:Number.isFinite(materialSortNumberFromLabel(inferredOrder)) ? materialSortNumberFromLabel(inferredOrder) : null, badge_codes:[], attachments, embed_url:embedUrlV198||null, embed_code:embedCodeV198||null, embed_height:Number(fd.get('embedHeight')||520)};
-    let linked={classSubjectId:null, classUnitId:null};
-    if(!isAnnouncement){
-      if(classId){
-        linked=await ensureClassSubjectAndUnit(classId, subject, unit);
-        payload.class_id=classId;
-        payload.class_subject_id=linked.classSubjectId || originalEdit.class_subject_id || null;
-        payload.class_unit_id=linked.classUnitId || originalEdit.class_unit_id || null;
-      } else if(editId){
-        // V184: al editar una publicación existente nunca dejamos que pierda su ubicación.
-        // Si por cualquier motivo el selector de clase llega vacío, conservamos la clase, materia y unidad originales.
-        if(originalEdit.class_id) payload.class_id=originalEdit.class_id;
-        if(originalEdit.class_subject_id) payload.class_subject_id=originalEdit.class_subject_id;
-        if(originalEdit.class_unit_id) payload.class_unit_id=originalEdit.class_unit_id;
-        if(originalEdit.target_scope) payload.target_scope=originalEdit.target_scope;
-        if(targetClassIds(originalEdit).length) payload.target_class_ids=targetClassIds(originalEdit);
-      }
-    }
-    if(editId) { delete payload.created_by; delete payload.hidden;
-      if(originalEdit.target_scope==='selected'){
-        for(const k of ['class_id','class_subject_id','class_unit_id','target_scope','target_user_ids','target_class_ids','active'])delete payload[k];
-      }
-    }
-    if(!editId && !isAnnouncement && publishClassIds.length > 1){
-      let firstLinked={classSubjectId:null,classUnitId:null};
-      for(const tid of publishClassIds){
-        const tc=classById(tid);
-        if(!tc) continue;
-        const perLinked=await ensureClassSubjectAndUnit(tid, subject, unit);
-        if(!firstLinked.classSubjectId) firstLinked=perLinked;
-        const perPayload={...payload, class_id:tid, class_subject_id:perLinked.classSubjectId || null, class_unit_id:perLinked.classUnitId || null, target_scope:'class', target_class_ids:[tid], center:tc.center || null, stage:tc.stage || null, course:tc.course || null};
-        await persistSupabaseRecord(tableName, perPayload, null);
-        await autoSaveMaterialPayloadToRepository(perPayload, null);
-      }
-      await log('publication','Nueva publicación multiclase',{title:rec.title, kind, table:tableName, class_ids:publishClassIds});
-      {
-        await tribecaDispatchPushNotification('material', {title:`Material nuevo: ${rec.title || 'Tribeca Aula'}`, body:String(rec.body || '').slice(0,180) || `${subject || 'Materia'} · ${unit || 'Unidad'}`, targetScope:'classes', classIds:publishClassIds, targetClassIds:publishClassIds, section:'subjects'});
-      }
-      State.pendingPublicationEdit=null; State.prefillPublicationSubject=null; State.prefillPublicationUnit=null; State.prefillPublicationClassId=null; State.prefillPublicationClassSubjectId=null; State.prefillPublicationClassUnitId=null; State.prefillPublicationKind=null;
-      await loadData(true);
-      toast(`Material publicado en ${publishClassIds.length} clases.`);
-      form.reset();
-      rerender();
-      return;
-    }
-    await persistSupabaseRecord(tableName, payload, editId || null);
-    if(!isAnnouncement) await autoSaveMaterialPayloadToRepository(payload, editId || null);
-    await log('publication', editId?'Publicación modificada':'Nueva publicación',{title:rec.title, kind, table:tableName, class_id:classId||null});
-    if(!editId){
-      await tribecaDispatchPushNotification(isAnnouncement ? 'announcement' : 'material', {
-        title: isAnnouncement ? `Nuevo anuncio: ${rec.title || 'Tribeca Aula'}` : `Material nuevo: ${rec.title || 'Tribeca Aula'}`,
-        body: String(rec.body || '').slice(0, 180) || (isAnnouncement ? 'Hay un nuevo anuncio en Tribeca Aula.' : `${subject || 'Materia'} · ${unit || 'Unidad'}`),
-        targetScope: payload.target_scope || scope,
-        center: payload.center || null,
-        stage: payload.stage || null,
-        course: payload.course || null,
-        classId: classId || null,
-        classIds: publishClassIds.length ? publishClassIds : (classId ? [classId] : []),
-        targetClassIds: publishClassIds.length ? publishClassIds : (classId ? [classId] : []),
-        materialId: isAnnouncement ? null : null,
-        section: isAnnouncement ? 'announcements' : (linked.classSubjectId ? 'classSubjectDetail' : 'subjects'),
-        opts: isAnnouncement ? {} : (linked.classSubjectId ? {classSubjectId:linked.classSubjectId, classId:classId, subject} : {})
-      });
-    }
-    State.pendingPublicationEdit=null; State.prefillPublicationSubject=null; State.prefillPublicationUnit=null; State.prefillPublicationClassId=null; State.prefillPublicationClassSubjectId=null; State.prefillPublicationClassUnitId=null; State.prefillPublicationKind=null;
-    await loadData(true);
-    toast((isAnnouncement ? (editId?'Anuncio modificado.':'Anuncio publicado.') : (editId?'Material modificado.':'Material publicado en la clase.')));
-    form.reset();
-    rerender();
-  }
-
-  function eventColorType(e){ return e.event_type || e.type || 'personal'; }
-  function isClosedEvent(e){ const t=eventColorType(e); return ['national','galicia','local','closed'].includes(t) || /no abre|cerrad/i.test(String(e.body||e.description||e.title||'')); }
-  function ta282State(){const id=String(State.profile?.id||'');if(State.ta282?.id!==id)State.ta282={id,filter:'all',classId:'',compose:'',editing:'',loaded:false,loading:false,error:'',saving:false,draft:null};return State.ta282;}
-  function ta282Classes(){return (roleTeacher()?(State.data.classrooms||[]):studentAssignedClasses()).filter(c=>c.active!==false&&!c.hidden).sort((a,b)=>classroomLabel(a).localeCompare(classroomLabel(b),'es',{numeric:true}));}
-  function ta282Subjects(id){return (State.data.classSubjects||[]).filter(s=>String(s.class_id)===String(id)&&s.active!==false&&!s.hidden).sort((a,b)=>String(a.subject).localeCompare(String(b.subject),'es'));}
-  function ta282Units(raw){const str=String(raw||'').trim();if(!str)return [];if(!/^\d{1,2}(?:\s*[,;]\s*\d{1,2})*$/.test(str))throw Error('Escribe los números separados por comas, por ejemplo: 2, 3, 4.');const a=str.split(/[,;]/).map(x=>Number(x.trim()));if(a.length>30)throw Error('Máximo 30 unidades.');return [...new Set(a)].sort((a,b)=>a-b);}
-  function ta282Kind(e){return eventColorType(e)==='exam'?'exam':eventColorType(e)==='closed'||(e.official&&String(e.body||'').includes('Tribeca Academia no abre este día'))?'closed':'other';}
-  // Resuelve el destino académico de exámenes nuevos y antiguos sin alterar sus permisos.
-  function ta298ExamTarget(e={}){
-    const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
-    const scope=e.scope||e.target_scope||'';
-    const privateExam=['user','personal','private'].includes(scope);
-    const sid=String(e.user_id||e.created_by||'');
-    const student=roleTeacher()&&sid?(State.data.students||[]).find(x=>String(x.id)===sid):null;
-    const ids=[...new Set([e.exam_class_id,classSubjectById(e.exam_subject_id)?.class_id,...targetClassIds(e)].filter(Boolean).map(String))];
-    let classes=ids.map(classById).filter(Boolean);
-    const center=e.center||student?.center,course=e.course||student?.course,stage=e.stage||student?.stage;
-    if(!classes.length&&center&&course){
-      const matches=(State.data.classrooms||[]).filter(c=>c.active!==false&&!c.hidden&&norm(c.center)===norm(center)&&norm(c.course)===norm(course)&&(!stage||norm(c.stage)===norm(stage)));
-      const assigned=student?matches.filter(c=>activeClassAssignmentFor(student.id,c.id)):[];
-      const populated=matches.filter(c=>(State.data.classStudents||[]).some(a=>String(a.class_id)===String(c.id)&&a.active!==false));
-      classes=assigned.length===1?assigned:matches.length===1?matches:populated.length===1?populated:[];
-    }
-    const label=classes.length?classes.map(c=>[c.course,c.center].filter(Boolean).join(' · ')||classroomLabel(c)).join(' / '):[course,center].filter(Boolean).join(' · ');
-    const owner=privateExam&&roleTeacher()?(student?displayName(student):e.author_name||''):'';
-    return {ids:[...new Set([...ids,...classes.map(c=>String(c.id))])],label:[label,owner?'Individual: '+owner:''].filter(Boolean).join(' · ')||'Clase sin identificar',short:classes.length===1?[classes[0].course,classes[0].center].filter(Boolean).join(' · '):label||'Clase sin identificar'};
-  }
-  function ta298ExamTitle(e){return classSubjectById(e.exam_subject_id)?.subject||e.exam_subject_name||e.title||'Examen';}
-  function ta282Events(s){return relevantEvents().filter(e=>(s.filter==='all'||ta282Kind(e)===s.filter)&&(!s.classId||e.official||e.scope==='all'||(ta282Kind(e)==='exam'&&roleTeacher()?ta298ExamTarget(e).ids:targetClassIds(e)).includes(s.classId)||(!targetClassIds(e).length&&e.scope==='class'&&(()=>{const c=classById(s.classId);return c&&e.center===c.center&&e.stage===c.stage&&e.course===c.course;})()))).sort((a,b)=>String(a.date).localeCompare(String(b.date))||Number(ta282Kind(b)==='exam')-Number(ta282Kind(a)==='exam')||String(a.title).localeCompare(String(b.title),'es'));}
-  async function ta282Load(){const s=ta282State();if(s.loading||s.saving)return;s.loading=true;s.error='';try{const rows=await ta279Read('calendar_events','*',['event_date','id']);if(State.ta282!==s)return;State.data.events=rows;s.loaded=true;}catch(e){if(State.ta282===s)s.error='No se han podido actualizar las fechas. Se muestran los últimos datos disponibles.';}finally{if(State.ta282===s){s.loading=false;if(['calendar','newDate'].includes(State.activeInlineSection))rerender();}}}
-  function ta282Grid(events){const month=State.calendarMonth||startMonth(new Date()),first=startMonth(month),start=addDays(first,-((first.getDay()+6)%7)),count=Math.ceil((((first.getDay()+6)%7)+new Date(month.getFullYear(),month.getMonth()+1,0).getDate())/7)*7;const byDate=new Map();for(const e of events){if(!byDate.has(e.date))byDate.set(e.date,[]);byDate.get(e.date).push(e);}return `<div class="ta282-cal-head"><h3>${safe(month.toLocaleDateString('es-ES',{month:'long',year:'numeric'}))}</h3><div class="ta282-nav"><button type="button" data-ta282-month="-1" aria-label="Mes anterior">‹</button><input type="month" data-ta282-month-input value="${safe(toIso(first).slice(0,7))}" aria-label="Mes"><button type="button" data-ta282-month="1" aria-label="Mes siguiente">›</button></div></div><div class="ta282-grid">${['L','M','X','J','V','S','D'].map(d=>`<span class="ta282-weekday">${d}</span>`).join('')}${Array.from({length:count},(_,i)=>{const d=addDays(start,i),iso=toIso(d),evs=byDate.get(iso)||[],exam=evs.filter(e=>ta282Kind(e)==='exam'),closed=evs.some(e=>ta282Kind(e)==='closed');return `<button type="button" data-ta282-day="${iso}" class="ta282-day ${d.getMonth()!==month.getMonth()?'is-other':''} ${iso===ta277Today()?'is-today':''} ${closed?'is-closed':''}" aria-pressed="${iso===State.selectedDate}" aria-label="${safe(fmtLongDate(iso)+', '+exam.length+' exámenes, '+(evs.length-exam.length)+' otras fechas')}"><span class="ta282-day-top"><strong>${d.getDate()}</strong>${exam.length?`<b>${exam.length}</b>`:''}</span><span class="ta282-day-events">${evs.slice(0,2).map(e=>`<span class="is-${ta282Kind(e)}">${safe(ta282Kind(e)==='exam'?ta298ExamTitle(e):e.title)}${roleTeacher()&&ta282Kind(e)==='exam'?`<small style="display:block;white-space:normal;overflow-wrap:anywhere;font-size:.72em;line-height:1.15">${safe(ta298ExamTarget(e).short)}</small>`:''}</span>`).join('')}${evs.length>2?`<small>+${evs.length-2} más</small>`:''}</span><span class="ta282-dots">${['exam','closed','other'].filter(k=>evs.some(e=>ta282Kind(e)===k)).map(k=>`<i class="is-${k}"></i>`).join('')}</span></button>`;}).join('')}</div><div class="ta282-legend"><span><i class="is-exam"></i>Exámenes</span><span><i class="is-closed"></i>Centro cerrado</span><span><i class="is-other"></i>Otras fechas</span></div>`;}
-  function ta282Card(e){const kind=ta282Kind(e),exam=kind==='exam',structured=!!(e.exam_subject_id||e.exam_class_id),can=canEditEvent(e)&&!e.official&&(roleTeacher()||exam&&!e.hidden);const cl=targetClassIds(e).map(id=>classById(id)).filter(Boolean);const meta=exam&&roleTeacher()?ta298ExamTarget(e).label:cl.length?cl.map(classroomLabel).join(' · '):calendarEventVisibilityLabel(e);const units=Array.isArray(e.exam_units)?e.exam_units:[];const subject=structured?(State.data.classSubjects||[]).find(s=>String(s.id)===String(e.exam_subject_id))?.subject:null;return `<article class="ta282-event is-${kind}"><div class="ta282-event-top"><small>${safe(exam?'Examen':kind==='closed'?'Centro cerrado':eventLabel(e))}${e.hidden?' · Oculto':''}</small><time>${safe(fmtDate(e.date))}</time></div><strong>${safe(subject||e.exam_subject_name||e.title)}</strong>${units.length?`<div class="ta282-units">${units.map(n=>`<span>Unidad ${safe(n)}</span>`).join('')}</div>`:exam?'<small class="ta282-legacy">Unidades sin especificar</small>':''}${e.body||e.description?`<p>${safe(e.body||e.description)}</p>`:''}<small>${safe(meta)}</small>${can?`<div class="ta282-event-actions"><button type="button" data-ta282-edit="${safe(e.id)}">Editar${exam?' examen':''}</button>${roleTeacher()?`<button type="button" data-ta282-hide="${safe(e.id)}">${e.hidden?'Mostrar':'Ocultar'}</button><button type="button" data-ta282-delete="${safe(e.id)}">Eliminar</button>`:''}</div>`:''}</article>`;}
-  function ta296SubjectKey(value){const t=String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' ');return ({english:'ingles',ingles:'ingles',mates:'matematicas',matematicas:'matematicas',galego:'lingua galega',gallego:'lingua galega','lingua galega e literatura':'lingua galega','lengua gallega':'lingua galega','fisica e quimica':'fisica y quimica','xeografia e historia':'geografia e historia','geografia e historia':'geografia e historia','geografia y historia':'geografia e historia','bioloxia e xeoloxia':'biologia y geologia'})[t]||t;}
-  function ta296SubjectMatch(subject,subjects){const k=ta296SubjectKey(subject);const matches=subjects.filter(x=>ta296SubjectKey(x.subject)===k);return matches.length===1?matches[0]:null;}
-  function ta282ExamForm(s,e){const classes=ta282Classes(),draft=s.draft||{},oldSubject=(State.data.classSubjects||[]).find(x=>String(x.id)===String(e?.exam_subject_id||'')),cid=String(draft.classId||e?.exam_class_id||oldSubject?.class_id||targetClassIds(e||{})[0]||s.classId||classes[0]?.id||''),subjects=ta282Subjects(cid),subjectName=String(draft.subjectName??e?.exam_subject_name??oldSubject?.subject??''),locked=!roleTeacher()&&!!(e?.exam_subject_id||e?.exam_class_id);return `<form data-ta282-form class="ta282-exam-form"><div class="ta282-form-heading"><div><h3>${e?'Editar examen':'Registrar examen'}</h3><p>La fecha será visible automáticamente para toda la clase.</p></div><button type="button" data-ta282-cancel aria-label="Cerrar formulario">×</button></div>${classes.length?`<label>Clase<select data-ta282-class name="classId" ${locked?'disabled':''} required>${classes.map(c=>`<option value="${safe(c.id)}" ${String(c.id)===cid?'selected':''}>${safe(classroomLabel(c))}</option>`).join('')}</select></label><label>Asignatura<input name="subjectName" type="text" list="ta296-exam-subjects" required maxlength="150" value="${safe(subjectName)}" ${locked?'readonly':''} placeholder="Escribe el nombre de la asignatura"><datalist id="ta296-exam-subjects">${subjects.map(x=>`<option value="${safe(x.subject)}"></option>`).join('')}</datalist><small>Puedes escribir cualquier asignatura, aunque aún no aparezca en el aula.</small></label><label>Fecha del examen<input type="date" name="date" required value="${safe(draft.date||e?.date||State.selectedDate||ta277Today())}"></label><label>Número de unidad o unidades <span class="ta282-optional">Opcional</span><input name="units" placeholder="Ej.: 2, 3, 4" value="${safe(draft.units??(e?.exam_units||[]).join(', '))}" maxlength="120"><small>Si los conoces, escribe los números separados por comas. También puedes dejar este campo vacío.</small></label><label>Información adicional <span class="ta282-optional">Opcional</span><textarea name="body" maxlength="1500" rows="3" placeholder="Contenidos concretos, páginas, indicaciones…">${safe(draft.body??e?.body??'')}</textarea></label><p class="ta282-share">${ta274Icon('users')} Visible para todo el alumnado de la clase seleccionada y la profesora.</p><button class="primary-btn" type="submit" ${s.saving?'disabled':''}>${s.saving?'Guardando…':e?'Guardar cambios':'Publicar examen'}</button><p data-ta282-status role="status"></p>`:'<p>No hay clases asignadas. Contacta con la profesora.</p>'}</form>`;}
-  function ta282Draft(form){const get=n=>form.querySelector('[name="'+n+'"]')?.value||'';return {classId:get('classId'),subjectName:get('subjectName').trim(),date:get('date'),units:get('units'),body:get('body')};}
-  function calendarContent(forceCreate=false){const s=ta282State();if(!s.loaded&&!s.loading&&!s.error)setTimeout(()=>{if(['calendar','newDate'].includes(State.activeInlineSection)&&!s.loading)ta282Load();},0);if(!State.selectedDate)State.selectedDate=ta277Today();if(!State.calendarMonth)State.calendarMonth=startMonth(parseIso(State.selectedDate));if(forceCreate&&!s.forceSeen){s.compose='exam';s.forceSeen=true;}const events=ta282Events(s),all=relevantEvents(),selected=events.filter(e=>e.date===State.selectedDate),today=ta277Today(),upcoming=events.filter(e=>ta282Kind(e)==='exam'&&e.date>=today&&e.date<=toIso(addDays(parseIso(today),30))&&!e.hidden),edit=all.find(e=>String(e.id)===String(s.editing)),classes=ta282Classes();return `<section class="ta282-calendar"><header class="ta282-heading"><div><p class="eyebrow">Organización académica</p><h2>Calendario</h2><p>Fechas de examen, agenda de clase y avisos.</p></div><div class="ta282-heading-actions"><button class="secondary-btn" type="button" data-ta282-today>Hoy</button><button class="primary-btn" type="button" data-ta282-compose="exam">+ Registrar examen</button>${roleTeacher()?'<button class="secondary-btn" type="button" data-ta282-compose="other">Nueva fecha</button>':''}</div></header>${s.error?`<p class="ta282-notice" role="alert">${safe(s.error)} <button type="button" data-ta282-refresh>Actualizar</button></p>`:''}<div class="ta282-tools"><div class="ta282-tabs">${[['all','Todo'],['exam','Exámenes'],['closed','Cierres'],['other','Otras fechas']].map(([k,l])=>`<button type="button" data-ta282-filter="${k}" aria-pressed="${s.filter===k}">${l}</button>`).join('')}</div>${classes.length>1?`<label>Clase<select data-ta282-filter-class><option value="">Todas las clases</option>${classes.map(c=>`<option value="${safe(c.id)}" ${String(c.id)===s.classId?'selected':''}>${safe(classroomLabel(c))}</option>`).join('')}</select></label>`:''}<button type="button" class="secondary-btn" data-ta282-refresh ${s.loading?'disabled':''}>${s.loading?'Actualizando…':'Actualizar'}</button></div><div class="ta282-layout"><section class="ta282-panel">${ta282Grid(events)}</section><aside class="ta282-panel ta282-agenda"><header><p class="eyebrow">Agenda del día</p><h3>${safe(fmtLongDate(State.selectedDate))}</h3></header>${selected.map(ta282Card).join('')||'<p class="ta282-empty">No hay fechas para este día.</p>'}<button type="button" class="secondary-btn" data-ta282-compose="exam">+ Examen en esta fecha</button></aside></div>${s.compose?`<section class="ta282-panel ta282-compose">${s.compose==='exam'?ta282ExamForm(s,edit):roleTeacher()?`<div class="ta282-form-heading"><h3>${edit?'Editar fecha':'Nueva fecha docente'}</h3><button type="button" data-ta282-cancel>×</button></div>${eventForm(edit||null)}`:''}</section>`:''}<section class="ta282-panel ta282-upcoming"><header><h3>Próximos exámenes</h3><small>30 días · ${upcoming.length} fechas</small></header>${upcoming.map(ta282Card).join('')||'<p class="ta282-empty">No hay exámenes registrados en los próximos 30 días.</p>'}</section></section>`;}
-  async function ta282Save(form){const s=ta282State();if(s.saving||!form.reportValidity())return;const draft=ta282Draft(form),status=form.querySelector('[data-ta282-status]');s.draft=draft;try{const units=ta282Units(draft.units);if(!draft.subjectName||draft.subjectName.length>150||!ta282Classes().some(c=>String(c.id)===draft.classId)||!draft.date)throw Error('Indica la clase, la asignatura y la fecha.');s.saving=true;form.querySelector('[type=submit]').disabled=true;const e=(State.data.events||[]).find(x=>String(x.id)===s.editing);if(e&&!canEditEvent(e))throw Error('No tienes permiso para modificar este examen.');const matched=ta296SubjectMatch(draft.subjectName,ta282Subjects(draft.classId));const row={event_type:'exam',event_date:draft.date,title:'Examen',exam_subject_id:matched?.id||null,exam_class_id:draft.classId,exam_subject_name:draft.subjectName,exam_units:units,body:draft.body.trim()};let q=e?table('calendar_events').update(row).eq('id',e.id):table('calendar_events').insert({...row,created_by:State.profile.id});if(e?.updated_at)q=q.eq('updated_at',e.updated_at);const r=await q.select('*').single();if(r.error||!r.data)throw Error(r.error?.code==='23505'?'Ese examen ya está publicado para esta clase, fecha y unidades.':r.error?.message||'No se confirmó el guardado. Actualiza el calendario.');if(State.ta282!==s)return;State.data.events=(State.data.events||[]).filter(x=>String(x.id)!==String(r.data.id)).concat(r.data);s.compose='';s.editing='';s.draft=null;State.selectedDate=draft.date;State.calendarMonth=startMonth(parseIso(draft.date));s.filter='all';toast('Examen publicado para toda la clase.');try{await log('calendar',e?'Examen actualizado':'Examen registrado',{title:r.data.title,date:r.data.event_date});}catch(_){};if(['calendar','newDate'].includes(State.activeInlineSection))rerender();}catch(e){if(status)status.textContent=e?.message||'No se pudo guardar el examen.';}finally{s.saving=false;const b=form.querySelector('[type=submit]');if(b)b.disabled=false;}}
-  function ta282Bind(){const refresh=()=>{if(!State.profile||document.hidden||!['calendar','newDate'].includes(State.activeInlineSection))return;const s=ta282State();if(!s.compose&&!s.saving&&!s.loading)ta282Load();};window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);setInterval(refresh,45000);document.addEventListener('submit',ev=>{if(!ev.target.matches?.('[data-ta282-form]'))return;ev.preventDefault();ev.stopImmediatePropagation();ta282Save(ev.target);},true);document.addEventListener('input',ev=>{if(ev.target.closest?.('[data-ta282-form]'))ta282State().draft=ta282Draft(ev.target.closest('[data-ta282-form]'));});document.addEventListener('change',ev=>{const el=ev.target;if(!el.closest?.('.ta282-calendar'))return;const s=ta282State();if(el.matches?.('[data-ta282-class]')){s.draft={...ta282Draft(el.closest('form'))};rerender();}else if(el.matches?.('[data-ta282-filter-class]')){s.classId=el.value;rerender();}else if(el.matches?.('[data-ta282-month-input]')&&/^\d{4}-\d{2}$/.test(el.value)){State.calendarMonth=startMonth(parseIso(el.value+'-01'));State.selectedDate=el.value+'-01';rerender();}});document.addEventListener('click',async ev=>{const b=ev.target.closest?.('[data-ta282-day],[data-ta282-month],[data-ta282-today],[data-ta282-filter],[data-ta282-compose],[data-ta282-cancel],[data-ta282-edit],[data-ta282-hide],[data-ta282-delete],[data-ta282-refresh]');if(!b)return;ev.preventDefault();const s=ta282State();if(s.saving)return;if(b.dataset.ta282Day){State.selectedDate=b.dataset.ta282Day;State.calendarMonth=startMonth(parseIso(State.selectedDate));rerender();}else if(b.dataset.ta282Month){const m=State.calendarMonth;State.calendarMonth=new Date(m.getFullYear(),m.getMonth()+Number(b.dataset.ta282Month),1);State.selectedDate=toIso(State.calendarMonth);rerender();}else if(b.hasAttribute('data-ta282-today')){State.selectedDate=ta277Today();State.calendarMonth=startMonth(parseIso(State.selectedDate));rerender();}else if(b.dataset.ta282Filter){s.filter=b.dataset.ta282Filter;rerender();}else if(b.dataset.ta282Compose){s.compose=b.dataset.ta282Compose;s.editing='';s.draft=null;rerender();requestAnimationFrame(()=>document.querySelector('.ta282-compose')?.scrollIntoView({block:'start'}));}else if(b.hasAttribute('data-ta282-cancel')){s.compose='';s.editing='';s.draft=null;rerender();}else if(b.dataset.ta282Edit){const e=relevantEvents().find(x=>String(x.id)===b.dataset.ta282Edit);if(!e||!canEditEvent(e))return;s.editing=String(e.id);s.compose=ta282Kind(e)==='exam'?'exam':'other';s.draft=null;State.selectedDate=e.date;State.calendarMonth=startMonth(parseIso(e.date));rerender();requestAnimationFrame(()=>document.querySelector('.ta282-compose')?.scrollIntoView({block:'start'}));}else if(b.hasAttribute('data-ta282-refresh')){ta282Load();}else if(roleTeacher()&&(b.dataset.ta282Hide||b.dataset.ta282Delete)){const id=b.dataset.ta282Hide||b.dataset.ta282Delete,e=(State.data.events||[]).find(x=>String(x.id)===id);if(!e)return;const del=!!b.dataset.ta282Delete;if(!confirm(del?'¿Eliminar esta fecha del calendario?':e.hidden?'¿Mostrar esta fecha?':'¿Ocultar esta fecha?'))return;const r=await(del?table('calendar_events').delete().eq('id',id):table('calendar_events').update({hidden:!e.hidden}).eq('id',id)).select('id');if(r.error||!r.data?.length)return toast(r.error?.message||'No se confirmó el cambio.');await ta282Load();}});}
-  function eventLabel(e){ const t=eventColorType(e); return ({national:'Nacional',galicia:'Galicia',corcubion:'Corcubión',local:'Corcubión','local-cee':'Cee (informativo)',school:'Escolar',exam:'Examen',delivery:'Entrega de trabajo',presentation:'Presentación',excursion:'Excursión',personal:'Personal',teacher:'Profesora',closed:'Tribeca cerrado',class:'Grupo-clase',student_absence:'No asistiré este día a clases','school-proposal':'Escolar'}[t] || t || 'Evento'); }
-  function eventCard(e){ const actions=canEditEvent(e)?`<div class="inline-actions"><button type="button" data-t16-event="${safe(e.id)}">Editar</button><button type="button" data-t16-hide-event="${safe(e.id)}">${e.hidden?'Amosar':'Ocultar'}</button><button type="button" data-t16-delete-event="${safe(e.id)}">Eliminar</button></div>`:''; return `<article class="list-item event-${safe(eventColorType(e))}"><strong>${safe(e.title)}</strong><p>${safe(e.body||e.description||'')}</p><small>${safe(calendarEventVisibilityLabel(e))} · Añadido por ${safe(e.author_name||e.created_by_name||studentName(e.created_by)||'Tribeca Aula')}</small>${actions}</article>`; }
-  function eventDefaultTitle(type='personal'){
-    return ({exam:'Examen',delivery:'Entrega de trabajo',presentation:'Presentación',excursion:'Excursión',student_absence:'No asistiré este día a clases',personal:'Evento personal',class:'Evento de grupo',teacher:'Profesora',closed:'Tribeca cerrado',school:'Escolar'}[String(type||'personal')] || 'Evento');
-  }
-  function eventScopeIsChecked(e={}, value=''){
-    e = e && typeof e === 'object' ? e : {};
-    const scope=e?.scope || e?.target_scope || '';
-    if(value==='classes') return ['classes','class_ids','classrooms'].includes(scope) || (scope==='class' && targetClassIds(e).length>0);
-    if(value==='user') return ['user','personal','private'].includes(scope);
-    return scope===value;
-  }
-  function calendarClassSelector(e=null, can=true){
-    const classes=(State.data.classrooms||[]).filter(c=>c && c.active!==false && !c.hidden).sort((a,b)=>String(a.center||'').localeCompare(String(b.center||''),'es') || String(a.course||'').localeCompare(String(b.course||''),'es',{numeric:true}) || String(classroomLabel(a)||'').localeCompare(String(classroomLabel(b)||''),'es'));
-    const selected=new Set(targetClassIds(e));
-    const showClasses = eventScopeIsChecked(e,'classes');
-    const hiddenAttr = showClasses ? '' : ' hidden';
-    const disabled=can?'':'disabled';
-    if(!classes.length) return `<div class="calendar-class-targets-v163 is-empty" data-calendar-class-targets${hiddenAttr}><p class="meta">Aún no hay clases activas para seleccionar.</p></div>`;
-    return `<div class="calendar-class-targets-v163" data-calendar-class-targets${hiddenAttr}><p class="meta">Marca una o varias clases. Solo el alumnado asignado a esas clases verá la fecha y recibirá el aviso de la app.</p><div class="calendar-class-grid-v163">${classes.map(c=>`<label><input type="checkbox" name="targetClassIds" value="${safe(c.id)}" ${selected.has(String(c.id))?'checked':''} ${disabled}><span><strong>${safe(classroomLabel(c))}</strong><small>${safe([c.center,c.stage,c.course].filter(Boolean).join(' · '))}</small></span></label>`).join('')}</div></div>`;
-  }
-  function calendarEventVisibilityLabel(e={}){
-    e = e && typeof e === 'object' ? e : {};
-    const scope=e.scope||e.target_scope||'all';
-    if(['user','personal','private'].includes(scope)) return 'Solo para mí';
-    if(['classes','class_ids','classrooms'].includes(scope) || (scope==='class' && targetClassIds(e).length)){
-      const labels=targetClassIds(e).map(id=>classroomLabel(classById(id)||{})).filter(Boolean);
-      return labels.length ? `Visible para: ${labels.join(', ')}` : 'Visible por clases';
-    }
-    if(scope==='class') return [e.center,e.stage,e.course].filter(Boolean).join(' · ') || 'Grupo-clase';
-    if(scope==='all') return 'Visible para todo el alumnado';
-    return eventLabel(e);
-  }
-  function eventForm(e=null){
-    if(!roleTeacher())return '';
-    const can=!e||canEditEvent(e);
-    const teacher = roleTeacher();
-    const typeOptions = teacher
-      ? [['teacher','Profesora'],['closed','Tribeca cerrado'],['personal','Personal'],['class','Clase'],['delivery','Entrega'],['presentation','Presentación'],['excursion','Excursión'],['school','Escolar']]
-      : [['exam','Examen'],['delivery','Entrega de trabajo'],['presentation','Presentación'],['excursion','Excursión'],['student_absence','No asistiré este día a clases']];
-    const scopeOptions = teacher
-      ? [['user','Solo para mí'],['all','Todo el alumnado'],['classes','Por clases concretas']]
-      : [['user','solo para mí'],['class','toda mi clase']];
-    const currentType = e?.event_type || e?.type || (teacher ? 'teacher' : 'exam');
-    const currentScope = e?.scope || e?.target_scope || (teacher ? 'user' : (currentType==='student_absence'?'user':'user'));
-    const titleRequired = teacher ? 'required' : '';
-    return `<form id="t16EventForm" method="post" action="javascript:void(0)" onsubmit="return window.TribecaSubmitForm ? window.TribecaSubmitForm(this,event) : false;" class="form-grid premium-event-form event-form-v112 event-form-v163"><input type="hidden" name="id" value="${safe(e?.id||'')}"><label>Fecha<input name="eventDate" type="date" value="${safe(e?.date||State.selectedDate)}" required ${can?'':'disabled'}></label><div class="window-grid"><label>Tipo de evento<select name="eventType" ${can?'':'disabled'}>${typeOptions.map(([v,l])=>`<option value="${v}" ${currentType===v?'selected':''}>${l}</option>`).join('')}</select></label><label>Visibilidade<select name="scope" data-calendar-scope-select ${can?'':'disabled'}>${scopeOptions.map(([v,l])=>`<option value="${v}" ${(currentScope===v || (v==='classes' && eventScopeIsChecked(e,'classes')))?'selected':''}>${l}</option>`).join('')}</select></label></div>${teacher?calendarClassSelector(e,can):''}<label>Título${teacher?'':' opcional'}<input name="title" value="${safe(e?.title||'')}" placeholder="${safe(eventDefaultTitle(currentType))}" ${titleRequired} ${can?'':'disabled'}></label><label>Descripción<textarea name="body" rows="3" placeholder="Añade detalles si lo necesitas" ${can?'':'disabled'}>${safe(e?.body||e?.description||'')}</textarea></label><p class="form-status is-info event-student-note" data-t121-event-status>${teacher?'Elige si la fecha será privada, visible para todo el alumnado o visible solo para una o varias clases. Las fechas privadas no generan notificación al alumnado.':'El tipo “No asistiré este día a clases” se guarda como evento personal y envía una notificación de la app a la profesora si la tiene activada.'}</p><button class="primary-btn" type="button" data-t25-save-event onclick="return window.TribecaSaveCalendarEventDirect(this,event)" ${can?'':'disabled'}>${e?'Guardar cambios':'Añadir evento'}</button></form>`;
-  }
-
-  async function triggerEmailOutboxSend(eventType=''){
-    try {
-      if(!State.client?.functions?.invoke) return null;
-      const cleanType = String(eventType || '').trim();
-      const body = cleanType ? { event_type: cleanType } : {};
-      const res = await State.client.functions.invoke('tribeca-send-email-outbox', { body });
-      if(res?.error) throw res.error;
-      return res?.data || null;
-    } catch(error) {
-      console.warn('[Tribeca Aula] La cola de email se ha preparado, pero no se pudo activar el envío inmediato:', error);
-      return null;
-    }
-  }
-
-  async function queueCalendarEmailNotification(_rec, _isUpdate=false){
-    return 0;
-  }
-
-  async function queueTeacherMessageEmailNotification(_payload){
-    return 0;
-  }
-
-  function calendarEventPayloadFromForm(form){
-    const fd=new FormData(form);
-    const id=String(fd.get('id')||'').trim();
-    const type=String(fd.get('eventType')||'personal').trim() || 'personal';
-    const rawScope = fd.get('scope') || (roleTeacher() ? 'user' : 'user');
-    const classIds=[...new Set(fd.getAll('targetClassIds').map(String).map(x=>x.trim()).filter(Boolean))];
-    let scope;
-    if(roleTeacher()) scope = type==='closed' ? 'all' : String(rawScope||'user');
-    else scope = type==='student_absence' ? 'user' : (rawScope==='class'?'class':'user');
-    if(scope==='classes' && !classIds.length) throw new Error('Selecciona polo menos unha clase ou cambia a visibilidade.');
-    const title=String(fd.get('title')||'').trim() || eventDefaultTitle(type);
-    const body=String(fd.get('body')||'').trim() || (type==='student_absence'?'Aviso creado por el alumnado: no asistirá este día a clases.':'');
-    const event_date=String(fd.get('eventDate')||'').slice(0,10);
-    const firstClass = classIds.length ? classById(classIds[0]) : null;
-    const personalScope = ['user','personal','private'].includes(scope);
-    const payload={
-      id:id||null,
-      event_date,
-      title,
-      body,
-      event_type:type,
-      scope,
-      center: scope==='class' ? State.profile.center : (firstClass?.center || (scope==='all'?State.profile.center:null)),
-      stage: scope==='class' ? State.profile.stage : (firstClass?.stage || (scope==='all'?State.profile.stage:null)),
-      course: scope==='class' ? State.profile.course : (firstClass?.course || (scope==='all'?State.profile.course:null)),
-      target_class_ids: classIds,
-      created_by:State.profile.id,
-      user_id: personalScope ? State.profile.id : null,
-      target_user_ids:[],
-      hidden:false
-    };
-    return payload;
-  }
-  async function saveCalendarEventViaRpcOrTable(rec){
-    const classIds = parseArrayField(rec.target_class_ids || []);
-    // El RPC se mantiene para los clientes ya instalados. Los eventos de varias
-    // clases se guardan directamente porque incluyen target_class_ids (jsonb).
-    const useDirect = ['classes','class_ids','classrooms'].includes(rec.scope || rec.target_scope || '') || classIds.length > 0;
-    const directSave = async()=>{
-      const row={...rec};
-      delete row.id;
-      if(rec.id){
-        delete row.created_by;
-        const direct=await table('calendar_events').update(row).eq('id',rec.id).select('id');
-        if(direct.error) throw direct.error;
-        if(!direct.data?.length) throw new Error('No tienes permiso para modificar esta fecha.');
-        return direct;
-      }
-      const direct=await table('calendar_events').insert(row).select('id');
-      if(direct.error) throw direct.error;
-      if(!direct.data?.length) throw new Error('No se pudo confirmar la creación de la fecha.');
-      return direct;
-    };
-    if(useDirect) return await directSave();
-    const rpc=await State.client.rpc('tribeca_save_calendar_event_v27',{p_payload:rec});
-    if(!rpc?.error && rpc?.data?.ok !== false) return rpc;
-    console.warn('[Tribeca Aula] RPC calendario falló, se intenta guardado directo:', rpc?.error?.message || rpc?.error);
-    return await directSave();
-  }
-  async function saveEvent(form){
-    if(!roleTeacher())return toast('El alumnado solo puede registrar exámenes desde el formulario específico.');
-    const btn = form?.querySelector?.('[data-t25-save-event], [type="submit"]');
-    const status = form?.querySelector?.('[data-t121-event-status]') || form?.querySelector?.('.event-student-note');
-    const setStatus=(msg,kind='info')=>{
-      if(status){
-        status.textContent=msg||'';
-        status.classList.remove('is-ok','is-error','is-info');
-        if(msg) status.classList.add(kind==='ok'?'is-ok':kind==='error'?'is-error':'is-info');
-      }
-    };
-    if(!form) return;
-    if(form.dataset.t121Saving==='1') return;
-    form.dataset.t121Saving='1';
-    if(btn){ btn.disabled=true; btn.dataset.originalText=btn.textContent; btn.textContent='Guardando…'; }
-    try{
-      const rec=calendarEventPayloadFromForm(form);
-      if(!rec.event_date || !rec.title) throw new Error('Completa la fecha y el título.');
-      setStatus('Guardando evento…','info');
-      await saveCalendarEventViaRpcOrTable(rec);
-      await log('calendar', rec.id?'Fecha actualizada':'Fecha creada', {title:rec.title,date:rec.event_date});
-      await queueCalendarEmailNotification(rec, !!rec.id);
-      if(!rec.id){
-        if(roleTeacher()){
-          if(!['user','personal','private'].includes(rec.scope || rec.target_scope || '')){
-            await tribecaDispatchPushNotification('calendar', {
-              title: `Nueva fecha: ${rec.title}`,
-              body: [rec.event_date, rec.body || 'Nueva fecha en el calendario de Tribeca Aula.'].filter(Boolean).join(' · '),
-              targetScope: rec.scope || rec.target_scope || 'all',
-              center: rec.center || null,
-              stage: rec.stage || null,
-              course: rec.course || null,
-              classIds: rec.target_class_ids || [],
-              targetClassIds: rec.target_class_ids || [],
-              section: 'calendar'
-            });
-          }
-        } else {
-          await tribecaDispatchPushNotification('calendar', {
-            title: `Aviso de calendario de ${displayName(State.profile)}`,
-            body: [rec.event_date, rec.title, rec.body].filter(Boolean).join(' · '),
-            targetRole: 'teacher',
-            preferenceKey:'',
-            section: 'calendar'
-          });
-        }
-      }
-      await loadData(true);
-      State.selectedDate=rec.event_date;
-      if(State.ta282){State.ta282.compose='';State.ta282.editing='';State.ta282.draft=null;}
-      State.selectedEventId=null;
-      toast(rec.id?'Fecha actualizada.':'Fecha creada.');
-      setStatus(rec.id?'Fecha actualizada.':'Fecha creada.','ok');
-      refreshCalendarAfterNavigation();
-    } catch(e){
-      console.error('[Tribeca Aula] No se pudo guardar el evento:', e);
-      const msg = String(e?.message || e?.details || 'No se pudo guardar el evento.');
-      const friendly = /row.level security|permission denied|no tienes permiso|42501|403/i.test(msg)
-        ? 'No tienes permiso para modificar esta fecha. Solo puedes editar tus propias fechas.'
-        : /uuid\[\]|jsonb|target_user_ids|calendar_events|tribeca_save_calendar_event_v27|violates check|constraint/i.test(msg)
-          ? 'No se pudo guardar la fecha. Actualiza Tribeca Aula y vuelve a intentarlo.'
-          : msg;
-      setStatus(friendly,'error');
-      toast(friendly);
-    } finally {
-      form.dataset.t121Saving='';
-      if(btn){ btn.disabled=false; btn.textContent=btn.dataset.originalText || 'Añadir evento'; }
-    }
-  }
-
-  function activityTypeClass(type=''){ const t=String(type||'').toLowerCase(); if(t.includes('login')) return 'activity-login'; if(t.includes('message')) return 'activity-message'; if(t.includes('publication')||t.includes('guidance')) return 'activity-publication'; if(t.includes('calendar')) return 'activity-calendar'; if(t.includes('badge')) return 'activity-badge'; if(t.includes('grade')) return 'activity-grade'; if(t.includes('difficulty')) return 'activity-difficulty'; if(t.includes('profile')) return 'activity-profile'; return 'activity-generic'; }
-  function activityContent(){ return `<section class="window-panel"><h3>Registro de actividad retirado</h3><p class="meta">Este apartado se ha retirado del panel docente para simplificar la interfaz.</p></section>`; }
-  function alertItemCard(a){
-    const ignored=teacherAlertIgnored(a.key);
-    return `<article class="list-item ${a.tone||''} ${ignored?'is-ignored-alert':''}"><strong>${safe(a.title)}</strong><p>${safe(a.body||'')}</p><label class="check-line ignore-alert-check"><input type="checkbox" data-t74-ignore-alert="${safe(a.key)}" ${ignored?'checked':''}> Ignorar alerta</label></article>`;
-  }
-  function alertsContent(){
-    const items=teacherAlertItems();
-    const groupsMap=new Map();
-    items.forEach(a=>{ if(!groupsMap.has(a.group)) groupsMap.set(a.group, []); groupsMap.get(a.group).push(a); });
-    const order=['Calificaciones bajas','Dificultades declaradas','Recuperación de contraseña','Mensualidades pendientes'];
-    const sections=order.map(group=>{
-      const rows=groupsMap.get(group)||[];
-      let empty='Sin alertas en esta categoría.';
-      if(group==='Calificaciones bajas') empty='Sin suspensos registrados.';
-      if(group==='Dificultades declaradas') empty='Sin materias con dificultades.';
-      if(group==='Recuperación de contraseña') empty='Sin solicitudes pendientes.';
-      if(group==='Mensualidades pendientes') empty='Sin mensualidades vencidas pendientes.';
-      return `<section class="window-panel alerts-panel alerts-panel-v219"><div class="section-heading"><h3>${safe(group)}</h3><span>${rows.length}</span></div>${rows.length?rows.map(alertItemCard).join(''):`<div class="empty-state">${empty}</div>`}</section>`;
-    }).join('');
-    const active=items.filter(a=>!teacherAlertIgnored(a.key)).length;
-    const ignored=items.length-active;
-    return `<div class="alerts-summary window-panel alerts-summary-v219"><div><p class="eyebrow">Seguimiento</p><h3>Alertas docentes</h3></div><p class="meta">${active} alerta${active===1?'':'s'} activa${active===1?'':'s'} · ${ignored} ignorada${ignored===1?'':'s'}. Marca “Ignorar alerta” para que no aparezca la notificación mientras la situación siga activa.</p></div><div class="alerts-list-v219">${sections}</div>`;
-  }
-  function fieldArray(value){ if(Array.isArray(value)) return value.filter(Boolean); if(!value) return []; if(typeof value==='string'){ try{ const parsed=JSON.parse(value); if(Array.isArray(parsed)) return parsed.filter(Boolean); }catch(_e){} return value.split(/[;,]/).map(x=>x.trim()).filter(Boolean); } return []; }
-  function supportSummary(s){ const nee=fieldArray(s.nee_types); const neae=fieldArray(s.neae_types); const health=fieldArray(s.health_conditions); const flags=[]; if(s.personalized_attention) flags.push('Atención personalizada'); if(nee.length) flags.push(`${nee.length} NEE`); if(neae.length) flags.push(`${neae.length} NEAE`); if(health.length) flags.push(`${health.length} condición/es registradas`); return {nee,neae,health,flags}; }
-  function classOverviewContent(){
-    const students=State.data.students||[];
-    const classes=(State.data.classrooms||[]).filter(c=>c.active!==false && !c.hidden);
-    const gs=groups(students);
-    const month=State.billingMonth||defaultBillingMonth();
-    const totalDue=students.reduce((sum,s)=>sum+(paymentPausedForMonth(s.id,month)?0:Number(calculatePaymentAmount(s.id,month).amount||0)),0);
-    const alerts=students.filter(s=>attemptAlertForStudent(s.id).tone==='danger' || pauseStatusText(s.id) || supportSummary(s).flags.length).length;
-    return `<section class="class-overview-premium clean-overview overview-v144"><div class="overview-hero window-panel clean-hero"><div><p class="eyebrow">Vista docente</p><h3>Vista general del aula</h3><p class="meta">Resumen operativo de alumnado, clases, asistencia, pagos y actividad autocorregible.</p></div><div class="overview-kpis clean-kpis"><span><strong>${students.length}</strong> alumnado</span><span><strong>${classes.length}</strong> clases activas</span><span><strong>${alerts}</strong> seguimientos</span><span><strong>${money(totalDue)}</strong> previsto</span></div></div><div class="overview-action-grid-v144"><button type="button" data-t16-tool="studentProfiles">Perfiles</button><button type="button" data-t16-tool="attendance">Asistencia</button><button type="button" data-t16-tool="payments">Pagos</button><button type="button" data-t16-tool="activityAnalytics">Actividad</button><button type="button" data-t16-tool="teacherDocuments">PDF</button></div><div class="overview-group-grid clean-overview-grid">${gs.map((g,idx)=>{ const needCount=g.items.filter(s=>supportSummary(s).flags.length || pauseStatusText(s.id) || attemptAlertForStudent(s.id).tone==='danger').length; return `<details class="overview-group-card window-panel clean-group-card" ${idx===0?'open':''}><summary><div><h3>${safe(g.label)}</h3><p>${g.items.length} alumno/s · ${needCount} seguimiento/s</p></div><span>${g.items.length}</span></summary><div class="overview-student-list clean-student-list">${g.items.map(st=>{ const sup=supportSummary(st); const pause=pauseStatusText(st.id); const al=attemptAlertForStudent(st.id); const calc=calculatePaymentAmount(st.id,month); return `<div class="overview-student-row ${pause?'is-paused-row':''}"><div><strong>${safe(displayName(st))}</strong><small>${safe(st.username||'')} · ${safe(st.course||'')}${pause?' · EN PAUSA':''}</small></div><div class="overview-tags">${pause?`<em class="tag-pause">${safe(pause)}</em>`:''}<em class="tag-${safe(al.tone)}">${safe(al.label)}</em><em>${safe(money(calc.amount))}</em>${sup.flags.slice(0,2).map(f=>`<em class="tag-support">${safe(f)}</em>`).join('')}</div></div>`; }).join('')}</div></details>`; }).join('')||'<div class="empty-state">No hay alumnado cargado.</div>'}</div></section>`;
-  }
-  function assignBadgeContent(){
-    const students=State.data.students||[]; const grouped=groups(students);
-    const firstBadge = badges[0] || {icon:'🏅', name:'Insignia'};
-    return `<section class="assign-badge-premium t32-assign-badge"><div class="assign-badge-header window-panel"><div><p class="eyebrow">Reconocimiento docente</p><h3>Asignar insignia manualmente</h3><p class="meta">Elige una insignia, busca alumnado y abre solo el grupo que necesites.</p></div><span class="t35-badge-symbol">🏅</span></div><form id="t16AssignBadgeForm" method="post" action="javascript:void(0)" onsubmit="return window.TribecaSubmitForm ? window.TribecaSubmitForm(this,event) : false;" class="window-panel assign-badge-form t35-badge-form t32-badge-form"><aside class="t32-assign-sidebar"><div class="t32-step"><span>1</span><strong>Insignia</strong></div><label>Insignia<select name="badgeCode" required>${badges.map(b=>`<option value="${b.code}">${b.icon} ${safe(b.name)}</option>`).join('')}</select></label><div class="t32-badge-preview"><span>${safe(firstBadge.icon)}</span><div><strong>Reconocimiento manual</strong><small>Se guardará en el perfil del alumnado seleccionado.</small></div></div><div class="t32-step"><span>2</span><strong>Búsqueda</strong></div><label>Filtrar alumnado<input class="t16-search" type="search" placeholder="Filtrar por nombre, usuario, centro, etapa o curso..." data-t16-student-search></label><div class="t32-badge-toolbar"><button type="button" class="secondary-btn" data-t32-select-visible>Marcar visibles</button><button type="button" class="secondary-btn" data-t32-clear-all>Desmarcar todo</button></div><p class="t35-counter">${students.length} perfiles disponibles · ${grouped.length} grupos</p></aside><main class="t32-assign-main"><div class="t32-step"><span>3</span><strong>Alumnado</strong></div><div class="t35-badge-groups t32-badge-groups">${grouped.map((g,idx)=>`<details class="t35-badge-group t32-badge-group teacher-option-drawer"><summary><strong>${safe(g.label)}</strong><span>${g.items.length}</span></summary><div class="t32-group-tools"><button type="button" data-t32-select-group="${idx}">Seleccionar este grupo</button><button type="button" data-t32-clear-group="${idx}">Limpiar grupo</button></div><div class="t35-badge-student-grid t32-badge-student-grid">${g.items.map(st=>`<label class="t35-badge-student t32-badge-student" data-student-name="${safe((displayName(st)+' '+(st.username||'')+' '+academicLine(st)).toLowerCase())}"><input type="checkbox" name="userIds" value="${safe(st.id)}"><span class="t32-student-avatar">${safe((displayName(st)||'?').slice(0,1).toUpperCase())}</span><span class="t32-student-copy"><strong>${safe(displayName(st))}</strong><small>${safe(st.username||'')} · ${safe(st.center||'Sin centro')} · ${safe(st.course||'Sin curso')}</small></span></label>`).join('')}</div></details>`).join('')}</div></main><footer class="t32-assign-footer"><button class="primary-btn t35-assign-submit" type="submit">Asignar insignia</button></footer></form></section>`;
-  }
-  async function saveUserBadgesWithoutDuplicates(rows){
-    if(!rows.length) return { inserted:0, skipped:0 };
-    const code = rows[0].badge_code;
-    const ids = [...new Set(rows.map(r => r.user_id).filter(Boolean))];
-    const existing = await maybe(table('user_badges').select('user_id,badge_code').eq('badge_code', code).in('user_id', ids), []);
-    const existingIds = new Set((existing || []).map(x => x.user_id));
-    const pending = rows.filter(r => !existingIds.has(r.user_id));
-    if(!pending.length) return { inserted:0, skipped:ids.length };
-    const { error } = await table('user_badges').upsert(pending, { onConflict:'user_id,badge_code', ignoreDuplicates:true });
-    if(error && /duplicate|user_badges_user_id_badge_code_key/i.test(`${error.message||''} ${error.details||''}`)) {
-      let inserted = 0;
-      for(const row of pending){
-        const res = await table('user_badges').insert(row);
-        if(!res.error) inserted += 1;
-      }
-      return { inserted, skipped:ids.length - inserted };
-    }
-    if(error) throw error;
-    return { inserted:pending.length, skipped:ids.length - pending.length };
-  }
-  async function assignBadge(form){
-    const fd=new FormData(form);
-    const ids=[...new Set(fd.getAll('userIds').filter(Boolean))];
-    if(!ids.length) return toast('Selecciona al menos un alumno.');
-    const code=fd.get('badgeCode');
-    const rows=ids.map(user_id=>({user_id,badge_code:code,badge_name:badgeName(code),assigned_by:State.profile.id}));
-    const result=await saveUserBadgesWithoutDuplicates(rows);
-    await log('badge','Insignia asignada',{code, count:result.inserted, skipped:result.skipped});
-    await loadData(true);
-    if(result.inserted && result.skipped) toast(`Insignia asignada a ${result.inserted} alumno(s). ${result.skipped} ya la tenían.`);
-    else if(result.inserted) toast(`Insignia asignada a ${result.inserted} alumno(s).`);
-    else toast('La insignia ya estaba asignada al alumnado seleccionado.');
-    rerender();
-  }
-  async function resolveClaim(id, ok){ const claim=(State.data.badgeClaims||[]).find(c=>c.id===id); if(!claim) return; await maybe(table('badge_claim_requests').update({status:ok?'approved':'rejected', resolved_at:new Date().toISOString(), resolved_by:State.profile.id}).eq('id',id)); if(ok) await saveUserBadgesWithoutDuplicates([{user_id:claim.user_id,badge_code:claim.badge_code,badge_name:badgeName(claim.badge_code),assigned_by:State.profile.id}]); await loadData(true); toast(ok?'Insignia aprobada.':'Solicitud rechazada.'); rerender(); }
-
-  function materialById(id){ return (State.data.materials||[]).find(m=>String(m.id)===String(id)) || {}; }
-  function attemptRowsForStudentAll(userId=''){
-    return ta279Attempts().filter(a=>!userId || String(a.user_id)===String(userId)).sort((a,b)=>String(b.completed_at||b.created_at||'').localeCompare(String(a.completed_at||a.created_at||'')));
-  }
-  function attemptRowsForStudent(userId=''){
-    return attemptRowsForStudentAll(userId).filter(a=>a.hidden!==true && a.hidden!=='true' && !a.deleted_at && !a.archived_at);
-  }
-  function attemptVisibleForTeacher(a={}){
-    return a.hidden!==true && a.hidden!=='true' && !a.deleted_at && !a.archived_at;
-  }
-  function attemptAlertForStudent(userId=''){
-    const rows=attemptRowsForStudent(userId);
-    if(!rows.length) return {tone:'muted', label:'Sin intentos', detail:'Todavía no ha realizado actividades autocorregibles.'};
-    const byMat=new Map(); rows.forEach(a=>{ const k=String(a.material_id||a.title||''); if(!byMat.has(k)) byMat.set(k, []); byMat.get(k).push(a); });
-    let alerts=[];
-    byMat.forEach((items,k)=>{ const sorted=items.slice().sort((a,b)=>String(a.completed_at||'').localeCompare(String(b.completed_at||''))); const last=sorted[sorted.length-1]; const scores=sorted.map(x=>Number(x.score||0)); const lastScore=Number(last?.score||0); const best=Math.max(...scores); if(lastScore<5) alerts.push('última nota baja'); if(sorted.length>=3 && best<6) alerts.push('repite sin consolidar'); if(sorted.length>=3 && scores[scores.length-1] <= scores[0]) alerts.push('sin mejora clara'); });
-    if(alerts.length) return {tone:'danger', label:'Revisar', detail:[...new Set(alerts)].join(' · ')};
-    const avg=rows.reduce((s,a)=>s+Number(a.score||0),0)/rows.length;
-    return avg>=7 ? {tone:'ok', label:'Buen progreso', detail:`Media ${avg.toFixed(2)}/10 en ${rows.length} intento(s).`} : {tone:'warn', label:'Seguimiento', detail:`Media ${avg.toFixed(2)}/10 en ${rows.length} intento(s).`};
-  }
-  function activityAnalyticsStudentCards(students=[]){
-    const active=students.filter(s=>attemptRowsForStudent(s.id).length);
-    if(!active.length) return '<div class="empty-state">Todavía no hay actividades autocorregibles realizadas.</div>';
-    return `<div class="activity-student-card-grid-v145 activity-student-card-grid-v149">${active.map(s=>{ const rows=attemptRowsForStudent(s.id); const al=attemptAlertForStudent(s.id); const avg=rows.reduce((sum,a)=>sum+Number(a.score||0),0)/Math.max(1,rows.length); const unique=new Set(rows.map(a=>String(a.material_id||a.title||''))).size; return `<button type="button" class="activity-student-card-v145 activity-student-card-v149 is-${safe(al.tone)} ${State.selectedStudentId===s.id?'is-selected':''}" data-t16-select-student="${safe(s.id)}" data-student-name="${safe((displayName(s)+' '+(s.username||'')+' '+academicLine(s)).toLowerCase())}">${studentAvatarMarkup(s,'activity-student-avatar-v149')}<span class="activity-student-copy-v149"><span>${safe(displayName(s))}</span><small>${rows.length} intento${rows.length===1?'':'s'} · ${unique} actividad${unique===1?'':'es'}</small><em>${safe(al.label)} · ${safe(al.detail)}</em></span><strong>${avg.toFixed(2)}/10</strong></button>`; }).join('')}</div>`;
-  }
-  function attemptSubjectButton(a={}, mat={}){
-    const subject=a.subject||mat.subject||'';
-    if(mat.class_subject_id) return `<button type="button" class="linklike activity-nav-link" onclick="window.openTool && window.openTool('classSubjectDetail',{classSubjectId:'${safe(mat.class_subject_id)}',classId:'${safe(mat.class_id||'')}',subject:'${safe(subject)}'})">${safe(subject||'Materia')}</button>`;
-    if(subject) return `<button type="button" class="linklike activity-nav-link" onclick="window.openTool && window.openTool('subjectDetail',{subject:'${safe(subject)}'})">${safe(subject)}</button>`;
-    return 'Materia';
-  }
-  function attemptUnitButton(a={}, mat={}){
-    const unit=a.unit_title||mat.unit_title||mat.unit||'';
-    if(mat.class_subject_id) return `<button type="button" class="linklike activity-nav-link" onclick="window.openTool && window.openTool('classSubjectDetail',{classSubjectId:'${safe(mat.class_subject_id)}',classId:'${safe(mat.class_id||'')}',subject:'${safe(mat.subject||a.subject||'')}'})">${safe(unit||'Unidad')}</button>`;
-    return safe(unit||'Unidad');
-  }
-  function activityFilterOptions(rows=[], key='subject'){
-    const values=[...new Set(rows.map(a=>String((key==='subject'?(a.subject||materialById(a.material_id).subject):(a.unit_title||a.unit||materialById(a.material_id).unit_title||materialById(a.material_id).unit))||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
-    return values.map(v=>`<option value="${safe(v)}" ${State[`activity${key==='subject'?'Subject':'Unit'}Filter`]===v?'selected':''}>${safe(v)}</option>`).join('');
-  }
-  function attemptMatchesActivityFilters(a={}){
-    const mat=materialById(a.material_id);
-    const subject=String(a.subject||mat.subject||'').trim();
-    const unit=String(a.unit_title||a.unit||mat.unit_title||mat.unit||'').trim();
-    if(State.activitySubjectFilter && subject!==State.activitySubjectFilter) return false;
-    if(State.activityUnitFilter && unit!==State.activityUnitFilter) return false;
-    return true;
-  }
-  function ta279State(){return State.ta279||(State.ta279={period:'30',group:'',subject:'',tab:'tasks',selected:'',sort:'recent',showArchived:false,status:'all',loaded:false,loading:false,errors:[],data:{}});}
-  async function ta279Read(name,columns,orders,filter){
-  const out=[];let offset=0;
-  while(true){
-    let q=table(name).select(columns);
-    if(filter)q=filter(q);
-    for(const key of orders)q=q.order(key,{ascending:true});
-    const result=await tribecaWithTimeout(q.range(offset,offset+99),20000,'Lectura de actividad');
-    if(result?.error)throw result.error;
-    if(!Array.isArray(result?.data))throw Error('Respuesta no disponible');
-    out.push(...result.data);if(result.data.length<100)return out;offset+=result.data.length;
-  }
-}
-  async function ta279Load(){
-  if(!roleTeacher())return;
-  const s=ta279State(),uid=State.profile.id;if(s.loading)return;
-  s.loading=true;s.errors=[];if(State.activeInlineSection==='activityAnalytics')rerender();
-  const specs=[
-    ['attempts','Intentos',()=>ta279Read('exam_attempts','*',['completed_at','id'])],
-    ['presence','Último acceso',()=>ta279Read('user_presence','user_id,last_seen,online',['user_id'])],
-    ['logs','Accesos y aperturas',()=>ta279Read('teacher_activity_log','actor_id,action_type,title,details,created_at',['created_at','id'],q=>q.in('action_type',['login','aula_access','resource_open']))],
-    ['progress','Progreso guardado',()=>ta279Read('student_resource_progress','user_id,material_id,progress_percent,completed,last_seen_at,updated_at',['user_id','material_id'])],
-    ['completions','Tareas marcadas',()=>ta279Read('material_completions','user_id,material_id,completed,completed_at,updated_at',['user_id','material_id'])]
-  ];
-  const result=await Promise.allSettled(specs.map(x=>x[2]()));
-  if(!roleTeacher()||State.profile.id!==uid||State.ta279!==s)return;
-  result.forEach((v,i)=>{const [key,label]=specs[i];if(v.status==='fulfilled')s.data[key]=v.value;else{s.errors.push(label);delete s.data[key];}});
-  s.loading=false;s.loaded=true;s.loadedAt=Date.now();
-  if(State.activeInlineSection==='activityAnalytics')rerender();
-}
-  function ta279Attempts(){return roleTeacher()&&State.ta279?.data?.attempts?State.ta279.data.attempts:(State.data.examAttempts||[]);}
-  function ta279Date(x){const t=Date.parse(x||'');return Number.isFinite(t)?new Date(t).toLocaleString('es-ES',{timeZone:'Europe/Madrid',day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'Sin registro';}
-  function ta279Score(a){if(a?.score==null||a.score===''||!Number.isFinite(Number(a.score)))return null;const max=Number(a.max_score??10);return max>0?Number(a.score)*10/max:null;}
-  function ta279Mark(a){return ta279Score(a)===null?'Sin nota':Number(a.score).toFixed(2).replace('.',',')+'/'+(a.correction?.manual_pending?Number(a.correction?.objective_max||9):Number(a.max_score??10))+(a.correction?.manual_pending?' · pendiente':'');}
-  function ta279Period(s){if(s.period==='all')return -Infinity;const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-Math.max(0,Number(s.period)-1));return +d;}
-  function ta279Model(s){
-  const d=s.data,cut=ta279Period(s),inPeriod=t=>Number.isFinite(Date.parse(t||''))&&Date.parse(t)>=cut;
-  const students=(State.data.students||[]).slice().sort((a,b)=>displayName(a).localeCompare(displayName(b),'es'));
-  const all=students.map(st=>{
-    const id=String(st.id),own=(rows,key='user_id')=>(rows||[]).filter(r=>String(r[key])===id);
-    const complete=own(d.completions),progress=own(d.progress),logs=own(d.logs,'actor_id'),history=own(d.attempts).filter(a=>s.showArchived||attemptVisibleForTeacher(a));
-    const attempts=history.filter(a=>inPeriod(a.completed_at||a.created_at));
-    const visits=logs.filter(a=>a.action_type!=='resource_open'&&inPeriod(a.created_at));
-    const opens=logs.filter(a=>a.action_type==='resource_open'&&inPeriod(a.created_at));
-    const groups=new Map();
-    function entry(mid,record={}){
-      const k=String(mid||'')||'legacy:'+String(record.subject||'')+':'+String(record.unit_title||'')+':'+String(record.title||'Sin título');
-      if(!groups.has(k)){const m=materialById(mid);groups.set(k,{key:k,id:mid,title:record.title||m.title||'Recurso sin título',subject:record.subject||m.subject||'Sin materia',unit:record.unit_title||m.unit_title||m.unit||'',attempts:[],allAttempts:[],open:0,last:'',progress:null,done:false,doneAt:null});}
-      return groups.get(k);
-    }
-    function stamp(g,t){if(t&&(!g.last||Date.parse(t)>Date.parse(g.last)))g.last=t;}
-    history.forEach(a=>{const g=entry(a.material_id,a);g.allAttempts.push(a);if(inPeriod(a.completed_at||a.created_at)){g.attempts.push(a);stamp(g,a.completed_at||a.created_at);}});
-    opens.forEach(a=>{const g=entry(a.details?.material_id,a.details||{});g.open++;stamp(g,a.created_at);});
-    progress.forEach(p=>{const g=entry(p.material_id);g.progress=p.progress_percent==null?null:Number(p.progress_percent);if(inPeriod(p.last_seen_at||p.updated_at)){stamp(g,p.last_seen_at||p.updated_at);}if(p.completed===true)g.progressDone=true;});
-    complete.forEach(c=>{const g=entry(c.material_id);g.done=c.completed===true;g.doneAt=c.completed_at;if(g.done&&inPeriod(c.completed_at||c.updated_at))stamp(g,c.completed_at||c.updated_at);});
-    const tasks=[...groups.values()].filter(g=>g.last||s.period==='all').sort((a,b)=>String(b.last).localeCompare(String(a.last)));
-    const scores=attempts.filter(a=>!a.correction?.manual_pending&&attemptVisibleForTeacher(a)).map(ta279Score).filter(v=>v!==null);
-    const presence=own(d.presence)[0];
-    const events=[...visits.map(a=>({date:a.created_at,title:a.action_type==='login'?'Inicio de sesión':'Acceso con sesión existente',type:'Acceso'})),...opens.map(a=>({date:a.created_at,title:a.details?.title||materialById(a.details?.material_id).title||'Recurso',type:'Apertura'})),...attempts.map(a=>({date:a.completed_at||a.created_at,title:a.title||materialById(a.material_id).title||'Actividad',type:'Intento',detail:ta279Mark(a)})),...complete.filter(c=>c.completed&&inPeriod(c.completed_at||c.updated_at)).map(c=>({date:c.completed_at||c.updated_at,title:materialById(c.material_id).title||'Recurso',type:'Marcada como hecha'})),...progress.filter(p=>inPeriod(p.last_seen_at||p.updated_at)).map(p=>({date:p.last_seen_at||p.updated_at,title:materialById(p.material_id).title||'Recurso',type:'Último progreso',detail:p.progress_percent==null?'':p.progress_percent+'%'}))].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
-    return {st,id,attempts,visits,opens,tasks,events,presence,avg:scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:null,pending:attempts.filter(a=>a.correction?.manual_pending).length,low:scores.filter(x=>x<5).length,active:events.length>0||inPeriod(presence?.last_seen)};
-  });return all;
-}
-  function ta279AttemptCard(a,g){
-  const no=g.allAttempts.slice().sort((x,y)=>String(x.completed_at||x.created_at).localeCompare(String(y.completed_at||y.created_at))||String(x.id).localeCompare(String(y.id))).findIndex(x=>x===a)+1;
-  const ref=safe(a.id||''),ans=Array.isArray(a.answers)?a.answers:(Array.isArray(a.correction?.answers)?a.correction.answers:[]);
-  const correct=ans.filter(x=>!x.manual_pending&&Number(x.fraction??x.score)===1).length;
-  return `<details class="ta279-attempt"><summary><span><strong>Intento ${no||'—'}</strong><small>${safe(ta279Date(a.completed_at||a.created_at))}${!attemptVisibleForTeacher(a)?' · Archivado':''}</small></span><b class="${ta279Score(a)!==null&&ta279Score(a)<5&&!a.correction?.manual_pending?'ta279-low':''}">${safe(ta279Mark(a))}</b></summary><div class="ta279-attempt-body"><p>${ans.length?`${correct} respuestas plenamente correctas de ${ans.length} registradas (incluye las pendientes).`:'No se conserva detalle de respuestas.'}</p>${ans.length?`<details class="ta279-answers"><summary>Ver respuestas y corrección</summary><div>${ans.map((x,i)=>`<article><strong>${i+1}. ${safe(x.question||x.prompt||x.section||'Pregunta')}</strong><span>Respuesta: ${safe(formatAttemptValue(x.value))}</span><span>Solución: ${safe(formatAttemptValue(x.correct))}</span><small>${x.manual_pending?'Pendiente de valoración':Number(x.fraction??x.score)>=1?'Correcta':Number(x.fraction??x.score)>0?'Parcial':'Incorrecta'}${x.feedback?' · '+safe(x.feedback):''}</small></article>`).join('')}</div></details>`:''}<div class="ta279-actions">${attemptPrintButton(a,'PDF del intento')}</div>${ref&&attemptVisibleForTeacher(a)?`<form class="ta279-feedback" data-attempt-feedback-form="${ref}">${a.correction?.manual_max?`<label>Writing (0–${safe(a.correction.manual_max)})<input name="writingScore" type="number" min="0" max="${safe(a.correction.manual_max)}" step="0.05" value="${safe(a.correction.manual_score??'')}"></label>`:''}<label>Retroalimentación<textarea name="teacherFeedback" rows="2" maxlength="1200">${safe(a.teacher_feedback||'')}</textarea></label><label>Comentario<textarea name="teacherComment" rows="2" maxlength="1200">${safe(a.teacher_comment||'')}</textarea></label><button type="button" class="secondary-btn" data-t163-save-attempt-feedback="${ref}">Guardar valoración</button></form><details class="ta279-manage"><summary>Gestionar registro</summary><button type="button" class="secondary-btn" data-t181-hide-attempt="${ref}">Ocultar intento</button><button type="button" class="secondary-btn" data-t181-delete-attempt="${ref}">Retirar del seguimiento</button></details>`:''}</div></details>`;
-}
-  function ta279TaskCard(g,s){
-  const scores=g.attempts.filter(a=>!a.correction?.manual_pending&&attemptVisibleForTeacher(a)).map(ta279Score).filter(x=>x!==null);
-  const recent=g.attempts.slice().sort((a,b)=>String(b.completed_at||b.created_at).localeCompare(String(a.completed_at||a.created_at)));
-  const last=recent[0],best=scores.length?Math.max(...scores):null;
-  const firstFinal=recent.slice().reverse().find(a=>!a.correction?.manual_pending&&ta279Score(a)!==null&&attemptVisibleForTeacher(a)),lastFinal=recent.find(a=>!a.correction?.manual_pending&&ta279Score(a)!==null&&attemptVisibleForTeacher(a));
-  const delta=scores.length>1?ta279Score(lastFinal)-ta279Score(firstFinal):null;
-  const n=x=>x==null?'—':x.toFixed(2).replace('.',',');
-  return `<details class="ta279-task"><summary><div class="ta279-task-title"><small>${safe([g.subject,g.unit].filter(Boolean).join(' / '))}</small><strong>${safe(g.title)}</strong><small>${safe(ta279Date(g.last))}</small></div><div class="ta279-task-numbers"><span><small>Intentos</small><b>${s.data.attempts?g.attempts.length:'—'}</b></span><span><small>Última nota</small><b>${last?safe(ta279Mark(last)):'—'}</b></span><span><small>Mejor /10</small><b>${n(best)}</b></span></div></summary><div class="ta279-task-body"><div class="ta279-tags"><span>${s.data.logs?g.open+' aperturas registradas':'Aperturas no disponibles'}</span><span>${g.done?'Marcada como hecha':g.progressDone?'Progreso completado':g.progress!==null?'Progreso guardado: '+g.progress+'%':'Sin progreso registrado'}</span>${delta!==null?`<span>Evolución: ${delta>=0?'+':''}${n(delta)} puntos</span>`:''}${g.id&&materialById(g.id).id?`<button type="button" class="secondary-btn" data-t33-open-mat="${safe(g.id)}">Abrir recurso</button>`:''}</div>${recent.length?recent.map(a=>ta279AttemptCard(a,g)).join(''):'<p class="ta279-muted">No consta una entrega autocorregida en el periodo.</p>'}${g.allAttempts.length>recent.length?`<p class="ta279-muted">${g.allAttempts.length} intentos registrados en todo el histórico.</p>`:''}</div></details>`;
-}
-  function ta279Chart(person,s){
-  if(!s.loaded||s.loading)return '';
-  const count=s.period==='1'?1:s.period==='7'?7:14;
-  const days=Array.from({length:count},(_,i)=>{const d=new Date();d.setDate(d.getDate()-count+1+i);const key=d.toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'});return {key,label:d.toLocaleDateString('es-ES',{timeZone:'Europe/Madrid',day:'numeric',month:'numeric'}),access:0,open:0,attempt:0};});
-  const byDay=new Map(days.map(d=>[d.key,d]));
-  for(const e of person.events){if(!['Acceso','Apertura','Intento'].includes(e.type))continue;const t=new Date(e.date);if(!Number.isFinite(+t))continue;const day=byDay.get(t.toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'}));if(day)day[e.type==='Acceso'?'access':e.type==='Apertura'?'open':'attempt']++;}
-  const max=Math.max(1,...days.map(d=>d.access+d.open+d.attempt));
-  return `<section class="ta279-chart"><div class="ta279-chart-heading"><h4>Ritmo de actividad · ${count===1?'hoy':count+' días'}</h4><small>${s.errors.length?'Fuentes parciales':'Eventos registrados'}</small></div><div class="ta279-chart-bars" style="--ta279-days:${count}">${days.map(d=>`<div aria-label="${safe(d.label)}: ${d.access} accesos, ${d.open} aperturas, ${d.attempt} intentos"><div class="ta279-chart-stack">${[['access',d.access],['open',d.open],['attempt',d.attempt]].map(([k,n])=>`<i class="ta279-bar-${k}" style="height:${(n/max)*100}%"></i>`).join('')}</div><small>${safe(d.label)}</small></div>`).join('')}</div><div class="ta279-chart-legend"><span>Accesos</span><span>Aperturas</span><span>Intentos</span></div></section>`;
-}
-  function ta279Print(){
-  if(!roleTeacher())return;
-  const s=ta279State(),p=ta279Model(s).find(x=>x.id===s.selected);
-  if(!p||!s.loaded||s.loading)return toast('Espera a que se carguen los registros.');
-  const title='Seguimiento pedagógico · '+displayName(p.st);
-  const rows=p.tasks.map(g=>`<tr><td>${safe(g.subject)}</td><td>${safe(g.title)}</td><td>${s.data.attempts?g.attempts.length:'No disponible'}</td><td>${safe(g.attempts.slice().sort((a,b)=>String(b.completed_at||b.created_at).localeCompare(String(a.completed_at||a.created_at))).map(ta279Mark).join(' · ')||'Sin calificación')}</td><td>${s.data.logs?g.open:'No disponible'}</td><td>${safe(ta279Date(g.last))}</td></tr>`).join('');
-  const events=p.events.map(e=>`<tr><td>${safe(ta279Date(e.date))}</td><td>${safe(e.type)}</td><td>${safe(e.title)}</td><td>${safe(e.detail||'—')}</td></tr>`).join('');
-  const body=`<h1>${safe(title)}</h1><p>${safe(academicLine(p.st))} · ${s.period==='all'?'Todo el histórico':s.period==='1'?'Hoy':'Últimos '+safe(s.period)+' días'}</p><p>Última presencia: ${s.data.presence?safe(ta279Date(p.presence?.last_seen)):'No disponible'}. Media final sobre 10: ${p.avg===null?'Sin nota':p.avg.toFixed(2)}.</p>${s.errors.length?`<p>Fuentes no disponibles: ${safe(s.errors.join(', '))}</p>`:''}<h2>Actividades</h2><table><thead><tr><th>Materia</th><th>Actividad</th><th>Intentos</th><th>Notas (reciente a antigua)</th><th>Aperturas</th><th>Último registro</th></tr></thead><tbody>${rows||'<tr><td colspan="6">Sin registros en el periodo.</td></tr>'}</tbody></table><h2>Cronología</h2><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Detalle</th><th>Resultado</th></tr></thead><tbody>${events||'<tr><td colspan="4">Sin eventos registrados.</td></tr>'}</tbody></table><p>Las cifras representan registros disponibles, no tiempo efectivo de estudio.</p>`;
-  const w=window.open('','_blank');if(!w)return toast('No se pudo abrir la ventana de impresión.');w.document.write(tribecaPrintableShell(title,body));w.document.close();setTimeout(()=>w.print(),250);
-}
-  function activityAnalyticsContent(){
-  if(!roleTeacher())return '<p>Sección reservada al equipo docente.</p>';
-  const s=ta279State();
-  if(!s.loaded&&!s.loading)setTimeout(()=>{if(State.activeInlineSection==='activityAnalytics')ta279Load();},0);
-  const all=ta279Model(s),groupKey=x=>[x.st.center,x.st.stage,x.st.course].filter(Boolean).join(' · ');
-  const groups=[...new Set(all.map(groupKey).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
-  const cohort=all.filter(x=>!s.group||groupKey(x)===s.group);
-  const filtered=cohort.filter(x=>s.status==='review'?x.pending+x.low>0:s.status==='active'?x.active:s.status==='inactive'&&s.loaded&&!s.errors.length&&!s.loading?!x.active:true);
-  const sorted=filtered.slice().sort((a,b)=>s.sort==='name'?displayName(a.st).localeCompare(displayName(b.st),'es'):s.sort==='attempts'?b.attempts.length-a.attempts.length:s.sort==='review'?b.pending+b.low-a.pending-a.low:String(b.presence?.last_seen||b.events[0]?.date||'').localeCompare(String(a.presence?.last_seen||a.events[0]?.date||'')));
-  const selected=sorted.find(x=>x.id===s.selected)||sorted.find(x=>x.id===String(State.selectedStudentId))||sorted[0];
-  if(selected)s.selected=selected.id;
-  const available=s.loaded&&!s.loading, metric=(label,value,detail='')=>`<div class="ta279-kpi"><small>${safe(label)}</small><strong>${safe(value)}</strong>${detail?`<span>${safe(detail)}</span>`:''}</div>`;
-  const opt=(value,label,current)=>`<option value="${safe(value)}" ${value===current?'selected':''}>${safe(label)}</option>`;
-  const subjects=[...new Set((selected?.tasks||[]).map(g=>g.subject))].sort();
-  if(!subjects.includes(s.subject))s.subject='';
-  const tasks=(selected?.tasks||[]).filter(g=>!s.subject||g.subject===s.subject);
-  const renderEvent=e=>`<li><time>${safe(ta279Date(e.date))}</time><span><small>${safe(e.type)}</small><strong>${safe(e.title)}</strong></span>${e.detail?`<b>${safe(e.detail)}</b>`:''}</li>`;
-  return `<section class="ta279-analytics"><header class="ta279-head"><div><p class="eyebrow">Seguimiento pedagógico</p><h2>Actividad y resultados</h2><p>Accesos, recursos, intentos y evolución del alumnado.</p></div><button type="button" class="secondary-btn" onclick="window.TribecaActivity279.refresh()" ${s.loading?'disabled':''}>${s.loading?'Consultando…':'Actualizar datos'}</button></header><div class="ta279-controls"><label>Periodo<select data-ta279-change="period">${[['1','Hoy'],['7','Últimos 7 días'],['30','Últimos 30 días'],['90','Últimos 90 días'],['all','Todo el histórico']].map(([v,l])=>opt(v,l,s.period)).join('')}</select></label><label>Grupo<select data-ta279-change="group">${opt('','Todos los grupos',s.group)}${groups.map(g=>opt(g,g,s.group)).join('')}</select></label><label>Ordenar alumnado<select data-ta279-change="sort">${[['recent','Actividad reciente'],['name','Nombre'],['attempts','Más intentos'],['review','Resultados para revisar']].map(([v,l])=>opt(v,l,s.sort)).join('')}</select></label><label>Participación<select data-ta279-change="status">${[['all','Todo el alumnado'],['active','Con actividad registrada'],['inactive','Sin actividad registrada'],['review','Con resultados para revisar']].map(([v,l])=>opt(v,l,s.status)).join('')}</select></label></div>${s.loading||!s.loaded?'<p role="status" class="ta279-notice">Consultando los registros completos. Las cifras aún no son definitivas.</p>':''}${s.errors.length?`<p role="alert" class="ta279-notice">No se han podido consultar: ${safe(s.errors.join(', '))}. Un dato no disponible no equivale a cero.</p>`:''}<div class="ta279-kpis">${metric('Alumnado',cohort.length,'En los grupos seleccionados')}${metric('Con actividad',available?cohort.filter(x=>x.active).length:'—',s.errors.length?'Datos parciales':'Con alguna evidencia registrada')}${metric('Intentos',available&&s.data.attempts?cohort.reduce((n,x)=>n+x.attempts.length,0):'—','Entregas registradas')}${metric('Por revisar',available&&s.data.attempts?cohort.reduce((n,x)=>n+x.pending+x.low,0):'—','Pendientes o notas finales < 5')}${metric('Accesos',available&&s.data.logs?cohort.reduce((n,x)=>n+x.visits.length,0):'—','Eventos registrados, no sesiones únicas')}</div><div class="ta279-layout"><aside class="ta279-roster"><h3>Alumnado <span>${sorted.length}</span></h3><input type="search" aria-label="Buscar alumnado" placeholder="Buscar por nombre o curso" data-ta279-search value="${safe(s.search||'')}"><div class="ta279-roster-list">${sorted.map(x=>`<button type="button" data-ta279-student="${safe(x.id)}" data-ta279-name="${safe((displayName(x.st)+' '+groupKey(x)).toLowerCase())}" aria-pressed="${x===selected}" ${s.search&&!(displayName(x.st)+' '+groupKey(x)).toLowerCase().includes(s.search.toLowerCase())?'hidden':''}><div>${studentAvatarMarkup(x.st,'ta279-avatar')}<span><strong>${safe(displayName(x.st))}</strong><small>${safe(x.st.course||'')}</small></span></div><span class="ta279-roster-meta"><small>${available&&s.data.attempts?x.attempts.length+' intentos':'—'}</small><b>${x.avg===null?'—':x.avg.toFixed(1).replace('.',',')}</b></span></button>`).join('')||'<p class="ta279-muted">No hay alumnos en este grupo.</p>'}</div></aside><section class="ta279-detail" aria-label="Detalle individual">${selected?`<header class="ta279-person"><div>${studentAvatarMarkup(selected.st,'ta279-avatar ta279-avatar-large')}<div><h3>${safe(displayName(selected.st))}</h3><p>${safe(groupKey(selected))}</p><small>Última señal de presencia: ${s.data.presence?safe(ta279Date(selected.presence?.last_seen)):'No disponible'}</small></div></div><button type="button" class="secondary-btn" data-ta279-pdf>Informe PDF</button></header><div class="ta279-person-kpis">${metric('Actividades distintas',available?tasks.length:'—','Con evidencia en el periodo')}${metric('Intentos',available&&s.data.attempts?selected.attempts.length:'—')}${metric('Media /10',selected.avg===null?'—':selected.avg.toFixed(2).replace('.',','),'Solo notas finales visibles')}${metric('Accesos',available&&s.data.logs?selected.visits.length:'—')}${metric('Pendientes de corregir',available&&s.data.attempts?selected.pending:'—')}</div>${ta279Chart(selected,s)}<div class="ta279-tabs">${[['tasks','Actividades e intentos'],['timeline','Cronología'],['access','Accesos']].map(([v,l])=>`<button type="button" data-ta279-tab="${v}" aria-pressed="${s.tab===v}">${l}</button>`).join('')}</div>${s.tab==='tasks'?`<div class="ta279-task-controls"><label>Materia<select data-ta279-change="subject">${opt('','Todas las materias',s.subject)}${subjects.map(v=>opt(v,v,s.subject)).join('')}</select></label><label class="ta279-check"><input type="checkbox" data-ta279-change="showArchived" ${s.showArchived?'checked':''}> Incluir intentos archivados</label></div>${tasks.map(g=>ta279TaskCard(g,s)).join('')||'<p class="ta279-empty">No consta actividad de este tipo en el periodo. Amplía el intervalo o revisa las fuentes.</p>'}`:`<p class="ta279-muted">${s.tab==='access'?'Los accesos son eventos registrados; la última presencia no mide el tiempo real de estudio.':'La cronología combina entregas, aperturas, accesos, marcas de finalización y último progreso disponible.'}</p><ol class="ta279-timeline">${(s.tab==='access'?selected.events.filter(e=>e.type==='Acceso'):selected.events).map(renderEvent).join('')||'<li>No hay eventos registrados en el periodo.</li>'}</ol>`}`:'<p class="ta279-empty">Selecciona un alumno.</p>'}</section></div><footer class="ta279-foot">El progreso guardado y las marcas de finalización son estados, no entregas verificadas. No se puede inferir atención, tiempo efectivo de estudio ni actividad fuera del aula. Las aperturas y accesos con sesión existente se registran desde esta versión; los datos anteriores dependen del histórico disponible.</footer></section>`;
-}
-  function ta279Bind(){
-  document.addEventListener('change',ev=>{const e=ev.target.closest?.('[data-ta279-change]');if(!e||!roleTeacher())return;const s=ta279State(),key=e.dataset.ta279Change;if(!['period','group','sort','subject','showArchived','status'].includes(key))return;s[key]=key==='showArchived'?e.checked:e.value;if(key==='group'){s.selected='';s.subject='';}rerender();});
-  document.addEventListener('input',ev=>{const e=ev.target.closest?.('[data-ta279-search]');if(!e||!roleTeacher())return;const s=ta279State();s.search=e.value;document.querySelectorAll('[data-ta279-name]').forEach(n=>n.hidden=!n.dataset.ta279Name.includes(e.value.toLowerCase()));});
-  document.addEventListener('click',ev=>{if(!roleTeacher())return;const e=ev.target.closest?.('[data-ta279-student],[data-ta279-tab],[data-ta279-pdf]');if(!e)return;const s=ta279State();if(e.hasAttribute('data-ta279-pdf')){ta279Print();return;}if(e.dataset.ta279Student){s.selected=e.dataset.ta279Student;State.selectedStudentId=s.selected;s.subject='';s.tab='tasks';}else s.tab=e.dataset.ta279Tab;rerender();if(e.dataset.ta279Student&&matchMedia('(max-width: 760px)').matches)requestAnimationFrame(()=>document.querySelector('.ta279-detail')?.scrollIntoView({block:'start'}));});
-  window.TribecaActivity279={refresh:()=>ta279Load()};
-}
-  function activityStudentAttemptsTable(rows=[]){
-    if(!rows.length) return '<div class="empty-state">Este alumno no tiene intentos visibles con los filtros actuales.</div>';
-    return `<div class="activity-table-wrap-v145"><table class="premium-table activity-attempt-table activity-attempt-table-v148 activity-attempt-table-v163 activity-attempt-table-v181"><thead><tr><th>Fecha</th><th>Materia</th><th>Unidad</th><th>Actividad</th><th>Nota</th><th>Intento</th><th>PDF</th><th>Retroalimentación docente</th><th>Gestión</th></tr></thead><tbody>${rows.map((a,idx)=>{ const mat=materialById(a.material_id); const same=rows.filter(x=>String(x.material_id||x.title)===String(a.material_id||a.title)); const attemptNo=same.slice().reverse().findIndex(x=>String(x.id||x.completed_at)===String(a.id||a.completed_at))+1 || (same.length-idx); const score=Number(a.score||0); const title=a.title||mat.title||'Actividad'; const ref=safe(a.id||''); const feedback=safe(a.teacher_feedback||''); const comment=safe(a.teacher_comment||''); return `<tr class="${score<=5?'is-low-score':''}"><td>${safe(fmtDT(a.completed_at||a.created_at||''))}</td><td>${attemptSubjectButton(a,mat)}</td><td>${attemptUnitButton(a,mat)}</td><td>${mat.id?`<button type="button" class="linklike activity-nav-link" data-t33-open-mat="${safe(mat.id)}">${safe(title)}</button>`:safe(title)}</td><td><strong>${score.toFixed(2)}/${a.correction?.manual_pending?9:10}</strong>${a.correction?.manual_pending?" · Writing pendiente":""}</td><td>${attemptNo}</td><td>${attemptPrintButton(a,'PDF')}</td><td>${ref?`<form class="attempt-feedback-form-v163" data-attempt-feedback-form="${ref}">${a.correction?.manual_max?`<label>Writing (0–1 puntos)<input name="writingScore" type="number" min="0" max="1" step="0.05" value="${a.correction.manual_score??""}"></label>`:""}<label>Retroalimentación<textarea name="teacherFeedback" rows="2" maxlength="1200" placeholder="Orientaciones para mejorar este intento">${feedback}</textarea></label><label>Comentario<textarea name="teacherComment" rows="2" maxlength="1200" placeholder="Comentario adicional">${comment}</textarea></label><button type="button" class="secondary-btn" data-t163-save-attempt-feedback="${ref}">Guardar</button></form>`:'Intento sin identificador'}</td><td>${ref?`<div class="attempt-manage-actions-v181"><button type="button" class="secondary-btn compact-btn" data-t181-hide-attempt="${ref}">Ocultar</button><button type="button" class="danger-btn compact-btn" data-t181-delete-attempt="${ref}">Eliminar</button></div>`:'–'}</td></tr>`; }).join('')}</tbody></table></div>`;
-  }
-  async function hideExamAttemptV181(attemptId){
-    if(!roleTeacher()) return toast('Solo la profesora puede gestionar intentos.');
-    const id=String(attemptId||'').trim(); if(!id) return;
-    const {error}=await table('exam_attempts').update({hidden:true, hidden_at:new Date().toISOString(), hidden_by:State.profile.id}).eq('id',id);
-    if(error) throw error;
-    if(State.ta279?.data?.attempts)State.ta279.data.attempts=State.ta279.data.attempts.map(a=>String(a.id)===id?{...a,hidden:true}:a); await loadData(true); toast('Intento ocultado del histórico visible.'); rerender();
-  }
-  async function deleteExamAttemptV181(attemptId){
-    if(!roleTeacher()) return toast('Solo la profesora puede gestionar intentos.');
-    const id=String(attemptId||'').trim(); if(!id) return;
-    if(!confirm('¿Retirar este intento del histórico visible? Se conserva como registro interno, pero dejará de aparecer en Actividad del alumnado.')) return;
-    const {error}=await table('exam_attempts').update({hidden:true, deleted_at:new Date().toISOString(), deleted_by:State.profile.id}).eq('id',id);
-    if(error) throw error;
-    if(State.ta279?.data?.attempts)State.ta279.data.attempts=State.ta279.data.attempts.map(a=>String(a.id)===id?{...a,hidden:true,deleted_at:new Date().toISOString()}:a); await loadData(true); toast('Intento retirado del seguimiento visible.'); rerender();
-  }
-
-  async function saveAttemptTeacherFeedback(attemptId, form){
-    if(!roleTeacher()) return toast('Solo la profesora puede añadir retroalimentación.');
-    const id=String(attemptId||'').trim();
-    if(!id) return toast('No se encontró el intento.');
-    const fd=new FormData(form);
-    const patch={
-      teacher_feedback:String(fd.get('teacherFeedback')||'').trim() || null,
-      teacher_comment:String(fd.get('teacherComment')||'').trim() || null,
-      teacher_feedback_by:State.profile.id,
-      teacher_feedback_at:new Date().toISOString()
-    };
-    const current=ta279Attempts().find(a=>String(a.id)===id), entered=fd.get('writingScore');
-    if(current?.correction?.manual_max&&entered!==null&&String(entered).trim()!==''){
-      const max=Number(current.correction.manual_max), mark=Number(entered);
-      if(!Number.isFinite(mark)||mark<0||mark>max)return toast('Nota de writing fuera de rango.');
-      const score=Number((Number(current.correction.objective_score||0)+mark).toFixed(2));
-      const answers=(current.answers||[]).map(a=>a.type==='writing'?{...a,manual_pending:false,fraction:mark/max,feedback:'Writing: '+mark+'/'+max+' · '+(patch.teacher_feedback||'')}:a);
-      Object.assign(patch,{score,percent:Math.round(score*10),answers,correction:{...current.correction,score,manual_pending:false,manual_score:mark,answers}});
-    }
-    const { error } = await table('exam_attempts').update(patch).eq('id', id);
-    if(error) throw error;
-    await loadData(true);
-    if(State.ta279?.data?.attempts)State.ta279.data.attempts=State.ta279.data.attempts.map(a=>String(a.id)===id?{...a,...patch}:a);
-    toast('Retroalimentación guardada en el intento.');
-    rerender();
-  }
-
-  function documentStudentOptionsV181(selectedId=''){
-    return ta280All().slice().sort((a,b)=>displayName(a).localeCompare(displayName(b),'es')).map(s=>`<option value="${safe(s.id)}" ${String(selectedId)===String(s.id)?'selected':''}>${safe(displayName(s))} · ${safe(academicLine(s))}</option>`).join('');
-  }
-  function teacherDocumentsContent(){
-    const month=State.billingMonth||defaultBillingMonth();
-    const selected=(State.data.students||[]).find(s=>s.id===State.selectedStudentId)||(State.data.students||[])[0];
-    return `<section class="teacher-documents-v144 teacher-documents-v144b teacher-documents-v145 teacher-documents-v181"><div class="window-panel clean-hero"><div><p class="eyebrow">Documentos rápidos</p><h2>Descargas por alumno, asistencia y pagos</h2><p>Selecciona un alumno y genera documentos útiles para ti o para las familias: recibís, asistencia mensual, histórico completo y seguimiento de actividad.</p></div></div><section class="window-panel documents-selector-v181"><div class="window-grid"><label>Alumno/a<select data-t181-doc-student>${documentStudentOptionsV181(selected?.id||'')}</select></label><label>Mes<input type="month" value="${safe(month)}" data-t181-doc-month></label></div><p class="meta">Alumno seleccionado: <strong>${selected?safe(displayName(selected)):'–'}</strong> · ${safe(monthLabel(month))}</p></section><div class="document-card-grid-v144"><article class="window-panel document-card-v144"><h3>Pagos y recibís</h3><p>Recibí mensual, histórico del alumno y resumen mensual de todo el aula.</p><div class="inline-actions">${selected?`<button type="button" class="secondary-btn" onclick="window.TribecaPrintPaymentReceipt && window.TribecaPrintPaymentReceipt('${safe(selected.id)}','${safe(month)}')">Recibí del mes</button><button type="button" class="secondary-btn" onclick="window.TribecaPrintTribecaDocument && window.TribecaPrintTribecaDocument('student-payment-month',{studentId:'${safe(selected.id)}',month:'${safe(month)}'})">Pago mensual del alumno</button><button type="button" class="secondary-btn" onclick="window.TribecaPrintTribecaDocument && window.TribecaPrintTribecaDocument('student-payment-history',{studentId:'${safe(selected.id)}'})">Histórico de pagos</button>`:''}<button type="button" class="secondary-btn" onclick="window.TribecaPrintTribecaDocument && window.TribecaPrintTribecaDocument('payments-month',{month:'${safe(month)}'})">Resumen mensual del aula</button></div></article><article class="window-panel document-card-v144"><h3>Asistencia</h3><p>Resumen mensual e histórico de asistencia del alumno, con faltas, justificaciones, pausas y asistencia presunta.</p><div class="inline-actions">${selected?`<button type="button" class="secondary-btn" onclick="window.TribecaPrintTribecaDocument && window.TribecaPrintTribecaDocument('student-attendance-month',{studentId:'${safe(selected.id)}',month:'${safe(month)}'})">Asistencia mensual</button><button type="button" class="secondary-btn" onclick="window.TribecaPrintTribecaDocument && window.TribecaPrintTribecaDocument('student-attendance-history',{studentId:'${safe(selected.id)}'})">Histórico asistencia</button>`:''}</div></article><article class="window-panel document-card-v144"><h3>Dossier para familia</h3><p>Documento combinado con pagos, asistencia y actividad autocorregible del alumno seleccionado.</p><div class="inline-actions">${selected?`<button type="button" class="primary-btn" onclick="window.TribecaPrintTribecaDocument && window.TribecaPrintTribecaDocument('student-family-dossier',{studentId:'${safe(selected.id)}',month:'${safe(month)}'})">Dossier mensual</button><button type="button" class="secondary-btn" onclick="window.TribecaPrintTribecaDocument && window.TribecaPrintTribecaDocument('student-activity-history',{studentId:'${safe(selected.id)}'})">Histórico de ejercicios</button>`:''}</div></article><article class="window-panel document-card-v144"><h3>Planificario con horas</h3><p>Descarga el planning con los horarios actuales ya cubiertos o una plantilla en blanco para cubrir a mano.</p><div class="inline-actions"><button type="button" class="secondary-btn" onclick="window.TribecaPrintTribecaDocument && window.TribecaPrintTribecaDocument('schedule',{season:'school',blank:false})">Curso escolar cubierto</button><button type="button" class="secondary-btn" onclick="window.TribecaPrintTribecaDocument && window.TribecaPrintTribecaDocument('schedule',{season:'summer',blank:false})">Verano cubierto</button><button type="button" class="secondary-btn" onclick="window.TribecaPrintTribecaDocument && window.TribecaPrintTribecaDocument('schedule',{season:'school',blank:true})">Plantilla curso</button><button type="button" class="secondary-btn" onclick="window.TribecaPrintTribecaDocument && window.TribecaPrintTribecaDocument('schedule',{season:'summer',blank:true})">Plantilla verano</button></div></article><article class="window-panel document-card-v144"><h3>Ficha persoal do alumnado</h3><p>Formulario imprimible para familias, con datos persoais, familiares, académicos y hoja médica.</p><button type="button" class="secondary-btn" onclick="window.TribecaPrintTribecaDocument && window.TribecaPrintTribecaDocument('student-form')">Descargar ficha en blanco</button></article><article class="window-panel document-card-v144 document-card-wide-v148"><h3>Instrumentos de evaluación</h3><p>Modelos propios para observar, valorar y autoevaluar sin generar datos innecesarios en la web.</p><div class="inline-actions"><button type="button" class="secondary-btn" onclick="window.TribecaPrintTribecaDocument && window.TribecaPrintTribecaDocument('checklist')">Lista de control</button><button type="button" class="secondary-btn" onclick="window.TribecaPrintTribecaDocument && window.TribecaPrintTribecaDocument('rating-scale')">Escala de valoración</button><button type="button" class="secondary-btn" onclick="window.TribecaPrintTribecaDocument && window.TribecaPrintTribecaDocument('rubric')">Rúbrica</button><button type="button" class="secondary-btn" onclick="window.TribecaPrintTribecaDocument && window.TribecaPrintTribecaDocument('evaluation-target')">Diana de evaluación</button><button type="button" class="secondary-btn" onclick="window.TribecaPrintTribecaDocument && window.TribecaPrintTribecaDocument('self-assessment')">Autoevaluación</button></div></article></div></section>`;
-  }
-
-  function tribecaPrintableShell(title='', body=''){
-    const today=new Date().toLocaleDateString('es-ES');
-    return `<html><head><title>${safe(title)}</title><style>@page{margin:16mm}body{font-family:Inter,Arial,sans-serif;color:#172018;background:#fff;font-size:12px}.head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #b99a3b;padding-bottom:12px;margin-bottom:20px}.brand strong{font-family:Georgia,serif;font-size:24px;color:#0b3d22}.brand span{display:block;color:#766b56}.tag{border:1px solid #d8caa5;border-radius:999px;padding:6px 10px;background:#fbf7ea;color:#0b3d22;font-weight:800}h1{font-family:Georgia,serif;color:#0b3d22;margin:0 0 12px}h2{font-size:15px;color:#0b3d22;border-bottom:1px solid #e5dcc6;padding-bottom:5px;margin-top:18px}table{width:100%;border-collapse:collapse;margin:8px 0 14px}.planning-pdf-table th,.planning-pdf-table td{height:54px}.planning-pdf-table td{font-size:11px}th,td{border:1px solid #e3d8bf;padding:7px;text-align:left;vertical-align:top}th{background:#f7f1e1;color:#0b3d22}.field{border:1px solid #e3d8bf;border-radius:10px;min-height:34px;margin:6px 0 10px;padding:8px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.muted{color:#6c6558}.sign{margin-top:35px;display:grid;grid-template-columns:1fr 1fr;gap:30px}.line{border-top:1px solid #172018;padding-top:6px}</style></head><body><header class="head"><div class="brand"><strong>Tribeca Academia</strong><span>Documento generado desde Tribeca Aula</span></div><span class="tag">${safe(today)}</span></header><main>${body}</main></body></html>`;
-  }
-  function monthsForStudentRecordsV181(userId=''){
-    const set=new Set([State.billingMonth||defaultBillingMonth()]);
-    (State.data.paymentMonths||[]).filter(p=>String(p.user_id)===String(userId)).forEach(p=>{ if(p.month) set.add(String(p.month).slice(0,7)); });
-    (State.data.attendance||[]).filter(a=>String(a.user_id)===String(userId)).forEach(a=>{ if(a.class_date) set.add(String(a.class_date).slice(0,7)); });
-    pauseRecords(userId).forEach(p=>{ if(p.start_date) set.add(String(p.start_date).slice(0,7)); if(p.end_date) set.add(String(p.end_date).slice(0,7)); });
-    return [...set].filter(Boolean).sort().reverse();
-  }
-  function studentByIdV181(userId=''){
-    return ta280All().find(s=>String(s.id)===String(userId)) || null;
-  }
-  function studentPaymentMonthTableV181(userId='', month=defaultBillingMonth()){
-    const st=studentByIdV181(userId); if(!st) return '<p>No se encontró el alumno.</p>';
-    const calc=calculatePaymentAmount(userId,month); const pay=paymentMonthRecord(userId,month);
-    return `<h2>Pago de ${safe(displayName(st))} · ${safe(monthLabel(month))}</h2><table><tbody><tr><th>Importe calculado</th><td>${money(calc.amount)}</td></tr><tr><th>Detalle</th><td>${safe(calc.detail)}</td></tr><tr><th>Asistencias registradas</th><td>${safe(calc.present)} · Faltas: ${safe(calc.absent)} · Justificadas: ${safe(calc.justified)} · Pausadas: ${safe(calc.paused||0)}</td></tr><tr><th>Estado</th><td>${pay.paid?'Pagado':'Pendiente'}${pay.paid_date?` · ${safe(fmtDate(pay.paid_date))}`:''}</td></tr><tr><th>Forma de pago</th><td>${safe(paymentMethodLabel(pay.payment_method))}</td></tr></tbody></table>`;
-  }
-  function studentPaymentHistoryDocV181(userId=''){
-    return monthsForStudentRecordsV181(userId).map(m=>studentPaymentMonthTableV181(userId,m)).join('');
-  }
-  function studentAttendanceMonthTableV181(userId='', month=defaultBillingMonth()){
-    const st=studentByIdV181(userId); if(!st) return '<p>No se encontró el alumno.</p>';
-    const days=monthScheduleDays(userId,month,{includePaused:true});
-    const calc=calculatePaymentAmount(userId,month);
-    const rows=days.map(d=>{ const rec=attendanceRecordForScheduledDay(userId,d); const status=effectiveAttendanceStatus(userId,d); return `<tr><td>${safe(fmtDate(d.date))}</td><td>${safe(d.start)}-${safe(d.end)}</td><td>${safe(d.type==='individual'?'Individual':'Grupal')}</td><td>${status==='present'?(rec?'Asistió':'Asistencia presunta'):status==='absent'?'Falta':status==='justified'?'Justificada':'Pausa'}</td></tr>`; }).join('') || '<tr><td colspan="4">Sin horario registrado para este mes.</td></tr>';
-    return `<h2>Asistencia de ${safe(displayName(st))} · ${safe(monthLabel(month))}</h2><p class="muted">Asistencias: ${safe(calc.present)} · Faltas: ${safe(calc.absent)} · Justificadas: ${safe(calc.justified)} · Pausadas: ${safe(calc.paused||0)}</p><table><thead><tr><th>Fecha</th><th>Hora</th><th>Tipo</th><th>Estado</th></tr></thead><tbody>${rows}</tbody></table>`;
-  }
-  function studentAttendanceHistoryDocV181(userId=''){
-    return monthsForStudentRecordsV181(userId).map(m=>studentAttendanceMonthTableV181(userId,m)).join('');
-  }
-  function studentActivityHistoryDocV181(userId=''){
-    const st=studentByIdV181(userId); if(!st) return '<p>No se encontró el alumno.</p>';
-    const rows=attemptRowsForStudent(userId);
-    if(!rows.length) return `<h2>Actividad autocorregible de ${safe(displayName(st))}</h2><p>Sin intentos visibles.</p>`;
-    return `<h2>Actividad autocorregible de ${safe(displayName(st))}</h2><table><thead><tr><th>Fecha</th><th>Materia</th><th>Unidad</th><th>Actividad</th><th>Nota</th><th>Comentario docente</th></tr></thead><tbody>${rows.map(a=>{ const mat=materialById(a.material_id); return `<tr><td>${safe(fmtDT(a.completed_at||a.created_at||''))}</td><td>${safe(a.subject||mat.subject||'')}</td><td>${safe(a.unit_title||a.unit||mat.unit_title||mat.unit||'')}</td><td>${safe(a.title||mat.title||'Actividad')}</td><td>${Number(a.score||0).toFixed(2)}/10</td><td>${safe(a.teacher_feedback||a.teacher_comment||'–')}</td></tr>`; }).join('')}</tbody></table>`;
-  }
-
-  window.TribecaPrintTribecaDocument=function(kind, opts={}){
-    const month=opts.month||State.billingMonth||defaultBillingMonth();
-    let title='Documento Tribeca'; let body='';
-    const studentId=opts.studentId || State.selectedStudentId || '';
-    const student=studentByIdV181(studentId);
-    if(kind==='student-payment-month'){ title=`Pago mensual · ${student?displayName(student):'Alumno'}`; body=`<h1>${safe(title)}</h1>${studentPaymentMonthTableV181(studentId,month)}`; }
-    else if(kind==='student-payment-history'){ title=`Histórico de pagos · ${student?displayName(student):'Alumno'}`; body=`<h1>${safe(title)}</h1>${studentPaymentHistoryDocV181(studentId)}`; }
-    else if(kind==='student-attendance-month'){ title=`Asistencia mensual · ${student?displayName(student):'Alumno'}`; body=`<h1>${safe(title)}</h1>${studentAttendanceMonthTableV181(studentId,month)}`; }
-    else if(kind==='student-attendance-history'){ title=`Histórico de asistencia · ${student?displayName(student):'Alumno'}`; body=`<h1>${safe(title)}</h1>${studentAttendanceHistoryDocV181(studentId)}`; }
-    else if(kind==='student-activity-history'){ title=`Histórico de ejercicios · ${student?displayName(student):'Alumno'}`; body=`<h1>${safe(title)}</h1>${studentActivityHistoryDocV181(studentId)}`; }
-    else if(kind==='student-family-dossier'){ title=`Dossier mensual · ${student?displayName(student):'Alumno'}`; body=`<h1>${safe(title)}</h1>${studentPaymentMonthTableV181(studentId,month)}${studentAttendanceMonthTableV181(studentId,month)}${studentActivityHistoryDocV181(studentId)}`; }
-    else if(kind==='payments-month'){ title='Histórico mensual de pagos'; body=`<h1>${title}</h1><p class="muted">Mes: ${safe(monthLabel(month))}</p>${paymentSummary(month)}`; }
-    else if(kind==='payments-year'){ const y=String(month).slice(0,4)||String(new Date().getFullYear()); title='Histórico anual de pagos'; const months=Array.from({length:12},(_,i)=>`${y}-${String(i+1).padStart(2,'0')}`); body=`<h1>${title}</h1><p class="muted">Año ${safe(y)}</p>${months.map(m=>`<h2>${safe(monthLabel(m))}</h2>${paymentSummary(m)}`).join('')}`; }
-    else if(kind==='schedule'){ const season=opts.season||activeScheduleSeason(); const blank=!!opts.blank; title=`${season==='summer'?'Planificario de verano':'Planificario curso escolar'}${blank?' · plantilla en blanco':' · horarios actuales'}`; body=`<h1>${title}</h1><p class="muted">${blank?'Plantilla sin alumnado para cubrir a mano.':(season==='summer'?'Horario de mañana para clases de verano con alumnado ya colocado.':'Horario ordinario de curso escolar con alumnado ya colocado.')}</p>${schedulePlanningTable(season, blank)}`; }
-    else if(kind==='student-form'){ title='Ficha persoal do alumnado'; body=`<h1>${title}</h1><p class="muted">Tribeca Apoio ao estudo · Rúa Rafael Juan 33 · 15130 Corcubión (A Coruña) · 647 961 161</p><h2>Datos persoais</h2><div class="grid"><div class="field">Apelidos:</div><div class="field">Nome:</div><div class="field">DNI / NIE:</div><div class="field">Data de nacemento:</div><div class="field">Enderezo: rúa, número, andar, letra</div><div class="field">Código postal e localidade:</div><div class="field">Provincia:</div><div class="field">Teléfono móbil:</div></div><h2>Datos familiares</h2><div class="grid"><div class="field">Pai / titor, idade e profesión:</div><div class="field">Nai / titora, idade e profesión:</div><div class="field">Teléfonos de contacto:</div><div class="field">Número de irmáns e lugar que ocupa:</div></div><div class="field">Vives cos teus pais ou titores legais?  ☐ SI   ☐ NON</div><div class="field">Outros familiares ou persoas que viven contigo:</div><div class="field">Situacións especiais na familia que poidan influír nos estudos:</div><h2>Datos académicos</h2><div class="grid"><div class="field">Centro de estudos:</div><div class="field">Curso:</div></div><div class="field">Materias con dificultades:</div><div class="field">Repetiches curso algunha vez? ☐ SI ☐ NON. Curso e motivo:</div><div class="field">Materias habitualmente suspensas:</div><div class="field">Que che gustaría estudar no futuro?</div><div class="field">Realizas outros estudos ou actividades fóra de Tribeca? Cal/es?</div><div class="field">Que outra formación complementaria desexarías recibir en Tribeca?</div><h2>Folla de información médica</h2><div class="field">Alerxias, medicación ou información médica relevante:</div><div class="field">Necesidades educativas, atención específica ou observacións pedagóxicas:</div><div class="sign"><div class="line">Firma da familia</div><div class="line">Data</div></div>`; }
-    else if(kind==='checklist'){ title='Lista de control o cotejo'; body=`<h1>${title}</h1><p class="muted">Instrumento para comprobar la presencia o ausencia de conductas, destrezas o procedimientos observables.</p><div class="grid"><div class="field">Alumno/a:</div><div class="field">Fecha:</div><div class="field">Materia o actividad:</div><div class="field">Observador/a:</div></div><table><thead><tr><th>Indicador observable</th><th>Sí</th><th>No</th><th>En proceso</th><th>Observaciones</th></tr></thead><tbody>${Array.from({length:12},(_,i)=>`<tr><td>${i+1}. </td><td></td><td></td><td></td><td></td></tr>`).join('')}</tbody></table><h2>Conclusión</h2><div class="field"></div>`; }
-    else if(kind==='rating-scale'){ title='Escala de valoración'; body=`<h1>${title}</h1><p class="muted">Instrumento para graduar frecuencia, calidad, autonomía o nivel de logro. Escala propuesta: 1 nunca o insuficiente, 2 a veces o inicial, 3 casi siempre o adecuado, 4 siempre o excelente.</p><div class="grid"><div class="field">Alumno/a:</div><div class="field">Fecha:</div><div class="field">Área evaluada:</div><div class="field">Evaluador/a:</div></div><table><thead><tr><th>Dimensión</th><th>1</th><th>2</th><th>3</th><th>4</th><th>Evidencia observada</th></tr></thead><tbody>${['Atención sostenida','Comprensión de instrucciones','Organización del material','Autonomía en la tarea','Uso de estrategias de estudio','Participación','Revisión de errores','Gestión del tiempo','Tolerancia a la frustración','Transferencia a nuevas tareas'].map(x=>`<tr><td>${x}</td><td></td><td></td><td></td><td></td><td></td></tr>`).join('')}</tbody></table><h2>Orientación para la mejora</h2><div class="field"></div>`; }
-    else if(kind==='rubric'){ title='Modelo de rúbrica'; body=`<h1>${title}</h1><p class="muted">Plantilla para valorar una tarea compleja mediante criterios y niveles de desempeño.</p><div class="grid"><div class="field">Alumno/a o grupo:</div><div class="field">Tarea:</div><div class="field">Materia:</div><div class="field">Fecha:</div></div><table><thead><tr><th>Criterio</th><th>4 Excelente</th><th>3 Adecuado</th><th>2 Inicial</th><th>1 Necesita apoyo</th></tr></thead><tbody>${['Comprensión del contenido','Organización y estructura','Precisión y rigor','Aplicación de estrategias','Presentación y claridad','Autonomía y revisión'].map(x=>`<tr><td><strong>${x}</strong></td><td></td><td></td><td></td><td></td></tr>`).join('')}</tbody></table><h2>Resultado y comentario</h2><div class="field"></div>`; }
-    else if(kind==='evaluation-target'){ title='Modelo de diana de evaluación'; body=`<h1>${title}</h1><p class="muted">Instrumento visual para autoevaluación o coevaluación. Marca cada eje del 1 al 4 y une los puntos.</p><div class="grid"><div class="field">Alumno/a:</div><div class="field">Actividad:</div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center"><svg viewBox="0 0 420 420" width="100%" height="360" role="img" aria-label="Diana de evaluación"><circle cx="210" cy="210" r="170" fill="none" stroke="#d8caa5" stroke-width="2"/><circle cx="210" cy="210" r="128" fill="none" stroke="#d8caa5" stroke-width="2"/><circle cx="210" cy="210" r="86" fill="none" stroke="#d8caa5" stroke-width="2"/><circle cx="210" cy="210" r="44" fill="none" stroke="#d8caa5" stroke-width="2"/><line x1="210" y1="40" x2="210" y2="380" stroke="#0b3d22"/><line x1="40" y1="210" x2="380" y2="210" stroke="#0b3d22"/><line x1="90" y1="90" x2="330" y2="330" stroke="#0b3d22"/><line x1="330" y1="90" x2="90" y2="330" stroke="#0b3d22"/><text x="210" y="25" text-anchor="middle" font-size="13">Comprensión</text><text x="395" y="214" text-anchor="end" font-size="13">Autonomía</text><text x="210" y="405" text-anchor="middle" font-size="13">Esfuerzo</text><text x="25" y="214" font-size="13">Organización</text></svg><div><h2>Ejes</h2><table><tbody><tr><th>Comprensión</th><td>1 · 2 · 3 · 4</td></tr><tr><th>Autonomía</th><td>1 · 2 · 3 · 4</td></tr><tr><th>Esfuerzo</th><td>1 · 2 · 3 · 4</td></tr><tr><th>Organización</th><td>1 · 2 · 3 · 4</td></tr><tr><th>Atención</th><td>1 · 2 · 3 · 4</td></tr><tr><th>Revisión de errores</th><td>1 · 2 · 3 · 4</td></tr></tbody></table></div></div><h2>Comentario final</h2><div class="field"></div>`; }
+            source.html="<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>English · Your World 3</title>\n<style>\n*{box-sizing:border-box}body{margin:0;color:#192838;background:#fff;font:17px/1.53 system-ui,sans-serif;overflow-wrap:anywhere;--ink:#123b51;--paper:#eef6fa;--line:#cbd6db}main,nav{max-width:850px;margin:auto;padding:12px clamp(12px,3vw,26px)}nav{display:flex;gap:6px;align-items:center;background:white;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3;padding-block:6px}nav select{flex:1;min-width:0}button,select,input,textarea{font:inherit;color:var(--ink);background:white;border:1px solid #879ba3;max-width:100%;border-radius:8px;min-height:44px;padding:8px 11px}button{cursor:pointer;font-weight:650;font-size:15px}button:disabled{opacity:.55;cursor:default}button.primary{background:var(--ink);color:white;border-color:var(--ink)}button:hover:not(:disabled){box-shadow:inset 0 0 0 2px #8397a8}button[aria-pressed=true]{background:var(--paper)}:focus-visible{outline:3px solid #a34a08;outline-offset:3px}input,textarea{width:100%;min-width:0}textarea{min-height:180px}input[type=checkbox]{width:22px;min-height:22px;vertical-align:middle}label{display:block;padding:6px 0}audio{display:block;width:100%;margin:12px 0}h1,h2,h3{font-family:Georgia,serif;line-height:1.16;color:var(--ink);margin:14px 0 10px}h1{font-size:clamp(25px,5vw,36px)}h2{font-size:24px}p{margin:9px 0}small,.small{font-size:14px;color:#425465}.cap{font:700 12px/1.5 system-ui;letter-spacing:1.35px;text-transform:uppercase;color:var(--ink)}.strip,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.strip,footer{justify-content:space-between}footer{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}.ex,blockquote{background:var(--paper);padding:14px 16px;border-left:4px solid var(--ink);margin:14px 0}.ex{font:20px/1.5 Georgia,serif}summary{cursor:pointer;color:var(--ink);min-height:44px;padding:10px 0;font-weight:650}.task{padding:16px 0 20px;border-bottom:1px solid var(--line);scroll-margin-top:70px}.task b{color:var(--ink)}.good,.bad{padding:9px 12px;margin:9px 0;border-radius:4px}.good{color:#134f37;background:#e3f6eb}.bad{color:#7a2a19;background:#fff0e6}.flash{width:100%;min-height:200px;background:var(--paper);font:700 clamp(26px,5vw,36px)/1.24 Georgia;border:0;margin:12px 0;text-align:center}.flash small{display:block;font:15px system-ui;margin:13px 0}.passage{white-space:pre-line}.toc{width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;display:flex;align-items:center;gap:12px;padding:13px 3px}.toc span{color:#506877;font-variant-numeric:tabular-nums}.toc i{margin-left:auto;font-style:normal}a{color:var(--ink)}.prompt{white-space:pre-line}.note{border-left:3px solid #bf7634;padding-left:13px}button.word{border:0;text-align:left;border-bottom:1px solid var(--line);border-radius:0;width:100%}#status{min-height:1.3em}nav button{font-size:21px;padding:5px 13px}main{padding-bottom:60px}body:not(.practice) .task:last-of-type{border-bottom:0}\n@media(min-width:650px){.answer{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}@media print{nav,button,footer,audio{display:none}.task{break-inside:avoid}}\n@media(max-width:540px){.answer{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.answer input{flex:1 0 100%;min-width:0}}body{font:16px/1.58 system-ui;background:#fffefa}main,nav{max-width:780px}nav{background:#fffefa}main{padding-top:22px}.cap{letter-spacing:.1em;color:var(--ink)}h1{font:700 clamp(28px,5vw,41px)/1.1 Georgia;color:var(--ink);letter-spacing:-.03em;margin:12px 0 18px}h2{font:700 23px/1.2 Georgia;color:var(--ink);margin-top:24px}.goal,.passage{font:19px/1.65 Georgia;background:transparent;border:0;padding:0}.goal{border-left:4px solid var(--ink);padding-left:14px}.task{background:none;border:0;border-top:1px solid #dfe4e6;padding:14px 0;margin:0;border-radius:0}.help{padding:0;border:0;margin:4px 0;background:none}.help summary{font-size:14px;color:var(--ink);font-weight:500;min-height:40px;padding:8px 0}.answer{grid-template-columns:1fr auto;gap:8px;margin:6px 0}.primary{background:var(--ink);color:white}button{border-radius:8px}footer{flex-wrap:wrap}button,select{max-width:100%;white-space:normal}button[hidden],.task[hidden]{display:none!important}.ex{border-radius:4px;background:var(--paper)}.strip{flex-wrap:wrap}.toc{display:block;text-align:left}details{margin-top:18px}nav select{min-width:0}footer button{overflow-wrap:anywhere}</style>\n<body><nav aria-label=\"Apartados\"><button id=\"prev\" aria-label=\"Anterior\">‹</button><select id=\"index\" aria-label=\"Índice\"></select><button id=\"next\" aria-label=\"Siguiente\">›</button></nav><main id=\"root\"></main>\n<script id=\"data\" type=\"application/json\">BANK</script>\n<script>\n(()=>{\nconst $=s=>document.getElementById(s),D=JSON.parse($('data').textContent),E=v=>String(v??'').replace(/[<>&\"']/g,x=>({'<':'&lt;','>':'&gt;','&':'&amp;','\"':'&quot;',\"'\":'&#39;'}[x])),norm=v=>String(v).toLowerCase().trim().replace(/[‘’]/g,\"'\").replace(/[.!?]+$/,'').replace(/\\s+/g,' '),root=$('root'),key='yw3:common:'+D.n+':'+D.start,con=D.start==='rapid',sequence=D.start==='home',B=(label,a,c='')=>'<button type=\"button\" class=\"'+c+'\" data-action=\"'+E(a)+'\">'+E(label)+'</button>',cap=t=>'<div class=\"cap\">'+E(t)+'</div>',ex=t=>'<p class=\"ex\" lang=\"en\">'+E(t)+'</p>';\ndocument.body.classList.toggle('practice',con);document.body.style.setProperty('--ink',D.color);document.body.style.setProperty('--paper',D.tint)\nconst sections=[['home','Ruta de trabajo'],['deck','Vocabulary · Tarjetas'],['words','Vocabulary · En contexto'],...D.rules.map((r,j)=>['g'+j,r[0]]
+... 234443 bytes omitted ...
+h2>Comentario final</h2><div class="field"></div>`; }
     else if(kind==='self-assessment'){ title='Instrumentos de autoevaluación'; body=`<h1>${title}</h1><p class="muted">Modelos breves para que el alumnado tome conciencia de cómo aprende, qué comprende y qué debe mejorar.</p><h2>Semáforo de aprendizaje</h2><table><thead><tr><th>Verde</th><th>Amarillo</th><th>Rojo</th></tr></thead><tbody><tr><td>Lo entiendo y puedo explicarlo.</td><td>Lo entiendo parcialmente, necesito practicar.</td><td>No lo entiendo todavía, necesito ayuda.</td></tr><tr><td style="height:42px"></td><td></td><td></td></tr></tbody></table><h2>Autoevaluación breve</h2><table><thead><tr><th>Pregunta</th><th>Respuesta del alumno/a</th></tr></thead><tbody>${['¿Qué he aprendido hoy?','¿Qué me ha resultado más difícil?','¿Qué estrategia he utilizado?','¿He revisado mis errores?','¿Qué haré distinto la próxima vez?','¿Qué ayuda necesito?'].map(x=>`<tr><td>${x}</td><td style="height:38px"></td></tr>`).join('')}</tbody></table><h2>Escala de autonomía</h2><table><thead><tr><th>Acción</th><th>Solo/a</th><th>Con poca ayuda</th><th>Con mucha ayuda</th></tr></thead><tbody>${['Preparé el material','Leí las instrucciones','Empecé la tarea','Pedí ayuda de forma adecuada','Terminé y revisé'].map(x=>`<tr><td>${x}</td><td></td><td></td><td></td></tr>`).join('')}</tbody></table>`; }
     else { title='Seguimiento pedagógico'; body=`<h1>${title}</h1><div class="grid"><div class="field">Alumno/a:</div><div class="field">Fecha:</div></div><h2>Objetivos</h2><div class="field"></div><h2>Trabajo realizado</h2><div class="field"></div><h2>Observaciones</h2><div class="field"></div><h2>Acuerdos y próximos pasos</h2><div class="field"></div>`; }
     const w=window.open('', '_blank'); if(!w) return toast('No se pudo abrir la ventana de impresión.'); w.document.write(tribecaPrintableShell(title, body)); w.document.close(); setTimeout(()=>w.print(),250); return false;
@@ -8931,7 +7309,8 @@ return '';
     const pedagogical=ta295PedagogicalType(m.title);
     const label=pedagogical?.label||({material:L('Material','Material','Resource'),task:L('Actividad','Actividade','Activity'),test:'Test',exam:L('Simulacro','Simulacro','Mock exam'),video:L('Vídeo','Vídeo','Video'),schema:L('Esquema','Esquema','Diagram'),game:L('Juego','Xogo','Game'),presentation:L('Presentación','Presentación','Presentation'),announcement:L('Aviso','Aviso','Notice')})[meta.key]||meta.label;
     const glyph=pedagogical?.glyph||({material:'<path d="M6 3h8l4 4v14H6z M14 3v5h5 M9 12h6 M9 16h6"/>',task:'<rect x="5" y="4" width="14" height="16" rx="2"/><path d="m8 12 3 3 5-6"/>',test:'<path d="M6 4h12v16H6z M9 9h6 M9 13h6 M9 17h3"/>',exam:'<path d="M6 4h12v16H6z M9 8h6 M9 12h6 M9 16h6"/>',video:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>',schema:'<rect x="9" y="3" width="6" height="5"/><path d="M12 8v5M5 13h14M5 13v3M19 13v3"/><rect x="2" y="16" width="6" height="5"/><rect x="16" y="16" width="6" height="5"/>',game:'<path d="M7 8h10c3 0 5 3 4 7l-1 2c-1 2-3 1-5-2H9c-2 3-4 4-5 2l-1-2c-1-4 1-7 4-7z M7 10v5 M5 12.5h4 M16 11h.1 M18 14h.1"/>',presentation:'<rect x="3" y="4" width="18" height="13" rx="1"/><path d="M12 17v4 M8 21h8 M7 13l4-4 3 3 3-5"/>',announcement:'<path d="m4 10 5 0 10-5v14l-10-5H4z M8 14l2 6"/>'})[meta.key]||'<path d="M6 3h12v18H6z M9 8h6 M9 12h6"/>';
-    const status=done?L('Completado','Completado','Completed'):materialEvidence(m.id).percent?L('En curso','En curso','In progress'):'';
+    const evidence=materialEvidence(m.id);
+    const status=done?L('Completado','Completado','Completed'):evidence.percent||evidence.draft?L('En curso','En curso','In progress'):'';
     return '<button type="button" class="ta268-material-row '+(done?'is-completed-material':'')+'" data-t33-open-mat="'+safe(m.id)+'" data-ta268-kind="'+safe(pedagogical?.key||meta.key)+'" data-ta268-id="'+safe(m.id)+'" data-tag-label="'+safe(audience312(m).text)+'" data-ta268-search="'+safe(normalizeLooseText([m.title,label,audience312(m).text,String(m.description||'').slice(0,400)].filter(Boolean).join(' ')))+'"><span class="ta268-material-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+glyph+'</svg></span><span class="ta268-material-text"><small>'+safe(label)+'</small><strong>'+safe(m.title||label)+'</strong>'+audience312(m).html+materialProgressBar(m.id)+'</span><span class="ta268-status">'+safe(status)+'</span><span class="ta268-open-label">'+L('Abrir','Abrir','Open')+' <span aria-hidden="true">→</span></span></button>';
   }
   function subjectStudioV268(subject,context,groups,key,siblings=[]){
@@ -8954,7 +7333,9 @@ return '';
       let visible=0,unitTotal=0,unitDone=0;for(const row of unit.querySelectorAll('[data-ta268-id]')){
         const done=ta303Done(row.dataset.ta268Id);row.classList.toggle('is-completed-material',done);
         unitTotal++;if(done)unitDone++;
-        const evidence=materialEvidence(row.dataset.ta268Id);row.querySelector('.ta268-status').textContent=done?L('Completado','Completado','Completed'):evidence.percent?L('En curso','En curso','In progress'):'';const bar=row.querySelector('[data-ta320-progress]');if(bar){bar.querySelector('[role=progressbar]').setAttribute('aria-valuenow',String(evidence.percent));bar.querySelector('[role=progressbar]').setAttribute('aria-label',done?'Completado':evidence.percent?'Progreso '+evidence.percent+'%':'Sin empezar');bar.querySelector('.ta320-progress-track > span').style.width=evidence.percent+'%';bar.querySelector('small').textContent=evidence.percent+' % · '+(done?'Completado':evidence.percent?'En curso':evidence.progress?'Sin avance verificable':'Sin empezar');bar.dataset.level=done?'complete':evidence.percent>=65?'high':evidence.percent>=25?'mid':'low';}
+        const evidence=materialEvidence(row.dataset.ta268Id);
+        row.querySelector('.ta268-status').textContent=done?L('Completado','Completado','Completed'):evidence.percent||evidence.draft?L('En curso','En curso','In progress'):'';
+        updateMaterialProgressBar(row.querySelector('[data-ta320-progress]'),evidence);
         const ok=matchTag315(row,tag)&&(!q||row.dataset.ta268Search.includes(q)||unit.dataset.ta268UnitTitle.includes(q))&&(kind==='all'||sets[kind]?.includes(row.dataset.ta268Kind))&&(!pending||!done);
         row.hidden=!ok;if(ok)visible++;
       }

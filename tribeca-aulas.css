@@ -708,3 +708,8 @@
     #inicio [data-ta-palette] :is(.ta267-meter,.ta320-progress-track)>span {background:Highlight!important;forced-color-adjust:none}
   }
 }
+
+/* Dejar intactos los modos de alto contraste y los colores elegidos por el usuario. */
+html:not(.ta291-dark):not([data-theme=dark]) body.tribeca-preserve-v253:not(.is-dark):not(.a11y-custom-text) #inicio :is(.ta268-studio,.ta296-teacher-subject)[data-ta-palette] :is(input[type=search],.ta286-filters summary,select){border-color:#778781!important}
+html:not(.ta291-dark):not([data-theme=dark]) body.tribeca-preserve-v253:not(.is-dark):not(.a11y-custom-text) .site-footer .footer-brand .footer-brand-subtitle{color:#846523!important}
+html body.tribeca-preserve-v253.is-focus-mode #tribecaAccessibilityWidget:not([hidden]){display:block!important}

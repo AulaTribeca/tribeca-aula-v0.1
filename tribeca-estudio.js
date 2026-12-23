@@ -371,6 +371,8 @@
       $('#meter').value=d.exam&&tasks.length?Math.round(tasks.filter(attempted).length*100/tasks.length):percent;
       $('#progress').textContent=(d.exam?tasks.filter(attempted).length:n)+' de '+tasks.length+(d.exam?' respondidas':' revisadas');
       state.studyBook329=true;
+      state.exam=!!d.exam;
+      if(d.exam)state.examDraft={answered:tasks.filter(attempted).length,total:tasks.length};
       state.submitted=tasks.length>0&&n===tasks.length;
       api?.save(state,percent);
     }

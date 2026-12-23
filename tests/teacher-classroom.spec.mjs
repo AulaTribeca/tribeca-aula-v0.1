@@ -338,19 +338,28 @@ test('Recorridos de estudio y seguimiento con datos de demostración',async({pag
       const root=document.documentElement;
       const controls=[...document.querySelectorAll('button,a[href],input,select,summary,textarea')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility==='visible').map(e=>e.getBoundingClientRect()).filter(r=>r.width>1&&r.height>1&&r.x<innerWidth&&r.right>0&&r.top<innerHeight&&r.bottom>0);
       const rect=sel=>Math.round(document.querySelector(sel)?.getBoundingClientRect().y??-999);
-      return {viewport:[innerWidth,innerHeight],height:root.scrollHeight,overflow:root.scrollWidth-root.clientWidth,controls:controls.length,below44:controls.filter(r=>Math.min(r.width,r.height)<43.9).length,below24:controls.filter(r=>Math.min(r.width,r.height)<23.9).length,rings:document.querySelectorAll('.ta311rings > *').length,topRings:rect('.ta311rings'),topKpi:rect('.ta310kpi'),unitsRequired:document.querySelector('[name="units"]')?.required};
+      return {viewport:[innerWidth,innerHeight],height:root.scrollHeight,overflow:root.scrollWidth-root.clientWidth,controls:controls.length,below44:controls.filter(r=>Math.min(r.width,r.height)<43.9).length,below24:controls.filter(r=>Math.min(r.width,r.height)<23.9).length,rings:document.querySelectorAll('.ta311rings > *').length,firstGraph:rect('.ta330bar'),topRings:rect('.ta311rings'),topKpi:rect('.ta310kpi'),unitsRequired:document.querySelector('[name="units"]')?.required};
     });
+    expect.soft(m.overflow,'Sin desplazamiento del documento').toBeLessThanOrEqual(2);
     console.log('RESUMEN-UX '+testInfo.project.name+' '+label+' '+JSON.stringify(m));
     await page.screenshot({path:testInfo.outputPath(label,'teacher-classroom.png'),scale:'css',animations:'disabled'});
   };
   await snapshot('01-inicio');
   await page.evaluate(ids=>window.TribecaRenderInlineSection('classSubjectDetail',{classId:ids.classId,classSubjectId:ids.subjectId,subject:'Matemáticas'}),QA_IDS);
   await snapshot('02-materia');
+  await page.evaluate(ids=>{
+    const st=window.TribecaAuth;
+    st.data.resourceProgress[0].state={bridge:{activity:{studyBook329:true,exam:true,submitted:false,run:{submitted:false},examDraft:{answered:2,total:4}},activityPercent:0}};
+    window.TribecaRenderInlineSection('classSubjectDetail',{classId:ids.classId,classSubjectId:ids.subjectId,subject:'Matemáticas'});
+  },QA_IDS);
+  await snapshot('02b-borrador');
+  await expect(page.locator('#inicio')).toContainText('2/4 respondidas');
   await page.evaluate(()=>{
     const st=window.TribecaAuth;
     st.ta282={id:st.profile.id,filter:'all',classId:'',compose:'exam',editing:'',loaded:true,loading:false,error:'',saving:false,draft:null};
     window.TribecaRenderInlineSection('newDate',{});
   });
+  await expect(page.locator('[name="units"]').first()).toHaveAttribute('required',/.*/);
   await snapshot('03-examen',await page.locator('[name="units"]').count()?'[name="units"]':null);
   await page.evaluate(()=>{
     const st=window.TribecaAuth,d=st.data;
@@ -377,7 +386,12 @@ test('Recorridos de estudio y seguimiento con datos de demostración',async({pag
   });
   await expect(page.locator('.ta310kpi').first()).toBeVisible();
   await snapshot('05-seguimiento');
+  await expect(page.locator('.ta330intro')).toContainText('2 pendientes');
+  await page.locator('.ta330charts > summary').click();
   await snapshot('06-graficas','.ta311rings');
+  await page.locator('.ta330charts > summary').click();
+  await page.locator('.ta330learning details').first().locator('summary').click();
+  await snapshot('06b-pendientes','.ta330learning details[open]');
   await page.locator('[data-310tab="detail"]').first().click();
   await snapshot('07-detalle');
   await page.setViewportSize({width:320,height:680});
