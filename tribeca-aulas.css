@@ -795,3 +795,24 @@ dialog.tribeca-compare331{margin:auto;box-sizing:border-box;max-width:min(94vw,4
 .tribeca-compare331 pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:32vh;overflow:auto;font:inherit}
 .tribeca-compare331 section{min-width:0}
 .tribeca-compare331 button{padding:10px 12px;min-height:44px;margin:6px 0;border-radius:6px;border:1px solid currentColor;background:transparent;color:inherit}
+
+/* Dejar espacio para volver y consultar los enlaces del pie sin afinar el toque. */
+@media screen {
+  html body.tribeca-preserve-v253 #inicio .ta267-breadcrumb button,
+  html body.tribeca-preserve-v253 footer.site-footer.tribeca-footer-v41 .footer-main-row .footer-links :is(button,a[href]){
+    display:inline-flex!important; align-items:center!important; min-height:32px!important;
+    min-width:32px!important; max-width:100%; overflow-wrap:anywhere; white-space:normal!important;
+  }
+  html body.tribeca-preserve-v253 footer.site-footer.tribeca-footer-v41 .footer-main-row .footer-links {
+    flex-wrap:wrap!important;gap:0 12px!important;
+  }
+  html body.tribeca-preserve-v253 footer.site-footer.tribeca-footer-v41 .footer-main-row .footer-links :is(button,a[href]){
+    font-size:calc(12px * var(--index-scale,1))!important;
+  }
+}
+@media screen and (pointer:coarse), screen and (max-width:900px) {
+  html body.tribeca-preserve-v253 #inicio .ta267-breadcrumb button,
+  html body.tribeca-preserve-v253 footer.site-footer.tribeca-footer-v41 .footer-main-row .footer-links :is(button,a[href]){
+    min-height:44px!important;
+  }
+}

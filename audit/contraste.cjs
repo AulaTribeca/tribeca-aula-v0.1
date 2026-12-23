@@ -114,7 +114,7 @@ test('C2','Ponderación de la redacción pendiente',
     auth('function scoreTextAnswer(','const tribecaWorkbookUnit2Ids'),`
     async function calificar(id){
       inserts.length=0;
-      const materialId='M',workbookUnit2=false,exam=normalizeExamPayload({questions:[
+      const previous=null,materialId='M',workbookUnit2=false,exam=normalizeExamPayload({questions:[
         {id:'corta',type:'short_text',prompt:'Suma dos y dos',acceptedAnswers:['4'],points:8},
         {id,type:'writing',prompt:'Justifica tu respuesta',manualWriting:true,points:2}
       ]});
@@ -282,7 +282,7 @@ async function main(){
     try {
       const code=['(async()=>{','"use strict";','const trace={};','const run=async()=>{',
         ...t.build(),'};','return JSON.stringify({actual:await run(),trace});','})()'].join('\n');
-      const result=JSON.parse(await vm.runInNewContext(code,{},{
+      const result=JSON.parse(await vm.runInNewContext(code,{crypto:crypto.webcrypto,TextEncoder},{
         timeout:3000,filename:t.id+'.prueba.js',contextCodeGeneration:{strings:false,wasm:false}}));
       row.actual=result.actual;
       if(Object.keys(result.trace).length)row.traza=result.trace;

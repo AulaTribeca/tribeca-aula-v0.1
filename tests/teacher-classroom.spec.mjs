@@ -558,3 +558,34 @@ test('Inicio · retomar, pedir ejercicios, preparar, corregir y previsualizar si
   await expect(selection).toHaveValue('');
   expect(await page.evaluate(()=>window.TribecaAuth.profile.role)).toBe('teacher');
 });
+
+test('Atrás recoge la última edición y Adelante reabre solo el visor',async({page,baseURL})=>{
+  test.skip(!baseURL||new URL(baseURL).hostname!=='127.0.0.1','Solo servidor de pruebas local');
+  await page.route(/\/rest\/v1\//,r=>r.abort());
+  await page.goto('./#inicio',{waitUntil:'domcontentloaded'});
+  await expect(page.locator('#t16LoginForm')).toBeVisible({timeout:45000});
+  await installAnonymousSyntheticStudent(page);
+  await page.evaluate(ids=>{
+    const s=window.TribecaAuth;
+    if(s.session||s.client||s.profile?.username!=='tribeca_qa_alumno')throw Error('Solo prueba local');
+    window.TribecaRenderInlineSection('classSubjectDetail',{classId:ids.classId,classSubjectId:ids.subjectId,subject:'Matemáticas'});
+    const finish=window.TribecaProgress.finishFrame;
+    window.qaCloseCount=0;
+    window.TribecaProgress.finishFrame=async scope=>{await finish(scope);window.qaCloseCount++};
+  },QA_IDS);
+  const viewer=page.locator('#ta267MaterialViewer');
+  const row=page.locator('.ta268-studio [data-ta268-id="'+QA_IDS.interactiveId+'"]');
+  await row.click();
+  await expect(viewer.frameLocator('iframe[title="Recurso interactivo"]').locator('#qa-interactive-proof')).toBeVisible();
+  await page.evaluate(()=>history.back());
+  await expect(viewer).toHaveCount(0);
+  await expect(row).toBeVisible();
+  expect(await page.evaluate(()=>window.qaCloseCount)).toBe(1);
+  await page.evaluate(()=>history.forward());
+  await expect(viewer).toHaveAttribute('data-material-id',QA_IDS.interactiveId);
+  await viewer.locator('[data-ta267-viewer-close]').click();
+  await expect(viewer).toHaveCount(0);
+  await expect.poll(()=>page.evaluate(()=>!window.TribecaAuth.ta267ViewerBackPending)).toBe(true);
+  await expect(row).toBeVisible();
+  expect(await page.evaluate(()=>window.qaCloseCount)).toBe(2);
+});
