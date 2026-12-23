@@ -329,6 +329,11 @@ test('Recorridos de estudio y seguimiento con datos de demostración',async({pag
     d.resourceProgress=[{user_id:s.profile.id,material_id:d.materials[1].id,completed:false,progress_percent:40,updated_at:new Date().toISOString(),last_seen_at:new Date().toISOString()}];
     window.openTool('home');
   });
+  const changeTheme333=async dark=>{
+    await page.locator('#ta289-theme').dispatchEvent('click');
+    await expect(page.locator('body')).toHaveAttribute('data-theme',dark?'dark':'light');
+    await expect(page.locator('html')).toHaveAttribute('data-theme',dark?'dark':'light');
+  };
   const snapshot=async(label,selector)=>{
     await page.evaluate(async()=>{await document.fonts.ready;window.scrollTo({top:0,behavior:'instant'})});
     if(selector)await page.locator(selector).first().evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
@@ -341,6 +346,34 @@ test('Recorridos de estudio y seguimiento con datos de demostración',async({pag
       return {viewport:[innerWidth,innerHeight],height:root.scrollHeight,overflow:root.scrollWidth-root.clientWidth,controls:controls.length,below44:controls.filter(r=>Math.min(r.width,r.height)<43.9).length,below24:controls.filter(r=>Math.min(r.width,r.height)<23.9).length,rings:document.querySelectorAll('.ta311rings > *').length,firstGraph:rect('.ta330bar'),topRings:rect('.ta311rings'),topKpi:rect('.ta310kpi'),unitsRequired:document.querySelector('[name="units"]')?.required};
     });
     expect.soft(m.overflow,'Sin desplazamiento del documento').toBeLessThanOrEqual(2);
+    if(/^(01b|01c|04b|04c|05)/.test(label)){
+      const sample=await page.evaluate(()=>{
+        const luminance=rgb=>{
+          const [r,g,b]=rgb.slice(0,3).map(v=>v/255).map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4);
+          return 0.2126*r+0.7152*g+0.0722*b;
+        };
+        const components=color=>color.match(/[0-9.]+/g).map(Number);
+        const ratio=el=>{
+          const fg=luminance(components(getComputedStyle(el).color));
+          let layer=el;
+          while(layer){
+            const color=components(getComputedStyle(layer).backgroundColor);
+            if(color.length===3||color[3]===1){
+              const bg=luminance(color);
+              return (Math.max(fg,bg)+0.05)/(Math.min(fg,bg)+0.05);
+            }
+            layer=layer.parentElement;
+          }
+          return null;
+        };
+        const headers='#inicio :is(.ta275-student-welcome h1,.ta267-workspace .ta-index-title,.ta283-greeting h1,.ta283-home .ta331-start h2,.ta283-home .ta-agenda h2,.ta310top h2,.ta330learning .ta333compare h3)';
+        return [...document.querySelectorAll(headers)].filter(e=>e.getBoundingClientRect().width>1).map(e=>[e.textContent.trim().slice(0,30),ratio(e)]);
+      });
+      expect.soft(sample.length,'Títulos medidos').toBeGreaterThan(0);
+      m.headings=sample.length;
+      m.minContrast=Number(Math.min(...sample.map(r=>r[1])).toFixed(2));
+      expect.soft(sample.filter(([,v])=>v==null||v<4.5),'Contraste en '+label).toEqual([]);
+    }
     console.log('RESUMEN-UX '+testInfo.project.name+' '+label+' '+JSON.stringify(m));
     await page.screenshot({path:testInfo.outputPath(label,'teacher-classroom.png'),scale:'css',animations:'disabled'});
   };
@@ -364,9 +397,9 @@ test('Recorridos de estudio y seguimiento con datos de demostración',async({pag
   await page.locator('[data-clear333]').click();
   await expect(page.locator('.ta-index-open:visible')).toHaveCount(5);
   await snapshot('01b-examen-hoy');
-  await page.evaluate(()=>document.documentElement.classList.add('ta291-dark'));
+  await changeTheme333(true);
   await snapshot('01c-noche');
-  await page.evaluate(()=>document.documentElement.classList.remove('ta291-dark'));
+  await changeTheme333(false);
   await page.evaluate(ids=>window.TribecaRenderInlineSection('classSubjectDetail',{classId:ids.classId,classSubjectId:ids.subjectId,subject:'Matemáticas'}),QA_IDS);
   await snapshot('02-materia');
   await page.evaluate(ids=>{
@@ -404,9 +437,9 @@ test('Recorridos de estudio y seguimiento con datos de demostración',async({pag
     await page.locator('[data-jump333="'+key+'"]').click();
     await expect(page.locator('.ta283-'+key+' h2').first()).toBeFocused();
   }
-  await page.evaluate(()=>document.documentElement.classList.add('ta291-dark'));
+  await changeTheme333(true);
   await snapshot('04c-noche');
-  await page.evaluate(()=>document.documentElement.classList.remove('ta291-dark'));
+  await changeTheme333(false);
   await page.evaluate(()=>{
     const st=window.TribecaAuth,d=st.data;
     const tables={teacher_activity_log:[],exam_attempts:[],tribeca_study_intervals:[]};
@@ -424,6 +457,9 @@ test('Recorridos de estudio y seguimiento con datos de demostración',async({pag
   });
   await expect(page.locator('.ta310kpi').first()).toBeVisible();
   await snapshot('05-seguimiento');
+  await changeTheme333(true);
+  await snapshot('05c-noche');
+  await changeTheme333(false);
   await expect(page.locator('.ta330intro')).toContainText('2 pendientes');
   await expect(page.locator('.ta333ratio').first()).toContainText('2 / 5');
   await expect(page.locator('[data-range333]')).toHaveValue('7');

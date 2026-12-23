@@ -1224,6 +1224,18 @@ dialog.tribeca-compare331{margin:auto;box-sizing:border-box;max-width:min(94vw,4
   #inicio .ta268-studio .ta268-material-row .ta268-material-symbol{color:var(--ta-solid)}
   #inicio .ta268-studio .ta268-material-row .ta268-material-text>small{font-size:calc(12px*var(--sv-scale))}
 }
+@media screen {
+  html.ta291-dark body.tribeca-preserve-v253 #inicio .ta283-home header.ta283-welcome{background:transparent!important}
+  html.ta291-dark body.tribeca-preserve-v253:not(.a11y-custom-text) #inicio :is(.ta283-home .ta331-start h2,.ta283-home .ta-agenda h2,.ta267-workspace .ta-index-title,.ta275-student-welcome .hero-main h1) {
+    color:var(--sv-ink)!important;
+  }
+  html body.tribeca-preserve-v253:not(.a11y-custom-text) #inicio :is(.ta333-find,.ta283-search) input::placeholder {
+    color:var(--sv-muted)!important;opacity:1!important;
+  }
+  html.ta291-dark body.tribeca-preserve-v253 #inicio :is(.ta333-find,.ta283-search) input[type=search] {
+    border-color:#839990!important;
+  }
+}
 
 @media screen {
   html body.tribeca-preserve-v253 #inicio .ta331-position .ta331-resume h2{
