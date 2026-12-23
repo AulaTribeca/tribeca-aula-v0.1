@@ -2975,7 +2975,7 @@
       const evidence=materialEvidence(r.material_id);
       if(evidence.completed)continue;
       const entry=available.get(String(r.material_id));
-      const started=!!evidence.draft||evidence.percent>0;
+      const started=!!evidence.draft||!!evidence.reading||evidence.percent>0;
       const row={entry,time,started};
       if(started&&(!best||time>best.time))best=row;
       if(!visit||time>visit.time)visit=row;
@@ -3659,7 +3659,21 @@ function studentAssignedClasses(studentId=State.profile?.id){
         draft={};
       }
     }
-    return {percent,completed,progress,draft};
+    // Solo una respuesta real. Los valores precargados de una opción sin marcar no cuentan.
+    const native=progress?.state;
+    if(!completed&&['native-exam','native-quiz'].includes(native?.kind)&&Array.isArray(native.dom?.controls)){
+      const written=native.dom.controls.some(c=>{
+        if(!/^name:q(?:uiz)?\d+(?:\[\]|_\d+)?$/.test(c?.key))return false;
+        if(c.type==='radio'||c.type==='checkbox')return c.checked===true;
+        if(c.type==='select-one'&&!(c.selectedIndex>0))return false;
+        return ['text','textarea','select-one','number'].includes(c.type)&&!!String(c.value??'').trim();
+      });
+      if(written)draft={};
+    }
+    const pos=activity?.run?.location331;
+    const reading=!completed&&!draft&&!percent&&activity?.studyBook329===true&&activity.exam===false&&
+      (Number.isSafeInteger(pos?.section)&&pos.section>0||Number.isFinite(pos?.fraction)&&pos.fraction>0);
+    return {percent,completed,progress,draft,reading};
   }
   function isMaterialCompleted(materialId, userId=State.profile?.id){
     if(!materialId || !userId) return false;
@@ -3674,14 +3688,15 @@ function studentAssignedClasses(studentId=State.profile?.id){
   }
   function materialProgressView(evidence){
     const {completed,progress,percent,draft}=evidence,L=workspaceLabelV267;
+    if(evidence.reading)return {label:L('Lectura en curso','Lectura en curso','Reading in progress'),level:'reading',percent};
     if(draft?.total){
       const count=draft.answered+'/'+draft.total;
       const label=L('En curso · '+count+' respondidas · Sin entregar','En curso · '+count+' respondidas · Sen entregar','In progress · '+count+' answered · Not submitted');
-      return {label,level:'draft',percent:Math.round(draft.answered*100/draft.total)};
+      return {label,level:'draft',percent:Math.min(99,Math.round(draft.answered*100/draft.total))};
     }
     const label=draft?L('En curso · Borrador','En curso · Borrador','In progress · Draft'):
       `${percent} % · ${completed?'Completado':percent?'En curso':progress?'Sin avance verificable':'Sin empezar'}`;
-    return {label,percent,level:completed?'complete':percent>=65?'high':percent>=25?'mid':'low'};
+    return {label,percent,level:draft?'draft':completed?'complete':percent>=65?'high':percent>=25?'mid':'low'};
   }
   function updateMaterialProgressBar(bar,evidence){
     if(!bar)return;
@@ -5820,7 +5835,9 @@ body.is-dark .wb-exam{--wb-border:#46566a;--wb-muted:#c1ccd7;--wb-surface:#17233
     const kind=materialVisualKind(m);
     const needsEmbed=['presentation','game','video','schema','test','exam'].includes(kind);
     if(!needsEmbed) return '';
-    const hasAttachments=normalizeAttachments(m).length>0;
+    const attachments=normalizeAttachments(m);
+    if(attachments.some(pdfSource332))return '';
+    const hasAttachments=attachments.length>0;
     const teacher=roleTeacher?.();
     if(!teacher) return `<section class="material-embed-block material-embed-missing-v198"><div><strong>Recurso no disponible</strong><small>La publicación está creada, pero el recurso todavía no está preparado para verse.</small></div></section>`;
     return `<section class="material-embed-block material-embed-missing-v198"><div><strong>Recurso sin visor</strong><small>${hasAttachments?'Hay adjuntos, pero no se encontró un HTML principal embebible.':'No consta URL embebible ni código HTML guardado.'}</small></div><p>Para que se muestre dentro del aula, edita la publicación y sube el ZIP completo con <code>index.html</code> y su carpeta <code>assets</code>, o pega una URL/iframe en el campo de recurso embebido.</p></section>`;
@@ -6370,6 +6387,80 @@ render();
   }
 
   // v267 · Open resources in a native full-viewport dialog without replacing the aula.
+  // El documento conserva el control del desplazamiento. Abrir la ayuda nunca sustituye su iframe.
+  function studyReader332(d,body,m,L){
+    const head=d.querySelector('.ta267-viewer-head');
+    const info=document.createElement('dialog'),button=document.createElement('button');
+    d.classList.add('ta332-reader');
+    const title=L('Información del recurso','Información do recurso','Resource information');
+    button.type='button';button.dataset.info332='';button.title=title;
+    button.setAttribute('aria-label',title);button.setAttribute('aria-haspopup','dialog');
+    button.innerHTML='<svg viewBox="0 0 24 24" width="23" height="23" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M11 11h1v5m-1 0h2m-1-9v.4"/></svg>';
+    info.className='ta332-info';info.setAttribute('aria-labelledby','info-title332');
+    info.innerHTML='<div><h2 id="info-title332">'+title+'</h2><button type="button" data-close332 autofocus>'+L('Cerrar','Pechar','Close')+'</button></div>';
+    const meta=document.createElement('p');
+    meta.textContent=[m.subject,m.unit_title||m.unit].filter(Boolean).join(' · ');
+    if(meta.textContent)info.append(meta);
+    const notes=body.querySelector('.ta303-description'),copy=notes?.querySelector('p');
+    if(copy)info.append(copy);
+    notes?.remove();
+    const progress=body.querySelector(':scope > .ta320-resource-progress');
+    if(progress)info.append(progress);
+    const compat=body.querySelector(':scope > .ta267-compat');
+    if(compat)info.append(compat);
+    head.append(button);d.append(info);
+    button.addEventListener('click',()=>{if(!info.open)info.showModal()});
+    info.querySelector('[data-close332]').addEventListener('click',()=>info.close());
+    info.addEventListener('cancel',e=>e.stopPropagation());
+    info.addEventListener('close',()=>{if(d.open)button.focus({preventScroll:true})});
+  }
+
+  function pdfSource332(att){
+    const url=String(att?.url||att?.href||att?.path||att?.publicUrl||att?.public_url||'').trim();
+    if(/^data:application\/pdf(?:;charset=[a-z0-9._-]+)?;base64,JVBERi0/i.test(url))return 'inline';
+    if(/^(?:https?:\/\/|\.?\.?\/(?!\/)|[a-z0-9_-]+[./])/i.test(url)&&
+       (/\.pdf(?:$|[?#])/i.test(url)||/^application\/pdf\b/i.test(att.type||att.mime_type||'')))return 'link';
+    return '';
+  }
+
+  // Los navegadores pueden bloquear un PDF data: abierto en otra pestaña.
+  function preparePdf332(d,body,m,L){
+    const pills=body.querySelectorAll('.ta267-viewer-content > .attachment-list > .attachment-pill');
+    if(!pills.length)return;
+    normalizeAttachments(m).forEach((att,index)=>{
+      const pill=pills[index];
+      if(!pill||!pdfSource332(att))return;
+      const name=String(att.name||att.filename||att.file_name||'Documento.pdf');
+      if(pdfSource332(att)==='link'){
+        pill.setAttribute('aria-label',L('Abrir PDF','Abrir PDF','Open PDF')+' · '+name);
+        return;
+      }
+      const box=document.createElement('div'),label=document.createElement('span');
+      box.dataset.pdf332='';label.textContent=name;box.append(label);
+      pill.replaceWith(box);
+      try{
+        const data=String(att.url||att.href||att.path||att.publicUrl||att.public_url);
+        const raw=atob(data.slice(data.indexOf(',')+1));
+        if(!raw.startsWith('%PDF-'))throw Error('Formato PDF');
+        const bytes=new Uint8Array(raw.length);
+        for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+        const href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+        d.addEventListener('close',()=>URL.revokeObjectURL(href),{once:true});
+        pill.href=href;pill.rel='noopener noreferrer';
+        pill.textContent=L('Abrir PDF','Abrir PDF','Open PDF')+' ↗';
+        const download=document.createElement('a');
+        download.href=href;download.download=/\.pdf$/i.test(name)?name:name+'.pdf';
+        download.textContent=L('Descargar PDF','Descargar PDF','Download PDF');
+        for(const a of [pill,download])a.setAttribute('aria-label',a.textContent+' · '+name);
+        box.append(pill,download);
+      }catch(_){
+        const error=document.createElement('p');error.setAttribute('role','alert');
+        error.textContent=L('No se pudo abrir este PDF. Pide otra copia a Patri.','Non se puido abrir este PDF. Pídelle outra copia a Patri.','Could not open this PDF. Ask Patri for another copy.');
+        box.append(error);
+      }
+    });
+  }
+
   async function openWorkspaceMaterialV267(materialId,fromHistory=false){
     const id=String(materialId||''), existing=(State.data.materials||[]).find(m=>String(m.id)===id);
     if(existing&&!roleTeacher()&&!materialUnitAccessible(existing))return toast('Todavía no tienes acceso a esta unidad.');
@@ -6412,7 +6503,7 @@ render();
       if(!d.open||State.profile?.id!==userId)return;
       if((ta303Shared()&&!ta303Visible(m))||(!roleTeacher()&&!visibleForProfile(m))){d.close();return;}
       if(m._metadata_only_v237){body.innerHTML='<p role="alert">'+L('No se pudo cargar el material completo.','Non se puido cargar o material completo.','Could not load the full resource.')+'</p>';return;}
-      const source=materialEmbedSource(m), desc=String(m.body||m.description||m.content||m.text||'').trim();
+      const source=materialEmbedSource(m), desc=String(m.body||m.description||(!String(m.content||'').startsWith('tribeca-estudo-327:')&&m.content)||m.text||'').trim();
       const notes=desc?(source?.html||source?.src?'<details class="ta303-description"><summary>Información del recurso</summary><p>'+safe(desc)+'</p></details>':'<div class="ta267-viewer-description">'+safe(desc)+'</div>'):'';
       const img=m.image_url?'<img class="ta267-viewer-image" src="'+safe(m.image_url)+'" alt="">':'';
       const external=m.link_url?'<a class="secondary-btn" href="'+safe(m.link_url)+'" target="_blank" rel="noopener noreferrer">'+L('Abrir enlace externo','Abrir ligazón externa','Open external link')+' ↗</a>':'';
@@ -6434,6 +6525,7 @@ render();
       const atomicFrame=source.mode==='presentation' && source.src && window.TribecaPublisherV262?.ownHtml(source.src) && source.src.includes('/recursos/fq3/') && !roleTeacher() && window.TribecaProgress;
       const embedded=atomicFrame?'<section class="material-embed-block material-presentation-block t262-standalone-html"><iframe title="'+safe(m.title||'Átomos e iones')+'" sandbox="allow-scripts allow-forms allow-popups allow-downloads" referrerpolicy="no-referrer" style="border:0;width:100%;height:100%"></iframe></section>':paper314?'<section class="material-embed-block material-presentation-block"><iframe data-paper314 title="'+safe(m.title)+'" sandbox="allow-scripts allow-forms allow-popups allow-downloads allow-modals" data-tribeca-progress-material="'+safe(id)+'" style="width:100%;height:100%;border:0"></iframe></section>':reusedShell?'<div data-ta267-reuse></div>':materialEmbedMarkup(m);
       body.innerHTML='<article class="ta267-viewer-content">'+notes+img+embedded+attachmentList(m)+(external||fallback?'<div class="ta267-viewer-links">'+external+fallback+'</div>':'')+(!notes&&!img&&!embedded&&!normalizeAttachments(m).length&&!external?'<p>'+L('No hay contenido disponible.','Non hai contido dispoñible.','No content available.')+'</p>':'')+'</article>';
+      preparePdf332(d,body,m,L);
       if(reusedShell)body.querySelector('[data-ta267-reuse]').replaceWith(reusedShell);
       if(paper314){
         const frame=body.querySelector('iframe[data-paper314]');
@@ -6465,6 +6557,9 @@ render();
       if(!roleTeacher())body.insertAdjacentHTML('beforeend',materialProgressBar(id));
       if(source?.html&&tribecaUseDirectTouchMaterialViewerV242()){
         const btn=document.createElement('button');btn.type='button';btn.className='secondary-btn ta267-compat';btn.textContent=L('Modo de compatibilidad (solo si no funciona)','Modo de compatibilidade (só se non funciona)','Compatibility mode (if needed)');btn.addEventListener('click',()=>{if(confirm(L('¿Salir del visor para abrir este recurso en modo compatible?','Saír do visor para abrir este recurso en modo compatible?','Leave this viewer to open compatibility mode?'))){if(history.state?.ta267Viewer===id){const state={...history.state};delete state.ta267Viewer;history.replaceState(state,'',location.href);}d.close();openMaterialInAppleViewerV240(id);}});body.append(btn);
+      }
+      if(source.studyDocument&&!img&&!external&&!fallback&&!normalizeAttachments(m).length&&body.querySelector('iframe[data-paper314]')){
+        studyReader332(d,body,m,L);
       }
     }catch(error){if(d.open)body.innerHTML='<p role="alert">'+L('No se pudo abrir la publicación.','Non se puido abrir a publicación.','Could not open resource.')+'</p>';console.error('[Tribeca Aula] v267 viewer',error);}
   }
@@ -6587,6 +6682,8 @@ render();
     }
     const viewer=document.getElementById('ta267MaterialViewer');
     if(viewer?.open){
+      const information=viewer.querySelector?.('dialog.ta332-info[open]');
+      if(information&&same&&!st.ta267Viewer){information.close();ta332Restore(st);return;}
       const closed=await viewer.ta332Leave();
       if(State.ta332Token!==token||State.profile?.id!==uid)return;
       if(!closed){ta332Restore(st);return;}
@@ -9082,6 +9179,9 @@ return '';
   function safeJsonArray(value) { return parseArrayField(value); }
   function normalizeAttachments(item={}) {
     const raw = item.attachments ?? item.attachment ?? item.files ?? item.attachment_url ?? item.file_url ?? [];
+    if(Array.isArray(raw)&&!raw.length&&item.file_url&&pdfSource332({url:item.file_url,type:item.file_type})){
+      return [{name:item.file_name||'Documento PDF',type:'application/pdf',url:item.file_url}];
+    }
     if(Array.isArray(raw)) return raw.filter(Boolean);
     if(typeof raw === 'string') {
       const trimmed = raw.trim();
@@ -9211,6 +9311,7 @@ return '';
   function ta295PedagogicalType(title=''){
     const t=String(title).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/^\d+(?:\.\d+)*[.)\s·-]+/,'');
     const types=[
+      [/^(?:secuencia didactica|secuencia de aprendizaxe|secuencia de aprendizaje)\b/,'Estudio guiado','material','<path d="M12 5C9 3 6 3 3 4v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1z M12 5v15 M6 8h3 M6 12h3 M15 8h3"/>'],
       [/^(?:simulacro|mock exam|exame simulado)/,'Simulacro','exam','<path d="M7 3h10v3h3v15H4V6h3z M9 3h6v5H9z M8 12h8 M8 16h8"/>'],
       [/^(?:ronda (?:relampago|rapida|lóstrego|lostrego)|quick round|reto rapido)/,'Ronda rápida','game','<path d="m13 2-9 12h7l-1 8 10-13h-7z"/>'],
       [/^(?:(?:repaso y )?diagnostico|diagnostico inicial|initial assessment)/,'Diagnóstico','test','<circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 5.5 5.5 M7 10h6 M10 7v6"/>'],
@@ -9375,7 +9476,7 @@ return '';
     const label=pedagogical?.label||({material:L('Material','Material','Resource'),task:L('Actividad','Actividade','Activity'),test:'Test',exam:L('Simulacro','Simulacro','Mock exam'),video:L('Vídeo','Vídeo','Video'),schema:L('Esquema','Esquema','Diagram'),game:L('Juego','Xogo','Game'),presentation:L('Presentación','Presentación','Presentation'),announcement:L('Aviso','Aviso','Notice')})[meta.key]||meta.label;
     const glyph=pedagogical?.glyph||({material:'<path d="M6 3h8l4 4v14H6z M14 3v5h5 M9 12h6 M9 16h6"/>',task:'<rect x="5" y="4" width="14" height="16" rx="2"/><path d="m8 12 3 3 5-6"/>',test:'<path d="M6 4h12v16H6z M9 9h6 M9 13h6 M9 17h3"/>',exam:'<path d="M6 4h12v16H6z M9 8h6 M9 12h6 M9 16h6"/>',video:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>',schema:'<rect x="9" y="3" width="6" height="5"/><path d="M12 8v5M5 13h14M5 13v3M19 13v3"/><rect x="2" y="16" width="6" height="5"/><rect x="16" y="16" width="6" height="5"/>',game:'<path d="M7 8h10c3 0 5 3 4 7l-1 2c-1 2-3 1-5-2H9c-2 3-4 4-5 2l-1-2c-1-4 1-7 4-7z M7 10v5 M5 12.5h4 M16 11h.1 M18 14h.1"/>',presentation:'<rect x="3" y="4" width="18" height="13" rx="1"/><path d="M12 17v4 M8 21h8 M7 13l4-4 3 3 3-5"/>',announcement:'<path d="m4 10 5 0 10-5v14l-10-5H4z M8 14l2 6"/>'})[meta.key]||'<path d="M6 3h12v18H6z M9 8h6 M9 12h6"/>';
     const evidence=materialEvidence(m.id);
-    const status=done?L('Completado','Completado','Completed'):evidence.percent||evidence.draft?L('En curso','En curso','In progress'):'';
+    const status=done?L('Completado','Completado','Completed'):evidence.percent||evidence.draft||evidence.reading?L('En curso','En curso','In progress'):'';
     return '<button type="button" class="ta268-material-row '+(done?'is-completed-material':'')+'" data-t33-open-mat="'+safe(m.id)+'" data-ta268-kind="'+safe(pedagogical?.key||meta.key)+'" data-ta268-id="'+safe(m.id)+'" data-tag-label="'+safe(recipient.text)+'" data-ta268-search="'+safe(normalizeLooseText([m.title,label,recipient.text,String(m.description||'').slice(0,400)].filter(Boolean).join(' ')))+'"><span class="ta268-material-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+glyph+'</svg></span><span class="ta268-material-text"><small>'+safe(label)+'</small><strong>'+safe(m.title||label)+'</strong>'+recipient.html+materialProgressBar(m.id)+'</span><span class="ta268-status">'+safe(status)+'</span><span class="ta268-open-label">'+L('Abrir','Abrir','Open')+' <span aria-hidden="true">→</span></span></button>';
   }
   function subjectStudioV268(subject,context,groups,key,siblings=[]){
@@ -9399,7 +9500,7 @@ return '';
         const done=ta303Done(row.dataset.ta268Id);row.classList.toggle('is-completed-material',done);
         unitTotal++;if(done)unitDone++;
         const evidence=materialEvidence(row.dataset.ta268Id);
-        row.querySelector('.ta268-status').textContent=done?L('Completado','Completado','Completed'):evidence.percent||evidence.draft?L('En curso','En curso','In progress'):'';
+        row.querySelector('.ta268-status').textContent=done?L('Completado','Completado','Completed'):evidence.percent||evidence.draft||evidence.reading?L('En curso','En curso','In progress'):'';
         updateMaterialProgressBar(row.querySelector('[data-ta320-progress]'),evidence);
         const ok=matchTag315(row,tag)&&(!q||row.dataset.ta268Search.includes(q)||unit.dataset.ta268UnitTitle.includes(q))&&(kind==='all'||sets[kind]?.includes(row.dataset.ta268Kind))&&(!pending||!done);
         row.hidden=!ok;if(ok)visible++;
