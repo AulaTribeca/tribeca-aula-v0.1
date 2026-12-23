@@ -242,3 +242,60 @@ test('Práctica de fontes e láminas · revisión e recuperación sen sesión',a
   await expect(extra.locator('.reading')).toHaveAttribute('open','');
   expect(errors).toEqual([]);
 });
+
+test('Caderno privado · escritura, recuperación, conceptos e proba',async({page})=>{
+  const errors=[];
+  page.on('pageerror',err=>errors.push(err.message));
+  await page.setContent('<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}iframe{display:block;width:100%;height:90vh;border:none}</style><iframe sandbox="allow-scripts allow-forms allow-popups allow-modals"></iframe>');
+  await page.addScriptTag({path:'tribeca-estudio.js'});
+  await page.addScriptTag({path:'resource-progress.js'});
+  await page.evaluate(()=>{
+    const m='caderno-qa';
+    window.TribecaAuth={profile:{id:'qa',role:'student'},data:{resourceProgress:[]}};
+    const f=document.querySelector('iframe');
+    addEventListener('message',e=>{
+      if(e.source===f.contentWindow&&e.data?.state?.activity){
+        window.TribecaAuth.data.resourceProgress=[{material_id:m,user_id:'qa',state:{bridge:e.data.state}}];
+      }
+    });
+    const text={heading:'Argumentar',ask:'Unha proba?',name:'A',model:'Modelo <sen código>',check:['Criterio']};
+    const bank={heading:'Distinguir',items:['Un','Dous'],bank:[['Concepto','Dous','Explicación']]};
+    window.openQA329=(exam=false)=>{
+      const h={kind:'filosofia',title:'Proba',exam,pages:exam?[{heading:'Opcional',options:[text,{...text,name:'B',model:'Segundo modelo'}]},bank]:[text,bank]};
+      f.srcdoc=window.TribecaProgress.injectBridgeIntoHtml(window.TribecaEstudo('<!doctype html><html lang="gl"><body></body></html>','tribeca-estudo-327:'+JSON.stringify(h)),exam?'exam-qa':m);
+    };
+    window.openQA329();
+  });
+  const doc=page.frameLocator('iframe'),w=doc.locator('#writing');
+  await doc.locator('#compare').click();
+  await expect(doc.locator('#warn')).not.toBeEmpty();
+  await w.fill('Texto <em>propio</em>');
+  await doc.locator('#compare').click();
+  await expect(doc.locator('.review')).toContainText('Modelo <sen código>');
+  await doc.locator('#next').click();
+  await doc.locator('select').selectOption({label:'Un'});
+  await doc.locator('[data-judge]').click();
+  await expect(doc.locator('.retry')).toBeVisible();
+  await doc.locator('select').selectOption({label:'Dous'});
+  await doc.locator('[data-judge]').click();
+  await expect(doc.locator('.right')).toBeVisible();
+  await doc.locator('#zoom').click();
+  expect(await doc.locator('html').evaluate(e=>e.scrollWidth-e.clientWidth)).toBeLessThan(2);
+  await expect.poll(()=>page.evaluate(()=>window.TribecaAuth.data.resourceProgress[0]?.state.bridge.activity.run.at)).toBe(1);
+  await page.evaluate(()=>window.openQA329());
+  await expect(doc.locator('body')).toHaveClass(/big/);
+  await doc.locator('#prev').click();
+  await expect(w).toHaveValue('Texto <em>propio</em>');
+  await page.evaluate(()=>window.openQA329(true));
+  await doc.locator('[data-option="1"]').click();
+  await w.fill('Texto B');
+  await expect(doc.locator('.review')).toHaveCount(0);
+  await doc.locator('#next').click();
+  await doc.locator('#q0').selectOption({label:'Dous'});
+  await doc.locator('#next').click();
+  await doc.locator('#submit').click();
+  await expect(doc.locator('.review')).toContainText('Segundo modelo');
+  await expect(w).toHaveValue('Texto B');
+  await expect(w).not.toBeEditable();
+  expect(errors).toEqual([]);
+});

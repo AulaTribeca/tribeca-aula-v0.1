@@ -5409,7 +5409,7 @@ body.is-dark .wb-exam{--wb-border:#46566a;--wb-muted:#c1ccd7;--wb-surface:#17233
     const clean=stripEmbedCodeFence(code);
     // Las ediciones de Historia son documentos completos con controles propios.
     // Evita procesar sus listas de objetos y textos como preguntas de test nativas.
-    if(['Historia de España','Historia da Arte'].includes(m.subject)
+    if(['Historia de España','Historia da Arte','Historia da Filosofía'].includes(m.subject)
         && /^<!doctype html>/i.test(clean) && /<html[\s>]/i.test(clean) && /<\/html>$/i.test(clean)){
       return {src:'',mode:'presentationHtml',html:clean,quiz:null,exam:null,studyDocument:true};
     }

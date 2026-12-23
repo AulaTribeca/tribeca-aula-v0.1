@@ -341,10 +341,165 @@
     if(/^step[1-3]$/.test(memory.step||''))q('[aria-controls="'+memory.step+'"]')?.click();
   }
 
+  // Caderno privado. No inclúe datos de aula, publicacións nin respostas do alumnado.
+  function philosophyBook(d){
+    'use strict';
+    const $=s=>document.querySelector(s), api=window.TribecaResourceState;
+    const escape=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    const lines=v=>v?String(v).split(/\n+/).map(s=>'<p>'+escape(s)+'</p>').join(''):'';
+    const links=l=>(l||[]).map(([text,url])=>/^https:\/\//.test(url)?'<a rel="noopener noreferrer" target="_blank" href="'+escape(url)+'">'+escape(text)+' ↗</a>':'').join('');
+    const fresh=()=>({at:0,answers:{},choices:{},review:{},marks:{},hist:{},hand:{},seen:{},submitted:false});
+    const saved=api?.load(),state=saved?.v===1?saved:{v:1,run:fresh(),prior:[]};
+    let r=state.run;
+    const pages=d.pages, count=pages.length;
+    const branch=(p,i)=>p.options?p.options[r.choices[i]||0]:p;
+    const key=(i)=>i+'_'+(r.choices[i]||0);
+    const tasks=pages.map((p,i)=>p.options||p.ask||p.bank?i:-1).filter(i=>i>=0);
+    const done=i=>{
+      const k=key(i),p=branch(pages[i],i);
+      if(p.bank)return p.bank.every((_,j)=>r.review[k+'b'+j]);
+      return !!r.review[k];
+    };
+    const attempted=i=>{
+      const k=key(i),p=branch(pages[i],i);
+      if(p.bank)return p.bank.every((_,j)=>r.answers[k+'b'+j]);
+      return !!(r.answers[k]?.trim()||r.hand[k]);
+    };
+    function persist(){
+      const n=tasks.filter(i=>d.exam?r.submitted&&attempted(i):done(i)).length;
+      const percent=tasks.length?Math.round(n*100/tasks.length):0;
+      $('#meter').value=percent;
+      $('#progress').textContent=n+' de '+tasks.length+(d.exam?' entregadas':' revisadas');
+      api?.save(state,percent);
+    }
+    const checks=(p,k)=>'<ul class="checks">'+(p.check||[]).map((text,j)=>'<li><label><input type="checkbox" data-mark="'+k+'c'+j+'" '+(r.marks[k+'c'+j]?'checked':'')+'>'+escape(text)+'</label></li>').join('')+'</ul>';
+    const feedback=(p,k)=>'<section class="review"><h3>Unha resposta posible</h3>'+lines(p.model)+checks(p,k)+
+      (p.rubric?'<h3>Criterios de revisión</h3>'+lines(p.rubric):'')+
+      '<small>A redacción require valoración persoal ou docente. Contrasta o razoamento, aínda que empregases outras palabras.</small></section>';
+    function bank(p,k){
+      return '<div class="bank">'+p.bank.map(([clue,answer,why],j)=>{
+        const id=k+'b'+j, show=r.review[id]||r.submitted, correct=r.answers[id]===answer;
+        return '<section><label for="q'+j+'">'+escape(clue)+'</label><select data-bank="'+id+'" id="q'+j+'" '+(r.submitted?'disabled':'')+'><option value="">Escolle…</option>'+p.items.map(v=>'<option '+(v===r.answers[id]?'selected':'')+'>'+escape(v)+'</option>').join('')+'</select>'+
+          (!d.exam?'<button data-judge="'+j+'">Comprobar</button>':'')+
+          (show?'<p role="status" class="'+(correct?'right':'retry')+'"><b>'+(correct?'Correcto':'Revisa a relación')+' · '+escape(answer)+'</b> '+escape(why)+'</p>':'')+'</section>';
+      }).join('')+'</div>';
+    }
+    function choose(page){
+      return '<div class="choose" aria-label="Opcións">'+page.options.map((o,j)=>'<button '+(r.submitted?'disabled':'')+' data-option="'+j+'" aria-pressed="'+(j===(r.choices[r.at]||0))+'">'+escape(o.name)+'</button>').join('')+'</div>';
+    }
+    function content(p){
+      const k=key(r.at),review=!!r.review[k]||r.submitted;
+      let html=lines(p.body);
+      if(p.aside)html+='<aside><b>'+escape(p.label||'Un exemplo')+'</b>'+lines(p.aside)+'</aside>';
+      if(p.steps)html+='<ol class="steps">'+p.steps.map(([title,text])=>'<li><b>'+escape(title)+'</b> '+escape(text)+'</li>').join('')+'</ol>';
+      if(p.terms)html+='<dl>'+p.terms.map(([term,text])=>'<dt>'+escape(term)+'</dt><dd>'+escape(text)+'</dd>').join('')+'</dl>';
+      if(p.links)html+='<div class="links">'+links(p.links)+'</div>';
+      if(p.bank)return html+bank(p,k);
+      if(!p.ask)return html;
+      html+='<div class="work"><label for="writing">'+escape(p.ask)+'</label>'+
+        '<textarea id="writing" rows="'+(d.exam?9:5)+'" '+(r.submitted?'readonly':'')+' placeholder="Escribe aquí a túa resposta…">'+escape(r.answers[k])+'</textarea>'+
+        '<div class="row"><small id="words"></small>'+
+        (!r.submitted?'<label class="paper"><input id="paper" type="checkbox" '+(r.hand[k]?'checked':'')+'>Respondín en papel</label>':'')+'</div>'+
+        (!d.exam?'<button class="primary" id="compare">Contrastar a resposta</button> <button id="sample">'+(review||r.seen[k]?'Pechar modelo':'Estudar o modelo')+'</button>':'')+
+        '<div role="status" id="warn"></div></div>';
+      if(review||r.seen[k])html+=feedback(p,k);
+      if(!d.exam&&review)html+='<button id="again">Practicar outra vez</button>';
+      if(r.hist[k]?.length)html+='<details><summary>Intentos anteriores</summary>'+r.hist[k].map((s,i)=>'<h3>Intento '+(i+1)+'</h3>'+lines(s)).join('')+'</details>';
+      return html;
+    }
+    function words(){
+      const s=$('#writing')?.value?.trim()||'';
+      if($('#words'))$('#words').textContent=(s?s.split(/\s+/).length:0)+' palabras';
+    }
+    function show(move=false){
+      const i=r.at,page=pages[i],p=branch(page,i),k=key(i);
+      if(!page){
+        const open=tasks.filter(i=>d.exam?!attempted(i):!done(i));
+        const retry=tasks.filter(i=>{const p=branch(pages[i],i);return p.bank?.some((v,j)=>r.answers[key(i)+'b'+j]!==v[1])});
+        $('#main').innerHTML='<h1 tabindex="-1">'+(d.exam?r.submitted?'Revisión da proba':'Antes de rematar':'Balance da práctica')+'</h1>'+
+          '<p>'+String(tasks.length-open.length)+' de '+tasks.length+(d.exam?' apartados respondidos.':' apartados revisados.')+'</p>'+
+          (open.length?'<h3>'+ (d.exam?'Sen resposta':'Pendentes de revisión')+'</h3>'+open.map(j=>jump(j)).join(''):'')+
+          (d.exam&&!r.submitted?'<p>Ao rematar poderás consultar as solucións e os criterios de corrección. Quedarán gardadas as respostas deste intento.</p><button class="primary" id="submit">Rematar e revisar</button>':
+          (retry.length?'<h3>Conceptos que cómpre revisar</h3>'+retry.map(j=>jump(j)).join(''):'')+
+          lines(d.next)+ (d.exam?'<button id="start">Revisar dende o inicio</button> <button id="reset">Novo intento</button>':''))+
+          (state.prior.length?'<details><summary>Último intento</summary>'+state.prior.map(s=>'<h3>'+escape(s[0])+'</h3>'+lines(s[1])).join('')+'</details>':'');
+      }else{
+        $('#main').innerHTML='<div class="overline">'+escape(d.title)+'</div><h1 tabindex="-1">'+escape(page.heading)+'</h1>'+
+            (page.options?choose(page):'')+content(p);
+      }
+      words();
+      $('#where').textContent=i<count?(i+1)+' / '+count:'Fin';
+      $('#prev').disabled=i===0;$('#next').hidden=i>=count;
+      $('#next').textContent=i===count-1?'Balance →':'Seguinte →';
+      $('#index').innerHTML=pages.map((_,j)=>jump(j)).join('')+jump(count);
+      if(move){window.scrollTo(0,0);$('h1').focus({preventScroll:true})}
+      persist();
+    }
+    function jump(i){
+      return '<button class="jump" data-go="'+i+'" '+(i===r.at?'aria-current="page"':'')+'>'+escape(pages[i]?.heading||'Balance')+(i<count&&(d.exam?attempted(i):done(i))?' ✓':'')+'</button>';
+    }
+    const go=i=>{r.at=i;$('#menu').open=false;show(true)};
+    function warn(t){$('#warn').textContent=t}
+    document.addEventListener('input',e=>{
+      if(e.target.id!=='writing'||r.submitted)return;
+      r.answers[key(r.at)]=e.target.value;words();persist();
+    });
+    document.addEventListener('change',e=>{
+      const el=e.target,k=key(r.at);
+      if(el.id==='paper')r.hand[k]=el.checked;
+      if(el.dataset.mark)r.marks[el.dataset.mark]=el.checked;
+      if(el.dataset.bank&&!r.submitted){r.answers[el.dataset.bank]=el.value;delete r.review[el.dataset.bank];el.closest('section').querySelector('[role=status]')?.remove()}
+      persist();
+    });
+    document.addEventListener('click',e=>{
+      const b=e.target.closest('button');if(!b)return;
+      const i=r.at,k=key(i),a=b.dataset;
+      if(a.go!=null)return go(+a.go);
+      if(a.option!=null){if(r.submitted)return;r.choices[i]=+a.option;show();return}
+      if(a.judge!=null){
+        const j=+a.judge,id=k+'b'+j,answer=r.answers[id],row=pages[i].bank[j];
+        if(!answer){$('#q'+j).focus();return}
+        r.review[id]=true;
+        api?.recordAttempt?.({key:id,status:answer===row[1]?'correct':'incorrect',answer,expected:row[1],question:row[0],source:'study',version:'329'});
+        show();$('[data-judge="'+j+'"]').focus({preventScroll:true});return;
+      }
+      switch(b.id){
+        case 'prev':return go(i-1);
+        case 'next':return go(i+1);
+        case 'start':return go(0);
+        case 'compare':
+          if(!attempted(i))return warn('Escribe a resposta ou indica que a fixeches en papel. Tamén podes ler o modelo por separado.');
+          r.review[k]=true;break;
+        case 'sample':if(r.review[k]){const e=$('.review');e.hidden=!e.hidden;b.textContent=e.hidden?'Ver modelo':'Pechar modelo';return}r.seen[k]=!r.seen[k];break;
+        case 'again':
+          (r.hist[k]??=[]).push(r.answers[k]||'Resposta en papel');
+          r.hist[k]=r.hist[k].slice(-3);
+          delete r.answers[k];delete r.review[k];delete r.seen[k];delete r.hand[k];
+          Object.keys(r.marks).filter(x=>x.startsWith(k+'c')).forEach(x=>delete r.marks[x]);break;
+        case 'submit':r.submitted=true;return go(0);
+        case 'reset':
+          state.prior=tasks.map(j=>[pages[j].heading,branch(pages[j],j).bank?.map(([v],n)=>v+' · '+(r.answers[key(j)+'b'+n]||'—')).join('\n')||r.answers[key(j)]||(r.hand[key(j)]?'Resposta en papel':'—')]);
+          r=state.run=fresh();return go(0);
+        case 'zoom':state.big=!state.big;document.body.classList.toggle('big',!!state.big);b.setAttribute('aria-pressed',String(!!state.big));persist();return;
+        default:return;
+      }
+      show();
+      if(b.id==='again')$('#writing').focus();
+      else if(b.id==='compare'||r.seen[k])$('.review')?.scrollIntoView({block:'start'});
+    });
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#menu').open){$('#menu').open=false;$('summary').focus()}});
+    document.body.classList.toggle('big',!!state.big);
+    $('#zoom').setAttribute('aria-pressed',String(!!state.big));
+    show();
+  }
+
   window.TribecaEstudo=(html,content)=>{
     if(typeof html!=='string'||typeof content!=='string'||!content.startsWith(prefix))return html;
     try{
       const data=JSON.parse(content.slice(prefix.length));
+      if(data.kind==='filosofia'&&Array.isArray(data.pages)&&data.pages.length){
+        return "<!doctype html><html lang=\"gl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Historia da Filosofía</title>\n<style>\n*{box-sizing:border-box;min-width:0}html{scroll-padding-top:5rem}body{--paper:#fffdfb;--ink:#252032;--berry:#8a385e;--blue:#404f9a;--hair:#dfd7da;margin:0;color:var(--ink);background:var(--paper);font:1.1rem/1.6 Georgia,'Times New Roman',serif;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}body.big{font-size:1.32rem}button,select,summary,small,.overline,header,aside b,dt,h3,.checks,.row,.links,.steps b,#warn{font:500 .94rem/1.45 system-ui,sans-serif}\nheader{background:#fff9fc;border-top:3px solid #c65d89;border-bottom:1px solid var(--hair);position:sticky;top:0;z-index:2}header>div,footer,.row,.choose{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}\nmain,header>div,footer{max-width:49rem;margin:auto;padding-inline:clamp(.85rem,4vw,2.7rem)}main{padding-block:clamp(1rem,3vw,2rem) .5rem}header>div{padding-block:3px;position:relative}#bar{flex:1;text-align:right;font-size:.81rem}progress{display:block;width:100%;height:4px;accent-color:var(--berry)}footer{padding-block:.8rem 2rem;border-top:1px solid var(--hair);margin-top:1.2rem}#where{font:600 .85rem system-ui;color:#635a67}\nbutton,summary,select{cursor:pointer;min-height:44px;background:white;color:var(--berry);border:1px solid #cdbac4;border-radius:.55rem;padding:.54rem .8rem;font-weight:650;max-width:100%;margin:2px 0}\nsummary{display:flex;align-items:center;gap:.45rem;background:none;border:0;padding:.48rem .3rem}summary::before{content:'☰';font-size:1.05rem}details[open] summary::before{content:'×'}summary::-webkit-details-marker{display:none}\nbutton:disabled{opacity:.55;cursor:default}button:not(:disabled):hover,summary:hover,.jump[aria-current]{background:#fbeaf1;color:#75234b}\nbutton.primary,#next,button[aria-pressed=true]{color:white;background:var(--berry);border-color:var(--berry)}button.primary:hover,#next:hover,button[aria-pressed=true]:hover{background:#72274b;color:white}button:focus-visible,summary:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}h1:focus{outline:none}\n#index{position:absolute;inset:auto .6rem auto .6rem;top:100%;max-height:70vh;overflow:auto;overscroll-behavior:contain;background:white;padding:.7rem;border:1px solid var(--hair);box-shadow:0 12px 24px #25162b12}\n.jump{display:block;text-align:left;width:100%;border:0;border-bottom:1px solid var(--hair);border-radius:0;color:var(--blue)}h1{font-size:clamp(1.58em,4vw,2.12em);font-weight:500;line-height:1.14;letter-spacing:-.025em;margin:.4rem 0 1.15rem;text-wrap:balance}p{margin:.75em 0}\n.overline{font-size:.77rem;letter-spacing:.085em;text-transform:uppercase;font-weight:700;color:var(--berry)}h3,aside b,dt,.steps b{color:var(--blue);font-weight:700}h3{margin:1rem 0 .4rem}aside,.review{padding:.75rem 1rem;margin:1.15rem 0;background:#f5f5fc;border-left:3px solid #6478d3}aside p,.review p{margin:.5rem 0}aside{background:#fff8e6;border-color:#e5b84e}aside b{color:#75581b}\na{display:block;padding:.68em 0;color:var(--blue);text-decoration-thickness:1px;text-underline-offset:.2em}dt{margin-top:.7rem}dd{margin:0 0 .9rem}.steps{padding-left:1.25rem}.steps li{padding:.55rem 0 .55rem .3rem;border-bottom:1px solid var(--hair)}.steps li::marker{font-weight:bold;color:var(--berry)}\n.work{border-top:1px solid var(--hair);margin:1.25rem 0;padding-top:.9rem}.work>label{font-weight:bold}textarea{width:100%;max-width:100%;display:block;resize:vertical;font:inherit;font-size:max(1em,16px);line-height:1.55;border:1px solid #a99ba5;padding:.75rem;border-radius:.55rem;background:white;color:inherit;margin-top:.7rem}select{font-size:1rem;white-space:normal;text-overflow:ellipsis}small{color:#5d5867;font-size:.84rem}input[type=checkbox]{flex-shrink:0;height:20px;width:20px;accent-color:var(--berry);margin:.1rem .5rem .1rem 0}.paper,.checks label{display:flex;align-items:center;min-height:44px;cursor:pointer}.checks{list-style:none;padding:0}.checks li{border-top:1px solid #dcdcea}.bank section{padding-block:1rem;border-bottom:1px solid var(--hair)}.bank label{display:block;margin-bottom:.6rem}.bank select{margin-right:.5rem}.right{color:#186242}.retry,#warn{color:#942647}.choose{justify-content:flex-start;margin-bottom:1rem}#zoom{border:0;background:transparent;color:var(--blue)}#zoom[aria-pressed=true]{background:#e5e9ff}\n@media(max-width:380px){button{padding:.5rem .6rem}#bar{font-size:.74rem}footer{gap:4px}}\n@media(max-height:420px){header{position:relative}}\n@media print{header,footer,button,summary,.paper{display:none}main{max-width:none;padding:0}textarea{border:0}body{color:black;background:white}}\n</style></head><body>\n<header><div><details id=\"menu\"><summary>Índice</summary><nav id=\"index\" aria-label=\"Apartados\"></nav></details><div id=\"bar\"><span id=\"progress\"></span><progress id=\"meter\" aria-label=\"Traballo revisado\" max=\"100\" value=\"0\"></progress></div><button id=\"zoom\" aria-label=\"Ampliar a letra\">A+</button></div></header>\n<main id=\"main\"></main>\n<footer><button id=\"prev\">← Anterior</button><span id=\"where\"></span><button id=\"next\">Seguinte →</button></footer>\n<script>"+'('+philosophyBook.toString()+')('+json(data)+');'+"</script></body></html>";
+      }
       const marker="const api=window.TribecaResourceState,key='arte.gl.1.'";
       if(data.kind==='arte'&&html.includes(marker)){
         const init='const estudo327=('+openEdition.toString()+')('+json(data.records)+','+json(data.lab328||null)+','+practiceDesk.toString()+');\n';
