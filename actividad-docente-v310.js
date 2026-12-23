@@ -434,7 +434,7 @@ function syntaxDash(events){
 function ring(title,parts,center,sub){
  const clean=parts.filter(p=>Number.isFinite(p.n)&&p.n>0),total=clean.reduce((s,p)=>s+p.n,0),L=2*Math.PI*43;let offset=0;
  let arcs=clean.map(p=>{let n=L*p.n/total,arc='<circle cx="56" cy="56" r="43" fill="none" stroke="'+p.color+'" stroke-width="12" stroke-dasharray="'+n+' '+Math.max(0,L-n)+'" stroke-dashoffset="'+(-offset)+'" transform="rotate(-90 56 56)"/>';offset+=n;return arc}).join('');
- return '<section class="ta311ringcard"><h3>'+esc(title)+'</h3><div class="ta311ringbody"><div class="ta311circle"><svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="43" fill="none" stroke="#94a3b84d" stroke-width="12"/>'+arcs+'</svg><div class="ta311center"><b>'+esc(center)+'</b><small>'+esc(sub)+'</small></div></div><div class="ta311ringlegend">'+parts.map(p=>'<div><i style="background:'+p.color+'"></i><span>'+esc(p.label)+'</span><b>'+esc(p.value??number(p.n))+'</b></div>').join('')+'</div></div></section>'
+ return '<section class="ta311ringcard"><h3>'+esc(title)+'</h3><div class="ta311ringbody"><div class="ta311circle"><svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="43" fill="none" stroke="#94a3b84d" stroke-width="12"/>'+arcs+'</svg><div class="ta311center"><b'+(String(center).length>5?' class="ta333-compact-value"':'')+'>'+esc(center)+'</b><small>'+esc(sub)+'</small></div></div><div class="ta311ringlegend">'+parts.map(p=>'<div><i style="background:'+p.color+'"></i><span>'+esc(p.label)+'</span><b>'+esc(p.value??number(p.n))+'</b></div>').join('')+'</div></div></section>'
 }
 function visualSummary(events,s){
  const matchesAudience=window.TribecaAudience330||(typeof visibleForProfile==='function'?((m,p)=>visibleForProfile(m,p,true)):null);
@@ -455,11 +455,11 @@ function visualSummary(events,s){
  const scopeNote=opt.subject&&n?'<p class="ta310note">Base actual de alumnado con algún material asignado y visible de esta materia. La asignación pudo cambiar durante el periodo. Actividad fuera de esa base · '+(engaged.size-active)+'.</p>':'';
  const timeGroups=grouped(events.filter(e=>e.range),e=>e.id).map(a=>({n:stats(a).total||0,label:name(a[0].p)})).filter(p=>p.n>0).sort((a,b)=>b.n-a.n);
  const timeParts=timeGroups.slice(0,5).map((p,i)=>({...p,color:colors[i],value:duration(p.n)}));if(timeGroups.length>5){let rest=timeGroups.slice(5).reduce((a,p)=>a+p.n,0);timeParts.push({n:rest,label:'Resto',color:colors[5],value:duration(rest)})}
- html+=ring('Tiempo registrado',timeParts.length?timeParts:[{n:0,label:'Sin intervalos disponibles',color:'#94a3b8',value:'—'}],s.total==null?'—':Math.round(s.total/60000)+' min','tiempo medido');
+ html+=ring('Tiempo registrado',timeParts.length?timeParts:[{n:0,label:'Sin intervalos disponibles',color:'#94a3b8',value:'—'}],s.total==null?'—':Math.round(s.total/60000)+' min','en total');
  const check=s.checks||[],help=check.filter(x=>x.status==='ok'&&x.help).length,paper=check.filter(x=>x.status.startsWith('paper-')).length,shown=check.filter(x=>x.status==='shown').length;
- html+=ring('Intentos de comprobación',[{n:s.ok-help,label:'Aciertos sin ayuda registrada',color:'#25845f'},{n:help,label:'Aciertos con ayuda',color:'#3976c9'},{n:s.bad,label:'Errores o formato',color:'#c56e39'}],s.ok+s.bad?s.ok+s.bad:'—',s.ok+s.bad?'intentos, con repeticiones':'sin datos');
+ html+=ring('Intentos de comprobación',[{n:s.ok-help,label:'Aciertos sin ayuda registrada',color:'#25845f'},{n:help,label:'Aciertos con ayuda',color:'#3976c9'},{n:s.bad,label:'Errores o formato',color:'#c56e39'}],s.ok+s.bad?s.ok+s.bad:'—',s.ok+s.bad?'intentos':'sin datos');
  let saved=events.filter(e=>e.practice?.items?.length).flatMap(e=>e.practice.items).filter(x=>['ok','wrong','form'].includes(x.status)),good=saved.filter(x=>x.status==='ok').length;
- html+=ring('Últimas prácticas guardadas',[{n:good,label:'Aciertos',color:'#25845f'},{n:saved.length-good,label:'Por revisar',color:'#c56e39'}],saved.length?good+'/'+saved.length:'—','último estado');
+ html+=ring('Últimas prácticas guardadas',[{n:good,label:'Aciertos',color:'#25845f'},{n:saved.length-good,label:'Por revisar',color:'#c56e39'}],saved.length?good+'/'+saved.length:'—',saved.length?'aciertos':'sin datos');
  // Las notas recientes se comparan directamente en la escala común de diez puntos.
  return '<div class="ta311rings">'+html+'</div>'+scopeNote+'<p class="ta310note">Cada gráfico tiene su propia base de cálculo. Las comprobaciones incluyen reintentos. La ausencia de datos compatibles no permite valorar el aprendizaje.<br>'+paper+' autoevaluaciones en papel · '+shown+' consultas de solución registradas.</p>'
 }

@@ -1033,7 +1033,7 @@ dialog.tribeca-compare331{margin:auto;box-sizing:border-box;max-width:min(94vw,4
   html body.tribeca-preserve-v253 #inicio .ta283-home :is(.ta283-day,.ta283-events,.ta283-classes){scroll-margin-top:82px}
   #inicio .ta283-home .ta-agenda h2:focus-visible {outline:2px solid var(--sv-brass);outline-offset:5px}
   /* La fecha y el contexto comparten línea con el saludo en las pantallas anchas. */
-  html body.tribeca-preserve-v253 #inicio :is(section.ta275-student-welcome,section.focus-hero-card), 
+  html body.tribeca-preserve-v253 #inicio :is(section.hero-card.hero-welcome-card.ta275-student-welcome,section.hero-card.focus-hero-card),
   html body.tribeca-preserve-v253 #inicio .ta283-home header.ta283-welcome {
     display:block!important;width:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;
     padding:0!important;margin:0!important;box-shadow:none!important;background:transparent!important;
@@ -1173,7 +1173,7 @@ dialog.tribeca-compare331{margin:auto;box-sizing:border-box;max-width:min(94vw,4
   html body.tribeca-preserve-v253 #inicio .ta267-workspace .ta267-main{gap:13px!important}
   #inicio .ta267-workspace .ta-index .ta-index-title{color:var(--sv-ink)!important}
   html body.tribeca-preserve-v253 #inicio .ta-index .ta-index-list button.ta-index-open{
-    background:var(--sv-paper)!important;border:1px solid var(--sv-line)!important;border-radius:12px!important;
+    background:var(--sv-paper)!important;border:0!important;box-shadow:inset 0 0 0 1px var(--sv-line)!important;border-radius:12px!important;
     padding:15px 16px!important;min-height:94px!important;gap:14px!important;
   }
   #inicio .ta-index .ta-index-open .ta-engraving{
@@ -1326,7 +1326,7 @@ dialog.tribeca-compare331{margin:auto;box-sizing:border-box;max-width:min(94vw,4
 @media screen and (hover:hover){
   html body.tribeca-preserve-v253 #inicio .ta283-home .ta283-overview button.ta333-metric:hover{background:#ffffff17!important}
   html body.tribeca-preserve-v253 #inicio .ta-index .ta-index-list button.ta-index-open:hover{
-    border-color:var(--ta-mark)!important;background:color-mix(in srgb,var(--ta-paper) 35%,var(--sv-paper))!important;
+    box-shadow:inset 0 0 0 1px var(--ta-mark)!important;background:color-mix(in srgb,var(--ta-paper) 35%,var(--sv-paper))!important;
   }
   html body.tribeca-preserve-v253 #inicio .ta283-home .ta331-start>button:hover,
   html body.tribeca-preserve-v253 #inicio .ta267-workspace .ta331-student-tools>button:hover,
@@ -1522,6 +1522,7 @@ dialog.tribeca-compare331{margin:auto;box-sizing:border-box;max-width:min(94vw,4
   }
   #inicio .ta279-analytics .ta311ringcard h3 {font:650 16px/1.35 system-ui,sans-serif!important;color:var(--a333-ink)!important}
   #inicio .ta279-analytics .ta311ringlegend>div {font-size:13px!important;line-height:1.42;gap:8px}
+  #inicio .ta279-analytics .ta311center b.ta333-compact-value {font-size:13px!important;line-height:1.15;max-width:60px;overflow-wrap:anywhere}
   #inicio .ta279-analytics .ta311ringlegend b {font-weight:650!important;font-size:13px!important}
   #inicio .ta279-analytics .ta311center b {font:700 17px/1.2 system-ui,sans-serif!important;max-width:76px}
   #inicio .ta279-analytics .ta311center small {font-size:11px!important;max-width:73px}
