@@ -511,6 +511,19 @@ function mount(root){
  const newOwner=owner!==profile().id;
  if(newOwner){owner=profile().id;opt={from:dayFrom(6),to:dayFrom(0),person:'',group:'',subject:'',by:'day',limit:14};tab='sessions';loaded=null}
  const people=(state().data.students||[]).slice().sort((a,b)=>name(a).localeCompare(name(b),'es'));
+ // Intento de navegación de un solo uso, sin información del alumnado en la URL.
+ const entry=state().ta331Entry;
+ if(entry){
+  delete state().ta331Entry;
+  if(entry.owner===profile().id){
+   tab=entry.tab==='detail'?'detail':'sessions';
+   if(tab==='sessions'){
+    ++generation;loaded=null;
+    const person=people.find(p=>String(p.id)===entry.person);
+    opt={from:dayFrom(6),to:dayFrom(0),person:person?.id||'',group:!person&&people.some(p=>group(p)===entry.group)?entry.group:'',subject:'',by:'day',limit:14};
+   }
+  }
+ }
  const groups=[...new Set(people.map(group).filter(Boolean))].sort();
  const list=()=>options(people.filter(p=>!opt.group||group(p)===opt.group).map(p=>[p.id,name(p)]),opt.person,'Todo el alumnado');
  const nav=document.createElement('div');nav.className='ta310switch';nav.innerHTML='<button type="button" data-310tab="sessions">Sesiones</button><button type="button" data-310tab="detail">Detalle y corrección</button>';

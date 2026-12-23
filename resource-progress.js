@@ -23,71 +23,264 @@
   }
   function cacheKey(materialId,uid=profile()?.id){return 'tribeca-progress-v303:'+uid+':'+String(materialId);}
   function cached(materialId){try{return JSON.parse(localStorage.getItem(cacheKey(materialId))||'null');}catch(e){return null;}}
-  function getState(materialId){const row=rowFor(materialId),local=cached(materialId);if(local&&Date.parse(local.savedAt)>=(Date.parse(row?.updated_at)||0))return local.payload||{};return row?.state&&typeof row.state==='object'?row.state:{};}
+  // La revisión confirmada es la que devolvió el servidor, nunca la hora de la copia local.
+  const keyOf=(uid,mid)=>uid+':'+mid;
+  const mine=uid=>uid&&profile()?.role==='student'&&profile().id===uid&&(!state().user?.id||state().user.id===uid);
+  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o||{},k);
+  const copy=v=>v==null?v:JSON.parse(JSON.stringify(v));
+  const sources=new Map(), latest=new Map(), conflicts=new Map(), statuses=new Map();
+  const stamp=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+  const slot=stamp(),prefix='tribeca-outbox-331:';
+  const fileKey=j=>j.storageKey||prefix+keyOf(j.uid,j.materialId)+':'+slot;
+  const plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+  function equal(a,b){
+    if(a===b)return true;
+    if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+    const keys=Object.keys(a);
+    return keys.length===Object.keys(b).length&&keys.every(k=>own(b,k)&&equal(a[k],b[k]));
+  }
+  function reconcile(base,local,remote,path=[]){
+    if(equal(local,remote)||equal(base,remote))return local;
+    if(equal(local,base))return remote;
+    const k=path.at(-1),parent=path.at(-2);
+    if(k==='savedAt'||k==='scrollY'||k==='location331'||k==='hash'||(k==='at'&&parent==='run')||k==='details')return local;
+    if(k==='activityPercent'&&typeof local==='number'&&typeof remote==='number')return Math.min(99,Math.max(local,remote));
+    if(plain(local)&&plain(remote)&&(base===undefined||plain(base))){
+      if(k==='run'&&(local.submitted||remote.submitted)&&!equal(local.answers,remote.answers))throw Error('submitted');
+      const out=Object.create(null);
+      for(const field of new Set([...Object.keys(local),...Object.keys(remote)])){
+        const value=reconcile(base?.[field],local[field],remote[field],path.concat(field));
+        if(value!==undefined)out[field]=value;
+      }
+      return out;
+    }
+    if(['controls','schemaZones'].includes(k)&&Array.isArray(local)&&Array.isArray(remote)&&local.length===remote.length){
+      return local.map((value,i)=>{
+        const id=v=>[v?.key,v?.type,v?.id,v?.name,v?.index].join('/');
+        if(id(value)!==id(remote[i])||(base?.[i]&&id(base[i])!==id(value)))throw Error('layout');
+        return reconcile(base?.[i],value,remote[i],path.concat(i));
+      });
+    }
+    throw Error('different');
+  }
+  function getState(materialId){
+    const uid=profile()?.id;
+    if(!mine(uid))return {};
+    const k=keyOf(uid,materialId),j=latest.get(k),row=rowFor(materialId);
+    if(j)return copy(j.payload);
+    const legacy=cached(materialId);
+    const prior=(legacy&&Date.parse(legacy.savedAt)>(Date.parse(row?.updated_at)||0))?legacy.payload:null;
+    const value=prior||row?.state||{};
+    sources.set(k,{revision:row?.updated_at||null,base:copy(prior?{}:value),uncertain:!!(prior&&row&&!equal(prior,row.state))});
+    return copy(value);
+  }
   function updateLocal(row){
-    const s=state();
-    if(!s?.data || !row) return;
-    const list=Array.isArray(s.data.resourceProgress) ? s.data.resourceProgress : [];
-    const idx=list.findIndex(x=>String(x.user_id)===String(row.user_id) && String(x.material_id)===String(row.material_id));
-    if(idx>=0) list[idx]={...list[idx],...row};
-    else list.push(row);
-    s.data.resourceProgress=list;
+    if(!row||!mine(row.user_id)||!state().data)return;
+    const list=state().data.resourceProgress||[],i=list.findIndex(x=>x.user_id===row.user_id&&x.material_id===row.material_id);
+    if(i<0)list.push(row);else list[i]=row;
+    state().data.resourceProgress=list;
     window.dispatchEvent(new CustomEvent('tribeca-resource-progress',{detail:{materialId:row.material_id,userId:row.user_id}}));
   }
-  async function save(materialId, payload={}, meta={}){
-    const s=state(), p=profile(), db=client();
-    if(!db || !p?.id || p.role==='teacher' || !materialId) return null;
-    const previous=rowFor(materialId);
-    const now=new Date().toISOString();
-    const row={
-      user_id:p.id,
-      material_id:materialId,
-      state:payload && typeof payload==='object' ? payload : {},
-      progress_percent:Number.isFinite(Number(meta.progressPercent)) ? Math.max(0,Math.min(100,Math.round(Number(meta.progressPercent)))) : Number(previous?.progress_percent||0),
-      completed:meta.completed===true && (meta.verifiedBy==='exam' || payload?.bridge?.activity?.submitted===true) ? true : !!previous?.completed,
-      last_position:meta.lastPosition==null ? (previous?.last_position||null) : String(meta.lastPosition),
-      last_seen_at:now,
-      updated_at:now
-    };
-    const res=await db.from('student_resource_progress').upsert(row,{onConflict:'user_id,material_id'}).select('*').single();
-    if(res.error){ console.warn('[Tribeca Aula] No se pudo guardar progreso:',res.error.message||res.error); return null; }
-    updateLocal(res.data||row);
-    return res.data||row;
+  function journal(job){
+    try{
+      const data={...job};delete data.retries;
+      localStorage.setItem(fileKey(job),JSON.stringify(data));return true;
+    }catch(_){return false}
   }
-  function queueSave(materialId,payload,meta={}){
-    if(!materialId || profile()?.role==='teacher') return;
-    const uid=profile()?.id;
-    if(!uid)return;
-    const key=String(uid)+':'+String(materialId);
-    try{localStorage.setItem(cacheKey(materialId,uid),JSON.stringify({payload,meta,savedAt:new Date().toISOString()}));}catch(e){}
-    clearTimeout(timers.get(key));
-    pendingWrites.set(key,{uid,materialId,payload,meta});
-    timers.set(key,setTimeout(()=>flushPending(key),350));
+  function removeDraft(job){
+    try{
+      const key=fileKey(job);
+      if(JSON.parse(localStorage.getItem(key)||'null')?.token===job.token)localStorage.removeItem(key);
+    }catch(_){}
   }
-
-  function flushPending(key){
-    clearTimeout(timers.get(key));timers.delete(key);
-    const job=pendingWrites.get(key);if(!job||profile()?.id!==job.uid)return;
-    pendingWrites.delete(key);
-    const chain=(writeChains.get(key)||Promise.resolve()).catch(()=>{}).then(()=>profile()?.id===job.uid?save(job.materialId,job.payload,job.meta):null);
-    if(job.payload?.bridge?.activity?.studyBook329&&client()){
-      const retry=()=>{
-        // Un borrador máis recente ou outro usuario nunca se substitúe por este intento.
-        if(writeChains.get(key)!==chain||pendingWrites.has(key)||profile()?.id!==job.uid)return;
-        pendingWrites.set(key,job);
-        job.retries=(job.retries||0)+1;
-        if(job.retries<=3)timers.set(key,setTimeout(()=>flushPending(key),2000*job.retries));
-      };
-      chain.then(result=>{if(!result)retry()},retry);
+  function showState(job,code){
+    const {uid,materialId:mid}=job;
+    if(!mine(uid))return;
+    const k=keyOf(uid,mid);statuses.set(k,code);
+    const viewer=document.getElementById?.('ta267MaterialViewer');
+    if(!viewer||viewer.dataset.materialId!==String(mid))return;
+    const host=viewer.querySelector('[data-sync331]');if(!host)return;
+    const labels={saving:'Guardando…',offline:'Guardado aquí · Pendiente de sincronizar',synced:'Sincronizado',memory:'Sin guardar · Mantén esta ventana abierta',conflict:'Hay dos versiones',merged:'Cambios combinados · Vuelve a abrir la actividad'};
+    host.hidden=!labels[code];host.dataset.status=code;
+    host.replaceChildren();
+    const label=document.createElement('span');label.setAttribute('role','status');label.textContent=labels[code]||'';host.append(label);
+    if(['offline','memory','conflict'].includes(code)){
+      const b=document.createElement('button');b.type='button';
+      b.textContent=code==='conflict'?'Comparar':'Reintentar';
+      b.onclick=()=>code==='conflict'?compareDialog(k,viewer):flushPending(k);
+      host.append(b);
     }
-    writeChains.set(key,chain);chain.finally(()=>{if(writeChains.get(key)===chain)writeChains.delete(key);}).catch(()=>{});
   }
-  function flushAll(){for(const key of pendingWrites.keys())flushPending(key);}
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)flushAll();});
-  window.addEventListener('pagehide',flushAll);
-  window.addEventListener('online',()=>{
-    for(const [key,job] of pendingWrites)if(job.payload?.bridge?.activity?.studyBook329)flushPending(key);
-  });
+  function status(mid){return statuses.get(keyOf(profile()?.id,mid))||''}
+  function attach(mid){if(mine(profile()?.id))showState({uid:profile().id,materialId:mid},status(mid))}
+  function compareDialog(k,viewer){
+    const remote=conflicts.get(k),job=latest.get(k);
+    if(!remote||!job||!mine(job.uid))return;
+    const d=document.createElement('dialog');d.className='tribeca-compare331';
+    d.setAttribute('aria-label','Comparar borradores');
+    d.innerHTML='<h2>Dos versiones del mismo trabajo</h2><p>Se ha editado en otra ventana o dispositivo. Revisa las respuestas. Al elegir una versión se sustituirá la otra. Puedes cancelar para decidir más tarde.</p><div></div><button type="button" data-local>Usar este borrador</button> <button type="button" data-server>Usar el del aula</button> <button type="button" data-cancel>Cancelar</button>';
+    function show(title,v){
+      const section=document.createElement('section'),h=document.createElement('h3'),pre=document.createElement('pre');
+      h.textContent=title;
+      const a=v?.bridge?.activity;
+      const picks=a?.run?.answers||a?.answers||v?.answers;
+      const controls=v?.dom?.controls||v?.bridge?.dom?.controls;
+      const values=picks?Object.values(picks):controls?.map(r=>r.type==='radio'||r.type==='checkbox'?(r.checked?r.value:''):r.value);
+      pre.textContent=values?.filter(Boolean).join('\n\n')||'Sin respuestas de texto identificables.';
+      const more=document.createElement('details'),head=document.createElement('summary'),all=document.createElement('pre');
+      head.textContent='Ver todos los datos del borrador';all.textContent=JSON.stringify(v,null,2);more.append(head,all);
+      section.append(h,pre,more);d.querySelector('div').append(section);
+    }
+    show('En este dispositivo',job.payload);show('En el aula',remote.state);
+    d.addEventListener('close',()=>d.remove(),{once:true});
+    d.querySelector('[data-cancel]').onclick=()=>d.close();
+    for(const choice of ['local','server'])d.querySelector('[data-'+choice+']').onclick=()=>{
+      d.close();
+      if(latest.get(k)!==job||!mine(job.uid))return;
+      conflicts.delete(k);sources.set(k,{revision:remote.updated_at,base:copy(remote.state)});
+      if(choice==='local'){
+        job.source=copy(sources.get(k));job.retries=0;job.stored=journal(job);
+        pendingWrites.set(k,job);flushPending(k);
+      }else{
+        const root=boundRoots.get(job.materialId);rootBindings.get(root)?.observer?.disconnect();
+        boundRoots.delete(job.materialId);pendingNative.delete(k);pageSnapshots.delete(k);
+        viewer.querySelectorAll('iframe[data-tribeca-progress-material]').forEach(f=>f.removeAttribute('data-tribeca-progress-material'));
+        pendingWrites.delete(k);latest.delete(k);removeDraft(job);
+        try{localStorage.removeItem(cacheKey(job.materialId,job.uid))}catch(_){}
+        updateLocal(remote);showState(job,'synced');viewer.close();
+      }
+    };
+    viewer.append(d);d.showModal();d.querySelector('[data-cancel]').focus();
+  }
+  async function fetchRow(db,uid,mid){
+    const r=await db.from('student_resource_progress').select('*').eq('user_id',uid).eq('material_id',mid).maybeSingle();
+    if(r.error)throw r.error;
+    return r.data;
+  }
+  async function submit(job){
+    const {uid,materialId:mid,payload,meta,source}=job,k=keyOf(uid,mid),db=client();
+    if(!db||!mine(uid))return null;
+    let previous=rowFor(mid);
+    if(source.revision&&(!previous||Date.parse(previous.updated_at)<Date.parse(source.revision)))previous=await fetchRow(db,uid,mid);
+    for(let i=0;i<4;i++){
+      if(!mine(uid)||db!==client())return null;
+      if(!previous&&source.revision)throw Error('No current revision');
+      let value=payload;
+      if(previous&&(source.uncertain||previous.updated_at!==source.revision||!equal(previous.state,source.base))){
+        try{
+          if(source.uncertain&&!equal(payload,previous.state))throw Error('legacy');
+          value=reconcile(source.base,payload,previous.state);
+        }catch(_){
+          conflicts.set(k,previous);showState(job,'conflict');return null;
+        }
+      }
+      const verified=meta.completed===true&&(meta.verifiedBy==='exam'||value?.bridge?.activity?.submitted===true);
+      if(previous&&equal(previous.state,value)&&(!verified||previous.completed))return previous;
+      const now=new Date(Math.max(Date.now(),(Date.parse(previous?.updated_at)||0)+1)).toISOString();
+      const row={user_id:uid,material_id:mid,state:value,
+        progress_percent:Number.isFinite(Number(meta.progressPercent))?Math.max(0,Math.min(100,Math.round(Number(meta.progressPercent)))):Number(previous?.progress_percent||0),
+        completed:verified||!!previous?.completed,last_position:meta.lastPosition==null?(previous?.last_position||null):String(meta.lastPosition),
+        last_seen_at:now,updated_at:now};
+      const table=db.from('student_resource_progress');
+      const response=previous?await table.update(row).eq('user_id',uid).eq('material_id',mid).eq('updated_at',previous.updated_at).select('*').maybeSingle()
+        :await table.insert(row).select('*').single();
+      if(!response.error&&response.data){
+        if(response.data.user_id!==uid||response.data.material_id!==mid||!response.data.updated_at)throw Error('Unconfirmed');
+        return response.data;
+      }
+      if(response.error&&response.error.code!=='23505')throw response.error;
+      if(!mine(uid))return null;
+      previous=await fetchRow(db,uid,mid);
+      if(!previous)throw Error('No current revision');
+    }
+    return null;
+  }
+  function queueSave(materialId,payload={},meta={}){
+    const uid=profile()?.id;
+    if(!materialId||!mine(uid))return null;
+    const k=keyOf(uid,materialId),old=latest.get(k),row=rowFor(materialId);
+    const source=old?.source||sources.get(k)||{revision:row?.updated_at||null,base:copy(row?.state||{})};
+    const job={uid,materialId,payload:copy(payload||{}),meta:copy(meta),token:stamp(),source,at:Date.now()};
+    if(old?.meta?.verifiedBy==='exam')Object.assign(job.meta,{verifiedBy:'exam',completed:true});
+    if(old?.storageKey)job.storageKey=old.storageKey;
+    job.stored=journal(job);
+    latest.set(k,job);pendingWrites.set(k,job);clearTimeout(timers.get(k));
+    if(!conflicts.has(k)){
+      showState(job,job.stored?'saving':'memory');
+      timers.set(k,setTimeout(()=>flushPending(k),350));
+    }else showState(job,'conflict');
+    return k;
+  }
+  function flushPending(k){
+    clearTimeout(timers.get(k));timers.delete(k);
+    const job=pendingWrites.get(k);
+    if(!job||!mine(job.uid)||conflicts.has(k))return writeChains.get(k)||Promise.resolve(null);
+    if(writeChains.has(k))return writeChains.get(k).then(()=>flushPending(k));
+    pendingWrites.delete(k);
+    const chain=Promise.resolve().then(()=>submit(job)).catch(()=>null).then(row=>{
+      if(!mine(job.uid))return null;
+      if(row){
+        const source={revision:row.updated_at,base:job.payload};
+        sources.set(k,source);
+        const newer=latest.get(k);
+        if(newer===job){
+          latest.delete(k);removeDraft(job);
+          try{localStorage.removeItem(cacheKey(job.materialId,job.uid))}catch(_){}
+          showState(job,equal(job.payload,row.state)?'synced':'merged');
+        }else if(newer){
+          newer.source=source;newer.stored=journal(newer);
+        }
+        updateLocal(row);
+      }else if(!conflicts.has(k)&&latest.get(k)===job){
+        pendingWrites.set(k,job);job.retries=(job.retries||0)+1;
+        showState(job,job.stored?'offline':'memory');
+        if(job.retries<=3&&client())timers.set(k,setTimeout(()=>flushPending(k),[0,1500,4000,10000][job.retries]));
+      }
+      return row;
+    }).finally(()=>{writeChains.delete(k);});
+    writeChains.set(k,chain);return chain;
+  }
+  async function save(materialId,payload={},meta={}){
+    const k=queueSave(materialId,payload,meta);return k?flushPending(k):null;
+  }
+  function resume(){
+    const uid=profile()?.id;
+    if(!mine(uid))return;
+    const stored=[];
+    try{
+      for(let i=0;i<localStorage.length;i++){
+        const key=localStorage.key(i);if(!key?.startsWith(prefix+uid+':'))continue;
+        const j=JSON.parse(localStorage.getItem(key));
+        if(j?.uid===uid&&j.materialId&&j.source&&j.payload&&j.token)stored.push({...j,storageKey:key});
+      }
+    }catch(_){}
+    for(const j of stored.sort((a,b)=>b.at-a.at)){
+      const k=keyOf(uid,j.materialId);
+      if(latest.has(k)||!mine(uid))continue;
+      latest.set(k,j);pendingWrites.set(k,j);
+    }
+    return flushAll();
+  }
+  function flushAll(){return Promise.all([...new Set([...pendingWrites.keys(),...writeChains.keys()])].map(flushPending))}
+  async function refresh(mid){
+    const db=client(),uid=profile()?.id,k=keyOf(uid,mid);
+    if(!db||!mine(uid)||latest.has(k))return;
+    const row=await Promise.race([fetchRow(db,uid,mid).catch(()=>null),new Promise(resolve=>setTimeout(()=>resolve(null),2300))]);
+    if(!mine(uid)||latest.has(k))return;
+    if(row&&row.user_id===uid&&row.material_id===mid&&Date.parse(row.updated_at)>=(Date.parse(rowFor(mid)?.updated_at)||0))updateLocal(row);
+    pageSnapshots.delete(k);pendingNative.delete(k);sources.delete(k);
+  }
+  async function beforeLogout(){
+    const uid=profile()?.id;if(!mine(uid))return true;
+    await Promise.race([flushAll(),new Promise(resolve=>setTimeout(resolve,3000))]);
+    if(!mine(uid))return false;
+    const pending=[...latest.values()].some(j=>j.uid===uid);
+    if(!pending)return true;
+    return window.confirm('Quedan respuestas sin sincronizar. Si cierras la sesión se borrarán las copias de este navegador. ¿Cerrar igualmente?');
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)flushAll()});
+  window.addEventListener('pagehide',()=>flushAll());
+  window.addEventListener('online',()=>{for(const j of pendingWrites.values())j.retries=0;flushAll()});
   function fieldKey(el,index){
     const id=el.id ? 'id:'+el.id : '';
     const name=el.name ? 'name:'+el.name : '';
@@ -212,8 +405,8 @@
     const key=String(materialId||'');
     if(!key) return;
     const root=boundRoots.get(key);
-    const current=getState(key);
-    const payload=root ? {...current,dom:captureDom(root)} : current;
+    const current=latest.get(keyOf(profile()?.id,key))?.payload||rowFor(key)?.state||{};
+    const payload=root&&rootBindings.get(root)?.active()?{...current,dom:captureDom(root)}:current;
     // Finalizar o entregar no convierte la navegación ni los ejercicios pendientes en 100 %.
     await save(key,payload,{completed:true,verifiedBy:'exam',progressPercent:rowFor(key)?.progress_percent??0});
   }
@@ -270,7 +463,7 @@ function restore(){
  if(INITIAL.hash){try{history.replaceState(null,'',INITIAL.hash);}catch(e){}}
  if(Number(dom.scrollY)>0)setTimeout(function(){window.scrollTo(0,Number(dom.scrollY));},120);
 }
-function send(){try{parent.postMessage({type:'TRIBECA_RESOURCE_PROGRESS_SAVE',materialId:MID,state:collect()},'*');}catch(e){}}
+function send(){try{parent.postMessage({type:'TRIBECA_RESOURCE_PROGRESS_SAVE',materialId:MID,owner:UID,state:collect()},'*');}catch(e){}}
 function schedule(){clearTimeout(timer);timer=setTimeout(send,70);}
 window.addEventListener('message',function(e){if(e.source===parent&&e.data?.type==='TRIBECA_RESOURCE_PROGRESS_FLUSH'&&String(e.data.materialId)===MID){clearTimeout(timer);send();}});
 document.addEventListener('visibilitychange',function(){if(document.hidden){clearTimeout(timer);send();}});
@@ -294,7 +487,7 @@ try{new MutationObserver(schedule).observe(document.documentElement,{subtree:tru
   function injectBridgeIntoHtml(html,materialId,pageKey=''){
     const raw=responsiveResourceHtmlV287(html);
     const p=profile();
-    if(!p?.id || p.role==='teacher' || !materialId) return raw;
+    if(!mine(p?.id)||!materialId)return raw;
     const key=p.id+':'+String(materialId);
     const snapshot=pageSnapshots.get(key);
     const saved=snapshot?.bridge?.activity?.studyBook329&&!pendingWrites.has(key)&&!writeChains.has(key)
@@ -307,7 +500,7 @@ try{new MutationObserver(schedule).observe(document.documentElement,{subtree:tru
   }
   window.addEventListener('message',ev=>{
     const d=ev.data||{};
-    if(d.type!=='TRIBECA_RESOURCE_PROGRESS_SAVE' || !d.materialId || profile()?.role==='teacher') return;
+    if(d.type!=='TRIBECA_RESOURCE_PROGRESS_SAVE'||!d.materialId||!mine(profile()?.id)||(d.owner&&d.owner!==profile().id))return;
     const frames=[...document.querySelectorAll('iframe[data-tribeca-progress-material]')];
     const matched=frames.find(f=>String(f.dataset.tribecaProgressMaterial||'')===String(d.materialId) && f.contentWindow===ev.source);
     if(!matched) return;
@@ -322,5 +515,5 @@ try{new MutationObserver(schedule).observe(document.documentElement,{subtree:tru
     }else {const payload={kind:'embedded',bridge:d.state};pageSnapshots.set(profile().id+':'+String(d.materialId),payload);queueSave(d.materialId,payload,{progressPercent:pct,completed:pct===100&&d.state.activity?.studyBook329===true&&d.state.activity?.submitted===true});}
   });
 
-  window.TribecaProgress={rowFor,getState,save,queueSave,bindRoot,markCompleted,injectBridgeIntoHtml,flushWithin,flushAll};
+  window.TribecaProgress={rowFor,getState,save,queueSave,bindRoot,markCompleted,injectBridgeIntoHtml,flushWithin,flushAll,refresh,attach,resume,status,beforeLogout};
 })();

@@ -39,6 +39,31 @@
     #tribecaBoot button:focus-visible{outline:2px solid #AC8B45;outline-offset:3px}
     @media(prefers-reduced-motion:reduce){#tribecaBoot .tb278-progress::after{animation:none;width:100%;opacity:.6}}
   </style>
+  <style id="tribeca-theme-fallback">
+    /* Navegación básica mientras falta la hoja del tema. Conservar el bloqueo de acceso. */
+    body.auth-locked > :is(#inicio,#appHeader,#ta276-sidebar,#ta276-mobile-bar,#ta276-backdrop,#windowLayer,#windowDock,footer){visibility:hidden!important;pointer-events:none!important}
+    @media screen {
+      html[data-tribeca-basic] body.ta276-shell:not(.auth-locked){padding:0 0 0 230px!important;--header-h:0px!important}
+      html[data-tribeca-basic] body.ta276-shell:not(.auth-locked) #appHeader,
+      html[data-tribeca-basic] :is(#ta276-mobile-bar,#ta276-backdrop,#ta276-close){display:none!important}
+      html[data-tribeca-basic] #ta276-sidebar{position:fixed;inset:0 auto 0 0;z-index:1000;width:min(90vw,230px);box-sizing:border-box;overflow:auto;background:#103f30;color:white;padding:12px}
+      html[data-tribeca-basic] #ta276-sidebar :is(nav,.ta276-account){display:grid;gap:4px}
+      html[data-tribeca-basic] :is(#ta276-sidebar,#ta276-mobile-bar) :is(.ta276-brand,button){display:flex;align-items:center;gap:8px;min-width:0}
+      html[data-tribeca-basic] :is(#ta276-sidebar,#ta276-mobile-bar) button{min-height:44px;background:transparent!important;color:white!important;border:0;text-align:left;overflow-wrap:anywhere;font:600 14px/1.35 system-ui}
+      html[data-tribeca-basic] #ta276-sidebar button[aria-current=page]{background:#ffffff24!important}
+      html[data-tribeca-basic] :is(#ta276-sidebar,#ta276-mobile-bar) button:focus-visible{outline:2px solid #e4c881!important}
+      html[data-tribeca-basic] #ta276-sidebar button svg{width:20px;height:20px;flex:none}
+      html[data-tribeca-basic] #ta276-sidebar small{display:block}
+      html[data-tribeca-basic] #inicio{margin-inline:auto!important;min-width:0;max-width:100%;box-sizing:border-box}
+    }
+    @media screen and (max-width:900px){
+      html[data-tribeca-basic] body.ta276-shell:not(.auth-locked){padding:58px 0 0!important;--header-h:58px!important}
+      html[data-tribeca-basic] body.ta276-shell #ta276-mobile-bar{display:flex!important;position:fixed;inset:0 0 auto;z-index:998;gap:8px;background:#103f30;color:white;padding:6px}
+      html[data-tribeca-basic] body:not(.ta276-drawer-open) #ta276-sidebar{display:none!important}
+      html[data-tribeca-basic] body.ta276-drawer-open #ta276-backdrop{display:block!important;position:fixed;inset:0;z-index:999;background:#14251e80}
+      html[data-tribeca-basic] #ta276-sidebar #ta276-close{display:block!important;width:44px;flex:none}
+    }
+  </style>
   <link rel="stylesheet" href="styles.css?v=234" />
   <link rel="stylesheet" href="profile-ui.css?v=229" />
   <link rel="stylesheet" href="tribeca-ui-preserve-v253.css?v=263.2" />
@@ -53,7 +78,7 @@
   <link rel="stylesheet" href="tribeca-management-v269.css?v=269" />
   <link rel="stylesheet" href="tribeca-compact-teacher-v270.css?v=271" />
   <link rel="stylesheet" href="tribeca-design-system-v272.css?v=273" />
-  <link rel="stylesheet" href="tribeca-varsity-minimal-v274.css?v=303.1" />
+  <link rel="stylesheet" href="tribeca-varsity-minimal-v274.css?v=303.1" media="print" />
   <link rel="stylesheet" href="daily-vocab.css?v=318" />
   <link rel="stylesheet" href="tribeca-learning-evidence-v320.css?v=321" />
 
@@ -965,10 +990,10 @@ body.tribeca-preserve-v253 #inicio:has(.ta309-frame) .workshops-inline{padding:0
 #inicio:has(.ta309-frame) .ta267-breadcrumb{display:none!important}
 }
 </style>
-  <link rel="stylesheet" href="tribeca-aulas.css?v=330.0" />
+  <link rel="stylesheet" href="tribeca-aulas.css?v=331.0" />
   <link rel="stylesheet" href="tribeca-studio.css?v=326.0" />
 </head>
-<body class="font-default tribeca-preserve-v253" data-ui-version="330.0">
+<body class="font-default tribeca-preserve-v253" data-ui-version="331.0">
   <div id="tribecaBoot" aria-label="Tribeca Aula">
     <div class="tb278-inner">
       <img src="assets/logo-tribeca.png" alt="" width="68" height="68" fetchpriority="high" />
@@ -1071,12 +1096,14 @@ body.tribeca-preserve-v253 #inicio:has(.ta309-frame) .workshops-inline{padding:0
     });
     retry.addEventListener('click',()=>location.reload());
     function check(){
-      if(ready||document.readyState==='loading'||!theme?.sheet)return;
+      if(ready||document.readyState==='loading')return;
       const body=document.body;
       const login=document.getElementById('tribecaAuthOverlay');
       const loginReady=body.classList.contains('auth-locked')&&login&&!login.hidden&&!!login.querySelector('#t16LoginForm');
       const sidebar=document.getElementById('ta276-sidebar');
-      const appReady=!body.classList.contains('auth-locked')&&body.classList.contains('ta276-shell')&&
+      const state=window.TribecaAuth;
+      const verified=state?.user?.id && state.user.id===state.profile?.id && state.profile.active!==false && !state.profile.archived;
+      const appReady=verified&&!body.classList.contains('auth-locked')&&body.classList.contains('ta276-shell')&&
         !!sidebar?.querySelector('#ta276-nav [data-ta276-route]')&&!!document.getElementById('ta276-mobile-bar')&&
         !!sidebar.querySelector('#profileButton')&&main.children.length>0&&!main.querySelector('.app-loading-panel');
       if(!loginReady&&!appReady)return;
@@ -1087,19 +1114,26 @@ body.tribeca-preserve-v253 #inicio:has(.ta309-frame) .workshops-inline{padding:0
     }
     observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});
     document.addEventListener('DOMContentLoaded',check,{once:true});
-    theme?.addEventListener('load',check,{once:true});
-    check();
+    function resolveTheme(){
+      const loaded=!!theme?.sheet;
+      if(loaded && theme.media!=='all')theme.media='all';
+      root.toggleAttribute('data-tribeca-basic',!loaded);
+      check();
+    }
+    theme?.addEventListener('load',resolveTheme,{once:true});
+    theme?.addEventListener('error',resolveTheme,{once:true});
+    resolveTheme();
   })();
   </script>
   <script src="supabase-config.js"></script>
   <script src="seeded-auth-bootstrap.js?v=325.1"></script>
   <script src="app.js?v=323"></script>
-  <script src="resource-progress.js?v=329.1"></script>
+  <script src="resource-progress.js?v=331.0"></script>
   <script src="tribeca-publisher-v262.js?v=263.2"></script>
   <script src="tribeca-student-payments-v263.js?v=264"></script>
   <script src="tribeca-studio.js?v=326.0"></script>
-  <script src="tribeca-estudio.js?v=330.0"></script>
-  <script src="supabase-auth.js?v=330.0"></script>
+  <script src="tribeca-estudio.js?v=331.0"></script>
+  <script src="supabase-auth.js?v=331.0"></script>
   <script src="profile-ui.js?v=229"></script>
   <script src="tribeca-ui-accessibility-v253.js?v=263.2"></script>
   <script src="tribeca-material-toggle-v254.js?v=254.1"></script>
@@ -1414,7 +1448,7 @@ let queued=false;const schedule=()=>{if(queued)return;queued=true;requestAnimati
 new MutationObserver(schedule).observe(main,{childList:true});media.addEventListener('change',schedule);schedule();
 })();
 </script>
-<script src="actividad-docente-v310.js?v=330.0"></script>
+<script src="actividad-docente-v310.js?v=331.0"></script>
 
 </body>
 </html>

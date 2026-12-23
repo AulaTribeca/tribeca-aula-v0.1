@@ -1320,6 +1320,8 @@
     }
   }
   async function signOut() {
+    if(window.TribecaProgress?.beforeLogout&&!(await window.TribecaProgress.beforeLogout()))return;
+    State.ta331View=null;
     document.getElementById('catalog312')?.remove();State.data.distribution312=null;
     try { await State.client?.auth?.signOut({scope:'global'}); } catch(_) {}
     try { await State.client?.auth?.signOut({scope:'local'}); } catch(_) {}
@@ -1462,9 +1464,11 @@
   }
 
   async function loadMaterialsReliableV236(){
+    const requestedBy=State.profile?.id;
     const previous=Array.isArray(State.data.materials) ? State.data.materials : [];
     let lastError=null;
     for(let attempt=1;attempt<=3;attempt++){
+      if(!requestedBy||State.profile?.id!==requestedBy)return [];
       try{
         let query=table('subject_materials').select(TRIBECA_MATERIAL_META_SELECT_V237).order('created_at',{ascending:false});
         if(!roleTeacher()){
@@ -1490,10 +1494,12 @@
         State.data.distribution312=null;
         if(roleTeacher())try{
           const result=await tribecaWithTimeout(State.client.rpc('teacher_distribution_v312'),8000,'Distribución');
-          if(roleTeacher()&&!result.error&&Array.isArray(result.data))State.data.distribution312=result.data;
+          if(requestedBy===State.profile?.id&&roleTeacher()&&!result.error&&Array.isArray(result.data))State.data.distribution312=result.data;
         }catch{}
         if(owner312!==State.profile?.id)return [];
-        State.data.materials=rows.filter(m=>!(m.hidden&&m.active===false));
+        // Las unidades y los horarios se evalúan al mostrar la ficha. No descartar material futuro.
+        State.data.materials=rows.filter(m=>!(m.hidden&&m.active===false)&&(teacher312||
+          (!['selected','user'].includes(m.target_scope||m.scope)||parseArrayField(m.target_user_ids).includes(String(requestedBy)))));
         State.materialsLoadError='';
         return State.data.materials;
       }catch(error){
@@ -1502,6 +1508,7 @@
         if(attempt<3) await new Promise(resolve=>setTimeout(resolve, 550*attempt));
       }
     }
+    if(!requestedBy||State.profile?.id!==requestedBy)return [];
     State.materialsLoadError=String(lastError?.message || 'No se pudieron cargar los materiales.');
     if(previous.length){
       State.data.materials=previous;
@@ -1574,7 +1581,14 @@
       common.push(
         ()=>maybe(table('grades').select('*').eq('user_id',p.id).order('created_at',{ascending:false}), []).then(d=>State.data.grades=d||[]),
         ()=>maybe(table('difficult_subjects').select('*').eq('user_id',p.id).order('created_at',{ascending:false}), []).then(d=>State.data.difficulties=d||[]),
-        ()=>maybe(table('student_resource_progress').select('*').eq('user_id',p.id).order('updated_at',{ascending:false}), []).then(d=>State.data.resourceProgress=d||[])
+        ()=>maybe(table('student_resource_progress').select('*').eq('user_id',p.id).order('updated_at',{ascending:false}), []).then(d=>{
+          if(State.profile?.id!==p.id||roleTeacher())return;
+          const previous=State.data.resourceProgress||[];
+          const byMaterial=new Map((d||[]).filter(r=>r.user_id===p.id).map(r=>[r.material_id,r]));
+          for(const row of previous)if(row.user_id===p.id&&Date.parse(row.updated_at)>Date.parse(byMaterial.get(row.material_id)?.updated_at||'1970-01-01'))byMaterial.set(row.material_id,row);
+          State.data.resourceProgress=[...byMaterial.values()];
+          window.TribecaProgress?.resume?.();
+        })
       );
       // v263: direct student finance reads are forbidden. The RPC returns
       // only month, amount, status, paid_date for auth.uid(); no teacher notes.
@@ -1646,10 +1660,37 @@
   // v303: teacher-only preview; authentication and write permissions remain unchanged.
   // Shared class learning layout; teacher identity and permissions never change.
   function ta303Shared(cid=State.currentClassId){const o=State.activeInlineOptions||{},c=classById(cid);return !!(roleTeacher()&&c&&!c.hidden&&c.active!==false&&['classroomDetail','classSubjectDetail'].includes(State.activeInlineSection)&&String(o.classId)===String(cid)&&String(o.manageClass||'')!=='1');}
-  function ta303Visible(m){if(!ta303Shared())return visibleForProfile(m);if(m.active===false||m.hidden||!scheduledVisibleForStudents(m)||!visibleByClassHierarchy(m))return false;const cid=State.currentClassId;if(m.class_id)return String(m.class_id)===String(cid);return classroomStudents(cid).some(p=>p.active!==false&&!p.archived&&activeClassAssignmentFor(p.id,cid)&&visibleForProfile(m,p,true));}
+  // Sólo simulamos el catálogo. La sesión, las correcciones y el progreso mantienen su titular.
+  function ta331Choice(cid=State.currentClassId){
+    const view=State.ta331View;
+    if(!view||view.owner!==State.profile?.id||String(view.cid)!==String(cid)||!ta303Shared(cid))return null;
+    const pupil=(State.data.students||[]).find(p=>String(p.id)===view.uid);
+    return pupil&&pupil.active!==false&&!pupil.archived&&activeClassAssignmentFor(pupil.id,cid)?pupil:false;
+  }
+  function ta331Select(c){
+    if(!ta303Shared(c.id))return '';
+    const people=classroomStudents(c.id).filter(p=>p.active!==false&&!p.archived);
+    const chosen=ta331Choice(c.id);
+    const note=chosen===false?'Selección no disponible':chosen&&activePauseFor(chosen.id)?'Acceso en pausa':chosen&&!Array.isArray(State.data.distribution312)?'Distribución pendiente de verificar':'Sin progreso individual';
+    if(!people.length&&chosen===null)return '<small>Vista general sin progreso individual</small>';
+    return '<label style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%;font-size:14px">Ver materiales de<select style="font:inherit;font-size:16px;min-height:44px;min-width:0;max-width:100%;width:min(230px,100%);background:Canvas;color:CanvasText;border:1px solid #778781;border-radius:8px;padding:5px 8px" data-preview331="'+safe(c.id)+'"><option value="">Vista general</option>'+
+      (chosen===false?'<option selected disabled value="">Selección no disponible</option>':'')+
+      people.map(p=>'<option value="'+safe(p.id)+'"'+(chosen&&chosen.id===p.id?' selected':'')+'>'+safe(displayName(p))+'</option>').join('')+
+      '</select></label><small>'+note+'</small>';
+  }
+  function ta303Visible(m){
+    if(!ta303Shared())return visibleForProfile(m);
+    if(!m||m.active===false||m.hidden||!scheduledVisibleForStudents(m)||!visibleByClassHierarchy(m))return false;
+    const cid=State.currentClassId,selected=ta331Choice(cid);
+    const related=m.class_id||classSubjectById(m.class_subject_id)?.class_id;
+    if(related&&String(related)!==String(cid))return false;
+    if(selected!==null)return !!selected&&!activePauseFor(selected.id)&&visibleForProfile(m,selected,true);
+    if(m.class_id&&!['selected','user'].includes(m.target_scope||m.scope))return true;
+    return classroomStudents(cid).some(p=>p.active!==false&&!p.archived&&activeClassAssignmentFor(p.id,cid)&&visibleForProfile(m,p,true));
+  }
   function ta303Done(id){return !ta303Shared()&&isMaterialCompleted(id,State.profile?.id);}
   function ta303Opts(cid,o){const opts=State.activeInlineOptions||{};return {...o,...(roleTeacher()&&String(opts.classId)===String(cid)&&String(opts.manageClass)==='1'?{manageClass:'1'}:{})};}
-  function ta303Bar(c,sub=null){if(!roleTeacher()||!c?.id)return '';const shared=ta303Shared(c.id),available=!c.hidden&&c.active!==false&&(!sub||(!sub.hidden&&sub.active!==false));return '<div class="ta303-viewbar" data-ta303-class="'+safe(c.id)+'" data-ta303-subject="'+safe(sub?.id||'')+'"><div><strong>'+(shared?'Materias y recursos':'Gestión de la clase')+'</strong><small>'+(shared?'Vista general de aprendizaje · sin datos de progreso individuales':'Edición de materias, unidades y publicaciones')+'</small></div><div class="ta303-viewactions">'+(shared?'<button type="button" class="secondary-btn" data-ta303-manage>Gestionar</button>':available?'<button type="button" class="secondary-btn" data-ta303-preview>Ver materias</button>':'')+'</div></div>';}
+  function ta303Bar(c,sub=null){if(!roleTeacher()||!c?.id)return '';const shared=ta303Shared(c.id),available=!c.hidden&&c.active!==false&&(!sub||(!sub.hidden&&sub.active!==false));return '<div class="ta303-viewbar" data-ta303-class="'+safe(c.id)+'" data-ta303-subject="'+safe(sub?.id||'')+'"><div><strong>'+(shared?'Materias y recursos':'Gestión de la clase')+'</strong><small>'+(shared?'Sin datos de progreso individuales':'Edición de materias, unidades y publicaciones')+'</small></div><div class="ta303-viewactions">'+(shared?'<button type="button" class="secondary-btn" data-ta303-manage>Gestionar</button>':available?'<button type="button" class="secondary-btn" data-ta303-preview>Ver materias</button>':'')+'</div></div>';}
   function ta303Open(bar,shared){if(!roleTeacher()||!bar)return;const cid=bar.dataset.ta303Class,sub=classSubjectById(bar.dataset.ta303Subject),valid=sub&&String(sub.class_id)===String(cid)&&(!shared||(!sub.hidden&&sub.active!==false));openTool(valid?'classSubjectDetail':'classroomDetail',{classId:cid,...(valid?{classSubjectId:sub.id,subject:sub.subject}:{}),...(shared?{}:{manageClass:'1'})});}
   function visibleByTargetClasses(item={}, p=State.profile, asStudent=false){
     const ids = targetClassIds(item);
@@ -1681,7 +1722,7 @@
     if((roleTeacher()&&!asStudent) || !p) return false;
     if(!isSubjectMaterialRecord(item)) return false;
     if(item.class_id) return false;
-    if(item.target_scope==='selected'&&item.class_subject_id&&item.class_unit_id&&parseArrayField(item.target_user_ids).includes(String(p.id))){const s=classSubjectById(item.class_subject_id),u=classUnitById(item.class_unit_id);if(s&&u&&String(u.class_subject_id)===String(s.id)&&s.active!==false&&!s.hidden&&u.active!==false&&!u.hidden&&activeClassAssignmentFor(p.id,s.class_id))return false;}
+    if(['selected','user'].includes(item.target_scope||item.scope)&&item.class_subject_id&&item.class_unit_id&&parseArrayField(item.target_user_ids).includes(String(p.id))){const s=classSubjectById(item.class_subject_id),u=classUnitById(item.class_unit_id);if(s&&u&&String(u.class_subject_id)===String(s.id)&&s.active!==false&&!s.hidden&&u.active!==false&&!u.hidden&&activeClassAssignmentFor(p.id,s.class_id))return false;}
     return studentHasNewClassModel(p);
   }
   function scheduledVisibleForStudents(item={}){
@@ -1719,7 +1760,27 @@
     if(hideLegacyMaterialForStudent(item,p,asStudent)) return false;
     if(!visibleByClassHierarchy(item,p,asStudent)) return false;
     const scope = item.target_scope || item.scope || 'all';
+    if(!p.id||p.active===false||p.archived||item.active===false)return false;
     const ids = parseArrayField(item.target_user_ids);
+    // Una lista individual acota la clase, nunca amplía el conjunto de destinatarios.
+    if(['selected','user'].includes(scope)&&!ids.includes(String(p.id)))return false;
+    if(isSubjectMaterialRecord(item)){
+      const unit=classUnitById(item.class_unit_id);
+      const subject=classSubjectById(item.class_subject_id||unit?.class_subject_id);
+      if(item.class_unit_id&&(!unit||unit.hidden||unit.active===false||!subject||String(unit.class_subject_id)!==String(subject.id)))return false;
+      if(item.class_subject_id&&!subject)return false;
+      if(subject){
+        const cls=classById(subject.class_id);
+        if(!cls||cls.hidden||cls.active===false||subject.hidden||subject.active===false||!activeClassAssignmentFor(p.id,cls.id))return false;
+        if(item.class_id&&String(cls.id)!==String(item.class_id))return false;
+      }
+      // El catálogo docente recibe tanto las versiones base como las sustituciones en vigor.
+      if(asStudent&&roleTeacher()&&item.id&&Array.isArray(State.data.distribution312)){
+        const pairs=State.data.distribution312.filter(r=>String(r.student_id)===String(p.id));
+        if(pairs.some(r=>r.base_id===item.id&&r.live))return false;
+        if(pairs.some(r=>r.personal_id===item.id&&!r.live))return false;
+      }
+    }
     if(item.class_id) return !!activeClassAssignmentFor(p.id, item.class_id);
     if(scope === 'all') return true;
     if(['selected','user'].includes(scope)) return ids.includes(String(p.id));
@@ -2257,6 +2318,7 @@
     });
   }
   function showHomePage() {
+    State.ta331View=null;
     if(State.activeInlineSection==='studentProfiles'&&State.ta280?.dirty){if(!confirm('Hay cambios sin guardar. ¿Salir de la ficha?'))return;State.ta280.dirty=false;State.ta280.draft=null;}
     ta275CloseSidebar();
     document.body.classList.remove('is-standalone-page','is-inline-section');
@@ -2855,14 +2917,105 @@
     if(roleTeacher()||key(p.id)!=='3497860496-1077414637')return '';
     return '<div class="tribeca-trivia-access" style="display:block!important;grid-column:1/-1;width:100%;margin:8px 0 12px"><a href="./arcade.html?v=12" target="_blank" rel="noopener" style="display:flex!important;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:12px 16px;border:2px solid #191927;border-radius:14px;background:#d4fc70!important;color:#191927!important;font:800 16px system-ui;text-decoration:none"><span>Actividades de dudoso valor académico</span><span style="font-size:13px;white-space:nowrap">12 juegos →</span></a></div>';
   }
+  // Las dos portadas usan únicamente el conjunto que ya está disponible para el perfil.
+  function ta331Scope(model,now=ta281Now()){
+    if(model.pending||model.closure)return {};
+    const slot=model.timetable.find(x=>x.end>now&&x.people.length);
+    if(!slot)return {};
+    const members=[...new Map(slot.people.map(x=>[String(x.st.id),x.st])).values()];
+    const groups=new Set(members.map(st=>[st.center,st.course].filter(Boolean).join(' · ')));
+    // El filtro de Sesiones es de centro y curso, no de franja horaria.
+    return {start:slot.start,end:slot.end,person:members.length===1?String(members[0].id):'',
+      group:members.length>1&&groups.size===1&&members.every(p=>p.center&&p.course)?[...groups][0]:''};
+  }
+  function ta331RequestHint(){
+    const s=ta294State();
+    if(!s.loaded||s.error)return '';
+    const n=s.requests.filter(x=>x.status==='new').length;
+    return n?n+(n===1?' nueva':' nuevas'):'';
+  }
+  function ta331Teacher(m){
+    if(!roleTeacher())return '';
+    const L=workspaceLabelV267,scope=ta331Scope(m),hint=ta331RequestHint();
+    const st=scope.person&&m.students.find(p=>String(p.id)===scope.person);
+    const audience=st?displayName(st):scope.group||L('Todo el alumnado','Todo o alumnado','All students');
+    const before=scope.start&&(st||scope.group)?scope.start+'–'+scope.end+' · ':'';
+    const arrow='<span aria-hidden="true">→</span>';
+    return '<section class="ta331-start" aria-labelledby="ta331-plan"><div><h2 id="ta331-plan">'+
+      L('Preparar la clase','Preparar a clase','Prepare a lesson')+'</h2><p>'+safe(before+audience)+'</p></div>'+
+      '<button type="button" class="ta331-action" data-ta331-analytics="sessions">'+L('Ver qué repasar','Ver que repasar','Plan a review')+arrow+'</button>'+
+      '<button type="button" data-ta331-analytics="pending">'+L('Entregas por corregir','Entregas por corrixir','Pending submissions')+arrow+'</button>'+
+      '<button type="button" data-ta331-request><span>'+L('Peticiones de ejercicios','Peticións de exercicios','Practice requests')+
+      '<small data-ta331-hint>'+safe(hint)+'</small></span>'+arrow+'</button></section>';
+  }
+  function ta331Open(ev){
+    const btn=ev.target.closest?.('[data-ta331-analytics],[data-ta331-request]');
+    if(!btn||!btn.closest('.ta283-home')||!roleTeacher())return;
+    ev.preventDefault();
+    if(btn.hasAttribute('data-ta331-request')){ta294State().tab='requests';openTool('resourceRequests');return;}
+    const correction=btn.dataset.ta331Analytics==='pending';
+    const scope=correction?{}:ta331Scope(ta283Model());
+    if(correction){
+      const s=ta279State();
+      Object.assign(s,{period:'all',group:'',subject:'',search:'',selected:'',tab:'tasks',status:'pending',showArchived:false,sort:'review'});
+      if(!s.loading)s.loaded=false;
+    }
+    State.ta331Entry={owner:State.profile.id,tab:correction?'detail':'sessions',person:scope.person||'',group:scope.group||''};
+    openTool('activityAnalytics');
+  }
+
+  function ta331Pick(entries){
+    if(!State.profile||roleTeacher())return null;
+    const available=new Map(entries.filter(e=>e.m.active!==false&&!e.m.hidden).map(e=>[String(e.m.id),e]));
+    const mine=(State.data.resourceProgress||[]).filter(r=>r&&String(r.user_id)===String(State.profile.id)&&available.has(String(r.material_id)));
+    let best=null,visit=null;
+    for(const r of mine){
+      const time=Date.parse(r.last_seen_at||r.updated_at);
+      if(!Number.isFinite(time))continue;
+      const evidence=materialEvidence(r.material_id);
+      if(evidence.completed)continue;
+      const entry=available.get(String(r.material_id));
+      const started=!!evidence.draft||evidence.percent>0;
+      const row={entry,time,started};
+      if(started&&(!best||time>best.time))best=row;
+      if(!visit||time>visit.time)visit=row;
+    }
+    return best||visit;
+  }
+  function ta331Resume(entries){
+    const picked=ta331Pick(entries);if(!picked)return '';
+    const L=workspaceLabelV267,{entry:{m,cs},started}=picked;
+    const title=started?L('Seguir estudiando','Seguir estudando','Continue learning'):L('Última visita','Última visita','Last visit');
+    const action=started?L('Continuar','Continuar','Continue'):L('Volver al material','Volver ao material','Reopen resource');
+    const location=[cs?.subject||m.subject,m.unit_title||m.unit].filter(Boolean).join(' · ');
+    return '<section class="ta331-resume"><h2>'+title+'</h2><button type="button" data-t33-open-mat="'+safe(m.id)+'"><span class="ta331-copy">'+
+      (location?'<small>'+safe(location)+'</small>':'')+'<strong>'+safe(m.title||uiLabel('materialSingular'))+'</strong>'+
+      (started?materialProgressBar(m.id):'')+'</span><span class="ta331-action">'+action+' <span aria-hidden="true">→</span></span></button></section>';
+  }
+  function ta331Exam(events,today){
+    const L=workspaceLabelV267;
+    const next=events.filter(e=>!e.hidden&&e.date>=today&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&ta282Kind(e)==='exam').sort((a,b)=>a.date.localeCompare(b.date))[0];
+    const request='<button type="button" data-t16-tool="requestHelp">'+L('Pedir ejercicios a Patri','Pedir exercicios a Patri','Ask Patri for practice')+' <span aria-hidden="true">→</span></button>';
+    const calendar='<button type="button" data-t16-tool="newDate">'+L('Registrar examen','Rexistrar exame','Add exam')+' <span aria-hidden="true">+</span></button>';
+    let exam='';
+    if(next){
+      const units=Array.isArray(next.exam_units)?next.exam_units:[];
+      const subject=classSubjectById(next.exam_subject_id)?.subject||next.exam_subject_name||next.title||L('Examen','Exame','Exam');
+      const detail=units.length?' · '+(units.length===1?uiLabel('unit'):uiLabel('units'))+' '+units.join(', '):'';
+      const when=next.date===today?L('Hoy','Hoxe','Today'):new Date(next.date+'T12:00Z').toLocaleDateString(uiLocale(),{day:'numeric',month:'short',timeZone:'Europe/Madrid',...(next.date.slice(0,4)!==today.slice(0,4)?{year:'numeric'}:{})});
+      exam='<button type="button" class="ta331-exam" data-ta275-mini-date="'+safe(next.date)+'"><span><small>'+L('Próximo examen','Próximo exame','Next exam')+'</small><strong>'+safe(subject+detail)+'</strong></span><time datetime="'+safe(next.date)+'">'+safe(when)+'</time></button>';
+    }
+    return '<div class="ta331-student-tools">'+(exam||calendar)+request+'</div>';
+  }
+
   function teacherHome(){
  const m=ta283Model(),name=String(State.profile.preferred_name||State.profile.first_name||firstPart(displayName(State.profile))||'').trim(),hour=Number(ta281Now().slice(0,2)),greeting=hour<12?'Buenos días':hour<20?'Buenas tardes':'Buenas noches',date=parseIso(m.today).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  const agenda=!m.pending&&(m.closure||!m.timetable.length)
    ? `<div class="ta283-top"><div class="ta-day-directory">${ta283DayPanel(m)}${ta283ClassesPanel(m)}</div>${ta283EventPanel(m)}</div>`
    : `<div class="ta283-top">${ta283DayPanel(m)}${ta283EventPanel(m)}</div>${ta283ClassesPanel(m)}`;
- return `<section class="ta283-home"><header class="ta283-welcome"><div class="ta283-greeting"><p class="ta283-kicker">Tribeca Aula · Cuaderno docente</p><h1>${safe(greeting)}${name?', '+safe(name):''}</h1><p>${safe(date.charAt(0).toUpperCase()+date.slice(1))}</p></div><div class="ta283-overview" aria-label="Resumen de hoy"><div><strong>${m.pending||m.closure?'—':m.attendance}</strong><small>Sesiones hoy</small></div><div><strong>${m.pending&&!Array.isArray(State.data.events)?'—':m.exams.length}</strong><small>Exámenes próximos</small></div><div><strong>${m.students.length}</strong><small>Alumnado activo</small></div></div></header>${teacherBirthdayNotice(parseIso(m.today))}<div class="ta-agenda">${agenda}</div></section>`;
+ return `<section class="ta283-home"><header class="ta283-welcome"><div class="ta283-greeting"><p class="ta283-kicker">Tribeca Aula · Cuaderno docente</p><h1>${safe(greeting)}${name?', '+safe(name):''}</h1><p>${safe(date.charAt(0).toUpperCase()+date.slice(1))}</p></div><div class="ta283-overview" aria-label="Resumen de hoy"><div><strong>${m.pending||m.closure?'—':m.attendance}</strong><small>Sesiones hoy</small></div><div><strong>${m.pending&&!Array.isArray(State.data.events)?'—':m.exams.length}</strong><small>Exámenes próximos</small></div><div><strong>${m.students.length}</strong><small>Alumnado activo</small></div></div></header>${teacherBirthdayNotice(parseIso(m.today))}${ta331Teacher(m)}<div class="ta-agenda">${agenda}</div></section>`;
 }
-  function ta283Bind(){document.addEventListener('input',ev=>{const el=ev.target;if(!el.matches?.('[data-ta283-search]'))return;const root=el.closest('.ta283-home'),q=normalizeLooseText(el.value.trim());let count=0;root.querySelectorAll('[data-ta283-search-key]').forEach(x=>{x.hidden=!!q&&!x.dataset.ta283SearchKey.includes(q);if(!x.hidden)count++;});root.querySelectorAll('.ta283-center').forEach(g=>g.hidden=!g.querySelector('[data-ta283-search-key]:not([hidden])'));root.querySelector('[data-ta283-results]').textContent=q?count+' '+(count===1?'aula':'aulas'):'';});document.addEventListener('click',ev=>{if(!ev.target.closest?.('[data-ta283-attendance]')||!roleTeacher())return;ev.preventDefault();const s=ta281State();s.day=ta277Today();s.month=s.day.slice(0,7);s.view='day';s.filter='all';s.type='all';s.query='';openTool('attendance');});}
+  function ta283Bind(){document.addEventListener('click',ta331Open);document.addEventListener('input',ev=>{const el=ev.target;if(!el.matches?.('[data-ta283-search]'))return;const root=el.closest('.ta283-home'),q=normalizeLooseText(el.value.trim());let count=0;root.querySelectorAll('[data-ta283-search-key]').forEach(x=>{x.hidden=!!q&&!x.dataset.ta283SearchKey.includes(q);if(!x.hidden)count++;});root.querySelectorAll('.ta283-center').forEach(g=>g.hidden=!g.querySelector('[data-ta283-search-key]:not([hidden])'));root.querySelector('[data-ta283-results]').textContent=q?count+' '+(count===1?'aula':'aulas'):'';});document.addEventListener('click',ev=>{if(!ev.target.closest?.('[data-ta283-attendance]')||!roleTeacher())return;ev.preventDefault();const s=ta281State();s.day=ta277Today();s.month=s.day.slice(0,7);s.view='day';s.filter='all';s.type='all';s.query='';openTool('attendance');});}
 
   function videoClassStartsAt(v={}){ return v.starts_at || v.start_time || v.date_time || v.scheduled_at || v.event_date || ''; }
   function videoClassDateText(v={}){
@@ -3144,7 +3297,7 @@ function studentAssignedClasses(studentId=State.profile?.id){
         ${action}
       </nav>
       <div class="ta-class-title"><p>${safe(context)} · ${safe(year)}</p><h1>${safe(classTitle(c))}</h1>
-      ${manage?classroomClassSummary(c):teacher?'<span class="ta-class-note">Vista general sin progreso individual</span>':''}</div>
+      ${manage?classroomClassSummary(c):teacher?ta331Select(c):''}</div>
     </header>`;
   }
   function studentClassDetailContent(classId=State.currentClassId){
@@ -3230,8 +3383,9 @@ function studentAssignedClasses(studentId=State.profile?.id){
     const p=State.profile;
     const classes=studentAssignedClasses(p?.id);
     const legacySubjects=subjectList(p);
+    const continued=ta331Resume(workspaceEntriesV267(classes));
     const classHtml=classes.length ? studentClassesMarkup() : `<section class="section-heading focus-heading"><h2>${safe(uiLabel('yourSubject'))}</h2><span>${safe(p?.course||'')}</span></section><section class="subjects-grid focus-subjects" id="subjectsGrid">${legacySubjects.map((s,i)=>focusPersonalSubjectCard(s,i)).join('')}</section>`;
-    return `<section class="hero-card panel focus-hero-card"><div class="hero-main"><p class="eyebrow">${safe(uiLabel('focusMode'))}</p><h1 class="${studentBirthdayGreetingV216(p)?'is-birthday-greeting-v216':''}">${studentWelcomeHeadingV216(p)}</h1><p>${safe(uiLabel('focusIntro'))}</p><p class="muted">${safe(academicLine(p))}</p></div></section><section class="focus-next-step panel"><strong>${safe(uiLabel('now'))}:</strong><span>${safe(uiLabel('focusNext'))}</span></section>${videoClassesHomePanel()}${classHtml}${window.TribecaStudentPaymentsV263?.home(State.data.studentPaymentSummaryV263)||''}`;
+    return `<section class="hero-card panel focus-hero-card"><div class="hero-main"><p class="eyebrow">${safe(uiLabel('focusMode'))}</p><h1 class="${studentBirthdayGreetingV216(p)?'is-birthday-greeting-v216':''}">${studentWelcomeHeadingV216(p)}</h1><p>${safe(uiLabel('focusIntro'))}</p><p class="muted">${safe(academicLine(p))}</p></div></section><div class="ta331-position">${continued}</div>${continued?'':'<section class="focus-next-step panel"><strong>'+safe(uiLabel('now'))+'</strong><span>'+safe(uiLabel('focusNext'))+'</span></section>'}${videoClassesHomePanel()}${classHtml}${window.TribecaStudentPaymentsV263?.home(State.data.studentPaymentSummaryV263)||''}`;
   }
 
   function uiLocale(){
@@ -3342,12 +3496,11 @@ function studentAssignedClasses(studentId=State.profile?.id){
     return '<section class="ta267-panel ta275-mini-calendar"><header><h2>'+ta274Icon('calendar')+' '+L('Mi calendario','O meu calendario','My calendar')+'</h2><button class="ta274-text-link" type="button" data-t16-tool="calendar">'+L('Abrir','Abrir','Open')+' →</button></header><p class="ta275-month">'+safe(monthName)+'</p><div class="ta275-mini-grid">'+weekdays.map(d=>'<span class="ta275-weekday">'+safe(d)+'</span>').join('')+days+'</div><p class="ta275-mini-legend"><i aria-hidden="true"></i> '+L('Día con eventos','Día con eventos','Day with events')+'</p></section>';
   }
   function workspaceStudentHomeV267(classes,learningArea){
-    const L=workspaceLabelV267,entries=workspaceEntriesV267(classes),byId=new Map(entries.map(e=>[String(e.m.id),e]));
-    const progress=(State.data.resourceProgress||[]).filter(r=>String(r.user_id)===String(State.profile.id)&&byId.has(String(r.material_id))&&!isMaterialCompleted(r.material_id)).sort((a,b)=>(Date.parse(b.last_seen_at||b.updated_at)||0)-(Date.parse(a.last_seen_at||a.updated_at)||0));
+    const L=workspaceLabelV267,entries=workspaceEntriesV267(classes);
     const recent=entries.slice().sort((a,b)=>(Date.parse(b.m.created_at)||0)-(Date.parse(a.m.created_at)||0)).slice(0,4);
     const done=entries.filter(e=>isMaterialCompleted(e.m.id)).length,percent=entries.length?Math.round(done/entries.length*100):0;
     const row=(e,p=null)=>{const m=e.m;return '<button type="button" class="ta267-resource-row" '+subjectTheme(subjectVisual(e.cs?.subject||m.subject))+' data-t33-open-mat="'+safe(m.id)+'"><span><small>'+safe([e.cs?.subject||m.subject,m.unit_title||m.unit].filter(Boolean).join(' · '))+'</small><strong>'+safe(m.title||'Material')+'</strong>'+materialProgressBar(m.id)+'</span><span aria-hidden="true">→</span></button>';};
-    const continuing=progress.length?'<section class="ta267-continue"><h2>'+L('Continúa estudiando','Continúa estudando','Continue learning')+'</h2>'+row(byId.get(String(progress[0].material_id)),progress[0])+'</section>':'';
+    const continuing='<div class="ta331-position">'+ta331Resume(entries)+'</div>'+ta331Exam(relevantEvents(),ta277Today());
     const classArea=classes.length?workspaceClassGroupsV267(classes,true):learningArea;
     const now=new Date(),from=toIso(now),until=toIso(addDays(now,7));
     const events=relevantEvents().filter(e=>{const d=String(e.date||'').slice(0,10);return d>=from&&d<=until;}).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
@@ -3389,6 +3542,15 @@ function studentAssignedClasses(studentId=State.profile?.id){
   }
   function wireWorkspaceV267(main){
     if(!main||main.dataset.ta267Bound)return;main.dataset.ta267Bound='1';
+    main.addEventListener('change',ev=>{
+      const control=ev.target.closest?.('[data-preview331]');
+      if(!control||!main.contains(control))return;
+      const cid=control.dataset.preview331,uid=control.value;
+      if(!ta303Shared(cid))return;
+      State.ta331View=uid?{owner:State.profile.id,cid,uid}:null;
+      renderInlineSection(State.activeInlineSection,State.activeInlineOptions);
+      main.querySelector('[data-preview331]')?.focus({preventScroll:true});
+    });
     main.addEventListener('click',ev=>{const b=ev.target.closest?.('[data-ta303-preview],[data-ta303-manage]');if(!b)return;ev.preventDefault();ta303Open(b.closest('.ta303-viewbar'),b.hasAttribute('data-ta303-preview'));});
     main.addEventListener('click',ev=>{
       const day=ev.target.closest?.('[data-ta275-mini-date]');if(day){State.selectedDate=day.dataset.ta275MiniDate;State.calendarMonth=startMonth(parseIso(State.selectedDate));State.selectedEventId=null;openTool('calendar');return;}
@@ -3535,6 +3697,17 @@ function studentAssignedClasses(studentId=State.profile?.id){
       updateMaterialProgressBar(bar,evidence);
     }
     studioRefreshV268(document.querySelector('#inicio .ta268-studio'));
+    const target=document.querySelector('#inicio .ta331-position');
+    if(target&&State.profile&&!roleTeacher()&&!State.activeInlineSection){
+      const inFocus=target.contains(document.activeElement);
+      const html=ta331Resume(workspaceEntriesV267(studentAssignedClasses(State.profile.id)));
+      if(target.innerHTML!==html){
+        target.innerHTML=html;
+        const fallback=document.querySelector('#inicio .focus-next-step');
+        if(fallback)fallback.hidden=!!html;
+        if(inFocus)(target.querySelector('button')||document.querySelector('#inicio .ta331-student-tools button,#inicio .ta-index-open'))?.focus({preventScroll:true});
+      }
+    }
   });
   function materialOpenButton(m){
     return `<button type="button" class="secondary-btn material-open-btn" data-t33-open-mat="${safe(m.id)}">Abrir publicación</button>`;
@@ -5901,6 +6074,7 @@ render();
   async function loadFullMaterialByIdV237(materialId){
     const id=String(materialId||'').trim();
     if(!id) return null;
+    const owner=State.profile?.id;
     const current=(State.data.materials||[]).find(x=>String(x.id)===id) || null;
     if(current && !current._metadata_only_v237) return current;
     try{
@@ -5931,6 +6105,12 @@ render();
       }
       if(typeof edition327==='string' && edition327.startsWith('tribeca-estudo-327:') && window.TribecaEstudo){
         full._sharedHtml326=window.TribecaEstudo(full._sharedHtml326 || full.embed_code,edition327);
+      }
+      if(!owner||State.profile?.id!==owner)return null;
+      if(!roleTeacher()&&!visibleForProfile(full)){
+        State.data.materials=(State.data.materials||[]).filter(m=>String(m.id)!==id);
+        // No reutilizar la ficha anterior si entretanto cambió su asignación.
+        return {id,active:false,hidden:true};
       }
       State.data.materials=(State.data.materials||[]).map(m=>String(m.id)===id?{...m,...full,_metadata_only_v237:false}:m);
       return {...current,...full,_metadata_only_v237:false};
@@ -6077,10 +6257,13 @@ render();
     if(!existing) return toast('No se encontró la publicación.');
     if(!roleTeacher()&&!materialUnitAccessible(existing))return toast('Todavía no tienes acceso a esta unidad.');
 
+    if(!State.profile||!ta303Visible(existing)||(!roleTeacher()&&activePauseFor(State.profile.id)))return toast('No se encontró la publicación.');
+    const viewerOwner=State.profile.id;
     // v241: Los navegadores táctiles funcionan con mucha más fiabilidad cuando el HTML del recurso
     // se convierte en el documento principal, sin popup, iframe, srcdoc ni data URL.
     try{
       const m=await loadFullMaterialByIdV237(materialId) || existing;
+      if(State.profile?.id!==viewerOwner||!ta303Visible(m)||m._metadata_only_v237)return toast('No se encontró la publicación.');
       const source=materialEmbedSource(m);
       if(source?.html){
         if(tribecaOpenAppleHtmlDirectV241(source.html,m.title||'Publicación')) return;
@@ -6132,7 +6315,7 @@ render();
     const d=document.createElement('dialog');d.id='ta267MaterialViewer';d.className='ta267-viewer';d.dataset.materialId=id;d.setAttribute('aria-labelledby','ta267-viewer-title');
     const subjectName=classSubjectById(existing.class_subject_id)?.subject||existing.subject;
     const palette=subjectName?' '+subjectTheme(subjectVisual(subjectName)):'';
-    d.innerHTML='<header class="ta267-viewer-head"'+palette+'><button type="button" data-ta267-viewer-close>← '+L('Volver','Volver','Back')+'</button><div><small>'+safe([existing.subject,existing.unit_title||existing.unit].filter(Boolean).join(' · '))+'</small><h2 id="ta267-viewer-title">'+safe(existing.title||'Publicación')+'</h2></div></header><div class="ta267-viewer-body"><p role="status">'+L('Cargando material…','Cargando material…','Loading resource…')+'</p></div>';
+    d.innerHTML='<header class="ta267-viewer-head"'+palette+'><button type="button" data-ta267-viewer-close>← '+L('Volver','Volver','Back')+'</button><div><small>'+safe([existing.subject,existing.unit_title||existing.unit].filter(Boolean).join(' · '))+'</small><h2 id="ta267-viewer-title">'+safe(existing.title||'Publicación')+'</h2><div data-sync331 hidden></div></div></header><div class="ta267-viewer-body"><p role="status">'+L('Cargando material…','Cargando material…','Loading resource…')+'</p></div>';
     document.body.append(d);
     try{d.showModal();}catch(e){d.remove();return openMaterialInNewWindow(id);}
     document.body.classList.add('ta267-viewer-open');
@@ -6144,7 +6327,9 @@ render();
     d.querySelector('[data-ta267-viewer-close]').focus();
     const body=d.querySelector('.ta267-viewer-body');
     try{
-      const m=await loadFullMaterialByIdV237(id)||existing;
+      const [full]=await Promise.all([loadFullMaterialByIdV237(id),roleTeacher()?null:window.TribecaProgress?.refresh?.(id)]);
+      const m=full||existing;
+      if(d.open&&State.profile?.id===userId)window.TribecaProgress?.attach?.(id);
       if(!d.open||State.profile?.id!==userId)return;
       if((ta303Shared()&&!ta303Visible(m))||(!roleTeacher()&&!visibleForProfile(m))){d.close();return;}
       if(m._metadata_only_v237){body.innerHTML='<p role="alert">'+L('No se pudo cargar el material completo.','Non se puido cargar o material completo.','Could not load the full resource.')+'</p>';return;}
@@ -6215,6 +6400,8 @@ render();
     }
     const existing=(State.data.materials||[]).find(x=>String(x.id)===String(materialId));
     if(!existing) return toast('No se encontró la publicación.');
+    if(!State.profile||!ta303Visible(existing)||(!roleTeacher()&&activePauseFor(State.profile.id)))return toast('No se encontró la publicación.');
+    const viewerOwner=State.profile.id;
     const w=window.open('', '_blank');
     if(!w) return toast('El navegador ha bloqueado la ventana emergente.');
     try{
@@ -6222,6 +6409,7 @@ render();
       w.document.close();
     }catch(_e){}
     const m=await loadFullMaterialByIdV237(materialId) || existing;
+    if(State.profile?.id!==viewerOwner||!ta303Visible(m)||m._metadata_only_v237){w.close();return toast('No se encontró la publicación.');}
     const meta=materialTypeMeta(materialVisualKind(m));
     const attachments=normalizeAttachments(m);
     const body=m.body||m.description||m.content||m.text||'';
@@ -6357,6 +6545,7 @@ render();
     syncFocusModeClass();
     if(id && id !== 'home') setTribecaHistory(id, opts || {});
     if(id==='activityAnalytics'&&roleTeacher()){const s=ta279State();if(opts.studentId&&String(opts.studentId)!==s.lastRouteStudent){s.selected=String(opts.studentId);s.lastRouteStudent=String(opts.studentId);s.group='';s.subject='';}if(State.activeInlineSection!==id&&s.loaded&&!s.loading&&Date.now()-s.loadedAt>60000)s.loaded=false;}
+    if(!roleTeacher()||!['classroomDetail','classSubjectDetail'].includes(id)||String(opts.manageClass)==='1'||String(State.ta331View?.cid)!==String(opts.classId))State.ta331View=null;
     State.activeInlineSection = id;
     State.activeInlineOptions = opts || {};
     main.classList.toggle('ta303-pupil-preview',!!ta303Shared(opts.classId));
@@ -6491,6 +6680,8 @@ render();
     const main=document.getElementById('inicio');if(!main||!State.profile||document.body.classList.contains('auth-locked'))return;
     if(!main.querySelector('.ta283-home,.hero-welcome-card,.focus-hero-card'))return;
     const s=ta294State();let block=main.querySelector('#ta294-home-notices');
+    const hint=main.querySelector('[data-ta331-hint]');
+    if(hint&&roleTeacher())hint.textContent=ta331RequestHint();
     if(!block){block=document.createElement('section');block.id='ta294-home-notices';main.prepend(block);}
     const now=ta294Today(),visible=s.notices.filter(n=>n.active&&n.starts_on<=now&&(!n.ends_on||n.ends_on>=now));
     const signature=JSON.stringify([visible,roleTeacher(),ta294Count()]);
@@ -6499,7 +6690,7 @@ render();
       const mark='<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="6" width="20" height="23" rx="2" fill="#e1c686" transform="rotate(-7 17 17)"/><rect x="4" y="4" width="20" height="24" rx="2" fill="#fffdf5" stroke="#ad995f"/><path d="M8 11h12M8 16h12M8 21h8" stroke="#587260" stroke-width="1.5" stroke-linecap="round"/><path d="M10 2h10v5H10z" fill="#d2a65f"/></svg>';
       const text=visible.map(n=>'<span class="ta296-message"><strong>'+safe(n.title)+'</strong> · '+safe(String(n.body).replace(/\s+/g,' ').trim())+'</span>').join('<span class="ta296-separator" aria-hidden="true"> ◆ </span>');
       const paused=!!s.noticePaused,open=!!s.noticeOpen;
-      block.innerHTML=(visible.length?'<div class="ta296-notice-strip'+(paused?' is-paused':'')+'"><span class="ta296-art">'+mark+'</span><div class="ta296-viewport" aria-hidden="true"><div class="ta296-track">'+text+'</div></div><div class="ta296-notice-controls"><button type="button" data-ta296-notice-pause aria-label="'+(paused?'Reanudar movimiento':'Pausar movimiento')+'" aria-pressed="'+paused+'">'+(paused?'▶':'Ⅱ')+'</button><button type="button" data-ta296-notice-details aria-expanded="'+open+'" aria-controls="ta296-full-notices">Leer aviso'+(visible.length>1?'s':'')+'</button>'+(roleTeacher()?'<button type="button" data-ta294-action="notices">Gestionar</button>':'')+'</div></div><div id="ta296-full-notices" '+(open?'':'hidden')+'>'+visible.map(n=>'<article><strong>'+safe(n.title)+'</strong><p>'+safe(n.body)+'</p></article>').join('')+'</div>':roleTeacher()?'<button type="button" class="ta296-manage-empty" data-ta294-action="notices">+ Crear aviso</button>':'')+(roleTeacher()&&ta294Count()?'<button type="button" class="ta294-inbox-link" data-ta294-action="inbox">'+ta294Count()+' solicitudes o borradores pendientes · Revisar</button>':'');
+      block.innerHTML=(visible.length?'<div class="ta296-notice-strip'+(paused?' is-paused':'')+'"><span class="ta296-art">'+mark+'</span><div class="ta296-viewport" aria-hidden="true"><div class="ta296-track">'+text+'</div></div><div class="ta296-notice-controls"><button type="button" data-ta296-notice-pause aria-label="'+(paused?'Reanudar movimiento':'Pausar movimiento')+'" aria-pressed="'+paused+'">'+(paused?'▶':'Ⅱ')+'</button><button type="button" data-ta296-notice-details aria-expanded="'+open+'" aria-controls="ta296-full-notices">Leer aviso'+(visible.length>1?'s':'')+'</button>'+(roleTeacher()?'<button type="button" data-ta294-action="notices">Gestionar</button>':'')+'</div></div><div id="ta296-full-notices" '+(open?'':'hidden')+'>'+visible.map(n=>'<article><strong>'+safe(n.title)+'</strong><p>'+safe(n.body)+'</p></article>').join('')+'</div>':roleTeacher()?'<button type="button" class="ta296-manage-empty" data-ta294-action="notices">+ Crear aviso</button>':'')+(roleTeacher()&&(!hint||s.drafts.some(ta302Pending))&&ta294Count()?'<button type="button" class="ta294-inbox-link" data-ta294-action="inbox">'+ta294Count()+' solicitudes o borradores pendientes · Revisar</button>':'');
       const track=block.querySelector('.ta296-track');if(track){track.style.setProperty('--ta296-duration',Math.max(20,Math.round(text.replace(/<[^>]*>/g,'').length/12))+'s');}
     }
     block.hidden=!roleTeacher()&&!visible.length;
@@ -7709,7 +7900,7 @@ render();
   const firstFinal=recent.slice().reverse().find(a=>!a.correction?.manual_pending&&ta279Score(a)!==null&&attemptVisibleForTeacher(a)),lastFinal=recent.find(a=>!a.correction?.manual_pending&&ta279Score(a)!==null&&attemptVisibleForTeacher(a));
   const delta=scores.length>1?ta279Score(lastFinal)-ta279Score(firstFinal):null;
   const n=x=>x==null?'—':x.toFixed(2).replace('.',',');
-  return `<details class="ta279-task"><summary><div class="ta279-task-title"><small>${safe([g.subject,g.unit].filter(Boolean).join(' / '))}</small><strong>${safe(g.title)}</strong><small>${safe(ta279Date(g.last))}</small></div><div class="ta279-task-numbers"><span><small>Intentos</small><b>${s.data.attempts?g.attempts.length:'—'}</b></span><span><small>Última nota</small><b>${last?safe(ta279Mark(last)):'—'}</b></span><span><small>Mejor /10</small><b>${n(best)}</b></span></div></summary><div class="ta279-task-body"><div class="ta279-tags"><span>${s.data.logs?g.open+' aperturas registradas':'Aperturas no disponibles'}</span><span>${g.done?'Marcada como hecha':g.progressDone?'Progreso completado':g.progress!==null?'Progreso guardado: '+g.progress+'%':'Sin progreso registrado'}</span>${delta!==null?`<span>Evolución: ${delta>=0?'+':''}${n(delta)} puntos</span>`:''}${g.id&&materialById(g.id).id?`<button type="button" class="secondary-btn" data-t33-open-mat="${safe(g.id)}">Abrir recurso</button>`:''}</div>${recent.length?recent.map(a=>ta279AttemptCard(a,g)).join(''):'<p class="ta279-muted">No consta una entrega autocorregida en el periodo.</p>'}${g.allAttempts.length>recent.length?`<p class="ta279-muted">${g.allAttempts.length} intentos registrados en todo el histórico.</p>`:''}</div></details>`;
+  return `<details class="ta279-task" ${s.status==='pending'&&recent.some(a=>a.correction?.manual_pending)?'open':''}><summary><div class="ta279-task-title"><small>${safe([g.subject,g.unit].filter(Boolean).join(' / '))}</small><strong>${safe(g.title)}</strong><small>${safe(ta279Date(g.last))}</small></div><div class="ta279-task-numbers"><span><small>Intentos</small><b>${s.data.attempts?g.attempts.length:'—'}</b></span><span><small>Última nota</small><b>${last?safe(ta279Mark(last)):'—'}</b></span><span><small>Mejor /10</small><b>${n(best)}</b></span></div></summary><div class="ta279-task-body"><div class="ta279-tags"><span>${s.data.logs?g.open+' aperturas registradas':'Aperturas no disponibles'}</span><span>${g.done?'Marcada como hecha':g.progressDone?'Progreso completado':g.progress!==null?'Progreso guardado: '+g.progress+'%':'Sin progreso registrado'}</span>${delta!==null?`<span>Evolución: ${delta>=0?'+':''}${n(delta)} puntos</span>`:''}${g.id&&materialById(g.id).id?`<button type="button" class="secondary-btn" data-t33-open-mat="${safe(g.id)}">Abrir recurso</button>`:''}</div>${recent.length?(s.status==='pending'?recent.slice().sort((a,b)=>Number(!!b.correction?.manual_pending)-Number(!!a.correction?.manual_pending)):recent).map(a=>ta279AttemptCard(a,g)).join(''):'<p class="ta279-muted">No consta una entrega autocorregida en el periodo.</p>'}${g.allAttempts.length>recent.length?`<p class="ta279-muted">${g.allAttempts.length} intentos registrados en todo el histórico.</p>`:''}</div></details>`;
 }
   function ta279Chart(person,s){
   if(!s.loaded||s.loading)return '';
@@ -7737,7 +7928,7 @@ render();
   const all=ta279Model({...s,subject:''}),groupKey=x=>[x.st.center,x.st.stage,x.st.course].filter(Boolean).join(' · ');
   const groups=[...new Set(all.map(groupKey).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
   const cohort=all.filter(x=>!s.group||groupKey(x)===s.group);
-  const filtered=cohort.filter(x=>s.status==='review'?x.pending+x.low>0:s.status==='active'?x.active:s.status==='inactive'&&s.loaded&&!s.errors.length&&!s.loading?!x.active:true);
+  const filtered=cohort.filter(x=>s.status==='pending'?x.pending>0:s.status==='review'?x.pending+x.low>0:s.status==='active'?x.active:s.status==='inactive'&&s.loaded&&!s.errors.length&&!s.loading?!x.active:true);
   const sorted=filtered.slice().sort((a,b)=>s.sort==='name'?displayName(a.st).localeCompare(displayName(b.st),'es'):s.sort==='attempts'?b.attempts.length-a.attempts.length:s.sort==='review'?b.pending+b.low-a.pending-a.low:String(b.presence?.last_seen||b.events[0]?.date||'').localeCompare(String(a.presence?.last_seen||a.events[0]?.date||'')));
   let selected=sorted.find(x=>x.id===s.selected)||sorted.find(x=>x.id===String(State.selectedStudentId))||sorted[0];
   if(selected)s.selected=selected.id;
@@ -7747,8 +7938,10 @@ render();
   if(s.subject&&s.loaded&&!s.loading&&!subjects.includes(s.subject))s.subject='';
   if(s.subject&&selected)selected=ta279Model(s).find(x=>x.id===selected.id);
   const tasks=(selected?.tasks||[]).filter(g=>!s.subject||g.subject===s.subject);
+  const pendingTask=g=>g.attempts.some(a=>a.correction?.manual_pending);
+  if(s.status==='pending')tasks.sort((a,b)=>Number(pendingTask(b))-Number(pendingTask(a)));
   const renderEvent=e=>`<li><time>${safe(ta279Date(e.date))}</time><span><small>${safe(e.type)}</small><strong>${safe(e.title)}</strong></span>${e.detail?`<b>${safe(e.detail)}</b>`:''}</li>`;
-  return `<section class="ta279-analytics"><header class="ta279-head"><div><p class="eyebrow">Seguimiento pedagógico</p><h2>Actividad y resultados</h2><p>Los filtros de este panel son independientes de Sesiones. El resumen superior abarca todo el grupo.</p></div><button type="button" class="secondary-btn" onclick="window.TribecaActivity279.refresh()" ${s.loading?'disabled':''}>${s.loading?'Consultando…':'Actualizar datos'}</button></header><div class="ta279-controls"><label>Periodo<select data-ta279-change="period">${[['1','Hoy'],['7','Últimos 7 días'],['30','Últimos 30 días'],['90','Últimos 90 días'],['all','Todo el histórico']].map(([v,l])=>opt(v,l,s.period)).join('')}</select></label><label>Grupo<select data-ta279-change="group">${opt('','Todos los grupos',s.group)}${groups.map(g=>opt(g,g,s.group)).join('')}</select></label><label>Ordenar alumnado<select data-ta279-change="sort">${[['recent','Actividad reciente'],['name','Nombre'],['attempts','Más intentos'],['review','Resultados para revisar']].map(([v,l])=>opt(v,l,s.sort)).join('')}</select></label><label>Participación<select data-ta279-change="status">${[['all','Todo el alumnado'],['active','Con actividad registrada'],['inactive','Sin actividad registrada'],['review','Con resultados para revisar']].map(([v,l])=>opt(v,l,s.status)).join('')}</select></label></div>${s.loading||!s.loaded?'<p role="status" class="ta279-notice">Consultando los registros completos. Las cifras aún no son definitivas.</p>':''}${s.errors.length?`<p role="alert" class="ta279-notice">No se han podido consultar: ${safe(s.errors.join(', '))}. Un dato no disponible no equivale a cero.</p>`:''}<div class="ta279-kpis">${metric('Alumnado',cohort.length,'En los grupos seleccionados')}${metric('Con actividad',available?cohort.filter(x=>x.active).length:'—',s.errors.length?'Datos parciales':'Con alguna evidencia registrada')}${metric('Intentos',available&&s.data.attempts?cohort.reduce((n,x)=>n+x.attempts.length,0):'—','Entregas registradas')}${metric('Por revisar',available&&s.data.attempts?cohort.reduce((n,x)=>n+x.pending+x.low,0):'—','Pendientes o notas finales < 5')}${metric('Accesos',available&&s.data.logs?cohort.reduce((n,x)=>n+x.visits.length,0):'—','Eventos registrados, no sesiones únicas')}</div><div class="ta279-layout"><aside class="ta279-roster"><h3>Alumnado <span>${sorted.length}</span></h3><input type="search" aria-label="Buscar alumnado" placeholder="Buscar por nombre o curso" data-ta279-search value="${safe(s.search||'')}"><div class="ta279-roster-list">${sorted.map(x=>`<button type="button" data-ta279-student="${safe(x.id)}" data-ta279-name="${safe((displayName(x.st)+' '+groupKey(x)).toLowerCase())}" aria-pressed="${x.id===selected?.id}" ${s.search&&!(displayName(x.st)+' '+groupKey(x)).toLowerCase().includes(s.search.toLowerCase())?'hidden':''}><div>${studentAvatarMarkup(x.st,'ta279-avatar')}<span><strong>${safe(displayName(x.st))}</strong><small>${safe(x.st.course||'')}</small></span></div><span class="ta279-roster-meta"><small>${available&&s.data.attempts?x.attempts.length+' intentos':'—'}</small><b>${x.avg===null?'—':x.avg.toFixed(1).replace('.',',')}</b></span></button>`).join('')||'<p class="ta279-muted">No hay alumnos en este grupo.</p>'}</div></aside><section class="ta279-detail" aria-label="Detalle individual">${selected?`<header class="ta279-person"><div>${studentAvatarMarkup(selected.st,'ta279-avatar ta279-avatar-large')}<div><h3>${safe(displayName(selected.st))}</h3><p>${safe(groupKey(selected))}</p><small>${s.subject?'Materia · '+safe(s.subject):'Última presencia · '+(s.data.presence?safe(ta279Date(selected.presence?.last_seen)):'No disponible')}</small></div></div><button type="button" class="secondary-btn" data-ta279-pdf>Informe PDF</button></header><div class="ta279-task-controls"><label>Materia<select data-ta279-change="subject">${opt('','Todas las materias',s.subject)}${subjects.map(v=>opt(v,v,s.subject)).join('')}</select></label><label class="ta279-check"><input type="checkbox" data-ta279-change="showArchived" ${s.showArchived?'checked':''}> Incluir intentos archivados</label></div><div class="ta279-person-kpis">${metric('Actividades distintas',available?tasks.length:'—','Con evidencia en el periodo')}${metric('Intentos',available&&s.data.attempts?selected.attempts.length:'—')}${metric('Media /10',selected.avg===null?'—':selected.avg.toFixed(2).replace('.',','),'Solo notas finales visibles')}${s.subject?metric('Aperturas',available&&s.data.logs?selected.opens.length:'—'):metric('Accesos',available&&s.data.logs?selected.visits.length:'—')}${metric('Pendientes de corregir',available&&s.data.attempts?selected.pending:'—')}</div>${ta279Chart(selected,s)}<div class="ta279-tabs">${[['tasks','Actividades e intentos'],['timeline','Cronología'],['access',s.subject?'Aperturas':'Accesos']].map(([v,l])=>`<button type="button" data-ta279-tab="${v}" aria-pressed="${s.tab===v}">${l}</button>`).join('')}</div>${s.tab==='tasks'?`${tasks.map(g=>ta279TaskCard(g,s)).join('')||'<p class="ta279-empty">No consta actividad de este tipo en el periodo. Amplía el intervalo o revisa las fuentes.</p>'}`:`<p class="ta279-muted">${s.subject?'Vista limitada a la materia seleccionada. Los accesos generales al aula se muestran al elegir todas las materias.':s.tab==='access'?'La última presencia no mide el tiempo real de estudio.':'La cronología combina entregas, aperturas, accesos, marcas de finalización y último progreso disponible.'}</p><ol class="ta279-timeline">${(s.tab==='access'?selected.events.filter(e=>e.type===(s.subject?'Apertura':'Acceso')):selected.events).map(renderEvent).join('')||'<li>No hay eventos registrados en el periodo.</li>'}</ol>`}`:'<p class="ta279-empty">Selecciona un alumno.</p>'}</section></div><footer class="ta279-foot">El progreso guardado y las marcas de finalización son estados, no entregas verificadas. No se puede inferir atención, tiempo efectivo de estudio ni actividad fuera del aula. Las aperturas y accesos con sesión existente se registran desde esta versión; los datos anteriores dependen del histórico disponible.</footer></section>`;
+  return `<section class="ta279-analytics"><header class="ta279-head"><div><p class="eyebrow">Seguimiento pedagógico</p><h2>Actividad y resultados</h2><p>Los filtros de este panel son independientes de Sesiones. El resumen superior abarca todo el grupo.</p></div><button type="button" class="secondary-btn" onclick="window.TribecaActivity279.refresh()" ${s.loading?'disabled':''}>${s.loading?'Consultando…':'Actualizar datos'}</button></header><div class="ta279-controls"><label>Periodo<select data-ta279-change="period">${[['1','Hoy'],['7','Últimos 7 días'],['30','Últimos 30 días'],['90','Últimos 90 días'],['all','Todo el histórico']].map(([v,l])=>opt(v,l,s.period)).join('')}</select></label><label>Grupo<select data-ta279-change="group">${opt('','Todos los grupos',s.group)}${groups.map(g=>opt(g,g,s.group)).join('')}</select></label><label>Ordenar alumnado<select data-ta279-change="sort">${[['recent','Actividad reciente'],['name','Nombre'],['attempts','Más intentos'],['review','Resultados para revisar']].map(([v,l])=>opt(v,l,s.sort)).join('')}</select></label><label>Participación<select data-ta279-change="status">${[['all','Todo el alumnado'],['active','Con actividad registrada'],['inactive','Sin actividad registrada'],['review','Con resultados para revisar'],['pending','Con entregas por corregir']].map(([v,l])=>opt(v,l,s.status)).join('')}</select></label></div>${s.loading||!s.loaded?'<p role="status" class="ta279-notice">Consultando los registros completos. Las cifras aún no son definitivas.</p>':''}${s.errors.length?`<p role="alert" class="ta279-notice">No se han podido consultar: ${safe(s.errors.join(', '))}. Un dato no disponible no equivale a cero.</p>`:''}<div class="ta279-kpis">${metric('Alumnado',cohort.length,'En los grupos seleccionados')}${metric('Con actividad',available?cohort.filter(x=>x.active).length:'—',s.errors.length?'Datos parciales':'Con alguna evidencia registrada')}${metric('Intentos',available&&s.data.attempts?cohort.reduce((n,x)=>n+x.attempts.length,0):'—','Entregas registradas')}${metric('Por revisar',available&&s.data.attempts?cohort.reduce((n,x)=>n+x.pending+x.low,0):'—','Pendientes o notas finales < 5')}${metric('Accesos',available&&s.data.logs?cohort.reduce((n,x)=>n+x.visits.length,0):'—','Eventos registrados, no sesiones únicas')}</div><div class="ta279-layout"><aside class="ta279-roster"><h3>Alumnado <span>${sorted.length}</span></h3><input type="search" aria-label="Buscar alumnado" placeholder="Buscar por nombre o curso" data-ta279-search value="${safe(s.search||'')}"><div class="ta279-roster-list">${sorted.map(x=>`<button type="button" data-ta279-student="${safe(x.id)}" data-ta279-name="${safe((displayName(x.st)+' '+groupKey(x)).toLowerCase())}" aria-pressed="${x.id===selected?.id}" ${s.search&&!(displayName(x.st)+' '+groupKey(x)).toLowerCase().includes(s.search.toLowerCase())?'hidden':''}><div>${studentAvatarMarkup(x.st,'ta279-avatar')}<span><strong>${safe(displayName(x.st))}</strong><small>${safe(x.st.course||'')}</small></span></div><span class="ta279-roster-meta"><small>${available&&s.data.attempts?x.attempts.length+' intentos':'—'}</small><b>${x.avg===null?'—':x.avg.toFixed(1).replace('.',',')}</b></span></button>`).join('')||(s.status==='pending'&&available&&s.data.attempts?'<p class="ta279-muted">No quedan entregas por corregir con estos filtros.</p>':'<p class="ta279-muted">No hay alumnos en este grupo.</p>')}</div></aside><section class="ta279-detail" aria-label="Detalle individual">${selected?`<header class="ta279-person"><div>${studentAvatarMarkup(selected.st,'ta279-avatar ta279-avatar-large')}<div><h3>${safe(displayName(selected.st))}</h3><p>${safe(groupKey(selected))}</p><small>${s.subject?'Materia · '+safe(s.subject):'Última presencia · '+(s.data.presence?safe(ta279Date(selected.presence?.last_seen)):'No disponible')}</small></div></div><button type="button" class="secondary-btn" data-ta279-pdf>Informe PDF</button></header><div class="ta279-task-controls"><label>Materia<select data-ta279-change="subject">${opt('','Todas las materias',s.subject)}${subjects.map(v=>opt(v,v,s.subject)).join('')}</select></label><label class="ta279-check"><input type="checkbox" data-ta279-change="showArchived" ${s.showArchived?'checked':''}> Incluir intentos archivados</label></div><div class="ta279-person-kpis">${metric('Actividades distintas',available?tasks.length:'—','Con evidencia en el periodo')}${metric('Intentos',available&&s.data.attempts?selected.attempts.length:'—')}${metric('Media /10',selected.avg===null?'—':selected.avg.toFixed(2).replace('.',','),'Solo notas finales visibles')}${s.subject?metric('Aperturas',available&&s.data.logs?selected.opens.length:'—'):metric('Accesos',available&&s.data.logs?selected.visits.length:'—')}${metric('Pendientes de corregir',available&&s.data.attempts?selected.pending:'—')}</div>${ta279Chart(selected,s)}<div class="ta279-tabs">${[['tasks','Actividades e intentos'],['timeline','Cronología'],['access',s.subject?'Aperturas':'Accesos']].map(([v,l])=>`<button type="button" data-ta279-tab="${v}" aria-pressed="${s.tab===v}">${l}</button>`).join('')}</div>${s.tab==='tasks'?`${tasks.map(g=>ta279TaskCard(g,s)).join('')||'<p class="ta279-empty">No consta actividad de este tipo en el periodo. Amplía el intervalo o revisa las fuentes.</p>'}`:`<p class="ta279-muted">${s.subject?'Vista limitada a la materia seleccionada. Los accesos generales al aula se muestran al elegir todas las materias.':s.tab==='access'?'La última presencia no mide el tiempo real de estudio.':'La cronología combina entregas, aperturas, accesos, marcas de finalización y último progreso disponible.'}</p><ol class="ta279-timeline">${(s.tab==='access'?selected.events.filter(e=>e.type===(s.subject?'Apertura':'Acceso')):selected.events).map(renderEvent).join('')||'<li>No hay eventos registrados en el periodo.</li>'}</ol>`}`:'<p class="ta279-empty">Selecciona un alumno.</p>'}</section></div><footer class="ta279-foot">El progreso guardado y las marcas de finalización son estados, no entregas verificadas. No se puede inferir atención, tiempo efectivo de estudio ni actividad fuera del aula. Las aperturas y accesos con sesión existente se registran desde esta versión; los datos anteriores dependen del histórico disponible.</footer></section>`;
 }
   function ta279Bind(){
   document.addEventListener('change',ev=>{const e=ev.target.closest?.('[data-ta279-change]');if(!e||!roleTeacher())return;const s=ta279State(),key=e.dataset.ta279Change;if(!['period','group','sort','subject','showArchived','status'].includes(key))return;s[key]=key==='showArchived'?e.checked:e.value;if(key==='group'){s.selected='';s.subject='';}rerender();});
@@ -8840,7 +9033,8 @@ return '';
   function studioUnitModelV268(groups,key){
     const L=workspaceLabelV267,seen=new Set(),result=[];
     for(const g of groups){
-      const locked=!roleTeacher()&&!unitAccessible(classUnitById(g.id));
+      const pupil=ta331Choice();
+      const locked=pupil===false||((!roleTeacher()||pupil)&&!unitAccessible(classUnitById(g.id),pupil?.id||State.profile?.id));
       const items=locked?[]:(g.items||[]).filter(m=>m?.id&&ta303Visible(m)&&studentMaterialHasContent(m)&&!seen.has(String(m.id))&&!!seen.add(String(m.id)));
       result.push({...g,items,locked,done:items.filter(m=>ta303Done(m.id)).length});
     }
@@ -8901,7 +9095,7 @@ return '';
     return m.target_scope==='selected'&&parseArrayField(m.target_user_ids).includes(tag.slice(1));
   }
   function tagSelect313(groups){
-    if(!roleTeacher())return '';
+    if(!roleTeacher()||ta331Choice()!==null)return '';
     const all=groups.flatMap(g=>g.items.map(m=>audience312(m)));
     const labels=[...new Set(all.map(a=>a.text))].sort((a,b)=>a.localeCompare(b,'es'));
     if(labels.length===1&&labels[0]==='Toda la clase')return '';
@@ -9012,13 +9206,14 @@ return '';
   }
   document.addEventListener('click',e=>{if(e.target.closest?.('[data-catalog312]')&&roleTeacher())catalog312()});
   function studioMaterialRowV268(m){
+    const recipient=ta331Choice()!==null?{html:'',text:''}:audience312(m);
     const L=workspaceLabelV267,meta=materialTypeMeta(m.material_type||m.type),done=ta303Done(m.id);
     const pedagogical=ta295PedagogicalType(m.title);
     const label=pedagogical?.label||({material:L('Material','Material','Resource'),task:L('Actividad','Actividade','Activity'),test:'Test',exam:L('Simulacro','Simulacro','Mock exam'),video:L('Vídeo','Vídeo','Video'),schema:L('Esquema','Esquema','Diagram'),game:L('Juego','Xogo','Game'),presentation:L('Presentación','Presentación','Presentation'),announcement:L('Aviso','Aviso','Notice')})[meta.key]||meta.label;
     const glyph=pedagogical?.glyph||({material:'<path d="M6 3h8l4 4v14H6z M14 3v5h5 M9 12h6 M9 16h6"/>',task:'<rect x="5" y="4" width="14" height="16" rx="2"/><path d="m8 12 3 3 5-6"/>',test:'<path d="M6 4h12v16H6z M9 9h6 M9 13h6 M9 17h3"/>',exam:'<path d="M6 4h12v16H6z M9 8h6 M9 12h6 M9 16h6"/>',video:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>',schema:'<rect x="9" y="3" width="6" height="5"/><path d="M12 8v5M5 13h14M5 13v3M19 13v3"/><rect x="2" y="16" width="6" height="5"/><rect x="16" y="16" width="6" height="5"/>',game:'<path d="M7 8h10c3 0 5 3 4 7l-1 2c-1 2-3 1-5-2H9c-2 3-4 4-5 2l-1-2c-1-4 1-7 4-7z M7 10v5 M5 12.5h4 M16 11h.1 M18 14h.1"/>',presentation:'<rect x="3" y="4" width="18" height="13" rx="1"/><path d="M12 17v4 M8 21h8 M7 13l4-4 3 3 3-5"/>',announcement:'<path d="m4 10 5 0 10-5v14l-10-5H4z M8 14l2 6"/>'})[meta.key]||'<path d="M6 3h12v18H6z M9 8h6 M9 12h6"/>';
     const evidence=materialEvidence(m.id);
     const status=done?L('Completado','Completado','Completed'):evidence.percent||evidence.draft?L('En curso','En curso','In progress'):'';
-    return '<button type="button" class="ta268-material-row '+(done?'is-completed-material':'')+'" data-t33-open-mat="'+safe(m.id)+'" data-ta268-kind="'+safe(pedagogical?.key||meta.key)+'" data-ta268-id="'+safe(m.id)+'" data-tag-label="'+safe(audience312(m).text)+'" data-ta268-search="'+safe(normalizeLooseText([m.title,label,audience312(m).text,String(m.description||'').slice(0,400)].filter(Boolean).join(' ')))+'"><span class="ta268-material-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+glyph+'</svg></span><span class="ta268-material-text"><small>'+safe(label)+'</small><strong>'+safe(m.title||label)+'</strong>'+audience312(m).html+materialProgressBar(m.id)+'</span><span class="ta268-status">'+safe(status)+'</span><span class="ta268-open-label">'+L('Abrir','Abrir','Open')+' <span aria-hidden="true">→</span></span></button>';
+    return '<button type="button" class="ta268-material-row '+(done?'is-completed-material':'')+'" data-t33-open-mat="'+safe(m.id)+'" data-ta268-kind="'+safe(pedagogical?.key||meta.key)+'" data-ta268-id="'+safe(m.id)+'" data-tag-label="'+safe(recipient.text)+'" data-ta268-search="'+safe(normalizeLooseText([m.title,label,recipient.text,String(m.description||'').slice(0,400)].filter(Boolean).join(' ')))+'"><span class="ta268-material-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+glyph+'</svg></span><span class="ta268-material-text"><small>'+safe(label)+'</small><strong>'+safe(m.title||label)+'</strong>'+recipient.html+materialProgressBar(m.id)+'</span><span class="ta268-status">'+safe(status)+'</span><span class="ta268-open-label">'+L('Abrir','Abrir','Open')+' <span aria-hidden="true">→</span></span></button>';
   }
   function subjectStudioV268(subject,context,groups,key,siblings=[]){
     const L=workspaceLabelV267,model=studioUnitModelV268(groups,key),vis=subjectVisual(subject);
@@ -9130,7 +9325,7 @@ return '';
       if(!studentFocusModeEnabled(State.profile)){
         const groups=units.map(u=>({id:String(u.id),title:u.title||'Unidad',items:materialsForClassUnit(u.id,s.id)}));
         if(orphanMaterials.length)groups.push({id:'other',title:workspaceLabelV267('Otros materiales','Outros materiais','Other resources'),items:orphanMaterials});
-        return (preview?ta303Bar(c,s):'')+subjectStudioV268(s.subject,classTitle(c),groups,String(preview?State.profile.id+':class-learning':State.profile.id)+':class:'+s.id,classSubjectsForStudentClass(s.class_id).map(cs=>({id:cs.id,title:cs.subject,selected:String(cs.id)===String(s.id)})));
+        return (preview?ta303Bar(c,s)+'<div style="display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;min-width:0;margin:0 0 8px">'+ta331Select(c)+'</div>':'')+subjectStudioV268(s.subject,classTitle(c),groups,String(preview?State.profile.id+':class-learning':State.profile.id)+':class:'+s.id,classSubjectsForStudentClass(s.class_id).map(cs=>({id:cs.id,title:cs.subject,selected:String(cs.id)===String(s.id)})));
       }
     }
     if(teacher)return ta303Bar(c,s)+ta296TeacherSubject(s,c,units,orphanMaterials);

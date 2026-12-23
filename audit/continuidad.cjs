@@ -207,10 +207,12 @@ function bookTests() {
   }
   assert.equal(reset.prior.length,4);assert.equal(reset.prior[3][1],'Resposta en papel');
   const plain=reset.prior.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(v=>typeof v==='string'));
+  const previous=reset.attempts331?.at(-1);
+  const detailed=!!(previous?.id&&previous?.submittedAt&&previous?.recordedAt&&previous?.format&&previous?.criteria?.length===4&&previous.run?.answers?.['0_0']==='Borrador QA 1');
   record('C3','Historial tras iniciar otro simulacro','Manual §§9.6 y 13.3 · tribeca-estudio.js 351–356, 489–492',
-    {entradas:reset.prior.length,primera:reset.prior[0],papel:reset.prior[3],soloParesDeTexto:plain,clavesDeEstado:Object.keys(reset)},
+    {entradas:reset.prior.length,primera:reset.prior[0],papel:reset.prior[3],soloParesDeTexto:plain&&!detailed,clavesDeEstado:Object.keys(reset)},
     'El intento previo conserva su identificador, fecha, versión del material, variante y revisiones junto con sus respuestas.',
-    'Se inspecciona el estado emitido por el cuaderno de Filosofía. El campo v indica el formato del estado. No se inspeccionan otras tablas ni los exámenes nativos.',plain);
+    'Se inspecciona el estado emitido por el cuaderno de Filosofía. El campo v indica el formato del estado. No se inspeccionan otras tablas ni los exámenes nativos.',plain&&!detailed);
 }
 function focusTest() {
   const State=state(),attrs={};
@@ -240,13 +242,25 @@ async function twoWindows() {
     if(row)State.data.resourceProgress=[clone(row)];
     State.client={from(name){
       assert.equal(name,'student_resource_progress');
-      return {upsert(input,options){
-        keys.push(options.onConflict);
-        return {select:()=>({single:async()=>{row=clone(input);return {data:clone(row)};}})};
-      }};
+      const eq={};
+      let op='read',value;
+      const run=async()=>{
+        const matches=row&&Object.entries(eq).every(([k,v])=>row[k]===v);
+        if(op==='read')return {data:matches?clone(row):null};
+        if(op==='insert'&&row)return {error:{code:'23505'}};
+        if(op==='update'){
+          assert(Object.hasOwn(eq,'updated_at'));
+          if(!matches)return {data:null};
+        }
+        row=clone(value);return {data:clone(row)};
+      };
+      return {upsert(input,options){keys.push(options.onConflict);op='upsert';value=input;return this;},
+        insert(input){keys.push('user_id,material_id');op='insert';value=input;return this;},
+        update(input){op='update';value=input;return this;},
+        select(){return this;},eq(k,v){eq[k]=v;return this;},single:run,maybeSingle:run};
     }};
     const window={TribecaAuth:State,addEventListener:noop,dispatchEvent:noop};
-    vm.runInNewContext(source[progress],{window,document:{addEventListener:noop},localStorage:{getItem:()=>null},CustomEvent:class{}},{filename:progress,timeout:1000});
+    vm.runInNewContext(source[progress],{window,document:{addEventListener:noop},localStorage:{getItem:()=>null,setItem:noop,removeItem:noop},setTimeout:noop,clearTimeout:noop,CustomEvent:class{}},{filename:progress,timeout:1000});
     return window.TribecaProgress;
   }
   async function write(client,name,value) {
@@ -258,14 +272,15 @@ async function twoWindows() {
   await write(a,'primera','A');
   await write(b,'segunda','B');
   const stale=clone(row.state.answers);
+  assert.equal(stale.segunda,'B');
   row=null;
   await write(client(),'primera','A');await write(client(),'segunda','B');
   const control=row.state.answers;
   assert.equal(control.primera,'A');assert.equal(control.segunda,'B');
-  record('C5','Escrituras con instantáneas de dos sesiones','Manual §13.2 · resource-progress.js 19–55',
+  record('C5','Escrituras con instantáneas de dos sesiones','Manual §13.2 · resource-progress.js · getState y save',
     {clave:keys[0],dosSesionesConBaseComun:stale,segundaSesionActualizada:control},
     'Si ambas sesiones editan respuestas distintas, conservar las dos o detectar que se partió de una revisión anterior.',
-    'Se ejecuta el cliente completo en dos contextos aislados con almacenamiento en memoria que acepta y reemplaza la fila recibida. Demuestra el riesgo bajo esa semántica. No demuestra una pérdida en producción ni evalúa posibles protecciones del servidor.',
+    'Se ejecuta el cliente completo en dos contextos aislados con almacenamiento en memoria que admite la sustitución antigua, inserción única y actualización si coincide la revisión. No se envían cambios al servicio real.',
     !Object.hasOwn(stale,'primera')&&stale.segunda==='B','Simulación condicional con servidor ficticio');
 }
 async function main() {
