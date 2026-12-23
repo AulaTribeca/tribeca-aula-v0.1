@@ -4601,7 +4601,7 @@ form.at26 .exam-question{display:block;min-inline-size:0;padding:0!important;mar
 form.at26 .exam-question:last-child{margin-bottom:4px}
 form.at26 .exam-question legend{display:block;font-weight:600;line-height:1.5;margin:0 0 7px}
 .at26 legend b{color:var(--a26p);margin-right:.45em}
-form.at26 .exam-question input[type=text]{min-height:44px;width:min(100%,25rem);border:1px solid var(--a26l);border-radius:5px;background:var(--a26b);color:var(--a26i)!important;font-size:16px}
+form.at26 .exam-question input[type=text]{box-sizing:border-box;min-width:0;min-height:44px;width:min(100%,25rem);border:1px solid var(--a26l);border-radius:5px;background:var(--a26b);color:var(--a26i)!important;font-size:16px}
 form.at26 input::placeholder{color:var(--a26i)!important;opacity:.72!important}
 body.is-dark form.at26 .exam-question input[type=text]{background:var(--a26b)!important;border-color:#82798c!important}
 body.is-dark form.at26 .exam-options input{filter:brightness(1.48)}
@@ -4616,7 +4616,7 @@ form.at26 .at26row{display:flex;flex-wrap:wrap;gap:2px 18px;align-items:center;b
 form.at26 :is(.at26row,.at26idx) :is(button,a,summary){font:600 15px/1.4 system-ui;min-height:44px;background:none;border:0;cursor:pointer;border-radius:0;text-align:left;color:var(--a26p);box-shadow:none;padding:0;white-space:normal;display:inline-flex;align-items:center}
 form.at26 :is(.at26idx a,.at26row a){text-decoration:underline;text-underline-offset:3px}
 form.at26 .at26row button:first-child{color:var(--a26t);font-weight:750}
-.at26row a{margin-left:auto}
+.at26row a{margin-left:auto;min-width:44px}
 .at26idx summary:after{content:'＋';padding-left:6px}
 .at26idx[open] summary:after{content:'−'}
 .at26report p{margin:5px 0 14px}
@@ -4679,27 +4679,31 @@ function mount(f,exam){
   up.addEventListener('click',()=>{index.open=true});
   bar.append(check,paper,up);s.append(bar,report);
   let mode='';
-  function review(next){
-    mode=next===mode?'':next;
-    report.replaceChildren();
-    for(const [b,key] of [[check,'check'],[paper,'paper']])b.setAttribute('aria-expanded',String(key===mode));
-    if(!mode)return;
-    for(const {fs,q,letter,input} of rows){
-      // La comparación replica textNorm y gradeExam del formulario nativo.
-      const norm=v=>{const t=String(v).trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');return q.caseSensitive?t:t.toLowerCase()};
-      const value=input?input.value.trim():fs.querySelector('input:checked')?.value;
-      const expected=input?q.acceptedAnswers[0]:q.options.find(o=>o.correct).text;
-      const correct=value&&(input?q.acceptedAnswers.some(a=>norm(a)===norm(value)):+value===q.options.findIndex(o=>o.correct));
-      const show=mode==='paper';
-      const p=node('p'),label=show?expected:!value?'Pendiente':correct?'Correcto':'Revisa tu respuesta';
-      p.append(node('b',show||!value?'':correct?'at26ok':'at26err',letter+' '+label+'. '));
-      if(!show&&value&&!correct)p.append('Se esperaba «'+expected+'». ');
-      if(show||value)p.append(q.feedback||'');
-      report.append(p);
-    }
+  function renderRow({fs,q,letter,input}){
+    const value=input?input.value.trim():fs.querySelector('input:checked')?.value;
+    const expected=input?q.acceptedAnswers[0]:q.options.find(o=>o.correct).text;
+    const correct=value&&(input?scoreTextAnswer(value,q.acceptedAnswers,q.caseSensitive):+value===q.options.findIndex(o=>o.correct));
+    const show=mode==='paper';
+    const p=node('p'),label=show?expected:!value?'Pendiente':correct?'Correcto':'Revisa tu respuesta';
+    p.append(node('b',show||!value?'':correct?'at26ok':'at26err',letter+' '+label+'. '));
+    if(!show&&value&&!correct)p.append('Se esperaba «'+expected+'». ');
+    if(show||value)p.append(q.feedback||'');
+    return p;
   }
-  check.onclick=()=>review('check');paper.onclick=()=>review('paper');
-  s.addEventListener('input',()=>{if(mode==='check')review(mode)});
+  function toggleReview(next){
+    mode=next===mode?'':next;
+    for(const [b,key] of [[check,'check'],[paper,'paper']])b.setAttribute('aria-expanded',String(key===mode));
+    report.replaceChildren(...(mode?rows.map(renderRow):[]));
+  }
+  check.onclick=()=>toggleReview('check');paper.onclick=()=>toggleReview('paper');
+  s.addEventListener('input',event=>{
+    if(mode!=='check'||f.dataset.t103Finished==='1')return;
+    const i=rows.findIndex(({fs})=>fs.contains(event.target));
+    if(i<0)return;
+    const current=report.children[i],updated=renderRow(rows[i]);
+    // Evita repetir el anuncio del lector de pantalla en cada pulsación.
+    if(current.textContent!==updated.textContent)current.replaceWith(updated);
+  });
  });
 }
 return mount;

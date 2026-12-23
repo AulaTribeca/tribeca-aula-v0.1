@@ -371,7 +371,7 @@
     }
   }
   function progressPercent(root){
-    const controls=[...root.querySelectorAll('input:not([type="hidden"]),textarea,select')].filter(x=>!x.disabled);
+    const controls=[...root.querySelectorAll('input:not([type="hidden"]),textarea,select')].filter(x=>!x.disabled||x.closest('form.at26[data-t103-finished="1"]'));
     if(!controls.length) return 0;
     let done=0;
     const radios=new Set();
@@ -428,7 +428,10 @@
     const current=latest.get(keyOf(profile()?.id,key))?.payload||rowFor(key)?.state||{};
     const payload=root&&rootBindings.get(root)?.active()?{...current,dom:captureDom(root)}:current;
     // Finalizar o entregar no convierte la navegación ni los ejercicios pendientes en 100 %.
-    await save(key,payload,{completed:true,verifiedBy:'exam',progressPercent:rowFor(key)?.progress_percent??0});
+    // El último input puede seguir pendiente cuando se bloquea el simulacro.
+    const atomic=rootBindings.get(root)?.active()&&root.querySelector('form.at26[data-t103-finished="1"]');
+    const percent=atomic?progressPercent(root):(rowFor(key)?.progress_percent??0);
+    await save(key,payload,{completed:true,verifiedBy:'exam',progressPercent:percent});
   }
 
   function childBridgeSource(materialId,initialState,userId){

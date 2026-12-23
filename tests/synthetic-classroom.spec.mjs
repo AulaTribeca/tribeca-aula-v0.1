@@ -1,3 +1,4 @@
+import './at26.browser.mjs';
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import {
