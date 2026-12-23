@@ -303,3 +303,84 @@ test('Caderno privado · escritura, recuperación, conceptos e proba',async({pag
   await expect.poll(()=>page.evaluate(()=>window.TribecaAuth.data.resourceProgress.find(v=>v.material_id==='exam-qa')?.completed)).toBe(true);
   expect(errors).toEqual([]);
 });
+
+
+// Auditoría visual de la versión candidata. Sin sesión, con datos ficticios y solo en el servidor local de CI.
+test('Recorridos de estudio y seguimiento con datos de demostración',async({page,baseURL},testInfo)=>{
+  test.skip(process.env.TRIBECA_QA_SCREENSHOTS!=='1'||!baseURL||new URL(baseURL).hostname!=='127.0.0.1','Solo en candidato local');
+  await page.route(/\/rest\/v1\//,r=>r.abort());
+  await page.goto('./#inicio',{waitUntil:'domcontentloaded'});
+  await expect(page.locator('#t16LoginForm')).toBeVisible({timeout:45000});
+  await installAnonymousSyntheticStudent(page);
+  await page.evaluate(()=>{
+    const s=window.TribecaAuth,d=s.data;
+    if(s.session||s.client||s.profile?.username!=='tribeca_qa_alumno')throw Error('Se requiere una cuenta artificial sin conexión');
+    s.profile.preferred_name='Álex';
+    s.profile.full_name='Álex Demo';
+    d.materials[0].title='Fracciones equivalentes';
+    d.materials[1].title='Suma y resta de fracciones';
+    d.classUnits[0].title='Unidad 1 · Fracciones';
+    for(const [i,name] of ['Lingua Galega','Inglés','Ciencias Sociales'].entries()){
+      const sub={...d.classSubjects[0],id:'95000000-0000-4000-8000-00000000001'+i,subject:name,sort_order:i+2};
+      const u={...d.classUnits[0],id:'95000000-0000-4000-8000-00000000002'+i,class_subject_id:sub.id,title:['Verbos','Past simple','La Tierra'][i]};
+      d.classSubjects.push(sub); d.classUnits.push(u);
+      d.materials.push({...d.materials[0],id:'95000000-0000-4000-8000-00000000003'+i,subject:name,class_subject_id:sub.id,class_unit_id:u.id,unit_title:u.title,title:['Conxugación','Irregular verbs','El relieve'][i]});
+    }
+    d.resourceProgress=[{user_id:s.profile.id,material_id:d.materials[1].id,completed:false,progress_percent:40,updated_at:new Date().toISOString(),last_seen_at:new Date().toISOString()}];
+    window.openTool('home');
+  });
+  const snapshot=async(label,selector)=>{
+    await page.evaluate(async()=>{await document.fonts.ready;window.scrollTo({top:0,behavior:'instant'})});
+    if(selector)await page.locator(selector).first().evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+    await page.waitForTimeout(380);
+    const m=await page.evaluate(()=>{
+      if(location.hostname!=='127.0.0.1'||window.TribecaAuth.session||window.TribecaAuth.profile.username!=='tribeca_qa_alumno')throw Error('Sin contexto sintético');
+      const root=document.documentElement;
+      const controls=[...document.querySelectorAll('button,a[href],input,select,summary,textarea')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility==='visible').map(e=>e.getBoundingClientRect()).filter(r=>r.width>1&&r.height>1&&r.x<innerWidth&&r.right>0&&r.top<innerHeight&&r.bottom>0);
+      const rect=sel=>Math.round(document.querySelector(sel)?.getBoundingClientRect().y??-999);
+      return {viewport:[innerWidth,innerHeight],height:root.scrollHeight,overflow:root.scrollWidth-root.clientWidth,controls:controls.length,below44:controls.filter(r=>Math.min(r.width,r.height)<43.9).length,below24:controls.filter(r=>Math.min(r.width,r.height)<23.9).length,rings:document.querySelectorAll('.ta311rings > *').length,topRings:rect('.ta311rings'),topKpi:rect('.ta310kpi'),unitsRequired:document.querySelector('[name="units"]')?.required};
+    });
+    console.log('RESUMEN-UX '+testInfo.project.name+' '+label+' '+JSON.stringify(m));
+    if(!['mobile-webkit'].includes(testInfo.project.name))await page.screenshot({path:testInfo.outputPath(label,'teacher-classroom.png'),scale:'css',animations:'disabled'});
+  };
+  await snapshot('01-inicio');
+  await page.evaluate(ids=>window.TribecaRenderInlineSection('classSubjectDetail',{classId:ids.classId,classSubjectId:ids.subjectId,subject:'Matemáticas'}),QA_IDS);
+  await snapshot('02-materia');
+  await page.evaluate(()=>{
+    const st=window.TribecaAuth;
+    st.ta282={id:st.profile.id,filter:'all',classId:'',compose:'exam',editing:'',loaded:true,loading:false,error:'',saving:false,draft:null};
+    window.TribecaRenderInlineSection('newDate',{});
+  });
+  await snapshot('03-examen',await page.locator('[name="units"]').count()?'[name="units"]':null);
+  await page.evaluate(()=>{
+    const st=window.TribecaAuth,d=st.data;
+    d.students=['Álex Demo','Cris Demo','Noa Demo','Dani Demo'].map((full_name,i)=>({...st.profile,full_name,preferred_name:full_name.split(' ')[0],id:i?'95000000-0000-4000-8000-00000000004'+i:st.profile.id}));
+    st.profile={...st.profile,role:'teacher',full_name:'Docente Demo',preferred_name:'Docente',id:'95000000-0000-4000-8000-000000000099'};
+    document.body.classList.add('is-teacher');
+    window.openTool('home');
+  });
+  await snapshot('04-docente');
+  await page.evaluate(()=>{
+    const st=window.TribecaAuth,d=st.data;
+    const tables={teacher_activity_log:[],exam_attempts:[],tribeca_study_intervals:[]};
+    for(let i=0;i<5;i++){
+      const ts=Date.now()-i*86400000-300000;
+      const date=new Date(ts).toISOString();
+      const p=d.students[i%3],mat=d.materials[i%2];
+      const row={id:'demo-'+i,user_id:p.id,material_id:mat.id,title:mat.title,subject:mat.subject,created_at:date};
+      tables.teacher_activity_log.push({...row,actor_id:p.id,action_type:'resource_open',details:{material_id:mat.id}});
+      tables.exam_attempts.push({...row,score:[8,5,7,9,6][i],max_score:10,completed_at:date,correction:{},answers:[]});
+      tables.tribeca_study_intervals.push({...row,session_id:'demo-'+i,started_at:new Date(ts-30000-i*5000).toISOString(),ended_at:date,checks:[{k:'1-1',status:i%3===1?'wrong':'ok'}]});
+    }
+    st.client={from(t){const query=new Proxy({},{get:(_,key)=>key==='then'?ok=>ok({data:tables[t]||[],error:null}):()=>query});return query}};
+    window.TribecaRenderInlineSection('activityAnalytics',{});
+  });
+  await expect(page.locator('.ta310kpi')).toBeVisible();
+  await snapshot('05-seguimiento');
+  await snapshot('06-graficas','.ta311rings');
+  await page.locator('[data-310tab="detail"]').first().click();
+  await snapshot('07-detalle');
+  await page.setViewportSize({width:320,height:680});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await snapshot('08-estrecha');
+});
