@@ -91,7 +91,7 @@
     ];
     root.innerHTML=`<style>
       :host{display:block;min-width:0;font:1rem/1.6 system-ui;color:#183e39;--leaf:#144735;--copper:#91502f;--cream:#fffdf7}
-      *{box-sizing:border-box}button,textarea{font:inherit;color:inherit}button,summary{cursor:pointer;min-height:44px;font-weight:650}
+      [hidden]{display:none!important}*{box-sizing:border-box}button,textarea{font:inherit;color:inherit}button,summary{cursor:pointer;min-height:44px;font-weight:650}
       button{border:1px solid #90ada1;background:#fffefa;padding:.5rem .85rem;border-radius:9px}
       a{color:var(--leaf);font-weight:680;text-underline-offset:.23em}
       button:hover,summary:hover{filter:brightness(.93)}:focus-visible{outline:3px solid #d88331;outline-offset:2px}
