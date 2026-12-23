@@ -1273,6 +1273,11 @@
   function loginMarkup() {
     return `<div class="auth-card t16-auth"><div class="auth-brand"><img src="assets/logo-tribeca.png" alt=""><div><strong>Tribeca Aula</strong><span>Acceso seguro</span></div></div>${publicToolLinksMarkup()}${!configured?`<div class="auth-warning">Supabase aún no está configurado. Revisa supabase-config.js.</div>`:''}<form id="t16LoginForm" method="post" action="javascript:void(0)" onsubmit="return window.TribecaSubmitForm ? window.TribecaSubmitForm(this,event) : false;" class="auth-form"><h1>Acceso a Tribeca Aula</h1><p>Introduce tu nombre de usuario y contraseña.</p><label><span>Usuario</span><input name="username" placeholder="nombre_apellido" autocomplete="username" required ${configured?'':'disabled'}></label><label><span>Contraseña</span><input name="password" type="password" autocomplete="current-password" required ${configured?'':'disabled'}></label><button class="primary-btn" type="submit" ${configured?'':'disabled'}>Entrar</button><div class="form-status auth-login-status" id="loginStatus" aria-live="polite"></div><p class="login-note ta275-password-help">Si no recuerdas tu contraseña, contacta directamente con tu profesora.</p></form></div>`;
   }
+  function authClientReady() {
+    return typeof State.client?.rpc === 'function' &&
+      typeof State.client.auth?.signInWithPassword === 'function' &&
+      typeof State.client.auth?.getSession === 'function';
+  }
   function showLogin() {
     ta275CloseSidebar();
     let overlay = $('#tribecaAuthOverlay');
@@ -1296,6 +1301,7 @@
     const box = document.getElementById('loginStatus');
     if(box){ box.textContent='Comprobando acceso…'; box.className='form-status auth-login-status is-info'; }
     try {
+      if (!authClientReady()) throw new Error('No se ha podido conectar con el aula. Recarga la página y vuelve a intentarlo.');
       const email = await resolveEmail(username);
       let result = await State.client.auth.signInWithPassword({ email, password });
       if(result.error && String(password||'').length<6){
@@ -11950,7 +11956,20 @@ function classroomCard(c,i=0){
     setTimeout(()=>{ ensureAccessibilityWidget(); updatePwaInstallCta(); }, 0);
     bindTribecaThemeControls();
     syncTribecaStandaloneClass();
-    State.client = configured && window.supabase?.createClient ? window.supabase.createClient(cfg.url, cfg.anonKey, { auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true} }) : null;
+    try {
+      if (configured && window.tribecaCreateAuthClient) {
+        State.client = await window.tribecaCreateAuthClient(cfg.url, cfg.anonKey, {
+          auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true}
+        });
+      }
+    } catch (_) {
+      State.client = null;
+    }
+    // Never present a credential form or discard a stored session if startup failed.
+    if (!authClientReady()) {
+      document.getElementById('tribecaBoot')?.dispatchEvent(new Event('tribeca-access-unavailable'));
+      return;
+    }
     bindGlobal(); wireManagedForms(); new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{ if(n.nodeType===1){ wireManagedForms(n); applyTranslations(n); applySeasonalLogos(n); bindTribecaThemeControls(); syncTribecaStandaloneClass(); syncFocusModeClass(); } }))).observe(document.body,{childList:true,subtree:true}); applySeasonalLogos(document); syncFocusModeClass();
     if(!window.__tribecaHistoryBound){
       window.__tribecaHistoryBound=true;
@@ -11973,7 +11992,6 @@ function classroomCard(c,i=0){
         }
       });
     }
-    if(!State.client){ showLogin(); applySeasonalLogos(document); return; }
     try { await hydrate(false); ensureLanguageDefault(); } catch(e) { console.warn(e); }
     if(State.user && State.profile){
       if(history.state?.ta267Viewer){const state={...history.state};delete state.ta267Viewer;history.replaceState(state,'',location.href);}

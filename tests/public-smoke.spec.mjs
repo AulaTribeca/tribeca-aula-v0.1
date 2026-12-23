@@ -100,3 +100,35 @@ test('El fondo del acceso queda fuera del teclado y conserva accesibilidad', asy
     expect(await page.evaluate(() => !!document.activeElement?.closest('#appHeader, main#inicio, footer, #windowLayer, #windowDock'))).toBe(false);
   }
 });
+
+test('Acceso disponible si falla el primer servidor del SDK', async ({ page }) => {
+  let primary = false, secondary = false;
+  await page.route('https://cdn.jsdelivr.net/npm/@supabase/**', route => {
+    primary = true;
+    return route.abort();
+  });
+  page.on('response', r => {
+    if (r.url().startsWith('https://unpkg.com/@supabase/') && r.ok()) secondary = true;
+  });
+  // API requests never leave the browser. The SDK itself is the real browser distribution.
+  await page.route('https://*.supabase.co/**', route => route.abort());
+  await page.goto('./?qa=auth-fallback', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#t16LoginForm')).toBeVisible();
+  expect(primary && secondary).toBe(true);
+  expect(await page.evaluate(() => typeof window.TribecaAuth.client?.rpc)).toBe('function');
+});
+
+test('Sin SDK ofrece reintento y recupera el formulario al volver la conexión', async ({ page }) => {
+  let offline = true;
+  await page.route(/^https:\/\/(cdn\.jsdelivr\.net|unpkg\.com)\//, route =>
+    offline ? route.abort() : route.continue()
+  );
+  await page.route('https://*.supabase.co/**', route => route.abort());
+  await page.goto('./?qa=auth-retry', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#tribecaBootStatus')).toContainText('No se ha podido conectar');
+  await expect(page.locator('#t16LoginForm')).toHaveCount(0);
+  offline = false;
+  await page.locator('#tribecaBootRetry').click();
+  await expect(page.locator('#t16LoginForm')).toBeVisible();
+  expect(await page.evaluate(() => typeof window.TribecaAuth.client?.auth.signInWithPassword)).toBe('function');
+});

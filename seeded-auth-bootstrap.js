@@ -2,12 +2,38 @@
 (() => {
   'use strict';
 
-  const supabaseGlobal = window.supabase;
-  if (!supabaseGlobal || typeof supabaseGlobal.createClient !== 'function') return;
-  if (supabaseGlobal.__tribecaSeededBootstrapV226) return;
-  supabaseGlobal.__tribecaSeededBootstrapV226 = true;
+  // The same pinned browser build is available on both CDNs. Start loading
+  // while the application scripts download, without blocking the HTML parser.
+  const sdkPaths = [
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js',
+    'https://unpkg.com/@supabase/supabase-js@2.121.0/dist/umd/supabase.js'
+  ];
 
-  const originalCreateClient = supabaseGlobal.createClient.bind(supabaseGlobal);
+  function loadSdk(src) {
+    return new Promise(resolve => {
+      const script = document.createElement('script');
+      const finish = () => {
+        clearTimeout(timer);
+        script.onload = script.onerror = null;
+        script.remove();
+        resolve(typeof window.supabase?.createClient === 'function' ? window.supabase : null);
+      };
+      const timer = setTimeout(finish, 4500);
+      script.onload = script.onerror = finish;
+      script.crossOrigin = 'anonymous';
+      script.referrerPolicy = 'no-referrer';
+      script.src = src;
+      document.head.appendChild(script);
+    });
+  }
+
+  const sdkReady = (async () => {
+    for (const src of sdkPaths) {
+      const sdk = await loadSdk(src);
+      if (sdk) return sdk;
+    }
+    return null;
+  })();
 
   function storedPassword(username, password) {
     const raw = String(password || '');
@@ -15,8 +41,11 @@
     return `Tribeca-${String(username || '').trim().toLowerCase()}-${raw}`;
   }
 
-  supabaseGlobal.createClient = function tribecaCreateClientV226(...args) {
-    const client = originalCreateClient(...args);
+  // Wrap the instance only. Some UMD builds expose read-only exports.
+  window.tribecaCreateAuthClient = async function (...args) {
+    const sdk = await sdkReady;
+    if (!sdk) return null;
+    const client = sdk.createClient(...args);
     const originalSignIn = client?.auth?.signInWithPassword?.bind(client.auth);
     if (!originalSignIn) return client;
 

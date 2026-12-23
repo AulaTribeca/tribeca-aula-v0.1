@@ -967,7 +967,7 @@ body.tribeca-preserve-v253 #inicio:has(.ta309-frame) .workshops-inline{padding:0
 </style>
   <link rel="stylesheet" href="tribeca-aulas.css?v=324.2" />
 </head>
-<body class="font-default tribeca-preserve-v253" data-ui-version="325.0">
+<body class="font-default tribeca-preserve-v253" data-ui-version="325.1">
   <div id="tribecaBoot" aria-label="Tribeca Aula">
     <div class="tb278-inner">
       <img src="assets/logo-tribeca.png" alt="" width="68" height="68" fetchpriority="high" />
@@ -1062,6 +1062,12 @@ body.tribeca-preserve-v253 #inicio:has(.ta309-frame) .workshops-inline{padding:0
       document.getElementById('tribecaBootStatus').textContent='La carga está tardando más de lo habitual. Puedes volver a intentarlo.';
       retry.hidden=false;
     },18000);
+    screen.addEventListener('tribeca-access-unavailable',()=>{
+      clearTimeout(slow);
+      document.getElementById('tribecaBootStatus').textContent='No se ha podido conectar con el aula. Comprueba tu conexión y vuelve a intentarlo.';
+      screen.querySelector('.tb278-progress').hidden=true;
+      retry.hidden=false;
+    });
     retry.addEventListener('click',()=>location.reload());
     function check(){
       if(ready||document.readyState==='loading'||!theme?.sheet)return;
@@ -1084,14 +1090,13 @@ body.tribeca-preserve-v253 #inicio:has(.ta309-frame) .workshops-inline{padding:0
     check();
   })();
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
-  <script src="seeded-auth-bootstrap.js?v=226"></script>
+  <script src="seeded-auth-bootstrap.js?v=325.1"></script>
   <script src="app.js?v=323"></script>
   <script src="resource-progress.js?v=320"></script>
   <script src="tribeca-publisher-v262.js?v=263.2"></script>
   <script src="tribeca-student-payments-v263.js?v=264"></script>
-  <script src="supabase-auth.js?v=325.0"></script>
+  <script src="supabase-auth.js?v=325.1"></script>
   <script src="profile-ui.js?v=229"></script>
   <script src="tribeca-ui-accessibility-v253.js?v=263.2"></script>
   <script src="tribeca-material-toggle-v254.js?v=254.1"></script>
