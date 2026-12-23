@@ -373,13 +373,13 @@ test('Recorridos de estudio y seguimiento con datos de demostración',async({pag
     const st=window.TribecaAuth,d=st.data;
     const tables={teacher_activity_log:[],exam_attempts:[],tribeca_study_intervals:[]};
     for(let i=0;i<5;i++){
-      const ts=Date.now()-i*86400000-300000;
+      const ts=i===2?new Date(new Date(Date.now()-i*86400000).toISOString().slice(0,10)+'T12:00Z').valueOf():Date.now()-i*86400000-300000;
       const date=new Date(ts).toISOString();
       const p=d.students[i%3],mat=d.materials[i%2];
       const row={id:'demo-'+i,user_id:p.id,material_id:mat.id,title:mat.title,subject:mat.subject,created_at:date};
       tables.teacher_activity_log.push({...row,actor_id:p.id,action_type:'resource_open',details:{material_id:mat.id}});
       tables.exam_attempts.push({...row,score:[8,5,7,9,6][i],max_score:10,completed_at:date,correction:{},answers:[]});
-      tables.tribeca_study_intervals.push({...row,session_id:'demo-'+i,started_at:new Date(ts-30000-i*5000).toISOString(),ended_at:date,checks:[{k:'1-1',status:i%3===1?'wrong':'ok'}]});
+      tables.tribeca_study_intervals.push({...row,session_id:'demo-'+i,started_at:new Date(ts-30000-i*5000).toISOString(),ended_at:date,checks:i===2?[{k:'1-1',status:'wrong',at:ts-23000},{k:'1-1',status:'ok',at:ts-21000}]:i===1?[{k:'1-1',status:'wrong',at:ts-13000},{k:'1-1',status:'wrong',at:ts-8000},{k:'1-1',status:'wrong',at:ts-1000}]:[{k:'1-1',status:i%3===1?'wrong':'ok',at:ts-5000}]});
     }
     st.client={from(t){const query=new Proxy({},{get:(_,key)=>key==='then'?ok=>ok({data:tables[t]||[],error:null}):()=>query});return query}};
     window.TribecaRenderInlineSection('activityAnalytics',{});
@@ -387,6 +387,19 @@ test('Recorridos de estudio y seguimiento con datos de demostración',async({pag
   await expect(page.locator('.ta310kpi').first()).toBeVisible();
   await snapshot('05-seguimiento');
   await expect(page.locator('.ta330intro')).toContainText('2 pendientes');
+  await expect(page.locator('.ta330learning')).toContainText('Volver a comprobar otro día (1)');
+  if(page.viewportSize().width<=760){
+    const summary=page.locator('.ta330filters > summary');
+    await expect(summary).toContainText('Filtros');
+    await summary.click();
+    await expect(page.locator('.ta310tools [data-f="from"]')).toBeVisible();
+    await page.locator('.ta310tools [data-f="person"]').selectOption({label:'Cris Demo'});
+    await expect(summary).toContainText('Cris Demo');
+    await page.locator('.ta310tools [data-f="person"]').selectOption({index:0});
+    await expect(summary).not.toContainText('Cris Demo');
+    await summary.click();
+    await expect(page.locator('.ta310tools [data-f="from"]')).not.toBeVisible();
+  }
   await page.locator('.ta330charts > summary').click();
   await snapshot('06-graficas','.ta311rings');
   await page.locator('.ta330charts > summary').click();

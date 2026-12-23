@@ -117,6 +117,7 @@ const style=document.createElement('style');style.textContent=[
 '@media(prefers-color-scheme:dark){.ta310{--blue:#689ef6;--teal:#44c7ac;--gold:#ffaf72;--purple:#b99af7}}.ta310.dark{--blue:#8eb8ff;--teal:#63d8b8;--gold:#ffb37a;--purple:#cfafff}.ta310.light{--blue:#2256ad;--teal:#006859;--gold:#993e06;--purple:#6340a6}'
 ,".ta311rings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px;margin:12px 0}.ta311ringcard{border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0;background:#8395b50a}.ta311ringcard h3{margin:0 0 9px!important;font-size:14px!important;font-weight:750}.ta311ringbody{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.ta311circle{width:112px;height:112px;position:relative;flex:none}.ta311circle svg{width:112px;height:112px;display:block}.ta311center{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;line-height:1.15;text-align:center}.ta311center b{font-size:20px;font-variant-numeric:tabular-nums}.ta311center small{font-size:10px;max-width:76px}.ta311ringlegend{flex:1 1 130px;display:grid;gap:7px}.ta311ringlegend>div{display:grid;grid-template-columns:9px 1fr auto;align-items:center;gap:6px;font-size:12px}.ta311ringlegend i{width:9px;height:9px;border-radius:50%}.ta311ringlegend b{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}.ta311ringlegend span{overflow-wrap:anywhere}@media(max-width:390px){.ta311ringbody{gap:8px}.ta311circle{width:100px;height:100px}.ta311circle svg{width:100px;height:100px}.ta311ringlegend{flex-basis:110px}}"
 ,'.ta330bar{display:grid;align-items:center;gap:12px;grid-template-columns:9em 1fr auto;margin:10px 0;font-size:15px;font-variant-numeric:tabular-nums}.ta330bar .ta310rail{height:12px}.ta330bar b{min-width:6em;text-align:end}.ta330intro{font-size:16px;margin-bottom:12px}.ta330intro strong{color:var(--gold)}.ta330caption{font-size:14px;padding-block:4px 10px}.ta310.light .ta330bar{--blue:#466b9a;--teal:#086448}.ta310.light .ta330bar .ta310rail{background:#e2ebe6}.ta310.light .ta330bar .ta310rail i{background:var(--tone)}.ta330learning{padding-block-end:6px}.ta310switch button[aria-pressed=true]{background:#103f30;color:white;border-color:#103f30}'
+,'.ta310 .ta330filters>summary{font-size:14px;font-weight:600;min-height:44px;overflow-wrap:anywhere}.ta310 .ta330learning>h3,.ta310 .ta310top h2{font-family:Georgia,serif;font-weight:700;letter-spacing:-.02em}.ta310.light .ta330learning>h3,.ta310.light .ta310top h2{color:#103f30}.ta310 .ta330learning>h3{font-size:1.28rem;margin-top:14px}.ta310 .ta330intro strong{font-weight:700}.ta310 .ta330intro{font-size:15px}.ta310 .ta330learning .ta330bar,.ta310 .ta330learning summary{font-size:15px}.ta310 .ta330learning details>summary{min-height:46px}.ta310 .ta330learning summary b{font-weight:600}.ta310 .ta310top button,.ta310switch>button{min-height:44px}.ta310 .ta310tools :is(select,input){min-height:44px}.ta310 .ta330learning .ta330caption{line-height:1.45}'
 ,'@media (max-width:520px){.ta330bar{grid-template-columns:1fr auto;gap:5px}.ta330bar .ta310rail{grid-row:2;grid-column:1/-1}.ta310tools label{flex:1 1 43%;max-width:100%}.ta310tools :is(select,input){font-size:16px}.ta310tools label>input{width:100%}}'
 ,'@media (prefers-reduced-motion:no-preference){.ta330bar .ta310rail i{transform-origin:left center;animation:ta330rise 180ms ease-out}.ta310switch button{transition:background-color 140ms ease,color 140ms ease}@keyframes ta330rise{from{transform:scaleX(.95);opacity:.75}to{transform:none;opacity:1}}}'
 ].join('\n');document.head.append(style);
@@ -307,15 +308,18 @@ function evidencePanel(events){
  const perPerson=grouped(result.items,x=>x.person.id).map(rows=>({name:name(rows[0].person),total:rows.length,initial:rows.filter(x=>x.first.status==='ok').length,final:rows.filter(x=>x.last.status==='ok').length,pending:rows.filter(x=>x.last.status!=='ok').length})).sort((a,b)=>b.pending-a.pending||b.total-a.total);
  const pending=result.items.filter(x=>x.last.status!=='ok').sort((x,y)=>y.errors-x.errors);
  const repeated=pending.filter(x=>x.errors>=3).length;
- const fixed=result.items.filter(x=>x.first.status!=='ok'&&x.last.status==='ok').length;
+ const corrected=result.items.filter(x=>x.first.status!=='ok'&&x.last.status==='ok');
+ const fixed=corrected.length;
+ const sameDay=corrected.filter(x=>x.checks.every(c=>Number.isFinite(+c.at)&&+c.at>0)&&day(+x.first.at)===day(+x.last.at));
+ const revisit=sameDay.length?'<details><summary><b>Volver a comprobar otro día ('+sameDay.length+')</b></summary><p class="ta310note">En el periodo elegido, estas preguntas pasaron de error a acierto en un solo día. Prueba un ejemplo equivalente sin pistas.</p>'+sameDay.map(x=>'<div class="ta310item" style="--tone:var(--teal)"><b>'+esc(name(x.person))+'</b> · '+esc(x.material)+'<br>'+esc(x.question||'Apartado '+code(x.key))+'<br><small>'+esc(label(day(+x.last.at)))+'</small></div>').join('')+'</details>':'';
  const row=(label,n,color)=>'<div class="ta330bar"><span>'+label+'</span>'+rail([[color,n]],result.total)+'<b>'+n+' / '+result.total+'</b></div>';
  const queue=pending.map(x=>'<div class="ta310item" style="--tone:var(--gold)"><b>'+esc(name(x.person))+'</b> · '+esc(x.material)+'<br>'+esc(x.question||'Apartado '+code(x.key))+'<br><small>'+x.errors+(x.errors===1?' error':' errores')+' · '+(x.last.status==='form'?'Comprobar el formato de la respuesta':'Pedir el primer paso y probar un ejemplo equivalente')+'</small></div>').join('');
  return '<section class="ta320evidence ta330learning"><h3>Qué conviene repasar</h3>'+
-  '<div class="ta330intro" role="status"><strong>'+result.unresolved+(result.unresolved===1?' pendiente':' pendientes')+'</strong> · '+repeated+' con tres o más errores · '+fixed+(fixed===1?' corregida':' corregidas')+'</div>'+
-  row('Acierto inicial',result.initial,'blue')+row('Último acierto',result.final,'teal')+
-  '<p class="ta330caption">'+perPerson.length+(perPerson.length===1?' estudiante':' estudiantes')+' con respuestas comprobadas. Cada pregunta cuenta una vez por persona y material. El último acierto no demuestra recuerdo posterior.</p>'+
-  (pending.length?'<details><summary><b>Revisar pendientes por orden de repetición ('+pending.length+')</b></summary>'+queue+'</details>':'')+
-  '<details><summary>Cómo se cuentan las respuestas</summary><p class="ta310note">'+result.independent+' aciertos iniciales sin uso registrado del botón de ayuda. Una pregunta corregida pasó de error a acierto dentro del periodo. Las respuestas en papel y las aperturas quedan fuera de estas barras.</p></details>'+
+  '<div class="ta330intro" role="status"><strong>'+result.unresolved+(result.unresolved===1?' pendiente':' pendientes')+'</strong> · '+repeated+' con 3 o más errores · '+fixed+(fixed===1?' corregida':' corregidas')+'</div>'+
+  row('Acierto inicial',result.initial,'blue')+row('Acierto final',result.final,'teal')+
+  '<p class="ta330caption">'+perPerson.length+(perPerson.length===1?' estudiante':' estudiantes')+' con respuestas comprobadas. Cada pregunta cuenta una vez por persona y material. Conviene comprobar otro día lo aprendido.</p>'+
+  (pending.length?'<details><summary><b>Revisar pendientes ('+pending.length+')</b></summary>'+queue+'</details>':'')+
+  revisit+'<details><summary>Cómo se cuentan las respuestas</summary><p class="ta310note">'+result.independent+' aciertos iniciales sin uso registrado del botón de ayuda. Una pregunta corregida pasó de error a acierto dentro del periodo. Las respuestas en papel y las aperturas quedan fuera de estas barras.</p></details>'+
   '<details><summary>Ver por alumno y respuestas concretas</summary>'+perPerson.map(x=>'<div class="ta310row ta320person"><b>'+esc(x.name)+'</b><span>'+x.initial+'/'+x.total+' iniciales · '+x.final+'/'+x.total+' finales · '+x.pending+' pendientes</span></div>').join('')+
   result.items.filter(x=>x.errors||x.first.help).sort((a,b)=>b.errors-a.errors).slice(0,40).map(x=>'<div class="ta310item" style="--tone:var(--'+(x.last.status==='ok'?'teal':'gold')+')"><b>'+esc(name(x.person))+'</b> · '+esc(x.material)+' · '+esc(x.question||'Apartado '+code(x.key))+'<br><small>'+x.checks.length+' intentos; '+x.errors+' errores o problemas de formato. Primera: '+esc(x.first.answer??statusLabel[x.first.status])+' · Última: '+esc(x.last.answer??statusLabel[x.last.status])+(x.last.help?' · con ayuda':'')+'</small></div>').join('')+'</details></section>'
 }
@@ -429,14 +433,22 @@ function ring(title,parts,center,sub){
  return '<section class="ta311ringcard"><h3>'+esc(title)+'</h3><div class="ta311ringbody"><div class="ta311circle"><svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="43" fill="none" stroke="#94a3b84d" stroke-width="12"/>'+arcs+'</svg><div class="ta311center"><b>'+esc(center)+'</b><small>'+esc(sub)+'</small></div></div><div class="ta311ringlegend">'+parts.map(p=>'<div><i style="background:'+p.color+'"></i><span>'+esc(p.label)+'</span><b>'+esc(p.value??number(p.n))+'</b></div>').join('')+'</div></div></section>'
 }
 function visualSummary(events,s){
- const assigned=window.TribecaAudience330||(typeof visibleForProfile==='function'?((m,p)=>visibleForProfile(m,p,true)):null);
+ const matchesAudience=window.TribecaAudience330||(typeof visibleForProfile==='function'?((m,p)=>visibleForProfile(m,p,true)):null);
+ // La base del gráfico es la asignación actual. Una selección individual delimita el grupo.
+ const assigned=(m,p)=>{
+  if(!matchesAudience||!matchesAudience(m,p))return false;
+  if(!['selected','user'].includes(m.target_scope||m.scope))return true;
+  let ids=m.target_user_ids;
+  if(typeof ids==='string'){try{ids=JSON.parse(ids)}catch{ids=ids.split(',')}}
+  return Array.isArray(ids)&&ids.some(id=>String(id).trim()===String(p.id))
+ };
  const materials=(state().data.materials||[]).filter(m=>m.active!==false&&!m.hidden&&m.subject===opt.subject);
  const roster=(state().data.students||[]).filter(p=>p.active!==false&&!p.archived&&(!opt.person||p.id===opt.person)&&(!opt.group||group(p)===opt.group)&&(!opt.subject||(assigned&&materials.some(m=>assigned(m,p)))));
  const activity=events.filter(e=>e.mid&&(e.kind==='time'||e.kind==='progress'||e.kind==='open'||e.kind==='exam'||e.kind==='done'));
  const engaged=new Set(activity.map(e=>e.id)),n=roster.length,active=roster.filter(p=>engaged.has(p.id)).length;
  const colors=['#287e80','#3863bd','#a76a1b','#8058b3','#c76a76','#7b8fa6'];
  let html=opt.subject&&!n?'<p class="ta310note">'+engaged.size+' con actividad en la materia. No hay una base actual para calcular un porcentaje.</p>':ring(opt.subject?'Participación · asignación actual':'Participación en materiales',[{n:active,label:'Con actividad',color:colors[0]},{n:Math.max(0,n-active),label:'Sin evidencia en los filtros',color:'#94a3b8'}],active+'/'+n,'alumnado');
- if(opt.subject&&n)html+='<p class="ta310note">Base actual de alumnado con acceso a algún material de esta materia. La asignación pudo cambiar durante el periodo. Actividad fuera de esa base · '+(engaged.size-active)+'.</p>';
+ if(opt.subject&&n)html+='<p class="ta310note">Base actual de alumnado con algún material asignado y visible de esta materia. La asignación pudo cambiar durante el periodo. Actividad fuera de esa base · '+(engaged.size-active)+'.</p>';
  const timeGroups=grouped(events.filter(e=>e.range),e=>e.id).map(a=>({n:stats(a).total||0,label:name(a[0].p)})).filter(p=>p.n>0).sort((a,b)=>b.n-a.n);
  const timeParts=timeGroups.slice(0,5).map((p,i)=>({...p,color:colors[i],value:duration(p.n)}));if(timeGroups.length>5){let rest=timeGroups.slice(5).reduce((a,p)=>a+p.n,0);timeParts.push({n:rest,label:'Resto',color:colors[5],value:duration(rest)})}
  html+=ring('Tiempo registrado',timeParts.length?timeParts:[{n:0,label:'Sin intervalos disponibles',color:'#94a3b8',value:'—'}],s.total==null?'—':Math.round(s.total/60000)+' min','tiempo medido');
@@ -506,6 +518,17 @@ function mount(root){
  let bg=root;let dark=matchMedia('(prefers-color-scheme: dark)').matches;
  while(bg){let color=getComputedStyle(bg).backgroundColor.match(/[\d.]+/g);if(color&&color.length>=3&&Number(color[3]??1)>.6){dark=Number(color[0])*.3+Number(color[1])*.6+Number(color[2])*.1<125;break}bg=bg.parentElement}
  panel.className='ta310 '+(dark?'dark':'light');panel.innerHTML='<div class="ta310top"><h2>Actividad del alumnado</h2><button type="button" data-refresh>Actualizar</button></div><div class="ta310tools"><label>Desde<input type="date" data-f="from" value="'+opt.from+'"></label><label>Hasta<input type="date" data-f="to" value="'+opt.to+'"></label><label>Grupo<select data-f="group">'+options(groups.map(g=>[g,g]),opt.group,'Todos')+'</select></label><label>Alumno/a<select data-f="person">'+list()+'</select></label><label>Asignatura<select data-f="subject"><option>Todas</option></select></label><label>Agrupar<select data-f="by"><option value="day">Por día</option><option value="person">Por alumno</option></select></label></div><div class="ta310body" aria-live="polite"></div>';
+ if(matchMedia('(max-width: 760px)').matches) {
+  const box=document.createElement('details'),summary=document.createElement('summary'),tools=panel.querySelector('.ta310tools');
+  box.className='ta330filters';
+  const compactDate=d=>String(d||'').split('-').reverse().join('/')||'Elegir fecha';
+  const explain=()=>{
+   const selection=[opt.group,people.find(p=>p.id===opt.person),opt.subject].map(v=>typeof v==='object'&&v?name(v):v).filter(Boolean);
+   summary.textContent='Filtros · '+compactDate(opt.from)+' – '+compactDate(opt.to)+(selection.length?' · '+selection.join(' · '):'');
+  };
+  tools.before(box);box.append(summary,tools);explain();
+  box.addEventListener('change',()=>queueMicrotask(explain));
+ }
  panel.querySelector('[data-f="by"]').value=opt.by;
  nav.onclick=e=>{let b=e.target.closest('[data-310tab]');if(!b)return;tab=b.getAttribute('data-310tab');show(root);if(tab==='sessions'&&!loaded)refresh()};
  panel.onchange=e=>{let k=e.target.dataset.f;if(!k||local!==panel)return;opt[k]=e.target.value;opt.limit=14;

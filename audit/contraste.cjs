@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * Tribeca Aula 329.3 · Contraste de seis decisiones de seguimiento.
+ * Tribeca Aula 330.0 · Contraste de siete decisiones de seguimiento.
  * Ejecución con Node 18 o posterior, sin instalar dependencias.
  * node audit/contraste.cjs [raíz-local-del-código] [--auth ruta-de-la-copia.js] [--json]
  * 0 = todos conformes, 1 = diferencias, 2 = pruebas incompletas.
@@ -30,7 +30,7 @@ const root = args[0] ? path.resolve(args[0]) :
   [path.resolve(__dirname,'..'), __dirname, process.cwd()].find(dir=>
     Object.values(files).every(file=>fs.existsSync(path.join(dir,file)))) || path.resolve(__dirname,'..');
 const report = {
-  referencia:'Tribeca Aula 329.3', node:process.version, archivos:[], casos:[],
+  referencia:'Tribeca Aula · auditoría 01', node:process.version, archivos:[], casos:[],
   limites:[
     'Pruebas de funciones reales con identidades y datos sintéticos. No estiman la frecuencia en producción.',
     'Se simulan formularios, clics, mensajes, escritura en memoria, avisos e impresión. Sin navegador, red, base de datos, cuentas ni cambios en la aplicación.',
@@ -244,6 +244,26 @@ test('C6','Denominador de participación por asignatura',
     const html=visualSummary(events,summary),ratio=html.match(/class="ta311center"><b>([^<]+)</);
     if(!ratio)throw Error('Indicador de participación no localizado');
     return {destinatarios:students.filter(p=>visibleForProfile(material,p,true)).length,
+      aperturas:summary.opens,participacion:ratio[1]};
+  `]);
+
+test('C7','Participación con aula y lista individual',
+  'Dos estudiantes ficticios del mismo grupo. La única actividad de la materia señala al segundo como destinatario y él la abre. Se comprueba solo el denominador docente.',
+  {destinatarios:1,aperturas:1,participacion:'1/1'},
+  ()=>['const window={};',auth('function parseArrayField(','function focusModeEnabledForProfile('),
+    panelHeader(),panelLabels(),panel('function model()','function evidencePanel('),
+    panel('function ring(','function pedagogicalNotes('),`
+    const roleTeacher=()=>true,students=[{id:'P1',active:true},{id:'P2',active:true}];
+    const material={id:'M',class_id:'A',subject:'Filosofía',target_scope:'selected',target_user_ids:['P2']};
+    const State={profile:{id:'D1',role:'teacher'},data:{students,materials:[material],classrooms:[{id:'A',active:true}],classStudents:students.map(p=>({user_id:p.id,class_id:'A',active:true}))}};
+    window.TribecaAuth=State; const opt={subject:'Filosofía'};
+    const loaded={from:'2026-01-01',to:'2026-01-01',data:[[],[
+      {actor_id:'P2',action_type:'resource_open',created_at:'2026-01-01T12:00:00Z',details:{material_id:'M'}}
+    ],[],[],[]]};
+    const {events}=model(),summary=stats(events);
+    const html=visualSummary(events,summary),ratio=html.match(/class="ta311center"><b>([^<]+)</);
+    if(!ratio)throw Error('Indicador de participación no localizado');
+    return {destinatarios:students.filter(p=>material.target_user_ids.includes(p.id)).length,
       aperturas:summary.opens,participacion:ratio[1]};
   `]);
 
