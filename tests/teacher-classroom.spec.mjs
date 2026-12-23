@@ -177,3 +177,60 @@ test('El atlas privado conserva el aislamiento y los controles en el visor',asyn
   await viewer.locator('[data-ta267-viewer-close]').click();
   await expect(viewer).toHaveCount(0);
 });
+
+test('Práctica de fontes e láminas · revisión e recuperación sen sesión',async({page})=>{
+  const errors=[];
+  page.on('pageerror',err=>errors.push(err.message));
+  await page.setContent('<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}iframe{display:block;width:100%;height:90vh;border:none}</style><iframe sandbox="allow-scripts allow-forms allow-popups allow-modals"></iframe>');
+  await page.addScriptTag({path:'tribeca-estudio.js'});
+  await page.addScriptTag({path:'resource-progress.js'});
+  await page.evaluate(()=>{
+    const m='practica-qa';
+    window.TribecaAuth={profile:{id:'qa',role:'student'},data:{resourceProgress:[]}};
+    const f=document.querySelector('iframe');
+    addEventListener('message',e=>{
+      if(e.source===f.contentWindow&&e.data?.state?.activity){
+        window.TribecaAuth.data.resourceProgress=[{material_id:m,user_id:'qa',state:{bridge:e.data.state}}];
+      }
+    });
+    const check=['Proba A','Proba B','Conclusión'];
+    const task={key:'doc-qa',kind:'source',title:'Lectura',n:25,task:'Interpreta os datos.',model:'Unha interpretación',excerpt:'Ano | Valor\n1850 | 30',source:'Proba',check};
+    const h={kind:'historia',n:25,question:'Texto de proba',timeline:[['1850','Un feito']],answer:'Modelo',read:'Documento',trap:'Erro',lab328:{tasks:[task]}};
+    const html=`<!doctype html><html lang="gl"><body><nav id="quick"></nav><script>
+    window.Hist={state:window.TribecaResourceState.load()||{},save(){window.TribecaResourceState.save(this.state,40)}};
+    </script></body></html>`;
+    const load=(doc,data)=>{f.srcdoc=window.TribecaProgress.injectBridgeIntoHtml(window.TribecaEstudo(doc,'tribeca-estudo-327:'+JSON.stringify(data)),m)};
+    window.loadQAHistory=()=>load(html,h);
+    window.loadQAArt=()=>load(`<!doctype html><html lang="gl"><body><section id="sec0"><h1>Sala</h1></section><script>
+      const D={code:'qa',works:[{id:'a01'}],type:'atlas'},G={names:{a01:['Primeira'],a02:['Segunda']}};
+      const api=window.TribecaResourceState,key='arte.gl.1.'+D.code;
+      const S={},thumb=()=>'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=',srcNote=()=>'',persist=()=>{};
+    </script></body></html>`,{kind:'arte',records:{},lab328:{tasks:[{...task,kind:'visual',excerpt:'',ids:['a01','a02'],key:'pair-qa'}]}});
+    window.loadQAHistory();
+  });
+  const doc=page.frameLocator('iframe'),desk=doc.locator('#caderno328');
+  await doc.locator('#document').click();
+  await expect(desk.locator('tbody td')).toHaveText('30');
+  await desk.locator('#review').click();
+  await expect(desk.locator('.review')).toBeHidden();
+  await desk.locator('textarea').fill('Unha proba persoal');
+  await desk.locator('#review').click();
+  await desk.locator('[data-criterion]').first().check();
+  await expect.poll(()=>page.evaluate(()=>window.TribecaAuth.data.resourceProgress[0]?.state.bridge.activity.practice328?.['doc-qa']?.checks?.[0])).toBe(true);
+  await desk.locator('#close').click();
+  await page.evaluate(()=>window.loadQAHistory());
+  await expect(desk.locator('textarea')).toHaveCount(0);
+  await doc.locator('#document').click();
+  await expect(desk.locator('textarea')).toHaveValue('Unha proba persoal');
+  await expect(desk.locator('[data-criterion]').first()).toBeChecked();
+  await page.evaluate(()=>window.loadQAArt());
+  await doc.locator('.start328 button').click();
+  await expect(desk.locator('.pair img')).toHaveCount(2);
+  await desk.locator('[data-zoom]').first().click();
+  await desk.locator('#plus').click();
+  await desk.locator('#back').click();
+  await desk.locator('#paper').click();
+  await expect(desk.locator('.review')).toBeVisible();
+  expect(await desk.locator('#desk').evaluate(d=>d.scrollWidth<=d.clientWidth+1)).toBeTruthy();
+  expect(errors).toEqual([]);
+});
