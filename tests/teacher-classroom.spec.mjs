@@ -329,6 +329,11 @@ test('Recorridos de estudio y seguimiento con datos de demostración',async({pag
     d.resourceProgress=[{user_id:s.profile.id,material_id:d.materials[1].id,completed:false,progress_percent:40,updated_at:new Date().toISOString(),last_seen_at:new Date().toISOString()}];
     window.openTool('home');
   });
+  const changeTheme333=async dark=>{
+    await page.locator('#ta289-theme').dispatchEvent('click');
+    await expect(page.locator('body')).toHaveAttribute('data-theme',dark?'dark':'light');
+    await expect(page.locator('html')).toHaveAttribute('data-theme',dark?'dark':'light');
+  };
   const snapshot=async(label,selector)=>{
     await page.evaluate(async()=>{await document.fonts.ready;window.scrollTo({top:0,behavior:'instant'})});
     if(selector)await page.locator(selector).first().evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
@@ -341,10 +346,60 @@ test('Recorridos de estudio y seguimiento con datos de demostración',async({pag
       return {viewport:[innerWidth,innerHeight],height:root.scrollHeight,overflow:root.scrollWidth-root.clientWidth,controls:controls.length,below44:controls.filter(r=>Math.min(r.width,r.height)<43.9).length,below24:controls.filter(r=>Math.min(r.width,r.height)<23.9).length,rings:document.querySelectorAll('.ta311rings > *').length,firstGraph:rect('.ta330bar'),topRings:rect('.ta311rings'),topKpi:rect('.ta310kpi'),unitsRequired:document.querySelector('[name="units"]')?.required};
     });
     expect.soft(m.overflow,'Sin desplazamiento del documento').toBeLessThanOrEqual(2);
+    if(/^(01b|01c|04b|04c|05)/.test(label)){
+      const sample=await page.evaluate(()=>{
+        const luminance=rgb=>{
+          const [r,g,b]=rgb.slice(0,3).map(v=>v/255).map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4);
+          return 0.2126*r+0.7152*g+0.0722*b;
+        };
+        const components=color=>color.match(/[0-9.]+/g).map(Number);
+        const ratio=el=>{
+          const fg=luminance(components(getComputedStyle(el).color));
+          let layer=el;
+          while(layer){
+            const color=components(getComputedStyle(layer).backgroundColor);
+            if(color.length===3||color[3]===1){
+              const bg=luminance(color);
+              return (Math.max(fg,bg)+0.05)/(Math.min(fg,bg)+0.05);
+            }
+            layer=layer.parentElement;
+          }
+          return null;
+        };
+        const headers='#inicio :is(.ta275-student-welcome h1,.ta267-workspace .ta-index-title,.ta283-greeting h1,.ta283-home .ta331-start h2,.ta283-home .ta-agenda h2,.ta310top h2,.ta330learning .ta333compare h3)';
+        return [...document.querySelectorAll(headers)].filter(e=>e.getBoundingClientRect().width>1).map(e=>[e.textContent.trim().slice(0,30),ratio(e)]);
+      });
+      expect.soft(sample.length,'Títulos medidos').toBeGreaterThan(0);
+      m.headings=sample.length;
+      m.minContrast=Number(Math.min(...sample.map(r=>r[1])).toFixed(2));
+      expect.soft(sample.filter(([,v])=>v==null||v<4.5),'Contraste en '+label).toEqual([]);
+    }
     console.log('RESUMEN-UX '+testInfo.project.name+' '+label+' '+JSON.stringify(m));
     await page.screenshot({path:testInfo.outputPath(label,'teacher-classroom.png'),scale:'css',animations:'disabled'});
   };
   await snapshot('01-inicio');
+  await page.evaluate(()=>{
+    const d=window.TribecaAuth.data;
+    const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid'}).format(new Date());
+    d.events=[{date:day,id:'qa333-exam',title:'Inglés',type:'exam',event_type:'exam',exam_units:['3'],scope:'all'}];
+    d.resourceProgress[0].state={bridge:{activity:{studyBook329:true,exam:true,submitted:false,run:{submitted:false},examDraft:{answered:2,total:4}},activityPercent:0}};
+    const last={...d.classSubjects[0],id:'95000000-0000-4000-8000-000000000075',subject:'Educación Plástica',sort_order:7};
+    d.classSubjects.push(last);
+    window.openTool('home');
+  });
+  const primary=page.locator('.ta331-student-tools');
+  await expect(primary.locator('[data-t16-tool="newDate"]')).toBeVisible();
+  await expect(primary.locator('.ta331-exam')).toContainText('Inglés');
+  await expect(page.locator('.ta331-resume')).toContainText('Sin entregar');
+  const search333=page.locator('[data-find333]');
+  await search333.fill('matematicas');
+  await expect(page.locator('.ta-index-open:visible')).toHaveCount(1);
+  await page.locator('[data-clear333]').click();
+  await expect(page.locator('.ta-index-open:visible')).toHaveCount(5);
+  await snapshot('01b-examen-hoy');
+  await changeTheme333(true);
+  await snapshot('01c-noche');
+  await changeTheme333(false);
   await page.evaluate(ids=>window.TribecaRenderInlineSection('classSubjectDetail',{classId:ids.classId,classSubjectId:ids.subjectId,subject:'Matemáticas'}),QA_IDS);
   await snapshot('02-materia');
   await page.evaluate(ids=>{
@@ -370,6 +425,22 @@ test('Recorridos de estudio y seguimiento con datos de demostración',async({pag
   });
   await snapshot('04-docente');
   await page.evaluate(()=>{
+    const d=window.TribecaAuth.data;
+    const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid'}).format(new Date());
+    const weekday=(new Date(today+'T12:00Z').getUTCDay()+6)%7+1;
+    d.schedules=d.students.map((st,i)=>({user_id:st.id,weekday,start_time:i<3?'10:00':'11:00',end_time:i<3?'11:00':'12:00',class_type:i<3?'group':'individual',active:true}));
+    window.openTool('home');
+  });
+  await snapshot('04b-agenda');
+  await expect(page.locator('.ta333-metric')).toHaveCount(4);
+  for(const key of ['events','classes','day']){
+    await page.locator('[data-jump333="'+key+'"]').click();
+    await expect(page.locator('.ta283-'+key+' h2').first()).toBeFocused();
+  }
+  await changeTheme333(true);
+  await snapshot('04c-noche');
+  await changeTheme333(false);
+  await page.evaluate(()=>{
     const st=window.TribecaAuth,d=st.data;
     const tables={teacher_activity_log:[],exam_attempts:[],tribeca_study_intervals:[]};
     for(let i=0;i<5;i++){
@@ -386,7 +457,12 @@ test('Recorridos de estudio y seguimiento con datos de demostración',async({pag
   });
   await expect(page.locator('.ta310kpi').first()).toBeVisible();
   await snapshot('05-seguimiento');
+  await changeTheme333(true);
+  await snapshot('05c-noche');
+  await changeTheme333(false);
   await expect(page.locator('.ta330intro')).toContainText('2 pendientes');
+  await expect(page.locator('.ta333ratio').first()).toContainText('2 / 5');
+  await expect(page.locator('[data-range333]')).toHaveValue('7');
   await expect(page.locator('.ta330learning')).toContainText('Volver a comprobar otro día (1)');
   if(page.viewportSize().width<=760){
     const summary=page.locator('.ta330filters > summary');
@@ -405,7 +481,10 @@ test('Recorridos de estudio y seguimiento con datos de demostración',async({pag
   await page.locator('.ta330charts > summary').click();
   await page.locator('.ta330learning details').first().locator('summary').click();
   await snapshot('06b-pendientes','.ta330learning details[open]');
-  await page.locator('[data-310tab="detail"]').first().click();
+  const jump333=page.locator('.ta330learning details[open] [data-person333]').first();
+  const id333=await jump333.getAttribute('data-person333');
+  await jump333.click();
+  await expect(page.locator('[data-ta279-student="'+id333+'"]')).toHaveAttribute('aria-pressed','true');
   await snapshot('07-detalle');
   await page.setViewportSize({width:320,height:680});
   await page.emulateMedia({reducedMotion:'reduce'});
@@ -475,6 +554,11 @@ test('Recorridos de estudio y seguimiento con datos de demostración',async({pag
     await sessions();
     const start30 = new Date(Date.parse(to+'T12:00Z')-29*86400000).toISOString().slice(0,10);
     await checkSessions(start30);
+    await expect(page.locator('[data-range333]')).toHaveValue('30');
+    await page.locator('[data-range333]').selectOption('7');
+    await checkSessions(new Date(Date.parse(to+'T12:00Z')-6*86400000).toISOString().slice(0,10));
+    await page.locator('[data-reset333]').click();
+    await expect(field('person')).toHaveValue('');
   }
 
 });
@@ -575,7 +659,11 @@ test('Inicio · retomar, pedir ejercicios, preparar, corregir y previsualizar si
   await expect(page.locator('.ta331-start')).toHaveCount(0);
   await page.locator('.ta331-student-tools [data-t16-tool="requestHelp"]').click();
   await expect(page.locator('[data-ta294-form="request"]')).toBeVisible();
-  await home();
+  if(await page.locator('#ta276-mobile-bar').isVisible()){
+    await expect(page.locator('.ta333-return')).toBeVisible();
+    await page.locator('.ta276-mobile-brand').click();
+    await expect(page.locator('.ta333-return')).toBeHidden();
+  }else await home();
   await resume.click();
   const viewer=page.locator('#ta267MaterialViewer');
   await expect(viewer).toBeVisible();
@@ -853,4 +941,41 @@ test('Lectura guiada · un desplazamiento, información sin reiniciar y PDF inde
   await expect(viewer.locator('iframe[data-paper314]')).toHaveCount(0);
   await viewer.locator('[data-ta267-viewer-close]').click();
   await expect(viewer).toHaveCount(0);
+});
+
+
+// Anexar a tests/teacher-classroom.spec.mjs. Solo servidor de ensayo y cliente de acceso ficticio.
+test('Carga inicial y entrada a la materia con cuenta sintética', async ({page,baseURL},testInfo)=>{
+  test.skip(!baseURL||new URL(baseURL).hostname!=='127.0.0.1','Solo servidor de pruebas local');
+  const origin=new URL(baseURL).origin;
+  let bundle=0;
+  await page.route('**/*',route=>{
+    const u=new URL(route.request().url());
+    if(u.origin!==origin||u.pathname.includes('/rest/v1/'))return route.abort();
+    if(u.pathname.endsWith('/supabase-auth.js'))bundle++;
+    if(u.pathname.endsWith('/seeded-auth-bootstrap.js'))return route.fulfill({
+      contentType:'application/javascript',
+      body:'window.tribecaCreateAuthClient=async()=>({rpc:async()=>({data:null,error:null}),auth:{getSession:async()=>({data:{session:null}}),signInWithPassword:async()=>{throw Error("Prueba local")}}})'
+    });
+    return route.continue();
+  });
+  await page.goto('./#inicio',{waitUntil:'domcontentloaded'});
+  await expect(page.locator('#t16LoginForm')).toBeVisible({timeout:45000});
+  const metric=await page.evaluate(()=>{
+    const nav=performance.getEntriesByType('navigation')[0];
+    const main=performance.getEntriesByType('resource').find(r=>new URL(r.name).pathname.endsWith('/supabase-auth.js'));
+    return {inicioJS:main?Math.round(main.startTime):null,finJS:main?Math.round(main.responseEnd):null,DOM:nav?Math.round(nav.domContentLoadedEventEnd):null};
+  });
+  await installAnonymousSyntheticStudent(page);
+  const subject=await page.evaluate(async ids=>{
+    const s=window.TribecaAuth;
+    if(s.session||s.client||s.profile?.username!=='tribeca_qa_alumno')throw Error('Solo prueba local');
+    const start=performance.now();
+    window.TribecaRenderInlineSection('classSubjectDetail',{classId:ids.classId,classSubjectId:ids.subjectId,subject:'Matemáticas'});
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    return Math.round(performance.now()-start);
+  },QA_IDS);
+  await expect(page.locator('.ta268-studio [data-ta268-id="'+QA_IDS.interactiveId+'"]')).toBeVisible();
+  expect(bundle).toBe(1);
+  console.log('CARGA-333 '+testInfo.project.name+' '+JSON.stringify({...metric,renderMateria:subject,solicitudesJSPrincipal:bundle}));
 });

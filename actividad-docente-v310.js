@@ -306,24 +306,26 @@ function evidenceOf(events){
   repeated:items.filter(x=>x.errors>=3)}
 }
 function evidencePanel(events){
- const result=evidenceOf(events);if(!result.total)return '<p class="ta310note"><b>Respuestas iniciales y finales:</b> sin comprobaciones compatibles en este período. Las aperturas y el tiempo no se convierten en aciertos.</p>';
- const perPerson=grouped(result.items,x=>x.person.id).map(rows=>({name:name(rows[0].person),total:rows.length,initial:rows.filter(x=>x.first.status==='ok').length,final:rows.filter(x=>x.last.status==='ok').length,pending:rows.filter(x=>x.last.status!=='ok').length})).sort((a,b)=>b.pending-a.pending||b.total-a.total);
+ const result=evidenceOf(events);if(!result.total)return '<p class="ta310note ta333empty"><b>Acierto inicial y final</b>Sin respuestas comprobables para estos filtros. Puedes consultar el tiempo y las aperturas por separado.</p>';
+ const perPerson=grouped(result.items,x=>x.person.id).map(rows=>({person:rows[0].person,name:name(rows[0].person),total:rows.length,initial:rows.filter(x=>x.first.status==='ok').length,final:rows.filter(x=>x.last.status==='ok').length,pending:rows.filter(x=>x.last.status!=='ok').length})).sort((a,b)=>b.pending-a.pending||b.total-a.total);
  const pending=result.items.filter(x=>x.last.status!=='ok').sort((x,y)=>y.errors-x.errors);
  const repeated=pending.filter(x=>x.errors>=3).length;
  const corrected=result.items.filter(x=>x.first.status!=='ok'&&x.last.status==='ok');
  const fixed=corrected.length;
  const sameDay=corrected.filter(x=>x.checks.every(c=>Number.isFinite(+c.at)&&+c.at>0)&&day(+x.first.at)===day(+x.last.at));
- const revisit=sameDay.length?'<details><summary><b>Volver a comprobar otro día ('+sameDay.length+')</b></summary><p class="ta310note">En el periodo elegido, estas preguntas pasaron de error a acierto en un solo día. Prueba un ejemplo equivalente sin pistas.</p>'+sameDay.map(x=>'<div class="ta310item" style="--tone:var(--teal)"><b>'+esc(name(x.person))+'</b> · '+esc(x.material)+'<br>'+esc(x.question||'Apartado '+code(x.key))+'<br><small>'+esc(label(day(+x.last.at)))+'</small></div>').join('')+'</details>':'';
- const row=(label,n,color)=>'<div class="ta330bar"><span>'+label+'</span>'+rail([[color,n]],result.total)+'<b>'+n+' / '+result.total+'</b></div>';
- const queue=pending.map(x=>'<div class="ta310item" style="--tone:var(--gold)"><b>'+esc(name(x.person))+'</b> · '+esc(x.material)+'<br>'+esc(x.question||'Apartado '+code(x.key))+'<br><small>'+x.errors+(x.errors===1?' error':' errores')+' · '+(x.last.status==='form'?'Comprobar el formato de la respuesta':'Pedir el primer paso y probar un ejemplo equivalente')+'</small></div>').join('');
- return '<section class="ta320evidence ta330learning"><h3>Qué conviene repasar</h3>'+
-  '<div class="ta330intro" role="status"><strong>'+result.unresolved+(result.unresolved===1?' pendiente':' pendientes')+'</strong> · '+repeated+' con 3 o más errores · '+fixed+(fixed===1?' corregida':' corregidas')+'</div>'+
+ const openPerson=p=>'<button type="button" class="ta333open" data-person333="'+esc(p.id)+'" aria-label="Ver ficha de '+esc(name(p))+'">Ver ficha <span aria-hidden="true">→</span></button>';
+ const task=(x,tip,ink)=>'<div class="ta310item ta333task" style="--tone:var(--'+ink+')"><div><b>'+esc(name(x.person))+'</b><span>'+esc(x.material)+' · '+esc(x.question||'Apartado '+code(x.key))+'</span><small>'+esc(tip)+'</small></div>'+openPerson(x.person)+'</div>';
+ const revisit=sameDay.length?'<details><summary><b>Volver a comprobar otro día ('+sameDay.length+')</b></summary><p class="ta310note">Estas preguntas pasaron de error a acierto el mismo día. Prueba un ejemplo equivalente sin pistas.</p>'+sameDay.map(x=>task(x,label(day(+x.last.at)),'teal')).join('')+'</details>':'';
+ const row=(title,n,color)=>'<div class="ta330bar"><span>'+title+'</span>'+rail([[color,n]],result.total)+'<span class="ta333ratio">'+n+' / '+result.total+'</span><b>'+number(n*100/result.total)+' %</b></div>';
+ const queue=pending.map(x=>task(x,x.errors+(x.errors===1?' error':' errores')+' · '+(x.last.status==='form'?'Comprobar el formato de la respuesta':'Pedir el primer paso y probar un ejemplo equivalente'),'gold')).join('');
+ const details='<details><summary>Ver por alumno y respuestas concretas</summary>'+perPerson.map(x=>'<div class="ta310row ta320person ta333task"><div><b>'+esc(x.name)+'</b><span>'+x.initial+'/'+x.total+' iniciales · '+x.final+'/'+x.total+' finales · '+x.pending+(x.pending===1?' pendiente':' pendientes')+'</span></div>'+openPerson(x.person)+'</div>').join('')+
+  result.items.filter(x=>x.errors||x.first.help).sort((a,b)=>b.errors-a.errors).slice(0,40).map(x=>'<div class="ta310item" style="--tone:var(--'+(x.last.status==='ok'?'teal':'gold')+')"><b>'+esc(name(x.person))+'</b> · '+esc(x.material)+' · '+esc(x.question||'Apartado '+code(x.key))+'<br><small>'+x.checks.length+(x.checks.length===1?' intento':' intentos')+' · '+x.errors+' con error o problema de formato<br>Primera respuesta · '+esc(x.first.answer??statusLabel[x.first.status])+(x.first.help?' · con ayuda':'')+'<br>Última respuesta · '+esc(x.last.answer??statusLabel[x.last.status])+(x.last.help?' · con ayuda':'')+'</small></div>').join('')+'</details>';
+ return '<section class="ta320evidence ta330learning" aria-label="Qué conviene repasar"><div class="ta333compare"><h3>Qué conviene repasar</h3>'+
+  '<div class="ta330intro" role="status"><strong'+(!result.unresolved?' class="ta333clear"':'')+'>'+result.unresolved+(result.unresolved===1?' pendiente':' pendientes')+'</strong>'+(repeated?'<span>'+repeated+' con 3 o más errores</span>':'')+'<span>'+fixed+(fixed===1?' corregida':' corregidas')+'</span></div>'+
   row('Acierto inicial',result.initial,'blue')+row('Acierto final',result.final,'teal')+
-  '<p class="ta330caption">'+perPerson.length+(perPerson.length===1?' estudiante':' estudiantes')+' con respuestas comprobadas. Cada pregunta cuenta una vez por persona y material. Conviene comprobar otro día lo aprendido.</p>'+
-  (pending.length?'<details><summary><b>Revisar pendientes ('+pending.length+')</b></summary>'+queue+'</details>':'')+
-  revisit+'<details><summary>Cómo se cuentan las respuestas</summary><p class="ta310note">'+result.independent+' aciertos iniciales sin uso registrado del botón de ayuda. Una pregunta corregida pasó de error a acierto dentro del periodo. Las respuestas en papel y las aperturas quedan fuera de estas barras.</p></details>'+
-  '<details><summary>Ver por alumno y respuestas concretas</summary>'+perPerson.map(x=>'<div class="ta310row ta320person"><b>'+esc(x.name)+'</b><span>'+x.initial+'/'+x.total+' iniciales · '+x.final+'/'+x.total+' finales · '+x.pending+' pendientes</span></div>').join('')+
-  result.items.filter(x=>x.errors||x.first.help).sort((a,b)=>b.errors-a.errors).slice(0,40).map(x=>'<div class="ta310item" style="--tone:var(--'+(x.last.status==='ok'?'teal':'gold')+')"><b>'+esc(name(x.person))+'</b> · '+esc(x.material)+' · '+esc(x.question||'Apartado '+code(x.key))+'<br><small>'+x.checks.length+' intentos; '+x.errors+' errores o problemas de formato. Primera: '+esc(x.first.answer??statusLabel[x.first.status])+' · Última: '+esc(x.last.answer??statusLabel[x.last.status])+(x.last.help?' · con ayuda':'')+'</small></div>').join('')+'</details></section>'
+  '<p class="ta330caption">'+perPerson.length+(perPerson.length===1?' estudiante':' estudiantes')+' · '+result.total+(result.total===1?' respuesta comprobada':' respuestas comprobadas')+'. Se cuenta cada pregunta una vez por persona y material.</p></div>'+
+  '<div class="ta333review">'+(pending.length?'<details><summary><b>Revisar pendientes ('+pending.length+')</b></summary>'+queue+'</details>':'')+revisit+details+
+  '<details><summary>Cómo se cuentan las respuestas</summary><p class="ta310note">'+result.independent+(result.independent===1?' acierto inicial':' aciertos iniciales')+' sin uso registrado del botón de ayuda. Comparamos la primera y la última respuesta comprobadas en el periodo. Una pregunta corregida pasó de error a acierto. Se excluyen el trabajo en papel y las aperturas. Para comprobar si el aprendizaje se mantiene, repite el ejercicio otro día.</p></details></div></section>'
 }
 function qualityPanel(events){
  const groups=grouped(events.filter(e=>e.mid),e=>e.id+'|'+e.mid),flags=[];
@@ -432,7 +434,7 @@ function syntaxDash(events){
 function ring(title,parts,center,sub){
  const clean=parts.filter(p=>Number.isFinite(p.n)&&p.n>0),total=clean.reduce((s,p)=>s+p.n,0),L=2*Math.PI*43;let offset=0;
  let arcs=clean.map(p=>{let n=L*p.n/total,arc='<circle cx="56" cy="56" r="43" fill="none" stroke="'+p.color+'" stroke-width="12" stroke-dasharray="'+n+' '+Math.max(0,L-n)+'" stroke-dashoffset="'+(-offset)+'" transform="rotate(-90 56 56)"/>';offset+=n;return arc}).join('');
- return '<section class="ta311ringcard"><h3>'+esc(title)+'</h3><div class="ta311ringbody"><div class="ta311circle"><svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="43" fill="none" stroke="#94a3b84d" stroke-width="12"/>'+arcs+'</svg><div class="ta311center"><b>'+esc(center)+'</b><small>'+esc(sub)+'</small></div></div><div class="ta311ringlegend">'+parts.map(p=>'<div><i style="background:'+p.color+'"></i><span>'+esc(p.label)+'</span><b>'+esc(p.value??number(p.n))+'</b></div>').join('')+'</div></div></section>'
+ return '<section class="ta311ringcard"><h3>'+esc(title)+'</h3><div class="ta311ringbody"><div class="ta311circle"><svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="43" fill="none" stroke="#94a3b84d" stroke-width="12"/>'+arcs+'</svg><div class="ta311center"><b'+(String(center).length>5?' class="ta333-compact-value"':'')+'>'+esc(center)+'</b><small>'+esc(sub)+'</small></div></div><div class="ta311ringlegend">'+parts.map(p=>'<div><i style="background:'+p.color+'"></i><span>'+esc(p.label)+'</span><b>'+esc(p.value??number(p.n))+'</b></div>').join('')+'</div></div></section>'
 }
 function visualSummary(events,s){
  const matchesAudience=window.TribecaAudience330||(typeof visibleForProfile==='function'?((m,p)=>visibleForProfile(m,p,true)):null);
@@ -448,18 +450,18 @@ function visualSummary(events,s){
  const roster=(state().data.students||[]).filter(p=>p.active!==false&&!p.archived&&(!opt.person||p.id===opt.person)&&(!opt.group||group(p)===opt.group)&&(!opt.subject||(assigned&&materials.some(m=>assigned(m,p)))));
  const activity=events.filter(e=>e.mid&&(e.kind==='time'||e.kind==='progress'||e.kind==='open'||e.kind==='exam'||e.kind==='done'));
  const engaged=new Set(activity.map(e=>e.id)),n=roster.length,active=roster.filter(p=>engaged.has(p.id)).length;
- const colors=['#287e80','#3863bd','#a76a1b','#8058b3','#c76a76','#7b8fa6'];
+ const colors=['#217667','#436693','#ac7626','#8c425b','#8c739e','#7b8fa6'];
  let html=opt.subject&&!n?'<p class="ta310note">'+engaged.size+' con actividad en la materia. No hay una base actual para calcular un porcentaje.</p>':ring(opt.subject?'Participación · asignación actual':'Participación en materiales',[{n:active,label:'Con actividad',color:colors[0]},{n:Math.max(0,n-active),label:'Sin evidencia en los filtros',color:'#94a3b8'}],active+'/'+n,'alumnado');
- if(opt.subject&&n)html+='<p class="ta310note">Base actual de alumnado con algún material asignado y visible de esta materia. La asignación pudo cambiar durante el periodo. Actividad fuera de esa base · '+(engaged.size-active)+'.</p>';
+ const scopeNote=opt.subject&&n?'<p class="ta310note">Base actual de alumnado con algún material asignado y visible de esta materia. La asignación pudo cambiar durante el periodo. Actividad fuera de esa base · '+(engaged.size-active)+'.</p>':'';
  const timeGroups=grouped(events.filter(e=>e.range),e=>e.id).map(a=>({n:stats(a).total||0,label:name(a[0].p)})).filter(p=>p.n>0).sort((a,b)=>b.n-a.n);
  const timeParts=timeGroups.slice(0,5).map((p,i)=>({...p,color:colors[i],value:duration(p.n)}));if(timeGroups.length>5){let rest=timeGroups.slice(5).reduce((a,p)=>a+p.n,0);timeParts.push({n:rest,label:'Resto',color:colors[5],value:duration(rest)})}
- html+=ring('Tiempo registrado',timeParts.length?timeParts:[{n:0,label:'Sin intervalos disponibles',color:'#94a3b8',value:'—'}],s.total==null?'—':Math.round(s.total/60000)+' min','tiempo medido');
+ html+=ring('Tiempo registrado',timeParts.length?timeParts:[{n:0,label:'Sin intervalos disponibles',color:'#94a3b8',value:'—'}],s.total==null?'—':Math.round(s.total/60000)+' min','en total');
  const check=s.checks||[],help=check.filter(x=>x.status==='ok'&&x.help).length,paper=check.filter(x=>x.status.startsWith('paper-')).length,shown=check.filter(x=>x.status==='shown').length;
- html+=ring('Intentos de comprobación',[{n:s.ok-help,label:'Aciertos sin ayuda registrada',color:'#25845f'},{n:help,label:'Aciertos con ayuda',color:'#3976c9'},{n:s.bad,label:'Errores o formato',color:'#c56e39'}],s.ok+s.bad?s.ok+s.bad:'—',s.ok+s.bad?'intentos, con repeticiones':'sin datos');
+ html+=ring('Intentos de comprobación',[{n:s.ok-help,label:'Aciertos sin ayuda registrada',color:'#25845f'},{n:help,label:'Aciertos con ayuda',color:'#3976c9'},{n:s.bad,label:'Errores o formato',color:'#c56e39'}],s.ok+s.bad?s.ok+s.bad:'—',s.ok+s.bad?'intentos':'sin datos');
  let saved=events.filter(e=>e.practice?.items?.length).flatMap(e=>e.practice.items).filter(x=>['ok','wrong','form'].includes(x.status)),good=saved.filter(x=>x.status==='ok').length;
- html+=ring('Últimas prácticas guardadas',[{n:good,label:'Aciertos',color:'#25845f'},{n:saved.length-good,label:'Por revisar',color:'#c56e39'}],saved.length?good+'/'+saved.length:'—','último estado');
- const scores=events.filter(e=>e.kind==='exam'&&e.mark!=null).slice(0,6);if(scores.length)html+=scores.map(e=>ring(name(e.p)+' · '+e.title,[{n:e.mark,label:'Puntos obtenidos',color:'#8058b3',value:number(e.mark)},{n:Math.max(0,10-e.mark),label:'Puntos restantes',color:'#94a3b8',value:number(Math.max(0,10-e.mark))}],number(e.mark)+'/10','nota de examen')).join('');
- return '<div class="ta311rings">'+html+'</div><p class="ta310note">Los gráficos tienen denominadores distintos: actividad, tiempo, comprobaciones, último estado y notas. No se suman entre sí. '+paper+' autoevaluaciones en papel · '+shown+' consultas de solución registradas. Cero comprobaciones significa ausencia de datos compatibles, no cero aprendizaje.</p>'
+ html+=ring('Últimas prácticas guardadas',[{n:good,label:'Aciertos',color:'#25845f'},{n:saved.length-good,label:'Por revisar',color:'#c56e39'}],saved.length?good+'/'+saved.length:'—',saved.length?'aciertos':'sin datos');
+ // Las notas recientes se comparan directamente en la escala común de diez puntos.
+ return '<div class="ta311rings">'+html+'</div>'+scopeNote+'<p class="ta310note">Cada gráfico tiene su propia base de cálculo. Las comprobaciones incluyen reintentos. La ausencia de datos compatibles no permite valorar el aprendizaje.<br>'+paper+' autoevaluaciones en papel · '+shown+' consultas de solución registradas.</p>'
 }
 function pedagogicalNotes(){
  if(opt.subject)return '';
@@ -482,8 +484,8 @@ function draw(){
  let agg=sections.slice(0,10).map(set=>({label:byP?name(set[0].p):set[0].key.slice(5).split('-').reverse().join('/'),...stats(set)}));
  let max=Math.max(1,...agg.map(x=>x.total||0)),mx=Math.max(1,...agg.map(x=>x.ok+x.bad+x.opens));
  let kpi=(title,v,c)=>'<div style="--tone:var(--'+c+')"><small>'+title+'</small><b>'+esc(v)+'</b></div>';
- let head=(loaded.errors.length?'<p role="alert">Datos parciales · '+esc(loaded.errors.join(', '))+' sin cargar. Vuelve a actualizar.</p>':'')+'<div class="ta310kpi">'+kpi('Tiempo medido',s.total===null?'—':duration(s.total),'blue')+kpi('Sesiones medidas',s.sessions||'—','blue')+kpi('Aperturas',s.opens,'blue')+kpi('Intentos comprobados',s.ok+s.bad?s.ok+' de '+(s.ok+s.bad)+' correctos':'—','teal')+kpi('Media · '+s.marks.length+(s.marks.length===1?' nota':' notas'),s.average===null?'—':number(s.average)+' / 10','purple')+'</div>';
- let legend=[['blue','Aperturas'],['teal','Aciertos'],['gold','Revisar'],['purple','Calificaciones']].map(([c,v])=>'<span><i style="--tone:var(--'+c+')"></i>'+v+'</span>').join('');
+ let head=(loaded.errors.length?'<p role="alert">Datos parciales · '+esc(loaded.errors.join(', '))+' sin cargar. Vuelve a actualizar.</p>':'')+'<div class="ta310kpi">'+kpi('Tiempo medido',s.total===null?'—':duration(s.total),'blue')+kpi('Sesiones medidas',s.sessions||'—','blue')+kpi('Aperturas',s.opens,'blue')+kpi('Intentos correctos',s.ok+s.bad?s.ok+' de '+(s.ok+s.bad):'—','teal')+kpi('Media · '+s.marks.length+(s.marks.length===1?' nota':' notas'),s.average===null?'—':number(s.average)+' / 10','purple')+'</div>';
+ let legend=[['blue','Aperturas'],['teal','Aciertos'],['gold','Revisar']].map(([c,v])=>'<span><i style="--tone:var(--'+c+')"></i>'+v+'</span>').join('');
  let charts='<div class="ta310legend">'+legend+'</div><h3>Actividad por '+(byP?'alumno':'día')+(sections.length>10?' · 10 más recientes':'')+'</h3><div class="ta310bars">'+agg.map(x=>bar(x.label,[['blue',x.opens],['teal',x.ok],['gold',x.bad]],mx,[x.opens,x.ok,x.bad].join(' · '))).join('')+'</div>';
  const practice=events.filter(e=>e.practice?.items?.some(x=>['ok','wrong','form'].includes(x.status)));
  if(practice.length)charts+='<h3>Últimas prácticas guardadas</h3><div class="ta310bars">'+practice.slice(0,6).map(e=>{
@@ -491,7 +493,7 @@ function draw(){
  return bar(name(e.p)+' · '+e.title,[['teal',good],['gold',bad]],good+bad,good+' de '+(good+bad))
  }).join('')+'</div><small>Aciertos digitales sobre respuestas comprobadas. Se muestra la última práctica de cada material, separada de las notas.</small>';
  if(s.total!==null)charts+='<h3>Tiempo en primer plano</h3><div class="ta310bars">'+agg.filter(x=>x.total!==null).map(x=>bar(x.label,[['blue',x.total]],max,duration(x.total))).join('')+'</div>';
- if(s.marks.length)charts+='<h3>Resultados recientes · sobre 10</h3><div class="ta310bars">'+events.filter(x=>x.mark!=null).slice(0,6).map(x=>bar(name(x.p)+' · '+x.title,[['purple',x.mark]],10,number(x.mark))).join('')+'</div>';
+ if(s.marks.length)charts+='<h3>Resultados recientes · sobre 10</h3><div class="ta310bars ta333scores">'+events.filter(x=>x.kind==='exam'&&x.mark!=null).slice(0,6).map(x=>bar(name(x.p)+' · '+x.title,[['purple',x.mark]],10,number(x.mark)+' / 10')+'<small>'+esc(label(x.key))+' · '+number(Math.max(0,10-x.mark))+' puntos restantes</small>').join('')+'</div>';
  let cards=sections.slice(0,opt.limit).map((set,i)=>{
  let e=set[0],x=stats(set);
  let subgroups=grouped(set,r=>byP?r.key:r.id);
@@ -547,16 +549,29 @@ function mount(root){
  }
  const groups=[...new Set(people.map(group).filter(Boolean))].sort();
  const list=()=>options(people.filter(p=>!opt.group||group(p)===opt.group).map(p=>[p.id,name(p)]),opt.person,'Todo el alumnado');
- const nav=document.createElement('div');nav.className='ta310switch';nav.innerHTML='<button type="button" data-310tab="sessions">Sesiones</button><button type="button" data-310tab="detail">Detalle y corrección</button>';
+ const nav=document.createElement('div');nav.className='ta310switch';nav.setAttribute('role','group');nav.setAttribute('aria-label','Vista de seguimiento');nav.innerHTML='<button type="button" data-310tab="sessions">Sesiones</button><button type="button" data-310tab="detail">Detalle y corrección</button>';
  panel=document.createElement('section');const local=panel;
  let bg=root;let dark=matchMedia('(prefers-color-scheme: dark)').matches;
  while(bg){let color=getComputedStyle(bg).backgroundColor.match(/[\d.]+/g);if(color&&color.length>=3&&Number(color[3]??1)>.6){dark=Number(color[0])*.3+Number(color[1])*.6+Number(color[2])*.1<125;break}bg=bg.parentElement}
- panel.className='ta310 '+(dark?'dark':'light');panel.innerHTML='<div class="ta310top"><h2>Actividad del alumnado</h2><button type="button" data-refresh>Actualizar</button></div><div class="ta310tools"><label>'+(opt.all?'Desde el inicio':'Desde')+'<input type="date" data-f="from" value="'+opt.from+'"></label><label>Hasta<input type="date" data-f="to" value="'+opt.to+'"></label><label>Grupo<select data-f="group">'+options(groups.map(g=>[g,g]),opt.group,'Todos')+'</select></label><label>Alumno/a<select data-f="person">'+list()+'</select></label><label>Asignatura<select data-f="subject"><option>Todas</option></select></label><label>Agrupar<select data-f="by"><option value="day">Por día</option><option value="person">Por alumno</option></select></label></div><div class="ta310body" aria-live="polite"></div>';
+ panel.className='ta310 '+(dark?'dark':'light');panel.innerHTML='<div class="ta310top"><h2>Actividad del alumnado</h2><button type="button" data-refresh>Actualizar</button></div><div class="ta310tools"><label>Periodo<select data-range333><option value="custom" disabled>Otro periodo</option><option value="1">Hoy</option><option value="7">7 días</option><option value="30">30 días</option><option value="90">90 días</option><option value="all">Todo el histórico</option></select></label><label>'+(opt.all?'Desde el inicio':'Desde')+'<input type="date" data-f="from" value="'+opt.from+'"></label><label>Hasta<input type="date" data-f="to" value="'+opt.to+'"></label><label>Grupo<select data-f="group">'+options(groups.map(g=>[g,g]),opt.group,'Todos')+'</select></label><label>Alumno/a<select data-f="person">'+list()+'</select></label><label>Asignatura<select data-f="subject"><option>Todas</option></select></label><label>Agrupar<select data-f="by"><option value="day">Por día</option><option value="person">Por alumno</option></select></label><button type="button" data-reset333>Restablecer</button></div><div class="ta310body" aria-live="polite"></div>';
+ const period=panel.querySelector('[data-range333]');
+ const syncRange=()=>{
+  const length=[1,7,30,90].find(n=>opt.to===dayFrom(0)&&opt.from===dayFrom(n-1));
+  period.value=opt.all&&!opt.from?'all':length?String(length):'custom';
+ };
+ const updateDates=()=>{
+  const start=local.querySelector('[data-f="from"]');
+  start.value=opt.from;start.parentElement.firstChild.nodeValue=opt.all?'Desde el inicio':'Desde';
+  local.querySelector('[data-f="to"]').value=opt.to;
+  syncRange();
+ };
+ syncRange();
+ let explain=()=>{};
  if(matchMedia('(max-width: 760px)').matches) {
   const box=document.createElement('details'),summary=document.createElement('summary'),tools=panel.querySelector('.ta310tools');
   box.className='ta330filters';
   const compactDate=d=>String(d||'').split('-').reverse().join('/')||'Elegir fecha';
-  const explain=()=>{
+  explain=()=>{
    const selection=[opt.group,people.find(p=>p.id===opt.person),opt.subject].map(v=>typeof v==='object'&&v?name(v):v).filter(Boolean);
    summary.textContent='Filtros · '+(opt.all?'Todo el histórico':compactDate(opt.from)+' – '+compactDate(opt.to))+(selection.length?' · '+selection.join(' · '):'');
   };
@@ -575,7 +590,14 @@ function mount(root){
   api.render();
   requestAnimationFrame(()=>document.querySelector('.ta310switch [aria-pressed="true"]')?.focus({preventScroll:true}));
  };
- panel.onchange=e=>{let k=e.target.dataset.f;if(!k||local!==panel)return;opt[k]=e.target.value;opt.limit=14;
+ panel.onchange=e=>{
+  if(local!==panel||!teacher()||profile().id!==owner)return;
+  if(e.target===period){
+   if(!['1','7','30','90','all'].includes(period.value))return;
+   opt.all=period.value==='all';opt.from=opt.all?'':dayFrom(Number(period.value)-1);opt.to=dayFrom(0);opt.limit=14;
+   updateDates();++generation;loaded=null;refresh();return;
+  }
+  let k=e.target.dataset.f;if(!k)return;opt[k]=e.target.value;opt.limit=14;
  if(k==='group'){opt.person='';panel.querySelector('[data-f="person"]').innerHTML=list()}
  if(k==='group')opt.subject='';
  if(k==='from'||k==='to'){
@@ -583,9 +605,34 @@ function mount(root){
   opt.all=false;
   const label=panel.querySelector('[data-f="from"]').parentElement.firstChild;
   if(label.nodeType===3)label.nodeValue='Desde';
+  syncRange();
  }
  if(['from','to'].includes(k)||!loaded){++generation;loaded=null;refresh()}else draw()};
- panel.onclick=e=>{if(e.target.closest('[data-refresh]'))refresh();if(e.target.closest('[data-more]')){opt.limit+=14;draw()}};
+ panel.onclick=e=>{
+  if(panel!==local||!teacher()||profile().id!==owner)return;
+  if(e.target.closest('[data-refresh]'))refresh();
+  if(e.target.closest('[data-more]')){opt.limit+=14;draw()}
+  if(e.target.closest('[data-reset333]')){
+   Object.assign(opt,{person:'',group:'',subject:'',from:dayFrom(6),to:dayFrom(0),all:false,by:'day',limit:14});
+   updateDates();
+   local.querySelector('[data-f="person"]').innerHTML=list();
+   for(const key of ['group','person','subject','by'])local.querySelector('[data-f="'+key+'"]').value=opt[key];
+   explain();++generation;loaded=null;refresh();
+  }
+  const jump=e.target.closest('[data-person333]');
+  if(jump){
+   const id=jump.dataset.person333;
+   const person=people.find(p=>String(p.id)===id&&(!opt.group||group(p)===opt.group));
+   if(!person||!validFilters331(opt)||!state().ta279||!window.TribecaActivity279?.render)return;
+   opt.person=person.id;opt.limit=14;
+   nav.querySelector('[data-310tab="detail"]').click();
+   requestAnimationFrame(()=>{
+    if(!teacher()||profile().id!==owner||tab!=='detail'||state().ta279?.selected!==id)return;
+    const target=document.querySelector('#inicio .ta279-detail .ta279-person h3');
+    if(target){target.setAttribute('tabindex','-1');target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'instant'})}
+   });
+  }
+ };
  root.prepend(nav,panel);show(root);
  if(loaded&&Date.now()-loaded.at<30000)draw();else if(tab==='sessions')refresh();else loaded=null
 }
