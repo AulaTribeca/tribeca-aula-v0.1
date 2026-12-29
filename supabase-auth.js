@@ -9551,6 +9551,10 @@ return '';
     if(!items.length||items.some(m=>!['ef561aab-3cbd-4420-9c0a-ac413ec353b6','7212beab-c267-4a34-ae66-e1e55ce1183e'].includes(m.class_subject_id)))return normal();
     const main=items.filter(m=>['Secuencia didáctica','Actividades de consolidación','Simulacro de examen'].includes(m.title));
     if(main.length!==3||items.length===3)return normal();
+    // Los juegos individuales de refuerzo con orden 4 van junto a los tres materiales básicos.
+    const games=items.filter(m=>m.target_scope==='selected' && m.material_type==='juego' && Number(m.sort_order)===4 && !main.includes(m));
+    main.push(...games);
+    if(main.length===items.length)return main.map(studioMaterialRowV268).join('');
     const extra=items.filter(m=>!main.includes(m));
     return main.map(studioMaterialRowV268).join('')+'<details data-extra315><summary style="cursor:pointer;font-weight:600;padding:14px 6px">Talleres y otros modelos · '+extra.length+'</summary>'+extra.map(studioMaterialRowV268).join('')+'</details>';
   }
