@@ -1,7 +1,8 @@
 /* Pique · Vestuario. Solo Guardar envía cambios a la sala. */
 (()=>{
 'use strict';
-const {colors,labels,hex,rgb,presets,normal,AUTO,max}=PiqueLooks;
+const {colors,labels,hex,rgb,presets,normal,AUTO}=PiqueLooks;
+const {goal,brand,rack,crop,paired,mateName,levels,change}=piqueCloset;
 const tabs=['Ideas','Pelo','Cara','Ojos','Boca','Ropa','Extras','Fondo'];
 const group=[[0],[3,30,35,39,40],[1,45,22,18,43,9],[5,34,38,46,7,41],[8,32,42,23,21],[13],[11,10,12,19],[17,33]];
 // Las ruedas pertenecen al elemento que se está editando.
@@ -27,7 +28,7 @@ const art=[
 'M2 13a4 4 0 1 1 8 0 4 4 0 1 1-8 0m12 0a4 4 0 1 1 8 0 4 4 0 1 1-8 0m-4-1q2-2 4 0M2 12l1-5 2-2m17 7-1-5-2-2',
 'M4 3h16q1 0 1 1v16q0 1-1 1H4q-1 0-1-1V4q0-1 1-1zm0 15 5-6 3 3 3-4 6 7M7 8a1.4 1.4 0 1 0 2.8 0 1.4 1.4 0 0 0-2.8 0'
 ];
-const medals={11:0,13:1,17:2},reward=['1 acierto','5 aciertos','10 aciertos'];
+const medals={11:0,13:1,17:2},prizeId={11:11,13:11,17:7},reward=['1 acierto','5 aciertos','10 aciertos'];
 const paths={
     back:'M9 5 3 11l6 6M4 11h11a5 5 0 0 1 0 10',forward:'M15 5l6 6-6 6M20 11H9a5 5 0 0 0 0 10',prev:'m15 6-6 6 6 6',next:'m9 6 6 6-6 6',
     lock:'M6 10h12v10H6zM8 10V7a4 4 0 0 1 8 0v3M12 14v2',
@@ -57,11 +58,13 @@ const filters={
  'Fantasía':range(34,16)
 };
 const eyeBox='52 58 96 48',mouthBox='69 101 62 34',noseBox='73 77 54 38';
-const focus={5:eyeBox,6:eyeBox,7:eyeBox,8:mouthBox,9:'45 68 110 64',10:'40 55 120 64',12:'28 72 62 48',13:'30 127 140 86',18:noseBox,21:'60 98 80 46',22:'23 58 80 61',23:mouthBox,32:mouthBox,33:'120 112 78 72',34:eyeBox,38:eyeBox,41:eyeBox,42:mouthBox,43:noseBox,46:eyeBox};
+const focus={5:eyeBox,6:eyeBox,7:eyeBox,8:mouthBox,9:'45 68 110 64',10:'40 55 120 64',12:'28 72 62 48',13:crop,18:noseBox,21:'60 98 80 46',22:'23 58 80 61',23:mouthBox,32:mouthBox,33:'120 112 78 72',34:eyeBox,38:eyeBox,41:eyeBox,42:mouthBox,43:noseBox,46:eyeBox};
 let dispose=()=>{};
-window.drawDress=(root,me,flags,save,demo=false)=>{
+window.drawDress=(root,me,flags,save,demo=false,hits=0)=>{
  dispose();
- const locked=(k,v)=>k in medals&&v===max[k]&&!flags?.[medals[k]];
+ const locked=(k,v)=>!demo&&(k===13&&goal(v)?!flags?.[3+levels.indexOf(goal(v))]:k in medals&&v===prizeId[k]&&!flags?.[medals[k]]);
+ const racks={...rack,'Disponibles':rack['Toda la ropa'].filter(i=>!locked(13,i))};
+ let section='Toda la ropa',trying=null;
  const original=normal(me.look).map((v,i)=>locked(i,v)?0:v);
  let look=original.slice(),tab=0,key=0,tint=0,page=0,filter='Todos',wheel,saving=false,frame=0;
  const undo=[],redo=[],same=(a,b)=>a.join()===b.join();
@@ -98,7 +101,7 @@ window.drawDress=(root,me,flags,save,demo=false)=>{
   undo.push(look);if(undo.length>80)undo.shift();redo.length=0;look=candidate;
  }
  const canPaint=()=>!!tints[key]&&(!optional.has(key)||!!look[key])&&(key!==23||!!look[23]||look[8]===5);
- const galleryValues=()=>key===3?filters[filter]:key===0?[...range(24,8),...range(0,24)]:labels[key].map((_,i)=>i);
+ const galleryValues=()=>key===13?racks[section]:key===3?filters[filter]:key===0?[...range(24,8),...range(0,24)]:labels[key].map((_,i)=>i);
  const selected=()=>key?look[key]:presets.findIndex(p=>same(p,look));
  const locate=()=>{page=Math.max(0,Math.floor(galleryValues().indexOf(selected())/8))};
  function update(trial=look,mood='idle'){
@@ -117,7 +120,12 @@ window.drawDress=(root,me,flags,save,demo=false)=>{
    return;
   }
   const keys=group[tab];
-  if(keys.length===1){sub.innerHTML='<strong>Elige una prenda</strong>';return}
+  if(key===13){
+   sub.classList.add('pqd-shop');
+   sub.innerHTML='<select class="pqd-rack" aria-label="Filtrar ropa">'+Object.keys(racks).map(x=>'<option'+(x===section?' selected':'')+'>'+x+'</option>').join('')+'</select><button type="button" class="pqd-badges" data-do="achievements">'+icon('star')+'Logros'+(demo?'':' · '+brand.filter(i=>!locked(13,i)).length+'/12')+'</button>';
+   get('.pqd-rack').onchange=e=>{section=e.target.value;locate();finishTrial();options()};
+   return
+  }
   sub.style.setProperty('--n',keys.length>5?Math.ceil(keys.length/2):keys.length);
   sub.classList.add('pqd-chips');
   sub.innerHTML=keys.map(k=>`<button type="button" aria-label="${names[k]}" title="${names[k]}" data-key="${k}" aria-pressed="${key===k}">${short[k]||names[k]}</button>`).join('');
@@ -134,7 +142,16 @@ window.drawDress=(root,me,flags,save,demo=false)=>{
   }else if(key===3){
    caption.innerHTML='<select aria-label="Filtrar peinados">'+Object.keys(filters).map(t=>'<option'+(filter===t?' selected':'')+'>'+t+'</option>').join('')+'</select><span>'+values.length+' peinados</span>';
    caption.querySelector('select').onchange=e=>{filter=e.target.value;locate();options()};
-  }else if(key in medals)caption.textContent=(locked(key,max[key])?'Se desbloquea con ':'✓ ')+reward[medals[key]]+' en una partida completa';
+  }else if(key===13){
+   const wear=look[13],hat=paired[wear];
+   if(trying!==null){
+    caption.innerHTML='<span class="pqd-cost">'+(goal(trying)?'Aciertos · '+hits+' / '+goal(trying):'5 aciertos en un Pique')+'</span><button type="button" class="pqd-stop">Volver</button>';
+   }else if(values.slice(8*page,8*page+8).includes(wear)&&hat){
+    caption.innerHTML='<button type="button" class="pqd-match">'+(look[11]===hat?'Quitar ':'Añadir ')+mateName[hat]+'</button>';
+   }else if(values.slice(8*page,8*page+8).some(i=>goal(i))){
+    caption.textContent=demo?'Metas de aciertos':'Aciertos · '+hits;
+   }else caption.textContent=values.length+' prendas';
+  }else if(key in medals)caption.textContent=(locked(key,prizeId[key])?'Se desbloquea con ':'✓ ')+reward[medals[key]]+' en una partida completa';
   else if(count>1)caption.innerHTML=range(0,count).map(n=>'<i aria-hidden="true" class="pqd-step'+(n===page?' current':'')+'"></i>').join('');
  }
  function options(){
@@ -156,32 +173,47 @@ window.drawDress=(root,me,flags,save,demo=false)=>{
   gallery.innerHTML=values.map(i=>{
    let trial=key?look.slice():presets[i].slice();
    if(key===3&&trial[3]!==i)trial[30]=0;
-   if(key)trial[key]=i;
+   if(key)change(trial,key,i);
    if([3,30,35,39,40].includes(key)){trial[11]=0;trial[19]=0}
    
-   if([22,12].includes(key)){trial[3]=11;trial[11]=trial[30]=0;trial[39]=trial[40]=2}
+   if([13,22,12].includes(key)){trial[3]=11;trial[11]=trial[30]=0;trial[39]=trial[40]=2}
+   if(key===13)trial[33]=0;
    if([5,7,34,38,41,46].includes(key))trial[10]=0;
    const lockedNow=locked(key,i);
-   const item=names[key]+', opción '+(galleryValues().indexOf(i)+1)+' de '+galleryValues().length;
+   const need=key===13&&goal(i);
+   const item=names[key]+', opción '+(galleryValues().indexOf(i)+1)+' de '+galleryValues().length+(need?', '+need+' aciertos acumulados':'')+(key===13&&lockedNow?', probar sin guardar':'');
+   const badge=need?'<i class="pqd-level">'+(lockedNow?icon('lock'):i===picked?icon('tick'):icon('star'))+need+'</i>':lockedNow?'<i>'+icon('lock')+'</i>':i===picked?'<i>'+icon('tick')+'</i>':'';
    let portrait=avatarHTML(trial,'still');
    if(focus[key])portrait=portrait.replace('viewBox="0 0 200 200"','viewBox="'+focus[key]+'"');
    const tintButton=i===picked&&!lockedNow&&canPaint()?`<button type="button" class="pqd-tint" aria-label="Cambiar color · ${names[key]}" style="--pigment:${col(tints[key][0])}"><span></span></button>`:'';
-   return `<div class="pqd-tile"><button type="button" data-pqd-option="${i}" class="pqd-item" aria-label="${item}" aria-disabled="${lockedNow}" aria-pressed="${i===picked}"><span class="pqd-face">${portrait}</span>${lockedNow?'<i>'+icon('lock')+'</i>':i===picked?'<i>'+icon('tick')+'</i>':''}</button>${tintButton}</div>`
+   return `<div class="pqd-tile"><button type="button" data-pqd-option="${i}" class="pqd-item" aria-label="${item}" aria-disabled="${lockedNow&&!need}" data-locked="${lockedNow}" data-preview="${key===13&&trying===i}" aria-pressed="${i===picked}"><span class="pqd-face">${portrait}</span>${badge}</button>${tintButton}</div>`
   }).join('')
  }
- function render(){cancelAnimationFrame(frame);update();controls();options()}
+ function finishTrial(){
+  if(trying===null)return;
+  trying=null;clearError();go.disabled=false;get('.pqd-left').classList.remove('pqd-trying');update();
+ }
+ function tryBrand(i){
+  trying=i;go.disabled=true;get('.pqd-left').classList.add('pqd-trying');
+  const sample=look.slice();change(sample,13,i);update(sample,'enter');options();
+  const remaining=Math.max(0,goal(i)-hits);
+  warning.hidden=false;warning.textContent='En prueba · '+(remaining===1?'Falta 1 acierto':'Faltan '+remaining+' aciertos');
+ }
+ function render(){finishTrial();cancelAnimationFrame(frame);update();controls();options()}
  function closeTint(focus){
   tint=0;render();
   if(focus)get('.pqd-tint')?.focus({preventScroll:true});
  }
  form.addEventListener('keydown',e=>{
+  if(trying!==null&&e.key==='Escape'){e.preventDefault();render();return}
   if(tint&&e.key==='Escape'&&!saving){e.preventDefault();e.stopPropagation();closeTint(true)}
  });
- function turn(dir){const n=Math.ceil(galleryValues().length/8);if(n>1){page=(page+dir+n)%n;options()}}
+ function turn(dir){finishTrial();const n=Math.ceil(galleryValues().length/8);if(n>1){page=(page+dir+n)%n;options()}}
  function step(stack,other){
   if(!stack.length)return;
   other.push(look);look=stack.pop();
   if(!canPaint())tint=0;
+  if(key===13&&!racks[section].includes(look[13]))section='Toda la ropa';
   if(key===3&&!filters[filter].includes(look[3]))filter='Todos';
   locate();render()
  }
@@ -189,14 +221,15 @@ window.drawDress=(root,me,flags,save,demo=false)=>{
   const pick=a=>a[Math.floor(Math.random()*a.length)],v=pick(presets).slice();
   v[3]=Math.floor(Math.random()*labels[3].length);v[14]=rgb(pick(colors[14]));v[16]=rgb(pick(colors[16]));v[8]=pick([0,2,4,5,8]);
   if(Math.random()<.42)v[33]=Math.floor(Math.random()*11)+1;
-  remember(v);tint=0;filter='Todos';locate();render()
+  remember(v);tint=0;filter='Todos';section='Toda la ropa';locate();render()
  }
  form.addEventListener('click',e=>{
   const btn=e.target.closest('button');
   if(!btn||saving||btn.type==='submit'||btn.closest('.pqw-wheel'))return;
+  if(trying!==null&&(btn===preview||btn.matches('.pqd-badges')))return;
   clearError();
   if(btn.hasAttribute('data-pqd-tab')){
-   tint=0;tab=Number(btn.dataset.pqdTab);key=group[tab][0];filter='Todos';locate();render()
+   section='Toda la ropa';tint=0;tab=Number(btn.dataset.pqdTab);key=group[tab][0];filter='Todos';locate();render()
   }else if(btn.matches('.pqd-tint')||btn.hasAttribute('data-tint-key')){
    if(!canPaint())return;
    tint=Number(btn.dataset.tintKey)||tints[key][0];
@@ -209,13 +242,17 @@ window.drawDress=(root,me,flags,save,demo=false)=>{
    if(!e.detail)get('[data-key="'+key+'"]').focus({preventScroll:true})
   }else if(btn.hasAttribute('data-pqd-option')){
    const i=Number(btn.dataset.pqdOption);
+   if(key===13&&goal(i)&&locked(13,i)){if(trying===i)render();else tryBrand(i);return}
    if(locked(key,i)){caption.textContent='Se desbloquea con '+[1,5,10][medals[key]]+([11].includes(key)?' acierto':' aciertos')+' en una partida completa.';return}
    const trial=key?look.slice():presets[i].slice();
    if(key===3&&trial[3]!==i)trial[30]=0;
-   if(key)trial[key]=i;
+   if(key)change(trial,key,i);
    
    remember(trial);render();
    if(!e.detail)get('[data-pqd-option="'+i+'"]')?.focus({preventScroll:true});
+  }else if(btn.matches('.pqd-stop'))render();
+  else if(btn.matches('.pqd-match')){
+   const v=look.slice(),hat=paired[v[13]];change(v,11,v[11]===hat?0:hat);remember(v);render()
   }else if(btn===prev)turn(-1);
   else if(btn===next)turn(1);
   else if(btn===preview){update(look,'hit');revert=setTimeout(()=>update(),1200)}
@@ -223,14 +260,14 @@ window.drawDress=(root,me,flags,save,demo=false)=>{
   else if(btn.matches('.pqd-redo'))step(redo,undo);
   else if(btn.matches('.pqd-roll'))random();
   else if(btn.matches('.pqd-auto')){let v=look.slice();v[tint]=AUTO;remember(v);render()}
-  else if(btn.matches('.pqd-reset')){remember(original.slice());tint=0;filter='Todos';locate();render()}
+  else if(btn.matches('.pqd-reset')){remember(original.slice());tint=0;filter='Todos';section='Toda la ropa';locate();render()}
  });
  let swipe;
  gallery.addEventListener('touchstart',e=>{swipe=!wheel&&e.touches.length===1?e.touches[0]:null},{passive:true});
  gallery.addEventListener('touchend',e=>{if(!swipe||saving||wheel)return;let dx=e.changedTouches[0].clientX-swipe.clientX,dy=e.changedTouches[0].clientY-swipe.clientY;if(Math.abs(dx)>45&&Math.abs(dx)>1.5*Math.abs(dy))turn(dx>0?-1:1);swipe=null},{passive:true});
- nick?.addEventListener('input',clearError);
+ nick?.addEventListener('input',()=>{if(trying===null)clearError()});
     form.onsubmit=async ev=>{
-      ev.preventDefault();if(saving)return;clearError();
+      ev.preventDefault();if(saving||trying!==null)return;clearError();
       if(demo){await save();return}const nickname=nick.value.normalize('NFC').trim().replace(/ +/g,' ');
       if(!/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ][A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9 ._-]{1,15}$/.test(nickname)){
         fail('Elige un apodo de 2 a 16 caracteres que empiece por una letra.',true);return;
@@ -240,6 +277,7 @@ window.drawDress=(root,me,flags,save,demo=false)=>{
       catch(err){fail(err?.message||'No se ha podido guardar. Inténtalo otra vez.')}
       finally{get('.pqd-edit').inert=false;saving=false;nick.readOnly=false;go.disabled=false;go.innerHTML=originalLabel}
     };
+    if(demo&&me.rack&&Object.hasOwn(rack,me.rack)){tab=5;key=13;section=me.rack}
     locate();render();
   };
 })();

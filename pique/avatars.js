@@ -18,9 +18,9 @@ const labels=[[],['Ovalada','Redonda','Corazón','Angular','Alargada','Mejillas'
  ['Sonrisa','Serena','Risa','Curiosa','Media sonrisa','Dientes','Labios','Asombro','Pícara','Silbido'],
  ['Natural','Pecas','Lunar','Rubor','Tiritas','Estrellitas','Corazones','Pecas y rubor','Rayas','Luz'],
  ['Sin gafas','Redondas','Cuadradas','Ovaladas','De gato','Aviador','Montura fina','De sol','Rectangulares','Retro'],
- ['Sin gorro','Gorro de lana','Gorra','Boina','Sombrero de pescador','Diadema','Sombrero de mago','Lazo','Sombrero de paja','Pañuelo','Auriculares','Corona'],
+ ['Sin gorro','Gorro de lana','Gorra','Boina','Sombrero de pescador','Diadema','Sombrero de mago','Lazo','Sombrero de paja','Pañuelo','Auriculares','Corona',...Array(8).fill('')],
  ['Sin pendientes','Perlas','Aros','Lunas','Estrellas','Cristal','Cerezas','Corazón','Asimétricos','Flor'],
- ['Camiseta','Sudadera','Varsity','Jersey','Polo','Peto','Gabardina','Marinera','Blazer','Cuello bobo','Vaquera','Capa real'],
+ ['Camiseta','Sudadera','Varsity','Jersey','Polo','Peto','Gabardina','Marinera','Blazer','Cuello bobo','Vaquera','Capa real',...Array(32).fill('')],
  clothNames,clothNames,['Vainilla','Avena','Melocotón','Arcilla','Rosa','Brezo','Limón','Pistacho','Té verde','Menta','Lago','Cielo','Aciano','Lavanda','Lila','Piedra'],
  ['Liso','Rayas','Puntos','Cuadros','Chispas','Flores','Nubes','Supernova'],
  ['Sutil','Botón','Recta','Redonda','Ancha','Pecas','Aguileña','Respingona'],
@@ -37,7 +37,7 @@ const labels=[[],['Ovalada','Redonda','Corazón','Angular','Alargada','Mejillas'
 
 const colors={2:skin,4:hair,6:iris,14:fabric,15:fabric,16:paper,20:fabric,24:pigments('bb645a e49882 9d494b b77867 bc8382 824648 c49082 a66053 ce7378 8f4e62 734741 764041'),25:hair,26:fabric,27:fabric,28:fabric,29:hair,31:hair,36:pigments('fffaf1 fff3ce ece2d2 ffffff fdeee1 e9d2ac d9b978 c9cae2'),37:fabric,44:hair};
 const AUTO=16777216,hex=n=>'#'+n.toString(16).padStart(6,'0'),rgb=s=>parseInt(s.slice(1),16);
-const max=[102,7,16777215,99,16777215,7,16777215,7,9,9,9,11,9,11,16777215,16777215,16777215,7,7,9,16777215,5,7,7,16777215,16777216,16777215,16777215,16777215,16777216,5,16777216,7,11,4,1,16777215,16777215,4,4,4,4,4,4,16777216,4,4];
+const max=[102,7,16777215,99,16777215,7,16777215,7,9,9,9,19,9,43,16777215,16777215,16777215,7,7,9,16777215,5,7,7,16777215,16777216,16777215,16777215,16777215,16777216,5,16777216,7,11,4,1,16777215,16777215,4,4,4,4,4,4,16777216,4,4];
 const defaults=[2,2,2,2,2,AUTO,2,2];
 const cuts=[0,1,2,4,5,6,7,8,3,9,16,19,12,22,15,20,34,41,38,47,45,43,40,49];
 const tones=[1,0,0,3,0,2,6,6,0,3,0,1,2,1,8,0,14,13,7,4,9,11,15,10];
@@ -222,10 +222,23 @@ function portrait(args,mood='idle'){
   return '<g transform="translate(100 69) scale('+(flip?-widthScale:widthScale)+' '+rise+') translate(-100 -69) translate(0 '+(28*(1-stretchY))+') scale(1 '+stretchY+')">'+layer+'</g>';
  }
 
- const back=hairLayer('back'),front=hairLayer('front');
+ const back=hairLayer('back');
+ let front=hairLayer('front');
+ // Los mechones largos caen a los lados del bordado al apoyarse en los hombros.
+ if(outfit>=12&&!cropped&&front){
+  const lock=prefix+'shoulders';
+  defs+='<g id="'+lock+'">'+front+'</g>';
+  const drape=(suffix,x,y,width,height,skew)=>{
+   const mask=lock+suffix;
+   defs+='<clipPath id="'+mask+'"><rect x="'+x+'" y="'+y+'" width="'+width+'" height="'+height+'"/></clipPath>';
+   return '<use href="#'+lock+'" clip-path="url(#'+mask+')" transform="matrix(1 0 '+skew+' 1 '+(-132*skew)+' 0)"/>';
+  };
+  front=drape('upper',-64,-52,328,184.75,0)+drape('left',-64,132,164,146,-.17)+drape('right',100,132,164,146,.17);
+ }
  const neck=P('M80 107L79 140Q79 146 67 150L100 176L133 150Q121 146 121 140L120 107Z',grad('neck',[[0,shade(k,.51)],[60,shade(k,.14)],[100,k]]))
   +P('M80 119L120 117V139L96 153L79 141Z',shade(k,.43),'opacity=".6"');
- const body=portraitLayer(back)+neck+window.piqueOutfit(outfit,base,accent);
+ const tailor=outfit<12?piqueOutfit:outfit<24?piqueStreet:outfit<32?piqueUniforms:piqueCollections;
+ const body=portraitLayer(back)+neck+tailor(outfit,base,accent);
  const [ex,ey,ew,eh]=[[47,93,9,15],[47,93,7,11],[46,94,12,13],[45,93,13,17],[47,94,9,18],[42,92,13,15],[45,92,11,16],[45,92,11,15]][earType];
  let ears=pair((earType>=6?P(earType===6?'M54 91Q36 89 21 70Q23 105 48 110Z':'M52 90Q22 65 14 84Q31 87 28 96L47 109Z',k,'stroke="'+dim+'" stroke-width="1.5"')+L('M45 99L30 86',shade(k,.32),2):'')+
   '<g transform="translate('+ex+' '+ey+') scale('+(ew/10)+' '+(eh/15)+')">'+
@@ -347,7 +360,7 @@ function portrait(args,mood='idle'){
 
  if(frames)frames='<g transform="translate(0 -5)">'+frames+'</g>';
  const hem=shade(metal,.24),shine=lite(metal,.28),brass='#d5a74e';
- let cap='';
+ let cap=hat>=12?piqueCaps(hat,metal):'';
  switch(hat){
  case 1:cap=pearl(100,16,12,metal)+P('M43 62C44 1 156 1 157 62Z',opt)+P('M39 54Q100 36 161 54L161 71Q100 55 39 71Z',metal,'stroke="'+hem+'" stroke-width="1"')+Array.from({length:20},(_,i)=>G(43+i*6,49+.0023*(i*6-57)**2,1,L('M0 0v12',shine,2))).join('')+P('M124 50l17 3-2 12-17-3Z',ivory)+heart(132,57,.58,metal);break;
  case 2:cap=P('M44 65C43 5 149 1 156 57Q103 46 44 65',opt)+L('M94 21Q70 30 73 58M95 21Q120 28 122 53',hem,1.3)+E(94,21,6,3,metal)+P('M44 64Q99 42 155 56Q184 69 151 68Q97 59 44 67',hem)+L('M48 64Q104 47 157 60',shine,2)+star(96,38,1.33,ivory);break;

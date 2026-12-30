@@ -40,10 +40,17 @@ function wardrobe(){
  $('subtitle').textContent='Vestuario de prueba';
  root.className='scene dress';
  root.innerHTML='<div id="dressing"></div>';
- drawDress($('dressing'),{look:PiqueLooks.presets[24]},[true,true,true],async()=>leaveWardrobe(),true);
+ const look=PiqueLooks.presets[24].slice();
+ const demoRacks=new Map([['marcas',['Marcas',32]],['uniformes',['Uniformes',24]],['urbana',['Urbana y hip hop',12]],['preppy',['Preppy',18]],['bananas',['Bananas',30]]]);
+ const outfit=route.has('vestuario')&&demoRacks.get(route.get('ropa'));
+ if(outfit){
+  piqueCloset.change(look,13,outfit[1]);
+  if(outfit[1]===24)piqueCloset.change(look,11,12);
+ }
+ drawDress($('dressing'),{look,rack:outfit?.[0]},[true,true,true],async()=>leaveWardrobe(),true);
 }
 function leaveWardrobe(){
- route.delete('vestuario');
+ route.delete('vestuario');route.delete('ropa');
  history.replaceState(null,'',location.pathname+location.search+(route.size?'#'+route.toString():''));
  if(identity)return start();
  return boot();
@@ -150,9 +157,9 @@ function accept(s,since,redraw=false){
   $('subtitle').textContent=s.title;
   if(mode==='dress'){
    root.innerHTML='<div class="salonhead"><span class="kicker">En directo</span><span id="counts"></span>'+button('history','Histórico')+'</div><div id="dressing"></div>';
-   drawDress($('dressing'),me,s.flags,v=>act('style',v))
+   drawDress($('dressing'),me,s.flags,v=>act('style',v),false,s.earnedHits)
   }else if(mode==='lobby')lobby(s);
-  else if(mode==='end'){finale(s);onExit();if(s.complete){FX.play('win');piqueBurst()}}
+  else if(mode==='end'){finale(s,old?.id===s.id&&old.phase!=='end');onExit();if(s.complete){FX.play('win');piqueBurst()}}
   else if(mode==='pause')root.innerHTML='<div class="center"><span class="kicker">Pregunta '+s.n+' / '+s.total+'</span><h1 class="pauseTitle">En pausa</h1><p>Quedan '+Math.ceil(s.remaining/1000)+' segundos</p>'+panel(s,button('next','Reanudar →','primary'))+'</div>';
   else question(s,me);
   if(mode==='show'){
@@ -232,14 +239,19 @@ function tick(){
  if($('clock')&&seconds!==clockDigit){clockDigit=seconds;$('clock').textContent=seconds+' s';$('clock').classList.toggle('urgent',seconds<=5);if(seconds<=5&&!before)FX.play(seconds?'hurry':'timeout');if(seconds===0&&!busy)schedule(20)}
 }
 setInterval(tick,90);
-function finale(s){
+function finale(s,justFinished){
  const sorted=s.players,complete=s.complete,top=sorted.slice(0,3);
+ const me=sorted.find(p=>p.me);
+ const prizes=complete&&me&&!s.host&&Number.isInteger(s.earnedHits);
+ const won=prizes&&justFinished?piqueCloset.brand.filter(i=>piqueCloset.goal(i)<=s.earnedHits&&piqueCloset.goal(i)>s.earnedHits-me.hits):[];
+ const reward=prizes?button('achievements',won.length?'+'+won.length+' prendas':'Logros',won.length?'minor pqc-unlock':'minor'):'';
+ const reveal=won.length?'<div class="pqc-reveal"><b>¡Has conseguido '+won.length+' prendas!</b><div>'+won.slice(-4).map(i=>'<span>'+piqueCloset.garment(PiqueLooks.normal(me.look),i)+'</span>').join('')+'</div></div>':'';
  const rank=p=>sorted.findIndex(x=>x.points===p.points)+1;
  const heads=sorted.filter(p=>p.points===sorted[0]?.points);
  root.innerHTML='<div class="finishTop"><p class="kicker">'+esc(s.title)+'</p><h1>'+(complete?(heads.length>1?'¡Empate!':'¡Gana '+esc(sorted[0]?.nick||'el equipo')+'!'):'Partida cerrada')+'</h1></div>'+
- '<div class="podium">'+top.map((p,i)=>'<div class="star" style="--rank:'+rank(p)+';--place:'+([2,1,3][i])+'">'+av(p.look,rank(p)===1?'win':'hit')+'<bdi>'+esc(p.nick)+'</bdi><div><b>'+rank(p)+'º</b><strong>'+p.points+' pts</strong></div></div>').join('')+'</div>'+
+ reveal+'<div class="podium">'+top.map((p,i)=>'<div class="star" style="--rank:'+rank(p)+';--place:'+([2,1,3][i])+'">'+av(p.look,rank(p)===1?'win':'hit')+'<bdi>'+esc(p.nick)+'</bdi><div><b>'+rank(p)+'º</b><strong>'+p.points+' pts</strong></div></div>').join('')+'</div>'+
  (!complete?'<p class="waitmsg">Los puntos parciales se guardan fuera del histórico competitivo.</p>':'')+
- '<div class="panel">'+button('list','Resultados')+button('history','Histórico','primary')+(project?'':s.host?button('report','Informe privado')+button('again','Nueva sala →')+button('home','Biblioteca'):button('home','Salir'))+'</div>'
+ '<div class="panel">'+button('list','Resultados')+reward+button('history','Histórico','primary')+(project?'':s.host?button('report','Informe privado')+button('again','Nueva sala →')+button('home','Biblioteca'):button('home','Salir'))+'</div>'
 }
 function popup(title,html,mode=''){
  if(modal.open)modal.close();modal.dataset.mode=mode;modal.innerHTML='<div class="dlgtitle"><h2>'+esc(title)+'</h2>'+button('close','×','minor','aria-label="Cerrar"')+'</div><div id="dlgbody">'+html+'</div>';modal.showModal()
@@ -274,6 +286,12 @@ document.addEventListener('click',async e=>{
  if(cmd==='resume'||cmd==='previous'){if(modal.open)modal.close();await enter(await call('state',{room:id||home.resume}));return}
  if(cmd==='played'){played();return}
  if(cmd==='viewhistory'){modal.close();return api.history(id)}
+ if(cmd==='achievements'){
+   const demo=!!document.querySelector('.pqd-demo');
+   const me=state?.players?.find(p=>p.me);
+   if(demo||me)popup(demo?'Logros de Pique':'Mis logros',piqueCloset.progress(PiqueLooks.normal(me?.look||PiqueLooks.presets[24]),demo?0:Number(state?.earnedHits||0),demo),'achievements');
+   return;
+ }
  if(!state)return;
  if(cmd==='history')return api.history(state.quiz);
  if(cmd==='qr'&&state.phase==='lobby'&&!state.locked)return popup('Escanea para abrir Pique','<div class="bigQR"><img src="pique/entrada.svg" alt="Acceso al juego desde Tribeca Aula"><strong>PIN · '+esc(state.pin)+'</strong><p>Inicia sesión en Tribeca Aula en este navegador e introduce el PIN.</p></div>','qr');

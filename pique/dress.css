@@ -250,3 +250,68 @@ body:has(#dressing) #showstage{opacity:.42;filter:saturate(.6)}
  .pqd-paintbar button{padding:3px 6px;min-height:24px}
  .pqd-paintbar .pqd-done .pqd-icon{display:none}
 }
+/* Colecciones */
+.pqd-shop{gap:7px}
+.pqd-shop .pqd-rack,.pqd-shop .pqd-badges,.pqd-caption .pqd-match,.pqd-caption .pqd-stop{height:clamp(29px,4.9dvh,39px);max-width:100%;border:1px solid #afc1b7;border-radius:12px;background:#fffef9;color:#214e42;padding:0 12px;font:inherit;font-weight:690}
+.pqd-shop .pqd-rack{min-width:0;max-width:56%;text-overflow:ellipsis}
+.pqd-shop .pqd-badges{background:#fff1cf;border-color:#e6cf96;color:#5a4123}
+.pqd-shop .pqd-badges .pqd-icon{width:17px;fill:#ffd87e}
+.pqd-caption .pqd-match,.pqd-caption .pqd-stop{background:#e2eee6}
+.pqd-item i.pqd-level{gap:3px;color:#614112;background:#ffe9ad;border-radius:16px;padding:4px 8px;font-size:12px;font-weight:850;font-style:normal}
+.pqd-item[data-locked=true] i.pqd-level{color:white;background:#514331}
+.pqd-item[data-preview=true]{background:#fff2ce;box-shadow:inset 0 0 0 2px #c79026}
+.pqd-trying .pqd-warning{color:#694213}
+.pqd-trying .pqd-save{pointer-events:none}
+.pqc-progress{text-align:left;color:#f9f8ff}
+.pqc-progress>p{font-size:clamp(13px,1.9vmin,16px);line-height:1.45;text-wrap:pretty}
+.pqc-progress>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:17px auto}
+.pqc-progress section{min-width:0;background:#f6f2e7;border-radius:15px;display:grid;gap:8px;grid-template-rows:auto 1fr auto;padding:10px 6px;color:#51486a;text-align:center;border:2px solid transparent}
+.pqc-progress section strong{font-size:clamp(12px,1.75vmin,16px)}
+.pqc-progress section>div{display:flex;align-items:center}
+.pqc-progress section span{display:block;width:50%;aspect-ratio:1.55}
+.pqc-progress section progress{display:block;height:7px;width:86%;margin:1px auto;accent-color:#305944}
+.pqc-progress .pqc-got{background:#e1f3db;color:#154233}
+.pqc-progress .pqc-next{background:#fff3d3;color:#62431e;border-color:#efb54c}
+#root .panel .pqc-unlock{background:#ffdf92;color:#332141;border-color:#ffcd64}
+@media(max-width:600px),(max-height:555px){
+ .pqd-shop .pqd-rack,.pqd-shop .pqd-badges,.pqd-caption .pqd-match,.pqd-caption .pqd-stop{font-size:12px;min-height:26px;height:29px;padding:0 8px}
+ .pqd-shop .pqd-badges .pqd-icon{width:14px}
+ .pqd-item i.pqd-level{font-size:10px;padding:3px 6px;gap:2px}
+ .pqd-caption .pqd-cost{font-size:11px}
+ .pqc-progress>div{gap:6px;margin:10px auto}
+ .pqc-progress section{gap:3px;padding:6px 3px;border-radius:9px}
+}
+@media(max-width:600px){
+ .pqc-progress>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #modal[data-mode=achievements] #dlgbody{padding:9px 10px 14px}
+ #root.end .panel:has([data-do=achievements]){flex-wrap:wrap;gap:5px}
+ #root.end .panel:has([data-do=achievements]) button{font-size:12px;padding:9px 8px}
+}
+@media(max-width:360px){
+ .pqd-shop .pqd-rack,.pqd-shop .pqd-badges,.pqd-caption .pqd-match,.pqd-caption .pqd-stop{font-size:11px;padding:0 6px}
+ .pqd-caption .pqd-cost{font-size:10px}
+ #root.end .panel:has([data-do=achievements]) button{font-size:11px;padding:8px 6px}
+}
+.pq-dress .pqd-level svg{width:1.04em;height:1.04em}
+.pqd-item i.pqd-level{align-items:center}
+@media (max-height:680px) and (max-width:500px),(max-height:365px) and (orientation:landscape){
+ .pqd-item i.pqd-level{font-size:9px;top:2px;right:2px;padding:2px 4px;gap:1px}
+ .pqd-tile:has(.pqd-level) .pqd-tint{width:24px;bottom:2px;right:2px}
+}
+.pqc-reveal{display:none}
+@media (orientation:portrait) and (min-height:690px){
+ .end .podium .star{--av:clamp(74px,26vw,152px)}
+ .end .pqc-reveal{display:grid;place-items:center;gap:12px;margin:clamp(14px,6svh,85px) auto 0;color:#ffe597;font-size:clamp(16px,4.4vw,25px)}
+ .end .pqc-reveal>div{display:flex;justify-content:center;gap:6px;max-width:89vw}
+ .end .pqc-reveal span{width:clamp(65px,31vw,152px);aspect-ratio:1.55;border:2px solid #ffdb8d;background:#fff2d6;border-radius:14px;min-width:0;box-shadow:0 6px 26px #e2ae4325;overflow:hidden}
+}
+@media (orientation:landscape) and (max-height:460px){
+ #modal[data-mode=achievements] .dlgtitle{padding:4px 14px}
+ #modal[data-mode=achievements] #dlgbody{padding:6px 14px}
+ .pqc-progress>div{margin:6px auto;gap:6px}
+ .pqc-progress section{gap:1px;padding:3px 4px}
+ .pqc-progress section>div{justify-content:center}
+ .pqc-progress section span{width:min(50%,20dvh)}
+ .pqc-progress>p{font-size:12px;line-height:1.25}
+ .pqc-progress section strong{font-size:12px}
+}
