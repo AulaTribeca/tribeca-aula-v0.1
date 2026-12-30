@@ -44,7 +44,7 @@ function wardrobe(){
  let stored=home?.host?home.demo_look:null;
  if(!identity)try{stored=JSON.parse(localStorage.getItem(example))}catch{}
  const ref=route.has('extras')||route.has('ropa');
- const look=PiqueLooks.normal((!ref&&stored)||PiqueQuick[0]);
+ const look=PiqueLooks.normal((!ref&&stored)||PiqueLooks.presets[24]);
  const demoRacks=new Map([['marcas',['Marcas',32]],['uniformes',['Uniformes',24]],['urbana',['Urbana y hip hop',12]],['preppy',['Preppy',18]],['estampados',['Estampados',30]],['disfraces',['Disfraces',52]],['chef',['Uniformes',27]],['pirata',['Disfraces',54]],['novedades',['Novedades',80]]]);
  const outfit=route.has('vestuario')&&demoRacks.get(route.get('ropa'));
  if(outfit){
@@ -54,8 +54,9 @@ function wardrobe(){
  const test=route.get('extras');
  
  if(test==='pokemon'){
-  piqueCloset.change(look,11,46);piqueCloset.change(look,12,18);piqueCloset.change(look,33,16);
+  piqueCloset.change(look,11,46);
  }
+ if(test==='mechones'){look[54]=3;look[55]=0xe582b5}
  if(test==='bandanas')piqueCloset.change(look,11,13);
  if(test==='stickers')piqueCloset.change(look,51,1);
  if(test==='rastas')piqueCloset.change(look,3,134);
@@ -112,7 +113,7 @@ async function myWardrobe(){
  $('subtitle').textContent='Mi vestuario';
  root.className='scene dress';
  root.innerHTML='<div id="dressing"></div>';
- drawDress($('dressing'),{look:data.look||PiqueQuick[0],personal:true},async ({look})=>{
+ drawDress($('dressing'),{look:data.look||PiqueLooks.presets[24],personal:true},async ({look})=>{
   const run=epoch;
   await call('save_outfit',{look});
   if(epoch===run){toast('Avatar guardado para tu próxima partida.');await start()}
@@ -123,7 +124,7 @@ function joinView(){
  const deck=home.decks.find(d=>d.id===focus);
  $('subtitle').textContent=deck?.title||'Tribeca Aula';
  let linked=focus&&deck;
- root.innerHTML='<section class="center welcome"><div class="mascots">'+[PiqueQuick[1],home.look||PiqueQuick[0],PiqueQuick[7]].map(l=>av(l,'idle')).join('')+'</div><div><h1 class="logo">PIQUE</h1><p class="kicker">'+(linked?esc(deck.title):'Tribeca Aula')+'</p></div>'+
+ root.innerHTML='<section class="center welcome"><div class="mascots">'+[PiqueLooks.presets[26],home.look||PiqueLooks.presets[24],PiqueLooks.presets[25]].map(l=>av(l,'idle')).join('')+'</div><div><h1 class="logo">PIQUE</h1><p class="kicker">'+(linked?esc(deck.title):'Tribeca Aula')+'</p></div>'+
  '<form id="enter"><label for="code">PIN de la partida</label><input id="code" required inputmode="numeric" autocomplete="off" placeholder="000000" pattern="[0-9]{6}" maxlength="6" aria-describedby="warn"><button class="primary">Entrar en la sala →</button><div id="warn" role="alert"></div></form>'+
  '<div class="pq-entry-actions">'+(home.resume?button('resume','Volver a mi partida'):'')+button('wardrobe','Mi avatar','record')+
  (home.rooms.some(scored)?button('played','Mis resultados'):'')+'</div></section>';

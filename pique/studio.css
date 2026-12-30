@@ -27,7 +27,7 @@ body:has(#dressing) .salonhead .minor{background:#e2dafb;border:0}
 .pq-stage{position:relative;flex:1;min-height:0;min-width:0}
 .pq-stage .pqd-preview{position:absolute;inset:0;height:100%;width:100%;cursor:pointer}
 .pq-stage .pqd-preview .pva{position:absolute;width:92%;height:100%;filter:drop-shadow(0 8px 9px #54449422)}
-.pq-dress :is(.pva-figure,.pva-perched,.pva-pal){animation:none!important}
+.pq-dress .pva-figure{animation:none!important}
 .pq-switch{position:absolute;top:3%;right:0;display:flex;flex-direction:column;gap:6px}
 .pq-switch button{border-radius:50%}
 .pqd-identity{text-align:center;color:#534674;font-size:clamp(11px,1.55vmin,14px);font-weight:550;line-height:1.3}
@@ -123,4 +123,16 @@ body:has(#dressing) .salonhead .minor{background:#e2dafb;border:0}
 @media(hover:hover){
  .pq-picks button[aria-pressed=false]:hover{box-shadow:inset 0 0 0 2px #a37fe5}
  .pq-quick footer button:hover{background:#e8ddff}
+}
+
+/* Recorte de facciones y mechones. El selector de piel queda fuera de la nariz. */
+.pqd-gallery:is([data-group="18"],[data-group="43"]) .pqd-face{inset:4%;border-radius:calc(var(--round) - 3px);overflow:hidden}
+.pqd-zone .pqd-clear-locks{color:var(--violet);background:var(--lite);padding:10px}
+.pqd-filters:has(.pqg-paint) .pqd-detail{flex:1;max-width:fit-content}
+.pqd-filters .pqg-paint{flex:none}
+.pqd-gallery[data-group="54"]{--cols:4}
+.pqd-gallery[data-group="54"] .pqd-tint{width:clamp(26px,24%,42px)}
+.pqd-gallery[data-group="54"] .pqd-picked{width:clamp(17px,18%,28px)}
+@media(max-width:365px) and (orientation:portrait){
+ .pqd-gallery[data-group="54"]{--cols:3}
 }

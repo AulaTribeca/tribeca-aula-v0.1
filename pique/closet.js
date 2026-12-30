@@ -16,6 +16,7 @@ const paired={11:44,12:13,13:15,14:16,15:15,16:13,17:16,18:14,19:14,20:14,21:14,
  24:12,25:12,26:45,27:17,28:18,29:19,30:19,31:19,44:18,45:27,46:10,47:37,48:14,49:12,50:7,51:43,52:37,53:36,54:34,55:35};
 const extras={10:['glasses',26],12:['earrings',27],47:['mask',48],49:['piercing',50],51:['sticker',52]};
 function change(look,key,i){
+ if(key===33||(key===12&&i===18)){look[key]=0;return}
  if(key===70){express(look,i);return}
  if(key===13)look[61]=0;
  if(look[key]===i)return;
@@ -28,7 +29,6 @@ function change(look,key,i){
   const [base,accent]=i<24?piqueStreet.palette[i-12]:i<32?piqueUniforms.palette[i-24]:i<44?piqueCollections.palette[i-32]:i<52?piqueSpecialCloth.palette[i-44]:i<56?piqueCostume.palette[i-52]:i<80?piqueFashion340.palette[i-56]:piqueTrends.palette[i-80];
   look[14]=rgb(base);look[15]=rgb(accent);
  }
- if(key===12&&i===18)look[27]=0xef3949;
  if(key===11&&i>=47)look[20]=rgb(piqueHatStyles.palette[i-47]);
  else if(key===11&&i===46)look[20]=0xffda44;
  else if(key===11&&i>=12)look[20]=rgb(i<20?piqueCaps.palette[i-12]:i<34?piqueSpecialCap.palette[i-20]:piqueHeadwear340.palette[i-34]);

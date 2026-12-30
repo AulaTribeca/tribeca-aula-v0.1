@@ -1,9 +1,8 @@
 /* Pique · Vestuario */
 .pva{display:block;overflow:hidden}
-.pva-blink,.pva-figure,.pva-pal{transform-box:fill-box;transform-origin:center}
+.pva-blink,.pva-figure{transform-box:fill-box;transform-origin:center}
 @media (prefers-reduced-motion:no-preference){
 body:not(.quiet) .pva:not(.pva-still) .pva-blink{animation:pqBlink 5.2s var(--pva-delay) infinite}
-body:not(.quiet) .pva:not(.pva-still) .pva-pal{animation:pqBuddy 2.8s ease-in-out infinite}
 body:not(.quiet) :is(.pva-enter,.pva-win,.pva-hit) .pva-figure{animation:pqHey .57s cubic-bezier(.33,.9,.42,1.31) both}
 body:not(.quiet) .pva-miss .pva-figure{animation:pqThink .4s ease both}
 body:not(.quiet) .mascots .pva-idle .pva-figure{animation:pqCalm 4.7s ease-in-out var(--pva-delay) infinite}
@@ -12,11 +11,3 @@ body:not(.quiet) .mascots .pva-idle .pva-figure{animation:pqCalm 4.7s ease-in-ou
 @keyframes pqHey{0%{transform:translateY(12px) scale(.83)}60%{transform:translateY(-3px) rotate(4deg) scale(1.05)}100%{transform:none}}
 @keyframes pqCalm{50%{transform:translateY(1.4px) rotate(-1.3deg)}}
 @keyframes pqThink{to{transform:rotate(-6deg) translateY(3px)}}
-@keyframes pqBuddy{50%{transform:translateY(-5px) rotate(7deg)}}
-.pva-perched{transform-box:fill-box;transform-origin:center 93%}
-@media (prefers-reduced-motion:no-preference){
- body:not(.quiet) .pva:not(.pva-still) .pva-perched{animation:pqPerch 4.8s ease-in-out var(--pva-delay) infinite}
- body:not(.quiet) :is(.pva-hit,.pva-win) .pva-perched{animation:pqCheer .58s ease-in-out}
-}
-@keyframes pqPerch{0%,43%,55%,100%{transform:none}47%{transform:rotate(-6deg) scale(1.02,.96)}51%{transform:rotate(3deg)}}
-@keyframes pqCheer{20%{transform:scale(1.06,.9)}55%{transform:rotate(-9deg) scale(.93,1.13)}}

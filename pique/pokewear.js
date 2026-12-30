@@ -43,14 +43,5 @@ function cap(color='#ffda44',sizeX=1,sizeY=1){
   L('M39 67Q45 68 55 66Q80 60 101 61',white,1.2,.5);
  return '<defs>'+defs+'</defs>'+shell+tips+face+bill;
 }
-function earrings(color='#ef3949',ex=45,y=106){
- const c=valid(color,'#ef3949'),gold='#eabc62';
- const hook=L('M0 0V7',ink,2.4)+L('M0 0V7',gold,1.5)+E(0,0,2.9,2.9,'#694331')+E(0,0,2.2,2.2,gold)+E(-.6,-.6,1.07,1.07,white);
- const orb=E(0,0,10,10,ink)+E(0,0,8.85,8.85,'#dcd5e0')+P('M-8 0H8.85A8.85 8.85 0 0 1-3.4 8.18Q-7.5 5.3-8 0',white)+
-   P('M-8.85 0A8.85 8.85 0 0 1 8.85 0Z',mix(c,ink,.27))+P('M-7.8 0Q-7.9-6.2-3.4-8.18A8.85 8.85 0 0 1 8.85 0Z',c)+
-   L('M-8.7 1.2Q0-1.6 8.7 1.2',ink,2.2)+E(.9,-.15,3.85,3.85,ink)+E(.9,-.15,2.35,2.35,white)+E(.7,-.26,1.45,1.45,'#e1e3e7')+
-   E(-4.3,-4.8,1.85,1.45,white,.92);
- return pair(G('translate('+ex+' '+y+')',hook+G('translate(-.6 16.3) rotate(-7)',orb)));
-}
-window.piquePokeWear={cap,earrings};
+window.piquePokeWear={cap};
 })();

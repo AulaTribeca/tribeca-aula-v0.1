@@ -1,7 +1,7 @@
 /* Pique · Vestuario. Solo Guardar envía cambios a la sala. */
 (()=>{
 'use strict';
-const {colors,hex,rgb,presets,normal,AUTO}=PiqueLooks;
+const {colors,hex,rgb,normal,AUTO}=PiqueLooks;
 const {rack,crop,paired,change}=piqueCloset;
 // Las ruedas pertenecen al elemento que se está editando.
 const tints={
@@ -12,9 +12,9 @@ const tints={
  47:[48],49:[50],51:[52],54:[55],61:[62,63],13:[14,15],11:[20],10:[26],12:[27],19:[28],17:[16]
 };
 const optional=new Set([9,11,10,12,19,21,47,49,51,54,61]);
-const tintNames={2:'Piel',4:'Base',6:'Iris',14:'Tejido',15:'Detalles',16:'Fondo',20:'Color del accesorio',24:'Labios',25:'Cejas',26:'Montura',27:'Pendientes',28:'Pinzas',29:'Barba',31:'Mechas',36:'Dientes',37:'Marcas',44:'Puntas',48:'Tela',50:'Metal',52:'Sticker',55:'Mechón',62:'Tejido',63:'Detalles'};
-const automatic={25:'Igual que el pelo',29:'Igual que el pelo',31:'Sin mechas',44:'Sin degradado'};
-const names=['Modelos','Forma','Piel','Corte','Color','Forma','Iris','Cejas','Gesto','Marcas','Gafas','Accesorios de cabeza','Pendientes','Prenda','Tejido','Detalles','Color','Dibujo','Nariz','Pinzas','Color','Barba','Orejas','Dientes','Color de labios','Tono de cejas','Montura','Joya','Adorno','Tono de barba','Textura','Mechas','Labios','Hombro','Tamaño','Raya','Esmalte','Tono de marcas','Distancia','Volumen','Largo','Altura de cejas','Ancho de boca','Ancho de nariz','Puntas','Ancho de cara','Inclinación de ojos','Mascarillas','Tela','Piercings','Metal','Stickers','Color','Lado','Mechones','Color',...Array(5).fill(''),'Prenda',...Array(8).fill(''),'Expresión','Rasgos'];
+const tintNames={2:'Piel',4:'Base',6:'Iris',14:'Tejido',15:'Detalles',16:'Fondo',20:'Color del accesorio',24:'Labios',25:'Cejas',26:'Montura',27:'Pendientes',28:'Pinzas',29:'Barba',31:'Reflejos',36:'Dientes',37:'Marcas',44:'Puntas',48:'Tela',50:'Metal',52:'Sticker',55:'Mechón',62:'Tejido',63:'Detalles'};
+const automatic={25:'Igual que el pelo',29:'Igual que el pelo',31:'Sin reflejos',44:'Sin degradado'};
+const names=['Modelos','Forma','Piel','Corte','Color','Forma','Iris','Cejas','Gesto','Marcas','Gafas','Accesorios de cabeza','Pendientes','Prenda','Tejido','Detalles','Color','Dibujo','Nariz','Pinzas','Color','Barba','Orejas','Dientes','Color de labios','Tono de cejas','Montura','Joya','Adorno','Tono de barba','Textura','Reflejos','Labios','','Tamaño','Raya','Esmalte','Tono de marcas','Distancia','Volumen','Largo','Altura de cejas','Ancho de boca','Ancho de nariz','Puntas','Ancho de cara','Inclinación de ojos','Mascarillas','Tela','Piercings','Metal','Stickers','Color','Lado','Mechones','Color',...Array(5).fill(''),'Prenda',...Array(8).fill(''),'Expresión','Rasgos'];
 const art=[
 'M8 2l2 5 5 2-5 2-2 5-2-5-5-2 5-2zm9 10 1.5 3.5L22 17l-3.5 1.5L17 22l-1.5-3.5L12 17l3.5-1.5z',
 'M4 17C0 7 7 2 12 3c5-1 12 4 8 14l-2 3M5 13c6-1 8-5 8-5s2 4 6 5M6 20l-2-3',
@@ -57,7 +57,7 @@ const hairCatalog={
  'Recogidos':[110,111,114,115,116,117,120,130,135,58,59,60,61,1,7,15,21,24,28,36,41,44,49,105,106],
  'Fantasía':[118,119,120,121,...range(34,16),...range(100,8)],'Especiales':[...range(100,8),116,118,120,121,130]
 };
-const eyeBox='52 58 96 48',mouthBox='69 101 62 34',noseBox='73 77 54 38';
+const eyeBox='52 58 96 48',mouthBox='69 101 62 34',noseBox='79.5 76 41 34.5';
 const focus={5:eyeBox,6:eyeBox,7:eyeBox,8:mouthBox,9:'45 68 110 64',10:'40 55 120 64',12:'30 84 54 52',13:crop,61:crop,18:noseBox,21:'60 98 80 46',22:'23 58 80 61',23:mouthBox,32:mouthBox,47:'42 79 116 72',49:'51 60 98 72',51:'48 77 104 60',70:'34 39 132 108',34:eyeBox,38:eyeBox,41:eyeBox,42:mouthBox,43:noseBox,46:eyeBox};
 // Los controles 70 y 71 combinan varios rasgos.
 const steps=[
@@ -65,7 +65,7 @@ const steps=[
  ['Expresión',3,[[70,'Gesto'],[5,'Ojos'],[7,'Cejas'],[8,'Boca'],[32,'Labios'],[23,'Dientes']]],
  ['Pelo',1,[[3,'Peinado'],[30,'Textura'],[39,'Volumen'],[40,'Largo'],[35,'Raya'],[54,'Mechones']]],
  ['Ropa',5,[[13,'Prendas'],[61,'Vestidos y petos']]],
- ['Extras',6,[[11,'Cabeza'],[10,'Gafas'],[12,'Pendientes'],[33,'Hombro'],[19,'Pinzas'],[47,'Mascarillas'],[49,'Piercings'],[51,'Stickers'],[17,'Fondo']]]
+ ['Extras',6,[[11,'Cabeza'],[10,'Gafas'],[12,'Pendientes'],[19,'Pinzas'],[47,'Mascarillas'],[49,'Piercings'],[51,'Stickers'],[17,'Fondo']]]
 ];
 const details={1:[[1,'Forma de cara'],[45,'Anchura de cara']],18:[[18,'Forma de nariz'],[43,'Anchura de nariz']],5:[[5,'Forma de ojos'],[34,'Tamaño'],[38,'Separación'],[46,'Inclinación']],7:[[7,'Forma de cejas'],[41,'Altura de cejas']],8:[[8,'Forma de boca'],[42,'Anchura de boca']]};
 const filters={3:hairCatalog,13:rack};
@@ -77,14 +77,13 @@ window.drawDress=(root,me,save,discard)=>{
  dispose();
  const demo=!!me.demo;
  const original=normal(me.look),undo=[],redo=[],same=(a,b)=>a.join()===b.join();
- const collections=[PiqueQuick,presets];
+ const collections=[PiqueClassic,PiqueQuick];
  let look=original.slice(),key=0,stage=0,tint=0,style='',collection=0,page=0;
  let frame=0,wheel,saving=false,revert,watch;
  const current=()=>collections[collection];
  const pageSize=8;
  const findLook=()=>current().findIndex(v=>same(v,look));
  const choosePage=()=>{const found=findLook();if(found>=0)page=Math.floor(found/pageSize)};
- choosePage();
  const form=document.createElement('form');
  form.className='pq-dress'+(demo?' pqd-demo':'');form.noValidate=true;
  form.setAttribute('aria-label','Personaliza tu avatar');
@@ -101,7 +100,7 @@ window.drawDress=(root,me,save,discard)=>{
   '<div class="pqd-warning" role="alert" hidden></div></div>'+
   '<div class="pq-exit"><button class="pqd-save" type="submit">'+icon('tick')+'Guardar avatar y salir</button><button type="button" class="pqd-leave">Salir sin guardar</button></div></section>'+
   '<section class="pq-quick" aria-label="Avatares rápidos">'+
-  '<header><h2>Elige tu avatar</h2><select class="pq-collection" aria-label="Colección de avatares"><option>Sugerencias</option><option>Clásicos</option></select></header>'+
+  '<header><h2>Elige tu avatar</h2><select class="pq-collection" aria-label="Colección de avatares"><option>Clásicos</option><option>Más estilos</option></select></header>'+
   '<div class="pq-picks"></div><footer><div class="pq-pages">'+
   '<button class="pq-less" type="button" aria-label="Avatares anteriores">'+icon('prev')+'</button><span class="pq-tally" aria-live="polite"></span>'+
   '<button class="pq-more" type="button">Más avatares '+icon('next')+'</button></div>'+
@@ -151,10 +150,10 @@ window.drawDress=(root,me,save,discard)=>{
   if(key===71)return [0,1,2,3,8,9,10,11,4,5,6,7,12,13,14,15];
   if(key===70)return range(0,8);
   const group=filters[key];
-  const choices=group?group[style]||Object.values(group)[0]:key===33?[0,16,17]:range(0,PiqueLooks.max[key]+1);
+  const choices=group?group[style]||Object.values(group)[0]:range(0,PiqueLooks.max[key]+1);
   const prefer=key===11?[0,47,51,48,50,52,49,46,40,41,38,39,42,17,34,35,36,37,43,44,45,12,18]:
-   key===12?[0,19,20,21,22,18]:key===10?[0,23,24,25,26]:[];
-  return [...new Set([...prefer,...choices])]
+   key===12?[0,19,20,21,22]:key===10?[0,23,24,25,26]:[];
+  return [...new Set([...prefer,...choices])].filter(i=>key!==12||i!==18)
  }
  function update(trial=look,mood='idle'){
   clearTimeout(revert);
@@ -209,8 +208,9 @@ window.drawDress=(root,me,save,discard)=>{
    html+='<button type="button" class="pqd-match">'+(look[11]===hat?'Quitar complemento':'Completar conjunto')+'</button>';
   }
   if(key===51&&look[51])html+='<button type="button" class="pqd-flip">Cambiar de lado</button>';
-  if(key===71||key===1)html+='<button type="button" class="pqg-paint"><i style="--pigment:'+col(2)+'"></i>Color de piel</button>';
-  if(key===3&&look[11])html+='<button type="button" class="pqd-uncover">Quitar gorro</button>';
+  if(key===71||key===1||key===18)html+='<button type="button" class="pqg-paint"><i style="--pigment:'+col(2)+'"></i>Color de piel</button>';
+  if(key===54&&look[3]===10)html+='<span>El corte al cero no admite mechones.</span><button type="button" data-key="3">Elegir peinado</button>';
+  else if([3,54].includes(key)&&look[11])html+='<button type="button" class="pqd-uncover">Quitar gorro</button>';
   bar.hidden=!html;
   bar.innerHTML=html+'<span class="pqd-count"></span>';
   if(get('.pqd-detail'))get('.pqd-detail').onchange=e=>openPart(+e.target.value);
@@ -226,9 +226,13 @@ window.drawDress=(root,me,save,discard)=>{
   if(k===51)trial[9]=0;
   if(k===19)trial[11]=0;
   if([5,7,34,38,41,46].includes(k)){trial[10]=0;trial[8]=0}
-  if([12,13,61,22,47,49,51,1,45,71].includes(k))trial[33]=0;
+  // En el detalle solo interesa la nariz. El retrato grande conserva los accesorios.
+  if(k===18||k===43){
+   trial[9]=trial[10]=trial[21]=trial[49]=trial[51]=trial[11]=0;
+   trial[3]=11;trial[30]=trial[54]=0
+  }
   if([71,1,45].includes(k)){trial[19]=trial[12]=trial[51]=trial[49]=0}
-  let portrait=k===33?piquePartner.tile(i):avThumb(trial);
+  let portrait=avThumb(trial);
   const view=k===10&&i===10?'37 53 126 80':focus[k];
   if(view)portrait=portrait.replace('viewBox="0 0 200 200"','viewBox="'+view+'"');
   return portrait
@@ -248,6 +252,11 @@ window.drawDress=(root,me,save,discard)=>{
     cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>update(done?look:trial))
    },colors[k].slice(0,12));return
   }
+  if(key===54&&look[3]===10){
+   gallery.className='pqd-zone';delete gallery.dataset.group;
+   if(look[54])gallery.innerHTML='<button type="button" class="pqd-clear-locks" data-pqd-option="0">Quitar los mechones guardados</button>';
+   return
+  }
   const picked=selected(),values=galleryValues();
   const amount=get('.pqd-count');if(amount)amount.textContent=values.length+(values.length===1?' opción':' opciones');
   gallery.className='pqd-zone pqd-gallery'+(focus[key]?' pqd-closeup':'')+(values.length<=6?' pq-few':'');
@@ -255,11 +264,12 @@ window.drawDress=(root,me,save,discard)=>{
   gallery.innerHTML=values.map((value,pos)=>{
    const k=key,i=value;
    const active=(k!==13||!look[61])&&i===picked;
-   const desc=k===33?(i===0?'Sin compañero':i===16?'Pikachu':'Eevee'):k===11&&i===46?'Gorra de Pikachu':k===12&&i===18?'Pendientes de Poké Ball':names[k];
+   const desc=k===18?'Nariz · '+PiqueLooks.labels[18][i]:k===43?'Anchura de nariz · '+['Muy estrecha','Estrecha','Media','Ancha','Muy ancha'][i]:
+    k===54?'Mechones · '+piqueMechones.names[i]:k===1?'Cara · '+PiqueLooks.labels[1][i]:k===11&&i===46?'Gorra de Pikachu':names[k];
    const item=desc+', opción '+(pos+1)+' de '+values.length;
    const badge=active?'<i class="pqd-picked">'+icon('tick')+'</i>':'';
-   const tintButton=active&&canPaint()?'<button type="button" class="pqd-tint" aria-label="Cambiar color · '+names[k]+'" style="--pigment:'+col(tints[k][0])+'"><span></span></button>':'';
-   return '<div class="pqd-tile"><button type="button" data-pqd-option="'+value+'" class="pqd-item" aria-label="'+item+'" aria-pressed="'+active+'"><span class="pqd-face" data-slot="'+k+'" data-i="'+i+'"></span>'+badge+'</button>'+tintButton+'</div>'
+   const tintButton=active&&k!==18&&canPaint()?'<button type="button" class="pqd-tint" aria-label="Cambiar color · '+names[k]+'" style="--pigment:'+col(tints[k][0])+'"><span></span></button>':'';
+   return '<div class="pqd-tile"><button type="button" data-pqd-option="'+value+'" class="pqd-item" title="'+desc+'" aria-label="'+item+'" aria-pressed="'+active+'"><span class="pqd-face" data-slot="'+k+'" data-i="'+i+'"></span>'+badge+'</button>'+tintButton+'</div>'
   }).join('');
   gallery.scrollTop=scroll;
   // El catálogo completo se puede recorrer y enfocar. Solo se dibuja la zona visible.
@@ -277,7 +287,7 @@ window.drawDress=(root,me,save,discard)=>{
  function closeTint(focus){
   tint=0;render();
   get('.pqd-tint')?.scrollIntoView({block:'nearest'});
-  if(focus)get('.pqd-tint')?.focus({preventScroll:true});
+  if(focus)(get('.pqd-tint')||get('.pqg-paint'))?.focus({preventScroll:true});
  }
  form.addEventListener('keydown',e=>{
   if(tint&&e.key==='Escape'&&!saving){e.preventDefault();e.stopPropagation();closeTint(true)}
@@ -361,7 +371,8 @@ window.drawDress=(root,me,save,discard)=>{
  }
  form.onsubmit=e=>{e.preventDefault();finish(true)};
  if(me.rack){openPart(13,me.rack);return}
- const jumps={gestos:70,rasgos:71,pokemon:33,rastas:3,bandanas:11,gorros:11,gafas:10,mascarillas:47,stickers:51,piercings:49,pendientes:12};
- openPart(Object.hasOwn(jumps,me.test)?jumps[me.test]:0,me.test==='rastas'?'Rastas':'');
+ const jumps={gestos:70,rasgos:71,pokemon:11,narices:18,mechones:54,rastas:3,bandanas:11,gorros:11,gafas:10,mascarillas:47,stickers:51,piercings:49,pendientes:12};
+ if(Object.hasOwn(jumps,me.test))openPart(jumps[me.test],me.test==='rastas'?'Rastas':'');
+ else render(true);
 };
 })();
