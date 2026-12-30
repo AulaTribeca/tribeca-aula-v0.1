@@ -1,11 +1,25 @@
-;(() => {
-  'use strict';
-  const tabs=['Avatar','Pelo','Gafas','Extras','Gorros','Disfraz','Gestos','Fondo'];
-  const keys=['Personajes','Peinados','Gafas','Accesorios','Sombreros','Disfraces','Expresiones','Fondos'];
-  const medals = {4:0,5:1,7:2};
-  const reward=['Corona · 1 acierto en una partida completa','Capa real · 5 aciertos en una partida terminada','Supernova · 10 aciertos en una partida terminada'];
-  const paths={
-    prev:'m15 6-6 6 6 6',next:'m9 6 6 6-6 6',
+/* Pique · Vestuario. Solo Guardar envía cambios a la sala. */
+(()=>{
+'use strict';
+const {colors,labels,hex,rgb,presets,normal,AUTO,max}=PiqueLooks;
+const tabs=['Ideas','Pelo','Cara','Ojos','Boca','Ropa','Extras','Fondo'];
+const group=[[0],[3,4,30,31,35],[1,2,18,22,9,37,21,29],[5,6,34,38,7,25],[8,32,24,23,36],[13,14,15],[11,20,10,26,12,27,19,28],[16,17,33]];
+const names=['Modelos','Forma','Piel','Corte','Color','Forma','Iris','Cejas','Gesto','Marcas','Gafas','Gorro','Pendientes','Prenda','Tejido','Detalles','Color','Dibujo','Nariz','Pinzas','Color','Barba','Orejas','Dientes','Color de labios','Tono de cejas','Montura','Joya','Adorno','Tono de barba','Textura','Mechas','Labios','Compañía','Tamaño','Raya','Esmalte','Tono de marcas','Distancia'];
+const hiddenChoice={20:[11,1,'Poner gorro'],26:[10,1,'Poner gafas'],27:[12,2,'Poner aros'],28:[19,1,'Poner pinza'],29:[21,2,'Poner bigote'],36:[23,1,'Mostrar dientes'],37:[9,1,'Añadir pecas']};
+const short={24:'Color',25:'Tono',29:'Tono',37:'Tono',27:'Joya',28:'Pinza'};
+const art=[
+'M8 2l2 5 5 2-5 2-2 5-2-5-5-2 5-2zm9 10 1.5 3.5L22 17l-3.5 1.5L17 22l-1.5-3.5L12 17l3.5-1.5z',
+'M4 17C0 7 7 2 12 3c5-1 12 4 8 14l-2 3M5 13c6-1 8-5 8-5s2 4 6 5M6 20l-2-3',
+'M4 11a8 9 0 1 1 16 0c0 5-5 10-8 10s-8-5-8-10zm5 0v1m6-1v1m-5 4q2 2 4 0',
+'M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7m7 0a3 3 0 1 1 6 0 3 3 0 1 1-6 0',
+'M2 11Q9 5 12 8Q15 5 22 11Q12 25 2 11zm0 0q10 3 20 0',
+'M9 3Q12 8 15 3L22 7l-3 5-2-1v10H7V11l-2 1-3-5Z',
+'M2 13a4 4 0 1 1 8 0 4 4 0 1 1-8 0m12 0a4 4 0 1 1 8 0 4 4 0 1 1-8 0m-4-1q2-2 4 0M2 12l1-5 2-2m17 7-1-5-2-2',
+'M4 3h16q1 0 1 1v16q0 1-1 1H4q-1 0-1-1V4q0-1 1-1zm0 15 5-6 3 3 3-4 6 7M7 8a1.4 1.4 0 1 0 2.8 0 1.4 1.4 0 0 0-2.8 0'
+];
+const medals={11:0,13:1,17:2},reward=['Corona · 1 acierto','Capa real · 5 aciertos','Supernova · 10 aciertos'];
+const paths={
+    back:'M9 5 3 11l6 6M4 11h11a5 5 0 0 1 0 10',forward:'M15 5l6 6-6 6M20 11H9a5 5 0 0 0 0 10',prev:'m15 6-6 6 6 6',next:'m9 6 6 6-6 6',
     lock:'M6 10h12v10H6zM8 10V7a4 4 0 0 1 8 0v3M12 14v2',
     shuffle:'M3 6h2c5 0 7 12 13 12h3M18 15l3 3-3 3M3 18h2q2 0 4-3m5-6q2-3 4-3h3m-3-3 3 3-3 3',
     undo:'M3 11a9 9 0 1 1 3 8M3 4v7h7',
@@ -13,127 +27,171 @@
     star:'m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z',
     enter:'M3 12h17M14 6l6 6-6 6'
   };
-  const icon=id=>'<svg aria-hidden="true" focusable="false" class="pqd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[id]+'"/></svg>';
-  window.drawDress=(root,me,flags,save)=>{
-    const labels=window.avatarLabels;
-    const locked=(tab,i)=>i===7&&tab in medals&&!flags?.[medals[tab]];
-    const original=labels.map((options,i)=>{
-      const v=me?.look?.[i];return Number.isInteger(v)&&v>=0&&v<options.length&&!locked(i,v)?v:0;
-    });
-    let look=original.slice(),tab=0,page=Math.floor(look[0]/8),saving=false;
-    const form=document.createElement('form');
-    form.className='pq-dress';form.noValidate=true;
-    form.setAttribute('aria-label','Personaliza tu personaje');
-    form.innerHTML=`
-      <div class="pqd-body">
-        <div class="pqd-player">
-          <div class="pqd-preview" aria-label="Tu personaje" role="img"></div>
-          <div class="pqd-identity">
-            <label>Tu apodo<input autocomplete="off" type="text" spellcheck="false" maxlength="16" minlength="2" placeholder="Elige un apodo" required enterkeyhint="done"></label>
-            <div class="pqd-warning" role="alert" hidden></div>
-            <p>Otras clases verán tu apodo en el histórico. Evita los datos personales.</p>
-          </div>
-        </div>
-        <div class="pqd-edit">
-          <div class="pqd-tools"><strong>Vestuario</strong>
-            <button type="button" class="pqd-roll">${icon('shuffle')}Al azar</button>
-            <button type="button" class="pqd-undo" aria-label="Restaurar el personaje inicial" title="Restaurar el personaje inicial">${icon('undo')}</button>
-          </div>
-          <div class="pqd-tabs" role="group" aria-label="Personalización">${tabs.map((name,i)=>'<button type="button" data-pqd-tab="'+i+'" title="'+keys[i]+'">'+name+'</button>').join('')}</div>
-          <div class="pqd-gallery" role="group" aria-label="Opciones"></div>
-          <div class="pqd-meta">
-            <button type="button" class="pqd-prev" aria-label="Personajes anteriores">${icon('prev')}</button>
-            <span class="pqd-caption" aria-live="polite"></span>
-            <button type="button" class="pqd-next" aria-label="Más personajes">${icon('next')}</button>
-          </div>
-        </div>
-        <div class="pqd-bottom">
-          
-          <button type="submit" class="pqd-save">Guardar y jugar ${icon('enter')}</button>
-        </div>
-      </div>`;
-    root.replaceChildren(form);
-    const get=sel=>form.querySelector(sel);
-    const nick=get('input'),preview=get('.pqd-preview'),gallery=get('.pqd-gallery'),caption=get('.pqd-caption'),prev=get('.pqd-prev'),next=get('.pqd-next'),warning=get('.pqd-warning'),go=get('.pqd-save');
-    nick.value=me?.nick||'';
-    const clearError=()=>{warning.hidden=true;warning.textContent='';nick.removeAttribute('aria-invalid')};
-    const fail=(msg,invalid=false)=>{warning.textContent=msg;warning.hidden=false;if(invalid)nick.setAttribute('aria-invalid','true')};
-    function status(){
-      prev.hidden=next.hidden=tab!==0;
-      if(tab===0){
-        caption.innerHTML='<span>'+labels[0][look[0]]+'</span><span class="pqd-count">'+(page+1)+' / 3</span>';
-      }else if(tab in medals){
-        caption.innerHTML=icon(locked(tab,7)?'lock':'star')+'<span>'+reward[medals[tab]]+(!locked(tab,7)?' ✓':'')+'</span>';
-      }else{caption.textContent=labels[tab][look[tab]]}
-    }
-    function render(rebuild=true){
-      if(rebuild){
-        preview.innerHTML=window.avatarHTML(look,'idle');
-        preview.setAttribute('aria-label',look.map((v,i)=>labels[i][v]).join(', '));
-      }
-      form.querySelectorAll('[data-pqd-tab]').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===tab)));
-      gallery.setAttribute('aria-label',keys[tab]);
-      const first=tab===0?page*8:0;
-      gallery.innerHTML=labels[tab].slice(first,first+8).map((label,idx)=>{
-        const i=first+idx,trial=look.slice(),blocked=locked(tab,i);trial[tab]=i;
-        const chosen=look[tab]===i;
-        const title=blocked?'Bloqueado. '+reward[medals[tab]]:label;
-        return '<button class="pqd-item" type="button" data-pqd-option="'+i+'" title="'+title+'" aria-label="'+title+'" aria-pressed="'+chosen+'" aria-disabled="'+blocked+'">'+
-          '<span class="pqd-face">'+window.avatarHTML(trial,'still')+'</span><span class="pqd-name">'+label+'</span>'+
-          (blocked?'<i>'+icon('lock')+'</i>':chosen?'<i>'+icon('tick')+'</i>':'')+'</button>';
-      }).join('');
-      status();
-    }
-    function turn(n){
-      page=(page+n+3)%3;render(false);
-    }
-    function newLook(reset){
-      look=reset?original.slice():labels.map((options,i)=>{
-        const limit=options.length-(locked(i,7)?1:0);
-        if([1,2,3,4,5].includes(i)&&Math.random()<.42)return 0;
-        return Math.floor(Math.random()*limit);
-      });
-      page=Math.floor(look[0]/8);render();
-    }
-    form.addEventListener('click',ev=>{
-      if(saving)return;
-      const btn=ev.target.closest('button');
-      if(!btn||btn.type==='submit')return;
-      clearError();
-      if(btn.hasAttribute('data-pqd-tab')){
-        tab=Number(btn.dataset.pqdTab);page=Math.floor(look[0]/8);render(false);
-      }else if(btn.hasAttribute('data-pqd-option')){
-        const i=Number(btn.dataset.pqdOption);
-        if(locked(tab,i)){
-          caption.classList.remove('pqd-highlight');void caption.offsetWidth;caption.classList.add('pqd-highlight');return;
-        }
-        look[tab]=i;render();
-        if(ev.detail===0)get('[data-pqd-option="'+i+'"]')?.focus({preventScroll:true});
-      }else if(btn===prev)turn(-1);
-      else if(btn===next)turn(1);
-      else if(btn.matches('.pqd-roll'))newLook(false);
-      else if(btn.matches('.pqd-undo'))newLook(true);
-    });
-    let swipe=null;
-    gallery.addEventListener('touchstart',ev=>{swipe=ev.touches.length===1?ev.touches[0]:null},{passive:true});
-    gallery.addEventListener('touchend',ev=>{
-      if(!swipe||saving||tab!==0)return;
-      const dx=ev.changedTouches[0].clientX-swipe.clientX,dy=ev.changedTouches[0].clientY-swipe.clientY;
-      if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)turn(dx>0?-1:1);
-      swipe=null;
-    },{passive:true});
-    nick.addEventListener('input',clearError);
+  const icon=id=>'<svg aria-hidden="true" focusable="false" class="pqd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+(paths[id]||art[id])+'"/></svg>';
+
+const filters={'Todos':Array.from({length:50},(_,i)=>i),'Cortos':[5,6,10,11,12,18,22,27,29,32,33,34,35,38,40,43],'Medios':[1,4,13,17,25,31,32,33,37,39,45],'Largos':[0,2,3,7,8,9,14,19,20,21,23,26,28,30,36,44,46,47],'Rizos y ondas':[1,4,5,9,12,14,16,23,32,37,38,43,45,48],'Trenzas y twists':[2,3,19,26,30,47],'Recogidos':[1,7,15,21,24,28,36,41,44,49],'Fantasía':Array.from({length:16},(_,i)=>34+i)};
+const desc=['Liso hasta el pecho · raya al medio','Rizos abundantes · semirrecogido','Tres twists a cada lado','Un twist grueso a cada lado','Rizos abiertos · raya lateral','Mullet ondulado','Degradado · flequillo al frente','Coleta muy larga','Liso extralargo · raya al medio','Ondas largas · raya al medio'];
+const focus={5:'46 65 108 57',6:'46 65 108 57',7:'46 57 108 63',8:'67 102 66 40',9:'42 77 116 68',10:'39 54 122 73',12:'20 78 71 59',13:'30 127 140 86',18:'65 81 70 52',21:'57 93 86 55',22:'13 60 88 71',23:'72 105 56 33',32:'69 103 62 37',33:'120 112 78 72',34:'41 60 118 68',38:'41 60 118 68'};
+let dispose=()=>{};
+window.drawDress=(root,me,flags,save,demo=false)=>{
+ dispose();
+ const locked=(k,v)=>k in medals&&v===max[k]&&!flags?.[medals[k]];
+ const original=normal(me.look).map((v,i)=>locked(i,v)?0:v);
+ let look=original.slice(),tab=0,key=0,page=0,filter='Todos',wheel,saving=false,frame=0;
+ const undo=[],redo=[],same=(a,b)=>a.join()===b.join();
+ const form=document.createElement('form');
+ form.className='pq-dress'+(demo?' pqd-demo':'');form.noValidate=true;
+ form.setAttribute('aria-label','Personaliza tu avatar');
+ const tool=(c,id,t,show=false)=>`<button type="button" class="pqd-${c}" aria-label="${t}" title="${t}">${icon(id)}${show?t:''}</button>`;
+ form.innerHTML=`<section class="pqd-left">
+ <header><h1>Tu avatar</h1>${tool('undo','back','Deshacer')}${tool('redo','forward','Rehacer')}${tool('reset','undo','Restaurar el original')}</header>
+ <button type="button" class="pqd-preview" aria-label="Ver reacción al acertar" title="Ver reacción al acertar"></button>
+ <div class="pqd-mix">${tool('roll','shuffle','Al azar',true)}</div>
+ <div class="pqd-identity">
+ ${demo?'<p>Prueba libre con todos los premios. Los cambios no se guardan.</p>':'<label>Tu apodo<input autocomplete="off" type="text" spellcheck="false" maxlength="16" minlength="2" placeholder="Tu apodo" required enterkeyhint="done"></label><p>Otras clases verán tu apodo. Evita los datos personales.</p>'}
+ <div class="pqd-warning" role="alert" hidden></div></div>
+ <button class="pqd-save" type="submit">${demo?'Volver a Pique':'Guardar y jugar'} ${icon('enter')}</button>
+ </section><section class="pqd-edit">
+ <nav aria-label="Partes del avatar" class="pqd-tabs">${tabs.map((t,i)=>`<button type="button" data-pqd-tab="${i}">${icon(i)}${t}</button>`).join('')}</nav>
+ <div class="pqd-sub"></div>
+ <div class="pqd-zone"></div>
+ <div class="pqd-footer">${tool('prev','prev','Página anterior')}<div class="pqd-caption" aria-live="polite"></div><span class="pqd-count"></span>${tool('next','next','Página siguiente')}</div></section>`;
+ root.replaceChildren(form);
+ const get=s=>form.querySelector(s),all=s=>[...form.querySelectorAll(s)];
+ const preview=get('.pqd-preview'),sub=get('.pqd-sub'),gallery=get('.pqd-zone'),caption=get('.pqd-caption'),prev=get('.pqd-prev'),next=get('.pqd-next'),warning=get('.pqd-warning'),go=get('.pqd-save'),nick=get('.pqd-identity input');
+ if(nick)nick.value=me.nick||'';
+ const clearError=()=>{warning.hidden=true;warning.textContent='';nick?.removeAttribute('aria-invalid')};
+ const fail=(msg,invalid=false)=>{warning.textContent=msg;warning.hidden=false;if(invalid)nick.setAttribute('aria-invalid','true')};
+ const resetWheel=()=>{wheel?.destroy();wheel=undefined};
+ let revert;
+ const observer=new MutationObserver(()=>{if(!form.isConnected)dispose()});observer.observe(document.getElementById('root')||root,{childList:true});
+ dispose=()=>{observer.disconnect();resetWheel();cancelAnimationFrame(frame);clearTimeout(revert)};
+ const col=k=>hex(look[k]===AUTO?look[4]:look[k]);
+ function remember(candidate){
+  if(same(candidate,look))return;
+  undo.push(look);if(undo.length>80)undo.shift();redo.length=0;look=candidate;
+ }
+ const galleryValues=()=>key===3?filters[filter]:key===0?presets.map((_,i)=>i):labels[key].map((_,i)=>i);
+ const selected=()=>key?look[key]:presets.findIndex(p=>same(p,look));
+ const locate=()=>{page=Math.max(0,Math.floor(galleryValues().indexOf(selected())/8))};
+ function update(trial=look,mood='idle'){
+  clearTimeout(revert);preview.innerHTML=avatarHTML(trial,mood);
+  get('.pqd-undo').disabled=!undo.length;get('.pqd-redo').disabled=!redo.length;
+  get('.pqd-reset').disabled=same(original,look);
+ }
+ function controls(){
+  all('[data-pqd-tab]').forEach((el,i)=>el.setAttribute('aria-pressed',String(tab===i)));
+  sub.className='pqd-sub';
+  if(!tab){sub.innerHTML='<strong>Elige un punto de partida</strong><small>24 estilos</small>';return}
+  const keys=group[tab];
+  sub.style.setProperty('--n',keys.length>5?keys.length/2:keys.length);
+  sub.classList.add('pqd-chips');
+  sub.innerHTML=keys.map(k=>`<button type="button" aria-label="${names[k]}" title="${names[k]}" data-key="${k}" aria-pressed="${key===k}">${colors[k]?'<i style="background:'+col(k)+'"></i>':''}${short[k]||names[k]}</button>`).join('');
+ }
+ function label(i){return key?labels[key][i]:labels[3][presets[i][3]]}
+ function status(){
+  let idx=selected(),count=colors[key]?1:Math.ceil(galleryValues().length/8);
+  prev.hidden=next.hidden=count<=1;
+  get('.pqd-count').textContent=count>1?(page+1)+' / '+count:'';
+  caption.innerHTML='';
+  if(key===3){
+   caption.innerHTML='<select aria-label="Filtrar peinados">'+Object.keys(filters).map(t=>'<option'+(filter===t?' selected':'')+'>'+t+'</option>').join('')+'</select><span>'+(desc[idx]||label(idx))+'</span>';
+   caption.querySelector('select').onchange=e=>{filter=e.target.value;locate();options()};
+  }else if(colors[key]){
+   const auto=[25,29,31].includes(key);
+   caption.innerHTML='<span>'+names[key]+'</span>'+(auto?'<button type="button" class="pqd-auto" aria-pressed="'+(look[key]===AUTO)+'">'+(key===31?'Sin mechas':'Igual que el pelo')+'</button>':'');
+   const helper=hiddenChoice[key];
+   if(helper&&!look[helper[0]]&&!(key===36&&look[8]===5)){
+    caption.innerHTML='<span>'+names[key]+'</span><button type="button" class="pqd-add">'+helper[2]+'</button>';
+   }
+  }else if(key in medals)caption.textContent=reward[medals[key]]+' en una partida completa'+(locked(key,max[key])?'':' ✓');
+  else caption.textContent=idx<0?'Estilo personalizado':label(idx);
+ }
+ function options(){
+  resetWheel();status();gallery.replaceChildren();
+  if(colors[key]){
+   gallery.className='pqd-zone pqd-palette';
+   const k=key;
+   wheel=piqueWheel(gallery,col(k),(color,done)=>{
+    if(saving||key!==k)return;
+    const trial=look.slice();trial[k]=rgb(color);
+    if(done){remember(trial);get('.pqd-auto')?.setAttribute('aria-pressed','false')}
+    const chip=get('[data-key="'+k+'"] i');if(chip)chip.style.background=color;
+    cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>update(done?look:trial))
+   },colors[k].slice(0,12));return
+  }
+  const picked=selected(),values=galleryValues().slice(8*page,8*page+8);
+  gallery.className='pqd-zone pqd-gallery'+(values.length<=4?' pqd-few':'')+(focus[key]?' pqd-closeup':'');
+  gallery.innerHTML=values.map(i=>{
+   let trial=key?look.slice():presets[i].slice();
+   if(key===3&&trial[3]!==i)trial[30]=0;
+   if(key)trial[key]=i;
+   if([3,30,35].includes(key)){trial[11]=0;trial[19]=0}
+   if(key===8)trial[23]=0;
+   if([22,12].includes(key)){trial[3]=11;trial[11]=0}
+   if([5,7,34,38].includes(key))trial[10]=0;
+   const lockedNow=locked(key,i),title=label(i);
+   let portrait=avatarHTML(trial,'still');
+   if(focus[key])portrait=portrait.replace('viewBox="0 0 200 200"','viewBox="'+focus[key]+'"');
+   return `<button type="button" data-pqd-option="${i}" class="pqd-item" title="${title}" aria-label="${title}" aria-disabled="${lockedNow}" aria-pressed="${i===picked}"><span class="pqd-face">${portrait}</span><span class="pqd-name">${title}</span>${lockedNow?'<i>'+icon('lock')+'</i>':i===picked?'<i>'+icon('tick')+'</i>':''}</button>`
+  }).join('')
+ }
+ function render(){cancelAnimationFrame(frame);update();controls();options()}
+ function turn(dir){const n=Math.ceil(galleryValues().length/8);if(n>1){page=(page+dir+n)%n;options()}}
+ function step(stack,other){
+  if(!stack.length)return;
+  other.push(look);look=stack.pop();filter='Todos';locate();render()
+ }
+ function random(){
+  const pick=a=>a[Math.floor(Math.random()*a.length)],v=pick(presets).slice();
+  v[3]=Math.floor(Math.random()*50);v[14]=rgb(pick(colors[14]));v[16]=rgb(pick(colors[16]));v[8]=pick([0,2,4,5,8]);
+  if(Math.random()<.42)v[33]=Math.floor(Math.random()*11)+1;
+  remember(v);filter='Todos';locate();render()
+ }
+ form.addEventListener('click',e=>{
+  const btn=e.target.closest('button');
+  if(!btn||saving||btn.type==='submit'||btn.closest('.pqw-wheel'))return;
+  clearError();
+  if(btn.hasAttribute('data-pqd-tab')){
+   tab=Number(btn.dataset.pqdTab);key=group[tab][0];filter='Todos';locate();render()
+  }else if(btn.hasAttribute('data-key')){
+   key=Number(btn.dataset.key);locate();render();
+   if(!e.detail)get('[data-key="'+key+'"]').focus({preventScroll:true})
+  }else if(btn.hasAttribute('data-pqd-option')){
+   const i=Number(btn.dataset.pqdOption);
+   if(locked(key,i)){caption.textContent='Se desbloquea con '+[1,5,10][medals[key]]+([11].includes(key)?' acierto':' aciertos')+' en una partida completa.';return}
+   const trial=key?look.slice():presets[i].slice();
+   if(key===3&&trial[3]!==i)trial[30]=0;
+   if(key)trial[key]=i;
+   if(key===8&&i!==look[8])trial[23]=0;
+   remember(trial);render();
+   if(!e.detail)get('[data-pqd-option="'+i+'"]')?.focus({preventScroll:true});
+  }else if(btn===prev)turn(-1);
+  else if(btn===next)turn(1);
+  else if(btn===preview){update(look,'hit');revert=setTimeout(()=>update(),1200)}
+  else if(btn.matches('.pqd-undo'))step(undo,redo);
+  else if(btn.matches('.pqd-redo'))step(redo,undo);
+  else if(btn.matches('.pqd-roll'))random();
+  else if(btn.matches('.pqd-add')){const [slot,value]=hiddenChoice[key];const v=look.slice();v[slot]=value;remember(v);render()}
+  else if(btn.matches('.pqd-auto')){let v=look.slice();v[key]=AUTO;remember(v);render()}
+  else if(btn.matches('.pqd-reset')){remember(original.slice());filter='Todos';locate();render()}
+ });
+ let swipe;
+ gallery.addEventListener('touchstart',e=>{swipe=!wheel&&e.touches.length===1?e.touches[0]:null},{passive:true});
+ gallery.addEventListener('touchend',e=>{if(!swipe||saving||wheel)return;let dx=e.changedTouches[0].clientX-swipe.clientX,dy=e.changedTouches[0].clientY-swipe.clientY;if(Math.abs(dx)>45&&Math.abs(dx)>1.5*Math.abs(dy))turn(dx>0?-1:1);swipe=null},{passive:true});
+ nick?.addEventListener('input',clearError);
     form.onsubmit=async ev=>{
       ev.preventDefault();if(saving)return;clearError();
-      const nickname=nick.value.normalize('NFC').trim().replace(/ +/g,' ');
+      if(demo){await save();return}const nickname=nick.value.normalize('NFC').trim().replace(/ +/g,' ');
       if(!/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ][A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9 ._-]{1,15}$/.test(nickname)){
         fail('Elige un apodo de 2 a 16 caracteres que empiece por una letra.',true);return;
       }
-      saving=true;nick.blur();nick.readOnly=true;go.disabled=true;const originalLabel=go.innerHTML;go.textContent='Guardando…';
+      get('.pqw-wheel input')?.blur();get('.pqd-edit').inert=true;saving=true;nick.blur();nick.readOnly=true;go.disabled=true;const originalLabel=go.innerHTML;go.textContent='Guardando…';
       try{await save({nick:nickname,look:look.slice()})}
       catch(err){fail(err?.message||'No se ha podido guardar. Inténtalo otra vez.')}
-      finally{saving=false;nick.readOnly=false;go.disabled=false;go.innerHTML=originalLabel}
+      finally{get('.pqd-edit').inert=false;saving=false;nick.readOnly=false;go.disabled=false;go.innerHTML=originalLabel}
     };
-    render();
+    locate();render();
   };
 })();
+

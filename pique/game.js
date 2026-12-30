@@ -35,7 +35,20 @@ async function call(op,args={},poll=false){
  return data;
  }finally{clearTimeout(timeout);if(controller===ctrl)controller=null}
 }
-const api={call,toast,refresh:()=>start(),open:s=>enter(s),history:id=>piqueHistory(id,api),report:id=>piqueReport(id,api)};
+function wardrobe(){
+ invalidate();
+ $('subtitle').textContent='Vestuario de prueba';
+ root.className='scene dress';
+ root.innerHTML='<div id="dressing"></div>';
+ drawDress($('dressing'),{look:PiqueLooks.presets[0]},[true,true,true],async()=>leaveWardrobe(),true);
+}
+function leaveWardrobe(){
+ route.delete('vestuario');
+ history.replaceState(null,'',location.pathname+location.search+(route.size?'#'+route.toString():''));
+ if(identity)return start();
+ return boot();
+}
+const api={call,toast,wardrobe,refresh:()=>start(),open:s=>enter(s),history:id=>piqueHistory(id,api),report:id=>piqueReport(id,api)};
 function invalidate(){epoch++;clearTimeout(polling);controller?.abort();state=null;stamp=roster='';record=null;busy=false;draft=false;document.body.classList.remove('reading');$('pre').hidden=true;if(modal.open)modal.close();root.className='';root.innerHTML='';$('subtitle').textContent='';errorCount=0;clockDigit=preflight=-1}
 function fail(msg){invalidate();onExit();root.innerHTML='<div class="center"><h1 class="logo">PIQUE</h1><p>'+esc(msg)+'</p><a class="primary" href="./">Ir a Tribeca Aula →</a>'+button('reload','Volver a intentar')+'</div>'}
 async function start(initial=false){
@@ -61,7 +74,7 @@ function joinView(){
  const deck=home.decks.find(d=>d.id===focus);
  $('subtitle').textContent=deck?.title||'Tribeca Aula';
  let linked=focus&&deck;
- root.innerHTML='<section class="center welcome"><div class="mascots">'+[ [15,0,4,0,0,0,2,0],[7,0,0,3,5,0,1,7],[17,0,1,0,0,0,0,1] ].map(l=>av(l,'idle')).join('')+'</div><div><h1 class="logo">PIQUE</h1><p class="kicker">'+(linked?esc(deck.title):'Tribeca Aula')+'</p></div>'+
+ root.innerHTML='<section class="center welcome"><div class="mascots">'+[PiqueLooks.presets[2],PiqueLooks.presets[4],PiqueLooks.presets[7]].map(l=>av(l,'idle')).join('')+'</div><div><h1 class="logo">PIQUE</h1><p class="kicker">'+(linked?esc(deck.title):'Tribeca Aula')+'</p></div>'+
  '<form id="enter"><label for="code">PIN de la partida</label><input id="code" required inputmode="numeric" autocomplete="off" placeholder="000000" pattern="[0-9]{6}" maxlength="6" aria-describedby="warn"><button class="primary">Entrar en la sala →</button><div id="warn" role="alert"></div></form>'+
  (home.resume?button('resume','Volver a mi partida'):'')+
  (home.rooms.length?button('played','Mis resultados'):'')+'</section>';
@@ -177,7 +190,7 @@ function rosterView(s){
  if($('begin'))$('begin').disabled=!live.length;
  const board=$('people');board.dataset.size=list.length>14?'many':list.length>6?'mid':'few';
  const old=new Map(Array.from(board.children).map(x=>[x.dataset.id,x]));
- if(!list.length){board.innerHTML='<div class="invite"><div>'+av([3,0,4,0,0,0,0,0])+av([7,0,0,3,0,0,1,2])+av([4,3,0,0,0,0,0,0])+'</div><p>Entra en Pique desde el menú del aula o desde la unidad e introduce el PIN.</p></div>';return}
+ if(!list.length){board.innerHTML='<div class="invite"><div>'+av(PiqueLooks.presets[6])+av(PiqueLooks.presets[0])+av(PiqueLooks.presets[8])+'</div><p>Entra en Pique desde el menú del aula o desde la unidad e introduce el PIN.</p></div>';return}
  board.querySelector('.invite')?.remove();
  for(const p of list){
   const node=old.get(p.tag)||document.createElement('div');old.delete(p.tag);
@@ -239,6 +252,7 @@ function updatePeople(){
  $('dlgbody').innerHTML=state.players.map(p=>'<div class="padmin">'+av(p.look,'still')+'<div><b>'+esc(p.name)+' · '+esc(p.nick)+'</b><br><small>'+(!p.online?'Sin conexión':p.ready?'Listo':'En la sala')+' · '+p.points+' pts'+(p.choice!=null?' · '+esc(state.a?.[p.choice]||('Opción '+(p.choice+1))):'')+'</small></div>'+button('resetnick','Cambiar apodo','minor','data-id="'+p.tag+'"')+button('remove','Retirar','danger','data-id="'+p.tag+'"')+'</div>').join('')||'<p>Aún no ha entrado nadie.</p>';
 }
 async function boot(){
+ if(route.has('vestuario')&&!project&&!route.has('pin'))return wardrobe();
  try{
  const cfg=window.TRIBECA_SUPABASE;
  client=await window.tribecaCreateAuthClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
@@ -256,7 +270,7 @@ document.addEventListener('click',async e=>{
  try{
  if(cmd==='close'){modal.close();return}
  if(cmd==='reload'){location.reload();return}
- if(cmd==='home'){if(!project)await start();return}
+ if(cmd==='home'){if(route.has('vestuario')&&!project)return leaveWardrobe();if(!project)await start();return}
  if(cmd==='resume'||cmd==='previous'){if(modal.open)modal.close();await enter(await call('state',{room:id||home.resume}));return}
  if(cmd==='played'){played();return}
  if(cmd==='viewhistory'){modal.close();return api.history(id)}

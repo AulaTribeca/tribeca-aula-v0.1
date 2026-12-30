@@ -88,7 +88,7 @@
     const filters=[['course','Nivel'],['subject','Materia'],['unit','Unidad'],['book','Libro']];
     const box=document.createElement('div');
     box.className='lib-host';
-    box.innerHTML=`<div class="lib-top"><h1>Mis piques</h1><button type="button" class="lib-refresh" aria-label="Actualizar biblioteca">${icon('M20 5v5h-5m-11 9v-5h5m-5-5a8.3 8.3 0 0 1 15-2l1 3M4 14l1 3a8.3 8.3 0 0 0 15-2')} Actualizar</button></div>
+    box.innerHTML=`<div class="lib-top"><h1>Mis piques</h1><button type="button" class="lib-wardrobe"><span class="ava">${window.avatarHTML(PiqueLooks.presets[1],"still")}</span>Vestuario</button><button type="button" class="lib-refresh" aria-label="Actualizar biblioteca">${icon('M20 5v5h-5m-11 9v-5h5m-5-5a8.3 8.3 0 0 1 15-2l1 3M4 14l1 3a8.3 8.3 0 0 0 15-2')} <span>Actualizar</span></button></div>
       <div class="lib-filters"><label class="lib-find">${search}<input type="search" placeholder="Buscar…" aria-label="Buscar por título, libro, materia, nivel o unidad"></label>
       <button type="button" class="lib-toggle" aria-expanded="false">${icon('M3 5h18M6 12h12M9 19h6')}<span>Filtros</span></button>
       <div class="lib-selects">${filters.map(([prop,label])=>`<select aria-label="${label}"><option value="">${label}</option>${[...new Set(decks.map(d=>d[prop]).filter(Boolean))].sort().map(v=>'<option>'+esc(v)+'</option>').join('')}</select>`).join('')}</div>
@@ -97,6 +97,7 @@
     root.replaceChildren(box);
     const grid=box.querySelector('.lib-grid');
     const error=m=>api.toast(m);
+    box.querySelector('.lib-wardrobe').onclick=api.wardrobe;
     box.querySelector('.lib-refresh').onclick=e=>run(e.currentTarget,()=>api.refresh(),error);
     const cards=decks.map((d,i)=>{
       const sessions=rooms.filter(r=>r.quiz===d.id);
@@ -105,7 +106,7 @@
       const alt=d.id==='english-u4-mix'||i%2===1&&d.id!=='english-u4';
       el.className='lib-card'+(alt?' lib-alt':'')+(focus===d.id?' lib-featured':'');
       const min=Math.min(...d.times),max=Math.max(...d.times);
-      const face=window.avatarHTML?.(alt?[17,0,4,3,0,0,0,3]:[7,0,2,1,0,0,0,1],'still')||'';
+      const face=window.avatarHTML?.(PiqueLooks.presets[alt?5:3],'still')||'';
       el.innerHTML=`<div class="lib-cover">
         <div><div class="lib-kicker">${esc([d.course,d.subject,d.unit].filter(Boolean).join(' · '))}</div>
           <h2>${esc(d.title)}</h2><p>${esc(d.book)}</p></div>
