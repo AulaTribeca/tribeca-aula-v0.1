@@ -137,7 +137,7 @@ window.addEventListener('message',ev=>{
  if(!f)return;
  record(f,u,m.materialId,m.event,f.dataset.tribecaProgressPage)
 });
-function frame(api,mid,uid,initial,capture,version){
+function frame(api,mid,uid,initial,capture,version,adapters){
  'use strict';
  let observer;
  function emit(event){
@@ -149,7 +149,7 @@ function frame(api,mid,uid,initial,capture,version){
  // Se mantiene el canal antiguo de indicadores del panel, sin rebajar la precisión del nuevo.
  const old=api.recordAttempt;
  api.recordAttempt=function(event){
-  old?.call(api,event);if(dedicated()||!event?.key)return;
+  old?.call(api,event);if(dedicated()||observer?.managed||!event?.key)return;
   observer?.attempt(event);
   let e={kind:event.status==='shown'?'solution':'check',assisted:event.help===true,...event,source:event.source||'recordAttempt'};
   if(typeof e.help==='boolean')delete e.help;
@@ -159,7 +159,7 @@ function frame(api,mid,uid,initial,capture,version){
  const oldCheck=api.recordCheck;
  if(oldCheck)api.recordCheck=function(k,status,help){
    oldCheck.call(api,k,status,help);
-   if(dedicated())return;
+   if(dedicated()||observer?.managed)return;
    
    queueMicrotask(()=>{
     const a=window.TribecaResourceState.currentActivity?.()||initial;
@@ -170,7 +170,38 @@ function frame(api,mid,uid,initial,capture,version){
    })
  };
  function mount(){
-  if(!dedicated()&&capture)try{observer=capture(document,emit,{initial,version:sharedVersion()})}catch{}
+  if(dedicated()||observer)return;
+  const opts={initial,version:sharedVersion()},tracked=[];
+  // Contadores de reanudación, separados de las respuestas y del estado evaluable.
+  const key='ta336:events:'+opts.version;
+  const meta=new Map();
+  try{for(const entry of JSON.parse(localStorage.getItem(key)||'[]'))if(Array.isArray(entry)&&entry.length===2)meta.set(...entry)}catch{}
+  const evidence=e=>{
+   if(!e?.key)return;
+   const it=meta.get(e.key)||{n:0,help:false};
+   const exam=['check','submit','review'].includes(e.kind);
+   if(it.help)e={...e,assisted:true};
+   if(exam){
+    it.n=Math.max(it.n+1,Number(e.attempt)||0);
+    e={...e,attempt:it.n}
+   }
+   if(e.kind==='solution'||e.kind==='hint'||e.assisted===true)it.help=true;
+   if(e.kind==='reset')it.n=0;
+   if(exam||it.help||e.kind==='reset'){
+    meta.set(e.key,it);
+    if(meta.size>1500)meta.delete(meta.keys().next().value);
+    if(e.kind!=='draft')try{localStorage.setItem(key,JSON.stringify([...meta]))}catch{}
+   }
+   emit(e)
+  };
+  for(const name of ['hist','arte','latin','mates','english','sintaxis','atomos','practica']){
+   if(!adapters[name])continue;
+   try{const item=adapters[name](document,evidence,opts);if(item){tracked.push(item);break}}catch{}
+  }
+  if(adapters.desk)try{const desk=adapters.desk(document,evidence,opts);if(desk)tracked.push(desk)}catch{}
+  if(tracked.length){
+   observer={managed:true,flush(){for(const item of tracked)try{item.flush()}catch{}},destroy(){for(const item of tracked)try{item.destroy()}catch{}}};
+  }else if(capture)try{observer=capture(document,emit,opts)}catch{}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
  const done=()=>observer?.flush();
@@ -180,7 +211,12 @@ function frame(api,mid,uid,initial,capture,version){
 }
 function source(mid){
  const capture=typeof captureTribecaActivity==='function'?captureTribecaActivity.toString():'null';
- return '('+frame.toString()+')(window.TribecaResourceState,MID,UID,INITIAL.activity,('+capture+'),'+JSON.stringify(materialRevision(mid)||'aula-335')+');'
+ const library=window.TribecaReviewAdapters||{};
+ const subject=AUTH()?.data?.materials?.find(m=>m.id===mid)?.subject||'';
+ const known={'Historia de España':['hist','desk'],'Historia da Arte':['arte','desk'],'Historia da Filosofía':['hist','desk'],'Latín II':['latin']};
+ const names=known[subject]||(!subject?Object.keys(library):['mates','english','atomos','sintaxis','practica']);
+ const body=names.filter(name=>typeof library[name]==='function').map(name=>name+':('+library[name].toString()+')').join(',\n');
+ return '('+frame.toString()+')(window.TribecaResourceState,MID,UID,INITIAL.activity,('+capture+'),'+JSON.stringify(materialRevision(mid)||'aula-335')+',{'+body+'});'
 }
 function bind(root,mid,initial){
  const u=current();if(!u||typeof captureTribecaActivity!=='function')return;

@@ -81,7 +81,7 @@
       const item=list[i],{kind,title,task,check,url}=item;
       const extension=kind==='extension',article=kind==='article',visual=kind==='visual',compare=kind==='compare',mistake=kind==='error';
       const memory=notes[item.key]??={};
-      notes.current=item.key;
+      notes.current=item.key;main.dataset.task328=item.key;
       const label=extension?'Outras obras · Comentario':visual?'Lectura comparada':article?'Artigo divulgativo · 2 puntos':compare?'Comparación en prosa':mistake?'Dous erros conceptuais':'Comentario de fonte';
       q('header b').textContent=label;
       const source=item.excerpt?'<div class="source">'+tab(item.excerpt)+'<div class="ref">'+esc(item.source)+' '+href(url,'Consultar a fonte')+'</div></div>':'';
