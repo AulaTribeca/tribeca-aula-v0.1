@@ -40,7 +40,7 @@ function wardrobe(){
  $('subtitle').textContent='Vestuario de prueba';
  root.className='scene dress';
  root.innerHTML='<div id="dressing"></div>';
- drawDress($('dressing'),{look:PiqueLooks.presets[0]},[true,true,true],async()=>leaveWardrobe(),true);
+ drawDress($('dressing'),{look:PiqueLooks.presets[24]},[true,true,true],async()=>leaveWardrobe(),true);
 }
 function leaveWardrobe(){
  route.delete('vestuario');
@@ -74,7 +74,7 @@ function joinView(){
  const deck=home.decks.find(d=>d.id===focus);
  $('subtitle').textContent=deck?.title||'Tribeca Aula';
  let linked=focus&&deck;
- root.innerHTML='<section class="center welcome"><div class="mascots">'+[PiqueLooks.presets[2],PiqueLooks.presets[4],PiqueLooks.presets[7]].map(l=>av(l,'idle')).join('')+'</div><div><h1 class="logo">PIQUE</h1><p class="kicker">'+(linked?esc(deck.title):'Tribeca Aula')+'</p></div>'+
+ root.innerHTML='<section class="center welcome"><div class="mascots">'+[PiqueLooks.presets[26],PiqueLooks.presets[24],PiqueLooks.presets[25]].map(l=>av(l,'idle')).join('')+'</div><div><h1 class="logo">PIQUE</h1><p class="kicker">'+(linked?esc(deck.title):'Tribeca Aula')+'</p></div>'+
  '<form id="enter"><label for="code">PIN de la partida</label><input id="code" required inputmode="numeric" autocomplete="off" placeholder="000000" pattern="[0-9]{6}" maxlength="6" aria-describedby="warn"><button class="primary">Entrar en la sala →</button><div id="warn" role="alert"></div></form>'+
  (home.resume?button('resume','Volver a mi partida'):'')+
  (home.rooms.length?button('played','Mis resultados'):'')+'</section>';

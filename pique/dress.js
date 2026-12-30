@@ -3,10 +3,10 @@
 'use strict';
 const {colors,labels,hex,rgb,presets,normal,AUTO,max}=PiqueLooks;
 const tabs=['Ideas','Pelo','Cara','Ojos','Boca','Ropa','Extras','Fondo'];
-const group=[[0],[3,4,30,31,35],[1,2,18,22,9,37,21,29],[5,6,34,38,7,25],[8,32,24,23,36],[13,14,15],[11,20,10,26,12,27,19,28],[16,17,33]];
-const names=['Modelos','Forma','Piel','Corte','Color','Forma','Iris','Cejas','Gesto','Marcas','Gafas','Gorro','Pendientes','Prenda','Tejido','Detalles','Color','Dibujo','Nariz','Pinzas','Color','Barba','Orejas','Dientes','Color de labios','Tono de cejas','Montura','Joya','Adorno','Tono de barba','Textura','Mechas','Labios','Compañía','Tamaño','Raya','Esmalte','Tono de marcas','Distancia'];
+const group=[[0],[3,4,30,35,39,40,31,44],[1,2,45,22,18,43,9,37],[5,6,34,38,7,25,41,46],[8,32,24,42,23,36,21,29],[13,14,15],[11,20,10,26,12,27,19,28],[16,17,33]];
+const names=['Modelos','Forma','Piel','Corte','Color','Forma','Iris','Cejas','Gesto','Marcas','Gafas','Gorro','Pendientes','Prenda','Tejido','Detalles','Color','Dibujo','Nariz','Pinzas','Color','Barba','Orejas','Dientes','Color de labios','Tono de cejas','Montura','Joya','Adorno','Tono de barba','Textura','Mechas','Labios','Compañía','Tamaño','Raya','Esmalte','Tono de marcas','Distancia','Volumen','Largo','Altura de cejas','Ancho de boca','Ancho de nariz','Puntas','Ancho de cara','Inclinación de ojos'];
 const hiddenChoice={20:[11,1,'Poner gorro'],26:[10,1,'Poner gafas'],27:[12,2,'Poner aros'],28:[19,1,'Poner pinza'],29:[21,2,'Poner bigote'],36:[23,1,'Mostrar dientes'],37:[9,1,'Añadir pecas']};
-const short={24:'Color',25:'Tono',29:'Tono',37:'Tono',27:'Joya',28:'Pinza'};
+const short={41:'Altura',42:'Anchura',43:'Anchura',45:'Contorno',46:'Ángulo',24:'Color',25:'Tono',29:'Tono',37:'Tono',27:'Joya',28:'Pinza'};
 const art=[
 'M8 2l2 5 5 2-5 2-2 5-2-5-5-2 5-2zm9 10 1.5 3.5L22 17l-3.5 1.5L17 22l-1.5-3.5L12 17l3.5-1.5z',
 'M4 17C0 7 7 2 12 3c5-1 12 4 8 14l-2 3M5 13c6-1 8-5 8-5s2 4 6 5M6 20l-2-3',
@@ -17,7 +17,7 @@ const art=[
 'M2 13a4 4 0 1 1 8 0 4 4 0 1 1-8 0m12 0a4 4 0 1 1 8 0 4 4 0 1 1-8 0m-4-1q2-2 4 0M2 12l1-5 2-2m17 7-1-5-2-2',
 'M4 3h16q1 0 1 1v16q0 1-1 1H4q-1 0-1-1V4q0-1 1-1zm0 15 5-6 3 3 3-4 6 7M7 8a1.4 1.4 0 1 0 2.8 0 1.4 1.4 0 0 0-2.8 0'
 ];
-const medals={11:0,13:1,17:2},reward=['Corona · 1 acierto','Capa real · 5 aciertos','Supernova · 10 aciertos'];
+const medals={11:0,13:1,17:2},reward=['1 acierto','5 aciertos','10 aciertos'];
 const paths={
     back:'M9 5 3 11l6 6M4 11h11a5 5 0 0 1 0 10',forward:'M15 5l6 6-6 6M20 11H9a5 5 0 0 0 0 10',prev:'m15 6-6 6 6 6',next:'m9 6 6 6-6 6',
     lock:'M6 10h12v10H6zM8 10V7a4 4 0 0 1 8 0v3M12 14v2',
@@ -29,9 +29,25 @@ const paths={
   };
   const icon=id=>'<svg aria-hidden="true" focusable="false" class="pqd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+(paths[id]||art[id])+'"/></svg>';
 
-const filters={'Todos':Array.from({length:50},(_,i)=>i),'Cortos':[5,6,10,11,12,18,22,27,29,32,33,34,35,38,40,43],'Medios':[1,4,13,17,25,31,32,33,37,39,45],'Largos':[0,2,3,7,8,9,14,19,20,21,23,26,28,30,36,44,46,47],'Rizos y ondas':[1,4,5,9,12,14,16,23,32,37,38,43,45,48],'Trenzas y twists':[2,3,19,26,30,47],'Recogidos':[1,7,15,21,24,28,36,41,44,49],'Fantasía':Array.from({length:16},(_,i)=>34+i)};
-const desc=['Liso hasta el pecho · raya al medio','Rizos abundantes · semirrecogido','Tres twists a cada lado','Un twist grueso a cada lado','Rizos abiertos · raya lateral','Mullet ondulado','Degradado · flequillo al frente','Coleta muy larga','Liso extralargo · raya al medio','Ondas largas · raya al medio'];
-const focus={5:'46 65 108 57',6:'46 65 108 57',7:'46 57 108 63',8:'67 102 66 40',9:'42 77 116 68',10:'39 54 122 73',12:'20 78 71 59',13:'30 127 140 86',18:'65 81 70 52',21:'57 93 86 55',22:'13 60 88 71',23:'72 105 56 33',32:'69 103 62 37',33:'120 112 78 72',34:'41 60 118 68',38:'41 60 118 68'};
+const range=(start,n)=>Array.from({length:n},(_,i)=>i+start);
+const first=[50,68,91,52,79,95,53,77];
+const filters={
+ 'Todos':[...first,...range(0,100).filter(i=>!first.includes(i))],
+ 'Cortos':[...range(66,34),5,6,10,11,12,16,18,22,27,29,32,33,34,35,38,40,43],
+ 'Rizos cortos':[...range(86,14),12,16,32,43],
+ 'Rizos largos':[50,51,52,53,58,59,61,62,65,23,37],
+ 'Rizos y ondas':[...range(50,16),...range(86,14),1,4,5,9,12,14,16,23,32,37,38,43,45,48,70,73,74,77,81,85],
+ 'Largos':[50,51,52,53,58,59,61,62,65,0,2,3,7,8,9,14,19,20,21,23,26,28,30,36,44,46,47],
+ 'Medios':[54,55,56,57,60,63,64,1,4,13,17,25,31,32,33,37,39,45],
+ 'Degradados':[68,69,70,75,76,78,86,87,90,93,95,97,99,6],
+ 'Con flequillo':[53,54,55,69,70,71,72,74,77,79,80,81,82,83,85,87,88,91,92,94,96,98,6,11,13,25,29],
+ 'Afro':[56,57,90,95,16,2,3,43],
+ 'Trenzas y twists':[2,3,19,26,30,47],
+ 'Recogidos':[58,59,60,61,1,7,15,21,24,28,36,41,44,49],
+ 'Fantasía':range(34,16)
+};
+const eyeBox='52 58 96 48',mouthBox='69 101 62 34',noseBox='73 77 54 38';
+const focus={5:eyeBox,6:eyeBox,7:eyeBox,8:mouthBox,9:'45 68 110 64',10:'40 55 120 64',12:'28 72 62 48',13:'30 127 140 86',18:noseBox,21:'60 98 80 46',22:'23 58 80 61',23:mouthBox,32:mouthBox,33:'120 112 78 72',34:eyeBox,38:eyeBox,41:eyeBox,42:mouthBox,43:noseBox,46:eyeBox};
 let dispose=()=>{};
 window.drawDress=(root,me,flags,save,demo=false)=>{
  dispose();
@@ -71,7 +87,7 @@ window.drawDress=(root,me,flags,save,demo=false)=>{
   if(same(candidate,look))return;
   undo.push(look);if(undo.length>80)undo.shift();redo.length=0;look=candidate;
  }
- const galleryValues=()=>key===3?filters[filter]:key===0?presets.map((_,i)=>i):labels[key].map((_,i)=>i);
+ const galleryValues=()=>key===3?filters[filter]:key===0?[...range(24,8),...range(0,24)]:labels[key].map((_,i)=>i);
  const selected=()=>key?look[key]:presets.findIndex(p=>same(p,look));
  const locate=()=>{page=Math.max(0,Math.floor(galleryValues().indexOf(selected())/8))};
  function update(trial=look,mood='idle'){
@@ -82,30 +98,31 @@ window.drawDress=(root,me,flags,save,demo=false)=>{
  function controls(){
   all('[data-pqd-tab]').forEach((el,i)=>el.setAttribute('aria-pressed',String(tab===i)));
   sub.className='pqd-sub';
-  if(!tab){sub.innerHTML='<strong>Elige un punto de partida</strong><small>24 estilos</small>';return}
+  if(!tab){sub.innerHTML='<strong>Elige un punto de partida</strong><small>32 estilos</small>';return}
   const keys=group[tab];
-  sub.style.setProperty('--n',keys.length>5?keys.length/2:keys.length);
+  sub.style.setProperty('--n',keys.length>5?Math.ceil(keys.length/2):keys.length);
   sub.classList.add('pqd-chips');
   sub.innerHTML=keys.map(k=>`<button type="button" aria-label="${names[k]}" title="${names[k]}" data-key="${k}" aria-pressed="${key===k}">${colors[k]?'<i style="background:'+col(k)+'"></i>':''}${short[k]||names[k]}</button>`).join('');
  }
- function label(i){return key?labels[key][i]:labels[3][presets[i][3]]}
  function status(){
-  let idx=selected(),count=colors[key]?1:Math.ceil(galleryValues().length/8);
+  const values=galleryValues(),count=colors[key]?1:Math.ceil(values.length/8);
+  get('.pqd-footer').hidden=key!==3&&count===1&&!colors[key]&&!(key in medals);
+  get('.pqd-footer').classList.toggle('pqd-pages',count>1);
   prev.hidden=next.hidden=count<=1;
   get('.pqd-count').textContent=count>1?(page+1)+' / '+count:'';
   caption.innerHTML='';
   if(key===3){
-   caption.innerHTML='<select aria-label="Filtrar peinados">'+Object.keys(filters).map(t=>'<option'+(filter===t?' selected':'')+'>'+t+'</option>').join('')+'</select><span>'+(desc[idx]||label(idx))+'</span>';
+   caption.innerHTML='<select aria-label="Filtrar peinados">'+Object.keys(filters).map(t=>'<option'+(filter===t?' selected':'')+'>'+t+'</option>').join('')+'</select><span>'+values.length+' peinados</span>';
    caption.querySelector('select').onchange=e=>{filter=e.target.value;locate();options()};
   }else if(colors[key]){
-   const auto=[25,29,31].includes(key);
-   caption.innerHTML='<span>'+names[key]+'</span>'+(auto?'<button type="button" class="pqd-auto" aria-pressed="'+(look[key]===AUTO)+'">'+(key===31?'Sin mechas':'Igual que el pelo')+'</button>':'');
+   const auto=[25,29,31,44].includes(key);
+   caption.innerHTML='<span>'+names[key]+'</span>'+(auto?'<button type="button" class="pqd-auto" aria-pressed="'+(look[key]===AUTO)+'">'+(key===31?'Sin mechas':key===44?'Sin degradado':'Igual que el pelo')+'</button>':'');
    const helper=hiddenChoice[key];
    if(helper&&!look[helper[0]]&&!(key===36&&look[8]===5)){
     caption.innerHTML='<span>'+names[key]+'</span><button type="button" class="pqd-add">'+helper[2]+'</button>';
    }
-  }else if(key in medals)caption.textContent=reward[medals[key]]+' en una partida completa'+(locked(key,max[key])?'':' ✓');
-  else caption.textContent=idx<0?'Estilo personalizado':label(idx);
+  }else if(key in medals)caption.textContent=(locked(key,max[key])?'Se desbloquea con ':'✓ ')+reward[medals[key]]+' en una partida completa';
+  else if(count>1)caption.innerHTML=range(0,count).map(n=>'<i aria-hidden="true" class="pqd-step'+(n===page?' current':'')+'"></i>').join('');
  }
  function options(){
   resetWheel();status();gallery.replaceChildren();
@@ -121,19 +138,21 @@ window.drawDress=(root,me,flags,save,demo=false)=>{
    },colors[k].slice(0,12));return
   }
   const picked=selected(),values=galleryValues().slice(8*page,8*page+8);
-  gallery.className='pqd-zone pqd-gallery'+(values.length<=4?' pqd-few':'')+(focus[key]?' pqd-closeup':'');
+  gallery.style.setProperty('--items',values.length);
+  gallery.className='pqd-zone pqd-gallery'+(values.length<=4?' pqd-few':'')+(focus[key]?' pqd-closeup':'')+(values.length===5||values.length===6?' pqd-six':'');
   gallery.innerHTML=values.map(i=>{
    let trial=key?look.slice():presets[i].slice();
    if(key===3&&trial[3]!==i)trial[30]=0;
    if(key)trial[key]=i;
-   if([3,30,35].includes(key)){trial[11]=0;trial[19]=0}
-   if(key===8)trial[23]=0;
-   if([22,12].includes(key)){trial[3]=11;trial[11]=0}
-   if([5,7,34,38].includes(key))trial[10]=0;
-   const lockedNow=locked(key,i),title=label(i);
+   if([3,30,35,39,40].includes(key)){trial[11]=0;trial[19]=0}
+   
+   if([22,12].includes(key)){trial[3]=11;trial[11]=trial[30]=0;trial[39]=trial[40]=2}
+   if([5,7,34,38,41,46].includes(key))trial[10]=0;
+   const lockedNow=locked(key,i);
+   const item=names[key]+', opción '+(galleryValues().indexOf(i)+1)+' de '+galleryValues().length;
    let portrait=avatarHTML(trial,'still');
    if(focus[key])portrait=portrait.replace('viewBox="0 0 200 200"','viewBox="'+focus[key]+'"');
-   return `<button type="button" data-pqd-option="${i}" class="pqd-item" title="${title}" aria-label="${title}" aria-disabled="${lockedNow}" aria-pressed="${i===picked}"><span class="pqd-face">${portrait}</span><span class="pqd-name">${title}</span>${lockedNow?'<i>'+icon('lock')+'</i>':i===picked?'<i>'+icon('tick')+'</i>':''}</button>`
+   return `<button type="button" data-pqd-option="${i}" class="pqd-item" aria-label="${item}" aria-disabled="${lockedNow}" aria-pressed="${i===picked}"><span class="pqd-face">${portrait}</span>${lockedNow?'<i>'+icon('lock')+'</i>':i===picked?'<i>'+icon('tick')+'</i>':''}</button>`
   }).join('')
  }
  function render(){cancelAnimationFrame(frame);update();controls();options()}
@@ -144,7 +163,7 @@ window.drawDress=(root,me,flags,save,demo=false)=>{
  }
  function random(){
   const pick=a=>a[Math.floor(Math.random()*a.length)],v=pick(presets).slice();
-  v[3]=Math.floor(Math.random()*50);v[14]=rgb(pick(colors[14]));v[16]=rgb(pick(colors[16]));v[8]=pick([0,2,4,5,8]);
+  v[3]=Math.floor(Math.random()*labels[3].length);v[14]=rgb(pick(colors[14]));v[16]=rgb(pick(colors[16]));v[8]=pick([0,2,4,5,8]);
   if(Math.random()<.42)v[33]=Math.floor(Math.random()*11)+1;
   remember(v);filter='Todos';locate();render()
  }
@@ -163,7 +182,7 @@ window.drawDress=(root,me,flags,save,demo=false)=>{
    const trial=key?look.slice():presets[i].slice();
    if(key===3&&trial[3]!==i)trial[30]=0;
    if(key)trial[key]=i;
-   if(key===8&&i!==look[8])trial[23]=0;
+   
    remember(trial);render();
    if(!e.detail)get('[data-pqd-option="'+i+'"]')?.focus({preventScroll:true});
   }else if(btn===prev)turn(-1);

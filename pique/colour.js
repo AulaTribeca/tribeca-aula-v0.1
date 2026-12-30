@@ -87,7 +87,7 @@ window.piqueWheel=function(el,hex,callback,swatches){
     </div>
   </div>
   <div class="pqw-samples"><div class="pqw-line">Muestras</div>
-    <div role="group" aria-label="Muestras de color" class="pqw-swatches">${colours.map(v=>`<button type="button" aria-label="Color ${v}" title="${v.toUpperCase()}" style="--sw:${v}"></button>`).join('')}</div>
+    <div role="group" aria-label="Muestras de color" class="pqw-swatches">${colours.map(v=>`<button type="button" aria-label="Color ${v}" style="--sw:${v}"></button>`).join('')}</div>
   </div>
  </div></div>`;
  el.replaceChildren(root);
