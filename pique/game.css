@@ -159,3 +159,10 @@ a{color:inherit;text-decoration:none}
  .star>div{flex-direction:row;gap:10px;min-height:calc(8vh + (3 - var(--rank))*4.3vh)}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+.roomQR{padding:0;display:block;width:clamp(100px,17vh,200px);flex:none;border-radius:10px;overflow:hidden;box-shadow:0 6px 26px #09072588}
+.roomQR img{display:block;width:100%;height:auto}.lobbyTop:has(.roomQR){gap:clamp(14px,3vw,60px)}
+.bigQR{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
+.bigQR img{width:min(72vw,47dvh,430px);border-radius:8px}.bigQR strong{font-size:clamp(26px,5vmin,50px);color:var(--lime)}.bigQR p{margin:0}
+@media (orientation:portrait),(max-width:830px){.lobbyTop:has(.roomQR){display:grid;grid-template-columns:auto auto;gap:10px 22px}.roomQR{width:clamp(70px,19vw,108px);justify-self:end}.lobbyTop:has(.roomQR) .intro{grid-column:1/-1}.lobbyTop:has(.roomQR) .bigpin{font-size:min(11vw,66px)}}
+@media(orientation:landscape) and (max-height:565px){.lobbyTop:has(.roomQR){display:flex;gap:20px}.roomQR{width:62px}.lobbyTop:has(.roomQR) .bigpin{font-size:38px}}

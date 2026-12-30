@@ -126,6 +126,7 @@ function accept(s,since,redraw=false){
  const me=s.players.find(p=>p.me);
  const mode=s.phase==='lobby'&&draft?'dress':s.phase;
  const key=[s.id,mode==='dress'?0:s.rev,mode,me?.answered,me?.choice].join('|');
+ if(modal.open&&modal.dataset.mode==='qr'&&s.locked)modal.close();
  if(old?.phase==='lobby'&&s.phase!=='lobby')document.querySelectorAll('dialog[open]').forEach(x=>x.close());
  if(mode!=='lobby'&&mode!=='dress')draft=false;
  if(mode==='dress'&&old&&old.players.find(p=>p.me)?.nick!==me.nick&&root.querySelector('.pqd-identity input'))root.querySelector('.pqd-identity input').value=me.nick;
@@ -160,7 +161,8 @@ function panel(s,main){
 }
 function lobby(s){
  const pin=esc(s.pin);
- root.innerHTML='<div class="lobbyTop"><div><p class="kicker">'+(s.locked?'Acceso cerrado':'PIN de la sala')+'</p><div class="bigpin">'+pin.slice(0,3)+' '+pin.slice(3)+'</div></div>'+
+ const qr=s.host&&!s.locked?'<button class="roomQR" data-do="qr" title="Ampliar código QR" aria-label="Ampliar código QR"><img width="144" height="144" src="pique/entrada.svg" alt="Abrir Pique"></button>':'';
+ root.innerHTML='<div class="lobbyTop">'+qr+'<div><p class="kicker">'+(s.locked?'Acceso cerrado':'PIN de la sala')+'</p><div class="bigpin">'+pin.slice(0,3)+' '+pin.slice(3)+'</div></div>'+
  '<div class="intro"><h1>'+esc(s.title)+'</h1><p>'+s.total+' preguntas'+(s.bonus?' · +50 por cada 3 aciertos seguidos':' · 100 puntos por acierto')+'</p></div></div>'+
  '<div class="bar"><span id="total"></span>'+button('history','Clasificación histórica','record','id="record"')+'</div>'+
  '<div id="people" class="people"></div>'+
@@ -260,6 +262,7 @@ document.addEventListener('click',async e=>{
  if(cmd==='viewhistory'){modal.close();return api.history(id)}
  if(!state)return;
  if(cmd==='history')return api.history(state.quiz);
+ if(cmd==='qr'&&state.phase==='lobby'&&!state.locked)return popup('Escanea para abrir Pique','<div class="bigQR"><img src="pique/entrada.svg" alt="Acceso al juego desde Tribeca Aula"><strong>PIN · '+esc(state.pin)+'</strong><p>Inicia sesión en Tribeca Aula en este navegador e introduce el PIN.</p></div>','qr');
  if(cmd==='list')return popup('Resultados',state.players.map((p,i)=>'<p class="histrow">'+av(p.look,'still')+'<bdi>'+esc(p.nick)+'</bdi><b>'+p.points+' pts</b></p>').join(''));
  if(project)return;
  if(cmd==='dress'){draft=true;accept(state,performance.now(),true);return}
