@@ -1,0 +1,39 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="referrer" content="no-referrer"><title>ENCORE · Tribeca Aula</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#100d24;color:white;font:16px/1.5 system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}a{color:#d8fd65;font-weight:bold}header{padding:9px 16px;display:flex;align-items:center;justify-content:space-between;font-size:14px}main{align-self:center;max-width:480px;padding:20px;margin:auto;text-align:center}button{background:#d8fd65;color:#171332;border:none;border-radius:12px;padding:14px 20px;font:bold 16px system-ui}iframe{height:100%;width:100%;border:0}h1{font-size:38px;letter-spacing:-.04em}</style>
+<header><a href="./">← Tribeca Aula</a><span>English · Unit 4</span></header>
+<main><h1>ENCORE</h1><p id="status" role="status">Comprobando tu acceso a la sala…</p><button hidden id="again" onclick="location.reload()">Volver a entrar</button></main>
+<script src="supabase-config.js"></script><script src="seeded-auth-bootstrap.js?v=325.1"></script>
+<script>
+(async()=>{
+ const $=s=>document.querySelector(s), mid='e2482940-7384-42e9-9791-e096920a4d4a';
+ function stop(message){$('iframe')?.remove();$('main').hidden=false;$('#status').textContent=message;$('#again').hidden=false}
+ try{
+ const cfg=window.TRIBECA_SUPABASE;
+ const client=await window.tribecaCreateAuthClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+ const {data:auth,error}=await client.auth.getSession();
+ if(error||!auth.session)return stop('Entra primero en Tribeca Aula desde este navegador. Después vuelve aquí y pulsa Volver a entrar.');
+ const user=auth.session.user.id;
+ const response=await client.from('subject_materials').select('embed_code').eq('id',mid).eq('active',true).eq('hidden',false).maybeSingle();
+ if(response.error)throw Error('load');
+ if(!response.data?.embed_code)return stop('Esta partida es privada. Comprueba que has iniciado sesión con la cuenta de clase.');
+ const check=await client.rpc('tribeca_pop_live',{p_action:'poll',p_n:0,p_choice:null});
+ if(!check.data||check.error)throw Error('game');
+ const frame=document.createElement('iframe');frame.title='ENCORE · Duelo en directo';frame.setAttribute('sandbox','allow-scripts');frame.referrerPolicy='no-referrer';
+ let busy=false;
+ window.addEventListener('message',async event=>{
+  const d=event.data;
+  if(!frame.isConnected||frame.contentWindow!==event.source||d?.type!=='TRIBECA_POP_LIVE'||!['poll','next','reveal','answer','finish','restart'].includes(d.action)||!Number.isInteger(d.seq)||!Number.isInteger(d.n))return;
+  if(!['poll','answer'].includes(d.action)&&check.data.role!=='host')return;
+  if(d.action==='answer'&&(!Number.isInteger(d.choice)||d.choice<0||d.choice>3))return;
+  const send=state=>{if(frame.isConnected)frame.contentWindow.postMessage({type:'TRIBECA_POP_RESULT',seq:d.seq,state},'*')};
+  if(busy)return send(null);
+  busy=true;
+  const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),6800);
+  try{const r=await client.rpc('tribeca_pop_live',{p_action:d.action,p_n:d.n,p_choice:d.action==='answer'?d.choice:null}).abortSignal(ctrl.signal);send(r.error?null:r.data)}
+  catch(e){send(null)}finally{clearTimeout(timeout);busy=false}
+ });
+ client.auth.onAuthStateChange((event,session)=>{if(!session||session.user.id!==user)stop('La sesión ha cambiado. Vuelve a entrar en el aula.')});
+ frame.srcdoc=response.data.embed_code;$('main').hidden=true;document.body.append(frame);
+ }catch(e){stop('La conexión con la sala no se ha completado. Comprueba la red y vuelve a entrar.')}
+})();
+</script></html>
