@@ -269,3 +269,37 @@ body:has(#dressing) #showstage{opacity:.42;filter:saturate(.6)}
 }
 @keyframes pqPerch{0%,43%,55%,100%{transform:none}47%{transform:rotate(-6deg) scale(1.02,.96)}51%{transform:rotate(3deg)}}
 @keyframes pqCheer{20%{transform:scale(1.06,.9)}55%{transform:rotate(-9deg) scale(.93,1.13)}}
+/* Dos grupos de accesorios, sin separar gorras, pañuelos y sombreros. */
+.pqd-accessories{display:grid;grid-template-columns:2fr 5fr;gap:12px}
+.pqd-family{display:grid;min-width:0;gap:5px}
+.pqd-family small{font-size:clamp(11px,1vw,13px);line-height:1.2;color:#426156;white-space:nowrap}
+.pqd-family>div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px}
+.pqd-family button,.pqd-caption .pqd-flip{background:#fffef9;color:#214e42;font-weight:650;font-size:clamp(11px,1vw,13px);border:1px solid var(--border);border-radius:11px;min-height:36px;padding:4px 1px}
+.pqd-family button[aria-pressed=true]{background:#e1eee6;box-shadow:inset 0 0 0 1px #427467;border-color:#427467}
+.pqd-caption .pqd-flip{background:#e1eee6;min-height:30px;padding:4px 8px;white-space:nowrap}
+.pqd-caption .pqd-match{white-space:nowrap}
+@media (max-width:1020px) and (orientation:landscape),(max-width:560px){
+ .pqd-accessories{grid-template-columns:1fr;gap:4px}
+ .pqd-family{grid-template-columns:minmax(94px,27%) 1fr;align-items:center;gap:4px}
+ .pqd-family small{white-space:normal;font-size:11px}
+ .pqd-family>div{grid-auto-columns:auto}
+ .pqd-family button{min-height:28px;font-size:11px}
+}
+@media(max-width:500px) and (orientation:portrait){
+ .pqd-accessories{gap:5px}
+ .pqd-family{display:flex;flex-direction:column;align-items:stretch}
+ .pqd-family:first-child{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px}
+ .pqd-family button{min-height:31px}
+ .pqd-family:nth-child(2)>div{gap:2px}
+ .pqd-family small{font-size:11px}
+ .pqd-family button{font-size:clamp(9px,2.7vw,12px);padding-inline:1px}
+}
+@media (max-height:405px) and (orientation:landscape){
+ .pqd-family button{font-size:clamp(9px,1.56vw,12px);min-height:25px;padding:0 1px}
+ .pqd-family small{font-size:10px}
+ .pqd-family{grid-template-columns:minmax(66px,19%) 1fr;gap:2px}
+ .pqd-family>div{gap:2px}
+}
+@media(max-width:370px),(max-height:355px){
+ .pqd-caption .pqd-match,.pqd-caption .pqd-flip{font-size:10px;padding:3px 4px;min-height:24px}
+}

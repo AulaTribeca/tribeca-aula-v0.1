@@ -930,7 +930,7 @@ dialog.tribeca-compare331{margin:auto;box-sizing:border-box;max-width:min(94vw,4
   #ta276-sidebar #pique-menu{text-decoration:none!important;touch-action:manipulation}
   #ta276-sidebar #pique-menu .ta-pique-wordmark{
     display:inline-flex;align-items:center;justify-self:start;white-space:nowrap;
-    color:white;font:italic 1000 17px/.98 system-ui;letter-spacing:-.08em;
+    color:#d2a7ff;font:italic 1000 17px/.98 system-ui;letter-spacing:-.08em;
     transform:skew(-4deg);filter:drop-shadow(0 1.5px 0 #7140b4);
   }
   #ta276-sidebar #pique-menu .ta-pique-wordmark::after{

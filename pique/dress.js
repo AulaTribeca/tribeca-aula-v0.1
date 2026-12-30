@@ -2,22 +2,22 @@
 (()=>{
 'use strict';
 const {colors,labels,hex,rgb,presets,normal,AUTO}=PiqueLooks;
-const {rack,crop,paired,mateName,change,bands}=piqueCloset;
+const {rack,crop,paired,change}=piqueCloset;
 const tabs=['Ideas','Pelo','Cara','Ojos','Boca','Ropa','Extras','Fondo'];
-const group=[[0],[3,30,35,39,40],[1,45,22,18,43,9],[5,34,38,46,7,41],[8,32,42,23,21],[13],[11,47,10,12,19,33],[17,33]];
+const group=[[0,56],[3,54,30,35,39,40],[1,45,22,18,43,9],[5,34,38,46,7,41],[8,32,42,23,21],[13],[11,19,10,47,12,49,51],[17]];
 // Las ruedas pertenecen al elemento que se está editando.
 const tints={
  3:[4,31,44],30:[4,31,44],35:[4,31,44],39:[4,31,44],40:[4,31,44],
  1:[2],45:[2],22:[2],18:[2],43:[2],9:[37],
  5:[6],34:[6],38:[6],46:[6],7:[25],41:[25],
  8:[24],32:[24],42:[24],23:[36],21:[29],
- 13:[14,15],11:[20],10:[26],12:[27],19:[28],17:[16]
+ 47:[48],49:[50],51:[52],54:[55],13:[14,15],11:[20],10:[26],12:[27],19:[28],17:[16]
 };
-const optional=new Set([9,11,10,12,19,21]);
-const tintNames={2:'Piel',4:'Base',6:'Iris',14:'Tejido',15:'Detalles',16:'Fondo',20:'Color del accesorio',24:'Labios',25:'Cejas',26:'Montura',27:'Pendientes',28:'Pinzas',29:'Barba',31:'Mechas',36:'Dientes',37:'Marcas',44:'Puntas'};
+const optional=new Set([9,11,10,12,19,21,47,49,51,54]);
+const tintNames={2:'Piel',4:'Base',6:'Iris',14:'Tejido',15:'Detalles',16:'Fondo',20:'Color del accesorio',24:'Labios',25:'Cejas',26:'Montura',27:'Pendientes',28:'Pinzas',29:'Barba',31:'Mechas',36:'Dientes',37:'Marcas',44:'Puntas',48:'Tela',50:'Metal',52:'Sticker',55:'Mechón'};
 const automatic={25:'Igual que el pelo',29:'Igual que el pelo',31:'Sin mechas',44:'Sin degradado'};
-const names=['Modelos','Forma','Piel','Corte','Color','Forma','Iris','Cejas','Gesto','Marcas','Gafas','Gorros','Pendientes','Prenda','Tejido','Detalles','Color','Dibujo','Nariz','Pinzas','Color','Barba','Orejas','Dientes','Color de labios','Tono de cejas','Montura','Joya','Adorno','Tono de barba','Textura','Mechas','Labios','Compañía','Tamaño','Raya','Esmalte','Tono de marcas','Distancia','Volumen','Largo','Altura de cejas','Ancho de boca','Ancho de nariz','Puntas','Ancho de cara','Inclinación de ojos','Bandanas'];
-const short={33:'Compañeros',41:'Altura',42:'Anchura',43:'Anchura',45:'Contorno',46:'Ángulo'};
+const names=['Modelos','Forma','Piel','Corte','Color','Forma','Iris','Cejas','Gesto','Marcas','Gafas','Accesorios de cabeza','Pendientes','Prenda','Tejido','Detalles','Color','Dibujo','Nariz','Pinzas','Color','Barba','Orejas','Dientes','Color de labios','Tono de cejas','Montura','Joya','Adorno','Tono de barba','Textura','Mechas','Labios','','Tamaño','Raya','Esmalte','Tono de marcas','Distancia','Volumen','Largo','Altura de cejas','Ancho de boca','Ancho de nariz','Puntas','Ancho de cara','Inclinación de ojos','Mascarillas','Tela','Piercings','Metal','Stickers','Color','Lado','Mechones','Color','Expresión'];
+const short={11:'Cabeza',47:'Mascarillas',19:'Pinzas',41:'Altura',42:'Anchura',43:'Anchura',45:'Contorno',46:'Ángulo'};
 const art=[
 'M8 2l2 5 5 2-5 2-2 5-2-5-5-2 5-2zm9 10 1.5 3.5L22 17l-3.5 1.5L17 22l-1.5-3.5L12 17l3.5-1.5z',
 'M4 17C0 7 7 2 12 3c5-1 12 4 8 14l-2 3M5 13c6-1 8-5 8-5s2 4 6 5M6 20l-2-3',
@@ -40,24 +40,29 @@ const paths={
   const icon=id=>'<svg aria-hidden="true" focusable="false" class="pqd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+(paths[id]||art[id])+'"/></svg>';
 
 const range=(start,n)=>Array.from({length:n},(_,i)=>i+start);
-const first=[50,68,91,52,79,95,53,77];
+const first=[108,114,122,134,119,127,111,125,50,68,91,52,79,95,53,77];
 const hairCatalog={
- 'Todos':[...first,...range(0,108).filter(i=>!first.includes(i))],
- 'Cortos':[...range(66,38),5,6,10,11,12,16,18,22,27,29,32,33,34,35,38,40,43],
- 'Rizos cortos':[...range(86,14),12,16,32,43,102,103],
- 'Rizos largos':[50,51,52,53,58,59,61,62,65,23,37,106,107],
- 'Rizos y ondas':[...range(50,16),...range(86,14),1,4,5,9,12,14,16,23,32,37,38,43,45,48,70,73,74,77,81,85,102,103,106,107],
- 'Largos':[50,51,52,53,58,59,61,62,65,0,2,3,7,8,9,14,19,20,21,23,26,28,30,36,44,46,47,104,105,106,107],
- 'Medios':[54,55,56,57,60,63,64,1,4,13,17,25,31,32,33,37,39,45],
+ 'Todos':[...first,...range(0,136).filter(i=>!first.includes(i))],
+ 'Novedades':range(108,28),
+ 'Mullet':[122,123,124,125,126,5],
+ 'Rastas':[132,133,134,135],
+ 'Moños':[114,115,116,117,110,111,15,24,28,41,58,59],
+ 'Anime':[118,119,120,121,104,114,115,117],
+ 'Cortos':[108,116,118,122,128,132,...range(66,38),5,6,10,11,12,16,18,22,27,29,32,33,34,35,38,40,43],
+ 'Rizos cortos':[108,...range(86,14),12,16,32,43,102,103],
+ 'Rizos largos':[113,50,51,52,53,58,59,61,62,65,23,37,106,107],
+ 'Rizos y ondas':[108,109,110,111,112,113,121,123,124,126,...range(50,16),...range(86,14),1,4,5,9,12,14,16,23,32,37,38,43,45,48,70,73,74,77,81,85,102,103,106,107],
+ 'Largos':[113,115,119,120,125,126,129,131,134,135,50,51,52,53,58,59,61,62,65,0,2,3,7,8,9,14,19,20,21,23,26,28,30,36,44,46,47,104,105,106,107],
+ 'Medios':[109,110,111,112,114,117,121,123,124,127,130,133,54,55,56,57,60,63,64,1,4,13,17,25,31,32,33,37,39,45],
  'Degradados':[68,69,70,75,76,78,86,87,90,93,95,97,99,6],
- 'Con flequillo':[53,54,55,69,70,71,72,74,77,79,80,81,82,83,85,87,88,91,92,94,96,98,6,11,13,25,29],
- 'Afro':[56,57,90,95,16,2,3,43,103],
+ 'Con flequillo':[127,128,129,130,131,114,115,117,118,119,120,121,122,123,124,125,126,53,54,55,69,70,71,72,74,77,79,80,81,82,83,85,87,88,91,92,94,96,98,6,11,13,25,29],
+ 'Afro':[108,109,110,111,112,113,56,57,90,95,16,2,3,43,103],
  'Trenzas y twists':[2,3,19,26,30,47,105],
- 'Recogidos':[58,59,60,61,1,7,15,21,24,28,36,41,44,49,105,106],
- 'Fantasía':[...range(34,16),...range(100,8)],'Especiales':range(100,8)
+ 'Recogidos':[110,111,114,115,116,117,120,130,135,58,59,60,61,1,7,15,21,24,28,36,41,44,49,105,106],
+ 'Fantasía':[118,119,120,121,...range(34,16),...range(100,8)],'Especiales':[...range(100,8),116,118,120,121,130]
 };
 const eyeBox='52 58 96 48',mouthBox='69 101 62 34',noseBox='73 77 54 38';
-const focus={5:eyeBox,6:eyeBox,7:eyeBox,8:mouthBox,9:'45 68 110 64',10:'40 55 120 64',12:'28 72 62 48',13:crop,18:noseBox,21:'60 98 80 46',22:'23 58 80 61',23:mouthBox,32:mouthBox,33:'120 112 78 72',34:eyeBox,38:eyeBox,41:eyeBox,42:mouthBox,43:noseBox,46:eyeBox};
+const focus={5:eyeBox,6:eyeBox,7:eyeBox,8:mouthBox,9:'45 68 110 64',10:'40 55 120 64',12:'30 84 54 52',13:crop,18:noseBox,21:'60 98 80 46',22:'23 58 80 61',23:mouthBox,32:mouthBox,47:'42 79 116 72',49:'51 60 98 72',51:'48 77 104 60',56:'34 39 132 108',34:eyeBox,38:eyeBox,41:eyeBox,42:mouthBox,43:noseBox,46:eyeBox};
 let dispose=()=>{};
 window.drawDress=(root,me,wallet,save,demo=false,exchange)=>{
  dispose();
@@ -68,7 +73,9 @@ window.drawDress=(root,me,wallet,save,demo=false,exchange)=>{
  const filters={Todos:hairCatalog.Todos,Gratis:hairCatalog.Todos.filter(i=>!shop.price(3,i)),'Con puntos':hairCatalog.Todos.filter(i=>shop.price(3,i)),...hairCatalog};
  const regular={34:84,41:15,38:85,47:19,45:63,43:93,40:66,49:24};
  const safe=arr=>arr.map((v,i)=>locked(i,v)?i===3?(regular[v]??0):0:v);
- let bandMode=false;
+ const headFirst=[0,40,41,38,39,42,17,34,35,36,37,43,44,45,12,18];
+ const headwear=[...headFirst,...range(1,45).filter(i=>!headFirst.includes(i))];
+ const views=[32,33,34,35,36,37,38,39,...range(24,8),...range(0,24)];
  const original=demo&&me.rack?normal(me.look):safe(normal(me.look));
  let look=original.slice(),tab=0,key=0,tint=0,page=0,filter='Todos',wheel,saving=false,frame=0;
  const undo=[],redo=[],same=(a,b)=>a.join()===b.join();
@@ -105,9 +112,9 @@ window.drawDress=(root,me,wallet,save,demo=false,exchange)=>{
   undo.push(look);if(undo.length>80)undo.shift();redo.length=0;look=candidate;
  }
  const canPaint=()=>!!tints[key]&&(!optional.has(key)||!!look[key])&&(key!==23||!!look[23]||look[8]===5);
- const galleryValues=()=>key===-1?shop.list(shopFilter):key===13?racks[section]:key===11&&bandMode?[0,...bands]:key===3?filters[filter]:key===0?[...range(24,8),...range(0,24)]:labels[key].map((_,i)=>i);
- const selected=()=>key===-1?null:key?look[key]:presets.findIndex(p=>same(p,look));
- const locate=()=>{page=Math.max(0,Math.floor(galleryValues().indexOf(selected())/8))};
+ const galleryValues=()=>key===-1?shop.list(shopFilter):key===13?racks[section]:key===11?headwear:key===56?range(0,8):key===3?filters[filter]:key===0?views:labels[key].map((_,i)=>i);
+ const selected=()=>key===-1?null:key===56?PiqueLooks.gestureIndex(look):key?look[key]:presets.findIndex(p=>same(p,look));
+ const locate=()=>{if(key===0){page=0;return}page=Math.max(0,Math.floor(galleryValues().indexOf(selected())/8))};
  function update(trial=look,mood='idle'){
   clearTimeout(revert);preview.innerHTML=avatarHTML(trial,mood);
   get('.pqd-undo').disabled=!undo.length;get('.pqd-redo').disabled=!redo.length;
@@ -123,11 +130,11 @@ window.drawDress=(root,me,wallet,save,demo=false,exchange)=>{
   racks.Disponibles=rack['Toda la ropa'].filter(i=>!locked(13,i));
   if(key===-1){
    sub.classList.add('pqd-shop');
-   sub.innerHTML='<select class="pqs-filter" aria-label="Filtrar tienda">'+['Novedades','Todo','A mi alcance','Peinados','Accesorios','Gorros y gorras','Bandanas','Gafas','Compañeros','Ropa','Disfraces','Marcas','Fondos','Mis artículos'].map(x=>'<option'+(x===shopFilter?' selected':'')+'>'+x+'</option>').join('')+'</select><button type="button" class="pqd-badges pqs-info-btn">'+shop.coin+(demo?'Saldo de prueba':'Mis puntos')+'</button>';
+   sub.innerHTML='<select class="pqs-filter" aria-label="Filtrar tienda">'+['Novedades','Todo','A mi alcance','Peinados','Accesorios de cabeza','Accesorios de cara','Ropa','Disfraces','Marcas','Fondos','Mis artículos'].map(x=>'<option'+(x===shopFilter?' selected':'')+'>'+x+'</option>').join('')+'</select><button type="button" class="pqd-badges pqs-info-btn">'+shop.coin+(demo?'Saldo de prueba':'Mis puntos')+'</button>';
    get('.pqs-filter').onchange=e=>{shopFilter=e.target.value;page=0;options()};
    return
   }
-  if(!tab){sub.innerHTML='<strong>Elige un punto de partida</strong><small>32 estilos</small>';return}
+  if(key===17&&!tint){sub.innerHTML='<strong>Fondo</strong>';return}
   if(tint){
    sub.classList.add('pqd-paintbar');
    sub.innerHTML=tints[key].map(k=>`<button type="button" data-tint-key="${k}" aria-pressed="${tint===k}"><i style="background:${col(k)}"></i>${tintNames[k]}</button>`).join('')
@@ -141,13 +148,19 @@ window.drawDress=(root,me,wallet,save,demo=false,exchange)=>{
    get('.pqd-rack').onchange=e=>{section=e.target.value;page=0;options()};
    return
   }
+  if(tab===6){
+   sub.classList.add('pqd-accessories');
+   const acc=(title,opts)=>'<div class="pqd-family"><small>'+title+'</small><div>'+opts.map(k=>'<button type="button" aria-label="'+names[k]+'" data-key="'+k+'" aria-pressed="'+(key===k)+'">'+(k===11?'Tocados':k===47?'Mascarillas':names[k])+'</button>').join('')+'</div></div>';
+   sub.innerHTML=acc('Accesorios de cabeza',[11,19])+acc('Accesorios de cara',[10,47,12,49,51]);
+   return
+  }
   sub.style.setProperty('--n',keys.length>5?Math.ceil(keys.length/2):keys.length);
   sub.classList.add('pqd-chips');
-  sub.innerHTML=keys.map(k=>`<button type="button" aria-label="${names[k]}" title="${names[k]}" data-key="${k}" aria-pressed="${(key===11&&bandMode?47:key)===k}">${short[k]||names[k]}</button>`).join('');
+  sub.innerHTML=keys.map(k=>`<button type="button" aria-label="${names[k]}" title="${names[k]}" data-key="${k}" aria-pressed="${key===k}">${short[k]||names[k]}</button>`).join('');
  }
  function status(){
   const values=galleryValues(),count=tint?1:Math.ceil(values.length/8);
-  get('.pqd-footer').hidden=tint?!(tint in automatic):![3,13,-1].includes(key)&&count===1;
+  get('.pqd-footer').hidden=tint?!(tint in automatic):![3,13,51,-1].includes(key)&&count===1;
   get('.pqd-footer').classList.toggle('pqd-pages',count>1);
   prev.hidden=next.hidden=count<=1;
   get('.pqd-count').textContent=count>1?(page+1)+' / '+count:'';
@@ -161,10 +174,11 @@ window.drawDress=(root,me,wallet,save,demo=false,exchange)=>{
    caption.querySelector('select').onchange=e=>{filter=e.target.value;page=0;options()};
   }else if(key===13){
    const wear=look[13],hat=paired[wear];
-   if(values.slice(8*page,8*page+8).includes(wear)&&hat){
-    caption.innerHTML='<button type="button" class="pqd-match">'+(look[11]===hat?'Quitar ':'Añadir ')+mateName[hat]+'</button>';
+   if(hat&&values.includes(wear)){
+    caption.innerHTML='<button type="button" class="pqd-match">'+(look[11]===hat?'Quitar complemento':locked(11,hat)?'Ver casco · '+shop.price(11,hat)+' pts':'Completar conjunto')+'</button>';
    }else caption.textContent=values.length+' prendas';
   }
+  else if(key===51&&look[51])caption.innerHTML='<button type="button" class="pqd-flip">Cambiar de lado</button>';
   else if(count>1)caption.innerHTML=range(0,count).map(n=>'<i aria-hidden="true" class="pqd-step'+(n===page?' current':'')+'"></i>').join('');
  }
  function options(){
@@ -193,16 +207,20 @@ window.drawDress=(root,me,wallet,save,demo=false,exchange)=>{
    const [k,i]=market?value.split('-').map(Number):[key,value];
    let trial=k?look.slice():safe(presets[i]);
    if(k)change(trial,k,i);
-   if([3,30,35,39,40].includes(k)){trial[11]=0;trial[19]=0}
+   if([3,30,35,39,40,54].includes(k)){trial[11]=0;trial[19]=0}
    if([13,22,12].includes(k)){trial[3]=11;trial[11]=trial[30]=0;trial[39]=trial[40]=2}
-   if(k===13)trial[33]=0;
+   if([1,8,9,18,21,23,32,42,43,49,51,56].includes(k))trial[47]=0;
+   if([49,51,56].includes(k)){trial[10]=0;trial[11]=0}
+   if(k===49&&[4,9,10].includes(i)){trial[3]=11;trial[30]=0}
+   if(k===51)trial[9]=0;
+   if(k===19)trial[11]=0;
    if([5,7,34,38,41,46].includes(k))trial[10]=0;
    const cost=shop.price(k,i),lockedNow=locked(k,i);
    const active=!lockedNow&&(market?look[k]===i:i===picked);
    const item=names[k]+', opción '+(galleryValues().indexOf(value)+1)+' de '+galleryValues().length+(cost?(lockedNow?', vista previa gratuita, precio '+cost+' puntos':', en propiedad'):'');
    const badge=lockedNow?'<i class="pqd-level">'+shop.coin+cost+'</i>':active?'<i>'+icon('tick')+'</i>':cost?'<i class="pqs-owned">'+icon('star')+'</i>':'';
    let portrait=avatarHTML(trial,'still');
-   const view=k===10&&i===10?'37 53 126 80':k===33?'116 100 82 78':focus[k];
+   const view=k===10&&i===10?'37 53 126 80':focus[k];
    if(view)portrait=portrait.replace('viewBox="0 0 200 200"','viewBox="'+view+'"');
    const tintButton=active&&canPaint()?`<button type="button" class="pqd-tint" aria-label="Cambiar color · ${names[k]}" style="--pigment:${col(tints[k][0])}"><span></span></button>`:'';
    return `<div class="pqd-tile"><button type="button" data-pqd-option="${value}" class="pqd-item" aria-label="${item}" data-locked="${lockedNow}" aria-pressed="${active}"><span class="pqd-face">${portrait}</span>${badge}</button>${tintButton}</div>`
@@ -212,8 +230,8 @@ window.drawDress=(root,me,wallet,save,demo=false,exchange)=>{
   if(!form.isConnected)return;
   remember(sample);
   if(key===-1){
-   tab={3:1,10:6,11:6,13:5,17:7,33:6}[k];key=k;tint=0;bandMode=k===11&&bands.includes(i);
-   section=k===13&&i>=52?'Disfraces':k===13&&i>=44?'Especiales':k===13&&i>=32?'Marcas':'Toda la ropa';filter=k===3&&i>=100?'Especiales':k===3&&i>=34&&i<50?'Fantasía':'Todos';locate()
+   tab={3:1,10:6,11:6,13:5,17:7}[k];key=k;tint=0;
+   section=k===13&&i>=56?'Novedades':k===13&&i>=52?'Disfraces':k===13&&i>=44?'Especiales':k===13&&i>=32?'Marcas':'Toda la ropa';filter=k===3&&i>=108?'Novedades':k===3&&i>=100?'Especiales':k===3&&i>=34&&i<50?'Fantasía':'Todos';locate()
   }
   render();
   if(bought){
@@ -241,8 +259,10 @@ window.drawDress=(root,me,wallet,save,demo=false,exchange)=>{
  }
  function random(){
   const pick=a=>a[Math.floor(Math.random()*a.length)],v=safe(pick(presets));
-  v[3]=pick(filters.Todos.filter(i=>!locked(3,i)));v[14]=rgb(pick(colors[14]));v[16]=rgb(pick(colors[16]));v[8]=pick([0,2,4,5,8]);
-  if(Math.random()<.42)v[33]=Math.floor(Math.random()*11)+1;
+  v[3]=pick(filters.Todos.filter(i=>!locked(3,i)));v[14]=rgb(pick(colors[14]));v[16]=rgb(pick(colors[16]));PiqueLooks.express(v,pick([0,1,2,3,4,6,7]));
+  change(v,13,pick(rack['Toda la ropa'].filter(i=>!locked(13,i))));
+  if(Math.random()<.32)change(v,51,pick(range(1,10)));
+  if(Math.random()<.25)change(v,54,pick(range(1,7)));
   remember(v);tint=0;filter='Todos';section='Toda la ropa';locate();render()
  }
  form.addEventListener('click',e=>{
@@ -256,7 +276,7 @@ window.drawDress=(root,me,wallet,save,demo=false,exchange)=>{
    tab=8;key=-1;tint=0;page=0;render();
   }else if(btn.matches('.pqs-info-btn'))shop.info();
   else if(btn.hasAttribute('data-pqd-tab')){
-   section='Toda la ropa';tint=0;tab=Number(btn.dataset.pqdTab);key=group[tab][0];bandMode=false;filter='Todos';locate();render()
+   section='Toda la ropa';tint=0;tab=Number(btn.dataset.pqdTab);key=group[tab][0];filter='Todos';locate();render()
   }else if(btn.matches('.pqd-tint')||btn.hasAttribute('data-tint-key')){
    if(!canPaint())return;
    tint=Number(btn.dataset.tintKey)||tints[key][0];
@@ -265,7 +285,7 @@ window.drawDress=(root,me,wallet,save,demo=false,exchange)=>{
   }else if(btn.matches('.pqd-done')){
    closeTint(!e.detail);
   }else if(btn.hasAttribute('data-key')){
-   const request=Number(btn.dataset.key);bandMode=request===47;key=bandMode?11:request;locate();render();
+   const request=Number(btn.dataset.key);key=request;locate();render();
    if(!e.detail)get('[data-key="'+request+'"]').focus({preventScroll:true})
   }else if(btn.hasAttribute('data-pqd-option')){
    if(key===-1){shop.preview(btn.dataset.pqdOption,look);return}
@@ -277,8 +297,14 @@ window.drawDress=(root,me,wallet,save,demo=false,exchange)=>{
    
    remember(trial);render();
    if(!e.detail)get('[data-pqd-option="'+i+'"]')?.focus({preventScroll:true});
+  }else if(btn.matches('.pqd-flip')){
+   const v=look.slice();v[53]=1-v[53];remember(v);render()
   }else if(btn.matches('.pqd-match')){
-   const v=look.slice(),hat=paired[v[13]];change(v,11,v[11]===hat?0:hat);remember(v);render()
+   const v=look.slice(),hat=paired[v[13]];
+   if(locked(11,hat)){shop.preview('11-'+hat,look);return}
+   change(v,11,v[11]===hat?0:hat);
+   if(v[11]&&hat===37)v[20]=v[14];
+   remember(v);render()
   }else if(btn===prev)turn(-1);
   else if(btn===next)turn(1);
   else if(btn===preview){update(look,'hit');revert=setTimeout(()=>update(),1200)}
@@ -304,8 +330,10 @@ window.drawDress=(root,me,wallet,save,demo=false,exchange)=>{
       finally{get('.pqd-edit').inert=false;saving=false;if(nick)nick.readOnly=false;go.disabled=false;go.innerHTML=originalLabel}
     };
     if(me.shop){tab=8;key=-1}
-    else if(demo&&['bandanas','gorros','gafas','compañeros'].includes(me.test)){
-     tab=6;key=me.test==='compañeros'?33:me.test==='gafas'?10:11;bandMode=me.test==='bandanas'
+    else if(demo&&me.test==='gestos'){tab=0;key=56}
+    else if(demo&&me.test==='rastas'){tab=1;key=3;filter='Rastas'}
+    else if(demo&&['bandanas','gorros','gafas','mascarillas','stickers','piercings','pendientes'].includes(me.test)){
+     tab=6;key=({gafas:10,mascarillas:47,stickers:51,piercings:49,pendientes:12})[me.test]||11
     }
     else if(demo&&me.rack&&Object.hasOwn(rack,me.rack)){tab=5;key=13;section=me.rack}
     locate();render();

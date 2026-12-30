@@ -41,14 +41,16 @@ function wardrobe(){
  root.className='scene dress';
  root.innerHTML='<div id="dressing"></div>';
  const look=PiqueLooks.presets[24].slice();
- const demoRacks=new Map([['marcas',['Marcas',32]],['uniformes',['Uniformes',24]],['urbana',['Urbana y hip hop',12]],['preppy',['Preppy',18]],['estampados',['Estampados',30]],['disfraces',['Disfraces',52]]]);
+ const demoRacks=new Map([['marcas',['Marcas',32]],['uniformes',['Uniformes',24]],['urbana',['Urbana y hip hop',12]],['preppy',['Preppy',18]],['estampados',['Estampados',30]],['disfraces',['Disfraces',52]],['chef',['Uniformes',27]],['pirata',['Disfraces',54]],['novedades',['Novedades',56]]]);
  const outfit=route.has('vestuario')&&demoRacks.get(route.get('ropa'));
  if(outfit){
   piqueCloset.change(look,13,outfit[1]);
-  if(outfit[1]===24)piqueCloset.change(look,11,12);
+  if(piqueCloset.paired[outfit[1]])piqueCloset.change(look,11,piqueCloset.paired[outfit[1]]);
  }
  const test=route.get('extras');
  if(test==='bandanas')piqueCloset.change(look,11,13);
+ if(test==='stickers')piqueCloset.change(look,51,1);
+ if(test==='rastas')piqueCloset.change(look,3,134);
  if(test==='gorros'){look[39]=4;piqueCloset.change(look,11,1);look[20]=PiqueLooks.rgb('#475f89')}
  drawDress($('dressing'),{look,rack:outfit?.[0],test,shop:route.has('tienda')},null,async()=>leaveWardrobe(),true);
 }
