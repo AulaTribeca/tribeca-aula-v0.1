@@ -994,7 +994,7 @@ body.tribeca-preserve-v253 #inicio:has(.ta309-frame) .workshops-inline{padding:0
   <link rel="stylesheet" href="tribeca-aulas.css?v=334.0" />
   <link rel="stylesheet" href="tribeca-studio.css?v=326.0" />
 </head>
-<body class="font-default tribeca-preserve-v253" data-ui-version="335.2">
+<body class="font-default tribeca-preserve-v253" data-ui-version="335.3">
   <div id="tribecaBoot" aria-label="Tribeca Aula">
     <div class="tb278-inner">
       <img src="assets/logo-tribeca.png" alt="" width="68" height="68" fetchpriority="high" />
@@ -1460,7 +1460,7 @@ new MutationObserver(schedule).observe(main,{childList:true});media.addEventList
 (() => {
   const match='e2482940-7384-42e9-9791-e096920a4d4a';
   const actions=['poll','next','reveal','answer','finish','restart','pause'];
-  const pending=new WeakSet();
+  const pending=new WeakMap();
 const attached=new WeakSet();
 function listenEncore(client,frame){
  if(attached.has(frame)||!client?.channel)return;
@@ -1481,16 +1481,22 @@ function listenEncore(client,frame){
     if(!frame||frame.contentWindow!==event.source||!auth?.client||!auth.profile?.id)return;
     const profile=auth.profile.id;
     listenEncore(auth.client,frame);
-    const send=(state)=>{if(frame.isConnected&&auth.profile?.id===profile&&frame.contentWindow===event.source)event.source.postMessage({type:'TRIBECA_POP_RESULT',seq:d.seq,state,supportsPause:true},'*')};
-    if(pending.has(frame)||!Number.isSafeInteger(d.n)||d.n<0||d.n>300)return send(null);
+    const send=(state)=>{if(frame.isConnected&&auth.profile?.id===profile&&frame.contentWindow===event.source)event.source.postMessage({type:'TRIBECA_POP_RESULT',seq:d.seq,state,supportsPause:true,supportsPriority:true},'*')};
+    if(!Number.isSafeInteger(d.n)||d.n<0||d.n>300)return send(null);
     if(d.action==='answer'&&(!Number.isInteger(d.choice)||d.choice<0||d.choice>3))return send(null);
     if(!['poll','answer'].includes(d.action)&&auth.profile.role!=='teacher')return send(null);
-    pending.add(frame);
+    const prior=pending.get(frame);
+    if(prior){
+      if(prior.action!=='poll'||d.action==='poll')return send(null);
+      prior.ctrl.abort();
+    }
+    const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),6800);
+    pending.set(frame,{action:d.action,ctrl});
     try{
       const req=auth.client.rpc('tribeca_pop_live',{p_action:d.action,p_n:d.n,p_choice:d.action==='answer'?d.choice:null});
-      const {data,error}=await (typeof AbortSignal?.timeout==='function'&&req.abortSignal?req.abortSignal(AbortSignal.timeout(7000)):req);
+      const {data,error}=await (req.abortSignal?req.abortSignal(ctrl.signal):req);
       send(error?null:data);
-    }catch{send(null)}finally{pending.delete(frame)}
+    }catch{send(null)}finally{clearTimeout(timeout);if(pending.get(frame)?.ctrl===ctrl)pending.delete(frame)}
   });
   const params=new URLSearchParams(location.hash.slice(1));
   if(params.get('ta_live')==='pop'&&params.get('ta_classSubjectId')==='ef561aab-3cbd-4420-9c0a-ac413ec353b6'){

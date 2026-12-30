@@ -31,18 +31,21 @@ function listenEncore(client,frame){
   const check=setInterval(()=>{if(!frame.isConnected)cleanup()},2200);window.addEventListener('pagehide',leave)
  }catch{}
 }
- let busy=false;
+ let inflight=null;
  window.addEventListener('message',async event=>{
   const d=event.data;
   if(!frame.isConnected||frame.contentWindow!==event.source||d?.type!=='TRIBECA_POP_LIVE'||!['poll','next','reveal','answer','finish','restart','pause'].includes(d.action)||!Number.isInteger(d.seq)||!Number.isInteger(d.n))return;
   if(!['poll','answer'].includes(d.action)&&check.data.role!=='host')return;
   if(d.action==='answer'&&(!Number.isInteger(d.choice)||d.choice<0||d.choice>3))return;
-  const send=state=>{if(frame.isConnected)frame.contentWindow.postMessage({type:'TRIBECA_POP_RESULT',seq:d.seq,state,supportsPause:true},'*')};
-  if(busy)return send(null);
-  busy=true;
+  const send=state=>{if(frame.isConnected)frame.contentWindow.postMessage({type:'TRIBECA_POP_RESULT',seq:d.seq,state,supportsPause:true,supportsPriority:true},'*')};
+  if(inflight){
+   if(inflight.action!=='poll'||d.action==='poll')return send(null);
+   inflight.ctrl.abort();
+  }
   const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),6800);
+  inflight={action:d.action,ctrl};
   try{const r=await client.rpc('tribeca_pop_live',{p_action:d.action,p_n:d.n,p_choice:d.action==='answer'?d.choice:null}).abortSignal(ctrl.signal);send(r.error?null:r.data)}
-  catch(e){send(null)}finally{clearTimeout(timeout);busy=false}
+  catch(e){send(null)}finally{clearTimeout(timeout);if(inflight?.ctrl===ctrl)inflight=null}
  });
  client.auth.onAuthStateChange((event,session)=>{if(!session||session.user.id!==user)stop('La sesión ha cambiado. Vuelve a entrar en el aula.')});
  frame.srcdoc=response.data.embed_code;$('main').hidden=true;document.body.append(frame);listenEncore(client,frame);
