@@ -926,12 +926,27 @@ dialog.tribeca-compare331{margin:auto;box-sizing:border-box;max-width:min(94vw,4
   body.ta276-shell #ta276-sidebar .ta276-nav-item:not(:has(.ta276-badge:not([hidden]))) {
     grid-template-columns:20px minmax(0,1fr);
   }
+  /* Misma fila y zona táctil que el resto del menú. El distintivo es la firma del juego. */
+  #ta276-sidebar #pique-menu{text-decoration:none!important;touch-action:manipulation}
+  #ta276-sidebar #pique-menu .ta-pique-wordmark{
+    display:inline-flex;align-items:center;justify-self:start;white-space:nowrap;
+    color:white;font:italic 1000 17px/.98 system-ui;letter-spacing:-.08em;
+    transform:skew(-4deg);filter:drop-shadow(0 1.5px 0 #7140b4);
+  }
+  #ta276-sidebar #pique-menu .ta-pique-wordmark::after{
+    content:"";width:.42em;height:.87em;margin-left:.12em;background:#d6ff62;
+    clip-path:polygon(55% 0,98% 0,62% 40%,100% 40%,5% 100%,38% 55%,0% 55%);
+  }
+  html[data-tribeca-basic] #ta276-sidebar #pique-menu{
+    display:flex;align-items:center;gap:8px;min-height:44px;padding-inline:6px;color:white;
+  }
+  html[data-tribeca-basic] #pique-menu svg{width:20px;height:20px}
   body.ta276-shell #ta276-sidebar #ta276-nav .ta276-nav-item[aria-current=page]{
-    color:#103e33!important;background:#faf9f5!important;border-color:#faf9f5!important;
-    font-weight:700;box-shadow:inset 4px 0 #d9b560!important;
+    color:#ffedc3!important;background:#ffffff0d!important;border-color:transparent!important;
+    font-weight:700;box-shadow:none!important;
   }
   body.ta276-shell #ta276-sidebar #ta276-nav .ta276-nav-item[aria-current=page] .ta274-icon{
-    color:currentColor!important;stroke-width:1.95;
+    color:#f1ce7d!important;stroke-width:2;
   }
   body.ta276-shell #ta276-sidebar .ta276-badge {
     border-radius:99px;background:#edd8a3;color:#193e32;
@@ -939,7 +954,7 @@ dialog.tribeca-compare331{margin:auto;box-sizing:border-box;max-width:min(94vw,4
     font-variant-numeric:tabular-nums;
   }
   body.ta276-shell #ta276-sidebar #profileButton{border-radius:9px!important}
-  body.ta276-shell :is(#ta276-sidebar,#ta276-mobile-bar) button:focus-visible{
+  body.ta276-shell :is(#ta276-sidebar,#ta276-mobile-bar) :is(button,#pique-menu):focus-visible{
     outline:3px solid #f3d996!important;outline-offset:2px!important;
   }
   body.ta276-shell.has-math-calculator #ta276-sidebar {
@@ -1073,32 +1088,10 @@ dialog.tribeca-compare331{margin:auto;box-sizing:border-box;max-width:min(94vw,4
     grid-column:2;grid-row:1/4;display:flex;align-items:center;gap:9px;font-variant-numeric:tabular-nums;
   }
   #inicio .ta333-date svg{width:19px;height:19px;flex-shrink:0;color:var(--sv-brass)}
-  /* Las cifras se activan con ratón, teclado y toque. El primer bloque es la agenda de hoy. */
+  /* La agenda y los avisos conservan sus propios accesos. */
   html body.tribeca-preserve-v253 #inicio section.ta283-home{gap:16px!important;padding-top:0!important}
-  html body.tribeca-preserve-v253 #inicio .ta283-home .ta283-overview{
-    display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;
-    width:100%;max-width:none;gap:0;overflow:hidden;padding:0!important;
-    background:var(--sv-deep)!important;border-radius:14px;border:1px solid #ffffff24;
-  }
-  html body.tribeca-preserve-v253 #inicio .ta283-home .ta283-overview button.ta333-metric {
-    display:flex!important;gap:clamp(8px,1vw,17px);align-items:center;justify-content:flex-start;box-sizing:border-box;
-    background:transparent!important;color:#fffef9!important;text-align:start;white-space:normal!important;
-    min-width:0;min-height:98px!important;height:auto!important;width:100%!important;
-    margin:0!important;padding:14px clamp(11px,1.5vw,25px)!important;
-    border:0!important;border-radius:0!important;box-shadow:none!important;cursor:pointer;
-  }
-  html body.tribeca-preserve-v253 #inicio .ta283-home .ta283-overview button.ta333-metric+button.ta333-metric{border-inline-start:1px solid #ffffff38!important}
-  #inicio .ta333-metric>svg.ta274-icon{color:var(--sv-gold)!important;flex:0 0 25px;width:25px;height:25px;stroke-width:1.45}
-  #inicio .ta333-metric>span{display:grid;gap:4px;min-width:0}
-  html body.tribeca-preserve-v253 #inicio .ta283-home .ta283-overview .ta333-metric strong{
-    font:600 calc(33px*var(--sv-scale))/1 var(--sv-serif)!important;color:#fffefa!important;font-variant-numeric:tabular-nums!important;
-  }
-  html body.tribeca-preserve-v253 #inicio .ta283-home .ta283-overview .ta333-metric small{
-    color:#e2eee7!important;font:500 calc(13px*var(--sv-scale))/1.23 system-ui,sans-serif!important;overflow-wrap:anywhere;
-  }
-  #inicio .ta333-metric i{margin-left:auto;align-self:start;font:400 18px/1.2 system-ui,sans-serif;color:var(--sv-gold)}
-  html body.tribeca-preserve-v253 #inicio .ta283-home .ta283-overview button.ta333-metric:focus-visible{
-    outline:3px solid #f9d890!important;outline-offset:-5px!important;
+  html body.tribeca-preserve-v253 #inicio .ta283-home .ta283-welcome .ta283-greeting{
+    padding-bottom:0!important;
   }
   #inicio .ta333-notices:empty{display:none}
   html body.tribeca-preserve-v253 #inicio .ta333-notices #ta294-home-notices{margin:0!important;}
@@ -1255,7 +1248,6 @@ dialog.tribeca-compare331{margin:auto;box-sizing:border-box;max-width:min(94vw,4
   #inicio .ta333-notices #ta294-home-notices{padding:0!important}
 }
 @media screen and (max-width:1220px){
-  #inicio .ta333-metric i{display:none}
   #inicio .ta283-home .ta331-start {gap:8px}
   #inicio .ta283-home .ta331-start>div {flex:1 1 155px}
 }
@@ -1282,14 +1274,6 @@ dialog.tribeca-compare331{margin:auto;box-sizing:border-box;max-width:min(94vw,4
   #inicio .ta333-date svg{width:16px;height:16px}
   html body.tribeca-preserve-v253 #inicio .ta283-home .ta283-welcome .ta283-greeting p{font-size:calc(13px*var(--sv-scale))!important}
   html body.tribeca-preserve-v253 #inicio .ta283-home .ta283-welcome .ta283-greeting p.ta283-kicker{display:none!important}
-  html body.tribeca-preserve-v253 #inicio .ta283-home .ta283-overview{grid-template-columns:repeat(2,minmax(0,1fr));border-radius:11px}
-  html body.tribeca-preserve-v253 #inicio .ta283-home .ta283-overview button.ta333-metric{min-height:72px!important;padding:10px 12px!important;gap:11px}
-  #inicio .ta333-metric>svg.ta274-icon{width:22px;height:22px;flex-basis:22px}
-  #inicio .ta333-metric>span{gap:3px}
-  html body.tribeca-preserve-v253 #inicio .ta283-home .ta283-overview button.ta333-metric strong{font-size:calc(25px*var(--sv-scale))!important}
-  html body.tribeca-preserve-v253 #inicio .ta283-home .ta283-overview button.ta333-metric small{font-size:calc(12px*var(--sv-scale))!important}
-  html body.tribeca-preserve-v253 #inicio .ta283-home .ta283-overview button.ta333-metric:nth-child(n+3){border-top:1px solid #ffffff38!important}
-  html body.tribeca-preserve-v253 #inicio .ta283-home .ta283-overview button.ta333-metric+button.ta333-metric:nth-child(odd){border-inline-start:0!important}
   html body.tribeca-preserve-v253 #inicio .ta283-home .ta331-start{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
   html body.tribeca-preserve-v253 #inicio .ta283-home .ta331-start>button.ta331-action{grid-column:1/-1}
   html body.tribeca-preserve-v253 #inicio .ta283-home .ta331-start>button,
@@ -1332,11 +1316,9 @@ dialog.tribeca-compare331{margin:auto;box-sizing:border-box;max-width:min(94vw,4
 @media screen and (max-width:365px){
   html body.tribeca-preserve-v253 #inicio .ta331-position .ta333-book{display:none}
   html body.tribeca-preserve-v253 #inicio .ta331-position .ta331-copy{grid-column:1/-1}
-  #inicio .ta283-home .ta333-metric>svg.ta274-icon{display:none}
   #inicio .ta283-home .ta331-start button:not(.ta331-action) svg,#inicio .ta331-student-tools svg{display:none}
 }
 @media screen and (hover:hover){
-  html body.tribeca-preserve-v253 #inicio .ta283-home .ta283-overview button.ta333-metric:hover{background:#ffffff17!important}
   html body.tribeca-preserve-v253 #inicio .ta-index .ta-index-list button.ta-index-open:hover{
     box-shadow:inset 0 0 0 1px var(--ta-mark)!important;background:color-mix(in srgb,var(--ta-paper) 35%,var(--sv-paper))!important;
   }
@@ -1350,18 +1332,17 @@ dialog.tribeca-compare331{margin:auto;box-sizing:border-box;max-width:min(94vw,4
 @media screen and (prefers-reduced-motion:no-preference){
   @keyframes ta333-enter {from{opacity:.6;transform:translateY(4px)}to{opacity:1;transform:none}}
   @keyframes ta333-trace {from{transform:scaleX(0)}to{transform:scaleX(1)}}
-  #inicio .ta283-home .ta283-overview,#inicio .ta331-position .ta331-resume,#inicio .ta268-studio .ta268-units,
+  #inicio .ta331-position .ta331-resume,#inicio .ta268-studio .ta268-units,
   #inicio .ta268-studio details[open]>.ta286-filter-options {animation:ta333-enter .21s ease-out}
   #inicio .ta-index-progress .ta-index-track>span {transform-origin:left;animation:ta333-trace .33s ease-out}
-  html body.tribeca-preserve-v253 #inicio :is(.ta283-home .ta333-metric,.ta331-position .ta331-resume>button,.ta331-start button,.ta331-student-tools button,.ta-index .ta-index-list .ta-index-open){
+  html body.tribeca-preserve-v253 #inicio :is(.ta331-position .ta331-resume>button,.ta331-start button,.ta331-student-tools button,.ta-index .ta-index-list .ta-index-open){
     transition:background-color .17s ease-out,border-color .17s ease-out!important;
   }
-  #inicio :is(.ta333-metric i,.ta331-resume .ta331-action,.ta-index-arrow){transition:transform .18s ease-out}
-  #inicio .ta333-metric:hover i{transform:translate(2px,-2px)}
+  #inicio :is(.ta331-resume .ta331-action,.ta-index-arrow){transition:transform .18s ease-out}
   #inicio .ta331-resume>button:hover .ta331-action{transform:translateX(2px)}
 }
 @media (forced-colors:active){
-  #inicio .ta333-metric,#inicio .ta331-resume>button,#inicio .ta333-ring{outline:1px solid ButtonText}
+  #inicio .ta331-resume>button,#inicio .ta333-ring{outline:1px solid ButtonText}
   #inicio .ta333-summary .ta333-ring span{border:1px solid ButtonText}
 }
 @media print{

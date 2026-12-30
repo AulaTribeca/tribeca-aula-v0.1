@@ -18,6 +18,15 @@
     catch (e) { error(e?.message || 'No se pudo completar la operación. Inténtalo de nuevo.'); }
     finally {control.disabled=false;control.removeAttribute('aria-busy');}
   };
+  const edition=['quien-se-la-sabe','modo-fandom','ojo-al-dato'];
+  function badge(i){
+    const motif=[
+      '<circle cx="60" cy="61" r="44" fill="#70e5fc"/><g fill="#ceff72"><path d="M37 24l16 1 4 9-12 5 5 9-8 9-12-5-7 5-4-10 5-11Z"/><path d="M38 61l16-4 14 12-10 8-3 15-8 5-3-18-9-8Z"/><path d="M82 24l16 13 3 19-16 5-6 15-8-4-7-15 9-10-8-10Z"/></g><path d="M14 65C-10 103 104 72 114 37Q116 26 98 32" fill="none" stroke="#ffe36c" stroke-width="6"/><path d="M87 7l4 10 11 4-11 4-4 10-4-10-10-4 10-4Z" fill="#fff"/><path d="M19 11l2 5 6 2-6 2-2 6-2-6-5-2 5-2Z" fill="#fff"/>',
+      '<circle cx="62" cy="57" r="44" fill="#fc81bd"/><path d="M22 30h80v56H22z" rx="8" fill="#18163d" stroke="#fff1d3" stroke-width="5"/><path d="M22 43h80M22 73h80" stroke="#fff1d3" stroke-width="4"/><path d="M29 36h65M29 80h65" stroke="#fff1d3" stroke-width="6" stroke-dasharray="7 7"/><path d="M53 46l24 12-24 12Z" fill="#d6ff62"/><path d="M12 63l5 8 10 3-10 4-5 10-3-10-9-4 9-3Z" fill="#fff"/><path d="M76 22l6-11 4 9 10 2-8 7 1 10-9-6-9 5 3-10-7-7Z" fill="#ffcd50"/><path d="M36 102h6m4 0h8m5 0h19" stroke="#ffce6b" stroke-width="5"/>',
+      '<path d="M82 81l25 23" stroke="#173050" stroke-width="20"/><path d="M82 80l25 23" stroke="#ffe16f" stroke-width="13"/><circle cx="54" cy="54" r="42" fill="#172346" stroke="#8af5df" stroke-width="8"/><path d="M19 54q35-44 70 0-35 45-70 0Z" fill="#fff4e3"/><circle cx="54" cy="54" r="17" fill="#ff8573"/><circle cx="54" cy="54" r="10" fill="#142146"/><circle cx="58" cy="50" r="4" fill="white"/><path d="M100 8l5 11 11 4-11 4-5 12-3-12-12-4 12-4Z" fill="#fff"/><path d="M14 82l4 9 9 3-9 3-4 10-3-10-10-3 10-3Z" fill="#ffce68"/>'
+    ];
+    return '<svg viewBox="0 0 120 120" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+motif[i]+'</svg>';
+  }
   function popup(title,deck) {
     const dlg=document.createElement('dialog');
     dlg.className='lib-modal';
@@ -29,12 +38,13 @@
     return dlg;
   }
   function preview(d,bank) {
-    const dlg=popup('Preguntas y soluciones',d);
+    const dlg=popup('Preguntas y soluciones',d), duration=d.times.reduce((a,b)=>a+b,0);
     const content=dlg.querySelector('.lib-content');
-    content.innerHTML='<div class="lib-summary">'+bank.length+' preguntas · '+d.times.reduce((a,b)=>a+b,0)+' segundos de respuesta en total</div>'+
+    content.innerHTML='<div class="lib-summary">'+bank.length+' preguntas · '+Math.floor(duration/60)+' min '+duration%60+' s de respuesta en total</div>'+
       bank.map((q,i)=>`<details class="lib-q"${i===0?' open':''}>
         <summary><span>${i+1}.</span><strong>${esc(q.q)}</strong><small>${esc(d.times[i])} s</small></summary>
         <div class="lib-q-body"><div class="lib-meta">${esc(q.cat)} · ${esc(q.stake??100)} puntos</div>
+        ${q.visual?'<div class="pq-figure">'+(window.piqueVisual?.(q.visual)||'')+'</div>':''}
         <ol type="A">${q.a.map((opt,j)=>'<li'+(j===Number(q.correct)?' class="lib-good"':'')+'>'+esc(opt)+(j===Number(q.correct)?' <b>✓ Correcta</b>':'')+'</li>').join('')}</ol>
         <p>${esc(q.why)}</p></div></details>`).join('');
     dlg.showModal();
@@ -84,7 +94,8 @@
   window.drawLibrary=(root,home,focus,api)=>{
     if(!home?.host){root.replaceChildren();return;}
     const decks=[...(home.decks||[])], rooms=home.rooms||[];
-    decks.sort((a,b)=>Number(b.id===focus)-Number(a.id===focus));
+    const priority=d=>d.id===focus?-1:edition.indexOf(d.id)<0?edition.length:edition.indexOf(d.id);
+    decks.sort((a,b)=>priority(a)-priority(b));
     const filters=[['course','Nivel'],['subject','Materia'],['unit','Unidad'],['book','Libro']];
     const box=document.createElement('div');
     box.className='lib-host';
@@ -101,12 +112,14 @@
     box.querySelector('.lib-refresh').onclick=e=>run(e.currentTarget,()=>api.refresh(),error);
     const cards=decks.map((d,i)=>{
       const sessions=rooms.filter(r=>r.quiz===d.id);
-      const live=sessions.find(r=>r.phase!=='end'), past=sessions.filter(r=>r.phase==='end');
+      const live=sessions.find(r=>r.phase!=='end'), past=sessions.filter(r=>r.phase==='end'&&r.complete===true);
       const el=document.createElement('article');
       const alt=d.id==='english-u4-mix'||i%2===1&&d.id!=='english-u4';
       el.className='lib-card'+(alt?' lib-alt':'')+(focus===d.id?' lib-featured':'');
       const min=Math.min(...d.times),max=Math.max(...d.times);
-      const face=window.avatarHTML?.(PiqueLooks.presets[alt?5:3],'still')||'';
+      const round=edition.indexOf(d.id);
+      if(round>=0)el.classList.add('lib-round','lib-round-'+round);
+      const face=round>=0?badge(round):window.avatarHTML?.(PiqueLooks.presets[alt?5:3],'still')||'';
       el.innerHTML=`<div class="lib-cover">
         <div><div class="lib-kicker">${esc([d.course,d.subject,d.unit].filter(Boolean).join(' · '))}</div>
           <h2>${esc(d.title)}</h2><p>${esc(d.book)}</p></div>
@@ -117,8 +130,8 @@
         <div class="lib-tools"><button type="button" class="lib-inspect">${list}Preguntas</button><button type="button" class="lib-links">${chain}Vínculos (${d.unit_ids?.length||0})</button>
         <button type="button" class="lib-history">${cup}Histórico</button></div>
         <details class="lib-sessions"><summary>Partidas anteriores (${past.length})</summary>
-          ${past.map((r,j)=>`<div class="lib-session"><div>${esc(when.format(new Date(r.created)))}<small>${r.complete?'Completada':'Parcial · '+r.n+' de '+d.times.length+' preguntas'}</small></div>
-          <button type="button" data-report="${j}">Ver informe</button></div>`).join('')||'<p class="lib-summary">Todavía no hay partidas cerradas.</p>'}
+          ${past.map((r,j)=>`<div class="lib-session"><div>${esc(when.format(new Date(r.created)))}<small>Completada</small></div>
+          <button type="button" data-report="${j}">Ver informe</button></div>`).join('')||'<p class="lib-summary">Todavía no hay partidas completas.</p>'}
         </details></div>`;
       const bind=(sel,fn)=>el.querySelector(sel).onclick=e=>run(e.currentTarget,fn,error);
       bind('.lib-cta',async()=>{
@@ -148,6 +161,7 @@
       empty.textContent=decks.length?'No hay coincidencias. Cambia la búsqueda o limpia los filtros.':'Todavía no hay cuestionarios.';
     }
     box.querySelector('.lib-reset').onclick=()=>{searchBox.value='';selects.forEach(s=>s.value='');filter();searchBox.focus()};
+    if(new URLSearchParams(location.hash.slice(1)).get('coleccion')==='nochevieja')searchBox.value='Nochevieja';
     searchBox.oninput=filter;selects.forEach(s=>s.onchange=filter);filter();
   };
 })();

@@ -1,7 +1,7 @@
 (function piqueResults(){
 'use strict';
 let nextId=0;
-const captions={'english-u4':'Entertain us!','english-u4-mix':'Entertain us! · Pop culture'};
+const captions={'quien-se-la-sabe':'¿Quién se la sabe?','modo-fandom':'Modo fandom','ojo-al-dato':'Ojo al dato','english-u4':'Entertain us!','english-u4-mix':'Entertain us! · Pop culture'};
 const safe=x=>String(x??'').replace(/[<>&"']/g,t=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[t]));
 const digits=x=>Number(x??0).toLocaleString('es-ES');
 const avatar=p=>`<span aria-hidden="true" class="pqr-face">${typeof window.avatarHTML==='function'?window.avatarHTML(Array.isArray(p.look)?p.look:[], 'still'):''}</span>`;
@@ -62,7 +62,7 @@ function exportCSV(room,results){
  for(const {person,items} of results){
   for(const item of items){
    const {q,n,pick,letter,chosen,right,status}=item;
-   lines.push([room.title,room.id,person.name,person.nick,person.points,person.hits,n,q.cat,q.q,letter,chosen,String.fromCharCode(65+Number(q.correct)),right,status,pick?.ms,pick?.points,pick?.sent,q.why]);
+   lines.push([room.title,room.id,person.name,person.nick,person.points,person.hits,n,q.cat,[q.q,q.visual&&window.piqueVisualAlt?.(q.visual)].filter(Boolean).join(' · '),letter,chosen,String.fromCharCode(65+Number(q.correct)),right,status,pick?.ms,pick?.points,pick?.sent,q.why]);
   }
  }
  const blob=new Blob(['\uFEFF',lines.map(row=>row.map(csvCell).join(';')).join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'});
@@ -95,6 +95,7 @@ function record(item){
  return `<li class="pqr-result pqr-${kind}">
    <div class="pqr-strip"><span class="pqr-num">${n}</span><b>${status}</b><span>${safe(q.cat)}</span><span>${elapsed(pick?.ms)}</span><strong>${pick?.points==null&&kind==='pending'?'—':digits(pick?.points)+' pts'}</strong></div>
    <div class="pqr-question">${safe(q.q)}</div>
+   ${q.visual?'<div class="pq-figure">'+(window.piqueVisual?.(q.visual)||'')+'</div>':''}
    <div class="pqr-ans"><div><small>Respuesta</small>${letter?safe(letter+' · '+chosen):'—'}</div>
    <div><small>Solución</small>${safe(correct+' · '+right)}</div></div>
    ${q.why?`<p class="pqr-why">${safe(q.why)}</p>`:''}</li>`;
@@ -105,6 +106,7 @@ window.piqueReport=async function(roomId,api){
   const room=await api.call('state',{room:roomId});
   if(!el.open)return;
   if(room.host===false)throw new Error('El informe solo está disponible para la profesora.');
+  if(room.phase==='end'&&!room.complete)throw new Error('Esta partida se cerró sin terminar y no genera resultados.');
   const data=await api.call('report',{room:roomId});
   if(!el.open)return;
   const results=reportData(room,data);
@@ -113,7 +115,7 @@ window.piqueReport=async function(roomId,api){
   if(!count){
    content.innerHTML=`<p class="pqr-message">${title}<br>${results.length?'Todavía no se ha abierto ninguna pregunta.':'No hay participantes en esta partida.'}</p>`;return;
   }
-  content.innerHTML=`<div class="pqr-tools"><div class="pqr-caption">${title}<small>${room.complete?'Partida completa':room.phase==='end'?'Partida incompleta':'Partida en curso'} · ${count} de ${data.questions.length} preguntas</small></div>
+  content.innerHTML=`<div class="pqr-tools"><div class="pqr-caption">${title}<small>${room.complete?'Partida completa':'Partida en curso'} · ${count} de ${data.questions.length} preguntas</small></div>
   <button type="button" class="pqr-save">Exportar CSV<span> de la clase</span></button>
   <select class="pqr-picker" aria-label="Participante">${results.map(({person},i)=>`<option value="${i}">${safe(person.name||'Sin nombre')} · ${safe(person.nick)}</option>`).join('')}</select>
   <select class="pqr-filter" aria-label="Filtrar por resultado"><option value="">Todas</option><option value="wrong">Errores</option><option value="empty">Sin respuesta</option><option value="right">Aciertos</option><option value="pending">Sin puntuar</option></select></div>

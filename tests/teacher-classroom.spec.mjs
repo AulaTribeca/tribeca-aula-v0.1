@@ -432,10 +432,11 @@ test('Recorridos de estudio y seguimiento con datos de demostración',async({pag
     window.openTool('home');
   });
   await snapshot('04b-agenda');
-  await expect(page.locator('.ta333-metric')).toHaveCount(4);
-  for(const key of ['events','classes','day']){
-    await page.locator('[data-jump333="'+key+'"]').click();
-    await expect(page.locator('.ta283-'+key+' h2').first()).toBeFocused();
+  const home=page.locator('#inicio .ta283-home');
+  await expect(home.locator('.ta283-overview,.ta333-metric,[data-jump333]')).toHaveCount(0);
+  await expect(home.locator('.ta331-start button')).toHaveCount(3);
+  for(const key of ['day','events','classes']){
+    await expect(home.locator('.ta-agenda .ta283-'+key+' h2').first()).toBeVisible();
   }
   await changeTheme333(true);
   await snapshot('04c-noche');

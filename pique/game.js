@@ -98,6 +98,7 @@ async function myWardrobe(){
   if(epoch===run){toast('Avatar guardado para tu próxima partida.');await start()}
  },false,redeem);
 }
+const scored=r=>r.phase==='end'&&r.complete===true;
 function joinView(){
  const deck=home.decks.find(d=>d.id===focus);
  $('subtitle').textContent=deck?.title||'Tribeca Aula';
@@ -105,7 +106,7 @@ function joinView(){
  root.innerHTML='<section class="center welcome"><div class="mascots">'+[PiqueLooks.presets[26],PiqueLooks.presets[24],PiqueLooks.presets[25]].map(l=>av(l,'idle')).join('')+'</div><div><h1 class="logo">PIQUE</h1><p class="kicker">'+(linked?esc(deck.title):'Tribeca Aula')+'</p></div>'+
  '<form id="enter"><label for="code">PIN de la partida</label><input id="code" required inputmode="numeric" autocomplete="off" placeholder="000000" pattern="[0-9]{6}" maxlength="6" aria-describedby="warn"><button class="primary">Entrar en la sala →</button><div id="warn" role="alert"></div></form>'+
  '<div class="pqs-home">'+(home.resume?button('resume','Volver a mi partida'):'')+button('shop','Tienda y vestuario','record')+
- (home.rooms.length?button('played','Mis resultados'):'')+'</div></section>';
+ (home.rooms.some(scored)?button('played','Mis resultados'):'')+'</div></section>';
  $('enter').onsubmit=e=>{e.preventDefault();expand();join($('code').value.trim())}
 }
 async function join(pin){
@@ -116,9 +117,9 @@ async function join(pin){
  finally{busy=false}
 }
 function played(){
- const choices=new Map(home.rooms.map(r=>[r.quiz,home.decks.find(d=>d.id===r.quiz)?.title||({'english-u4':'Entertain us!','english-u4-mix':'Entertain us! · Pop culture'}[r.quiz]||r.quiz)]));
+ const choices=new Map(home.rooms.filter(scored).map(r=>[r.quiz,r.title||home.decks.find(d=>d.id===r.quiz)?.title||({'english-u4':'Entertain us!','english-u4-mix':'Entertain us! · Pop culture'}[r.quiz]||r.quiz)]));
  popup('Mis resultados',Array.from(choices).map(([id,title])=>'<p class="histrow">'+esc(title)+button('viewhistory','Clasificación','minor','data-id="'+esc(id)+'"')+'</p>').join('')+
- home.rooms.filter(r=>r.phase==='end').map(r=>'<p class="histrow"><span>'+esc(choices.get(r.quiz))+'<br><small>'+new Date(r.created).toLocaleDateString('es-ES')+'</small></span>'+button('previous','Resultado →','minor','data-id="'+esc(r.id)+'"')+'</p>').join(''))
+ home.rooms.filter(scored).map(r=>'<p class="histrow"><span>'+esc(choices.get(r.quiz))+'<br><small>'+new Date(r.created).toLocaleDateString('es-ES')+'</small></span>'+button('previous','Resultado →','minor','data-id="'+esc(r.id)+'"')+'</p>').join(''))
 }
 async function enter(s){
  invalidate();const run=epoch;draft=s.phase==='lobby'&&!s.host&&!s.players.find(p=>p.me)?.ready;
@@ -190,7 +191,7 @@ function accept(s,since,redraw=false){
  }
  if($('counts'))$('counts').textContent=s.players.filter(p=>p.online).length+' en la sala';
  if(mode==='lobby')rosterView(s);
- if($('count'))$('count').textContent=s.players.filter(p=>p.answered).length+' de '+s.players.length+' respuestas';
+ if($('count'))$('count').textContent=s.players.filter(p=>p.answered).length+' de '+s.players.length+(s.players.length===1?' respuesta':' respuestas');
  if(modal.open&&modal.dataset.mode==='people')updatePeople();
  tick()
 }
@@ -207,7 +208,7 @@ function lobby(s){
  '<div class="intro"><h1>'+esc(s.title)+'</h1><p>'+s.total+' preguntas'+(s.bonus?' · +50 por cada 3 aciertos seguidos':' · 100 puntos por acierto')+'</p></div></div>'+
  '<div class="bar"><span id="total"></span>'+button('history','Clasificación histórica','record','id="record"')+'</div>'+
  '<div id="people" class="people"></div>'+
- (s.host?panel(s,button('launch','Empezar →','primary','id="begin"')):'<div class="panel"><span class="waitmsg">¡Listo! Espera a que empiece la partida.</span>'+button('dress','Editar mi avatar')+'</div>');
+ (s.host?panel(s,button('launch','Empezar →','primary','id="begin"')):'<div class="panel"><span class="waitmsg">¡Listo! Tu profesora podrá revisar tus respuestas.</span>'+button('dress','Editar mi avatar')+'</div>');
  writeRecord()
 }
 function rosterView(s){
@@ -236,12 +237,18 @@ function rosterView(s){
 const icons=['▲','◆','●','■'];
 function question(s,me){
  const show=s.phase==='show';
+ const lang=String(s.quiz||'').startsWith('english-')?'en':'es';
+ const visual=s.visual&&window.piqueVisual?.(s.visual);
+ root.classList.toggle('pq-visual',!!visual);
+ root.classList.toggle('pq-spanish',lang==='es');
  const text=show?(s.host?'Solución':me?.earned?'¡Acierto! +'+me.earned+' pts':me?.answered?'Revisa tu elección':'Sin respuesta'):'';
  const next=s.n===s.total?button('finish','Ver podio →','primary'):button('next','Siguiente →','primary');
  root.innerHTML='<div class="qbar"><span>'+s.n+' / '+s.total+'</span><span class="category">'+esc(s.cat)+'</span><span class="stake">'+s.stake+' pts</span><span id="count"></span><b id="clock">'+(show?'Solución':'')+'</b></div>'+
- '<div class="track"><div id="timebar"></div></div><h1 class="prompt" lang="en">'+esc(s.q)+'</h1><div class="answers">'+s.a.map((a,i)=>{
+ '<div class="track"><div id="timebar"></div></div><h1 class="prompt" lang="'+lang+'">'+esc(s.q)+'</h1>'+
+ (visual?'<div class="pq-figure">'+visual+'</div>':s.visual?'<p role="alert">Falta el dibujo. Actualiza la página.</p>':'')+
+ '<div class="answers">'+s.a.map((a,i)=>{
  let right=show&&s.correct===i,picked=me?.choice===i;
- return '<button data-do="answer" data-i="'+i+'" class="pick c'+i+(show?(right?' right':picked?' wrong':' dim'):me?.answered?(picked?' picked':' dim'):'')+'" '+(show||s.host||me?.answered?'disabled':'')+'><span class="symbol">'+icons[i]+'</span><span><span lang="en">'+esc(a)+'</span>'+(right||picked?'<small>'+(right?'✓ Correcta':'')+(right&&picked?' · ':'')+(picked?'Tu respuesta':'')+'</small>':'')+'</span></button>'
+ return '<button data-do="answer" data-i="'+i+'" class="pick c'+i+(show?(right?' right':picked?' wrong':' dim'):me?.answered?(picked?' picked':' dim'):'')+'" '+(show||s.host||me?.answered?'disabled':'')+'><span class="symbol">'+icons[i]+'</span><span><span lang="'+lang+'">'+esc(a)+'</span>'+(right||picked?'<small>'+(right?'✓ Correcta':'')+(right&&picked?' · ':'')+(picked?'Tu respuesta':'')+'</small>':'')+'</span></button>'
  }).join('')+'</div>'+
  (show?'<div class="reason">'+(me?av(me.look,me.earned?'hit':'miss'):'')+'<div><b>'+text+'</b> '+esc(s.why)+'</div></div>':'')+
  (s.host?panel(s,show?next:button('pause','Ⅱ Pausa')+button('reveal','Mostrar solución','primary')):'<div class="mine"><span>'+esc(me?.nick)+' · '+me?.points+' pts</span><span>'+(show?'Racha · '+me.streak:me.answered?'Respuesta guardada':'Elige una opción')+'</span></div>');
@@ -261,16 +268,21 @@ function tick(){
 }
 setInterval(tick,90);
 function finale(s,justFinished){
- const sorted=s.players,complete=s.complete,top=sorted.slice(0,3);
+ if(!scored(s)){
+  document.querySelectorAll('dialog[open]').forEach(x=>x.close());
+  root.innerHTML='<section class="center"><p class="kicker">'+esc(s.title)+'</p><h1>Partida sin resultados</h1><p class="waitmsg">'+(s.n?'Esta partida no cuenta para la clasificación ni suma puntos.':'La sala se cerró antes de empezar.')+'</p>'+
+   (project?'':'<div class="panel">'+(s.host?button('again','Nueva sala →'):'')+button('home',s.host?'Biblioteca':'Volver a Pique','primary')+'</div>')+'</section>';
+  return
+ }
+ const sorted=s.players,top=sorted.slice(0,3);
  const me=sorted.find(p=>p.me);
- const hasWallet=complete&&me&&!s.host&&s.wallet;
+ const hasWallet=me&&!s.host&&s.wallet;
  const reward=hasWallet?button('shop','Tienda','minor pqc-unlock'):'';
  const reveal=hasWallet?'<div class="pqc-reveal"><b>'+(justFinished?'+'+me.points+' puntos':'Puntos de la partida · '+me.points)+'</b><span>Saldo disponible · '+Number(s.wallet.balance).toLocaleString('es-ES',{useGrouping:'always'})+' pts</span></div>':'';
  const rank=p=>sorted.findIndex(x=>x.points===p.points)+1;
  const heads=sorted.filter(p=>p.points===sorted[0]?.points);
- root.innerHTML='<div class="finishTop"><p class="kicker">'+esc(s.title)+'</p><h1>'+(complete?(heads.length>1?'¡Empate!':'¡Gana '+esc(sorted[0]?.nick||'el equipo')+'!'):'Partida cerrada')+'</h1></div>'+
+ root.innerHTML='<div class="finishTop"><p class="kicker">'+esc(s.title)+'</p><h1>'+(heads.length>1?'¡Empate!':'¡Gana '+esc(sorted[0]?.nick||'el equipo')+'!')+'</h1></div>'+
  reveal+'<div class="podium">'+top.map((p,i)=>'<div class="star" style="--rank:'+rank(p)+';--place:'+([2,1,3][i])+'">'+av(p.look,rank(p)===1?'win':'hit')+'<bdi>'+esc(p.nick)+'</bdi><div><b>'+rank(p)+'º</b><strong>'+p.points+' pts</strong></div></div>').join('')+'</div>'+
- (!complete?'<p class="waitmsg">Los puntos parciales se guardan fuera del histórico competitivo.</p>':'')+
  '<div class="panel">'+button('list','Resultados')+reward+button('history','Histórico','primary')+(project?'':s.host?button('report','Informe privado')+button('again','Nueva sala →')+button('home','Biblioteca'):button('home','Salir'))+'</div>'
 }
 function popup(title,html,mode=''){
@@ -318,7 +330,7 @@ document.addEventListener('click',async e=>{
  if(cmd==='dress'){draft=true;accept(state,performance.now(),true);return}
  if(cmd==='people'){popup('Control docente · Privado','','people');updatePeople();return}
  if(cmd==='project'){window.open('./pique.html#show='+state.id,'_blank','noopener,noreferrer');toast('Abre la pestaña del concurso en el proyector. Los controles se quedan aquí.');return}
- if(cmd==='report')return api.report(state.id);
+ if(cmd==='report'&&scored(state))return api.report(state.id);
  if(cmd==='again'){await enter(await call('create',{quiz:state.quiz}));return}
  if(cmd==='answer'){
    if(state.host||now()<state.start||now()>=state.deadline||state.phase!=='open')return;
@@ -333,7 +345,7 @@ document.addEventListener('click',async e=>{
    if(pending.length)return popup('Quedan participantes en el vestuario','<p>'+pending.map(p=>esc(p.nick)).join(', ')+'. Al empezar se usará el último avatar guardado.</p>'+button('next','Empezar igualmente','primary'));
    await act('next');return
  }
- if(cmd==='stop'){popup('¿Cerrar la partida?','<p>La partida quedará cerrada y sus puntos parciales se conservarán fuera de la clasificación.</p>'+button('finish','Cerrar partida','danger'));return}
+ if(cmd==='stop'){popup('¿Cerrar la partida?','<p>Si la cierras ahora, no aparecerá en los resultados ni sumará puntos.</p>'+button('finish','Cerrar partida','danger'));return}
  if(['next','lock','reveal','pause','finish'].includes(cmd)){if(modal.open)modal.close();await act(cmd);return}
  }catch(x){toast(x.message);schedule(0)}
 });

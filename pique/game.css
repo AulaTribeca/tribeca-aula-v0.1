@@ -166,3 +166,53 @@ a{color:inherit;text-decoration:none}
 .bigQR img{width:min(72vw,47dvh,430px);border-radius:8px}.bigQR strong{font-size:clamp(26px,5vmin,50px);color:var(--lime)}.bigQR p{margin:0}
 @media (orientation:portrait),(max-width:830px){.lobbyTop:has(.roomQR){display:grid;grid-template-columns:auto auto;gap:10px 22px}.roomQR{width:clamp(70px,19vw,108px);justify-self:end}.lobbyTop:has(.roomQR) .intro{grid-column:1/-1}.lobbyTop:has(.roomQR) .bigpin{font-size:min(11vw,66px)}}
 @media(orientation:landscape) and (max-height:565px){.lobbyTop:has(.roomQR){display:flex;gap:20px}.roomQR{width:62px}.lobbyTop:has(.roomQR) .bigpin{font-size:38px}}
+/* Retos ilustrados. La figura se comparte con la vista previa y el informe. */
+.pq-figure{width:min(100%,660px);aspect-ratio:10/3;margin:10px auto;min-width:0}
+.pq-figure>svg{display:block;width:100%;height:100%}
+.scene.pq-visual>.pq-figure{flex:0 0 auto;width:min(100%,90dvh,1050px);margin:0 auto}
+.scene.pq-visual.show>.pq-figure{width:min(100%,76dvh,940px)}
+.scene.pq-visual .prompt{flex:0 0 auto;font-size:clamp(18px,min(2.6vw,4dvh),50px);padding:0}
+.pq-visual .pick{padding-block:clamp(6px,1.3dvh,20px)}
+.pq-spanish .qbar>span:first-child{white-space:nowrap}
+@media (max-width:680px){
+ .pq-spanish .panel{gap:4px;padding-block:0}
+ .pq-spanish .panel button{padding:5px 8px;min-height:36px;font-size:13px}
+}
+@media(orientation:portrait){
+ .scene.pq-visual .prompt{font-size:clamp(17px,4.9vw,33px)}
+ .pq-visual .answers{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pq-visual .pick{padding:6px;gap:6px;justify-content:center;text-align:center;flex-direction:column}
+ .pq-visual .pick .symbol{font-size:.92em}
+ .pq-spanish .pick small{font-size:max(11px,.65em);margin-top:2px}
+}
+@media(orientation:portrait) and (max-height:740px){
+ .pq-spanish .pick{padding:5px 7px;font-size:15px}
+ .pq-spanish .panel button{font-size:12px;padding:4px 7px;min-height:33px}
+ .pq-visual .pick{gap:3px}
+ .pq-visual .pick .symbol{min-width:1.55em;height:1.55em}
+ .pq-spanish .reason{padding:5px;font-size:13px}
+}
+@media(min-height:566px) and (max-height:730px) and (orientation:landscape){
+ .scene.pq-spanish{gap:7px;padding-block:5px}
+ .pq-spanish .pick{padding-block:7px;font-size:clamp(16px,3.35dvh,23px)}
+ .pq-spanish .reason{padding:6px 12px}
+ .pq-spanish .panel{padding-block:0;gap:6px}
+ .pq-spanish .panel button{padding:6px 10px;min-height:39px;font-size:14px}
+ .scene.pq-visual.show>.pq-figure{width:min(100%,72dvh)}
+}
+@media(max-height:565px) and (orientation:landscape){
+ #root.pq-spanish{gap:4px;padding:3px 10px 5px}
+ .pq-spanish .panel{padding:0;gap:4px}
+ .pq-spanish .panel button{padding:4px 7px;min-height:32px;font-size:clamp(12px,1.65vw,14px)}
+ .pq-spanish .pick small{display:inline-block;margin:0 0 0 5px;font-size:max(10px,.65em)}
+ #root.pq-visual{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto auto;column-gap:10px}
+ .pq-visual>.qbar{grid-area:1/1/2/-1}
+ .pq-visual>.track{grid-area:2/1/3/-1}
+ #root.pq-visual>.prompt{grid-area:3/1/4/2;font-size:clamp(14px,2.1vw,22px)}
+ #root.pq-visual>.pq-figure{grid-area:4/1/5/2;min-height:0;width:100%;height:100%;aspect-ratio:auto}
+ .pq-visual>.answers{grid-area:3/2/5/3;grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr);gap:4px}
+ .pq-visual>.reason{grid-area:5/1/6/-1}
+ .pq-visual>.mine,.pq-visual>.panel{grid-area:6/1/7/-1}
+ #root.pq-visual .pick{min-height:0;padding:2px 8px;font-size:clamp(14px,min(2.25vw,4.4dvh),21px);line-height:1.05;gap:6px}
+ .pq-visual .pick .symbol{height:1.5em;min-width:1.5em;font-size:.95em}
+}

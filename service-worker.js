@@ -1,10 +1,10 @@
 /* Tribeca Aula · v278 · arranque y respuestas offline coherentes */
-const TRIBECA_CACHE = 'tribeca-aula-static-v337-0';
+const TRIBECA_CACHE = 'tribeca-aula-static-v339-0';
 const TRIBECA_STATIC_MATCH = /\.(?:html|css|js|webmanifest|png|webp|svg|ico|mp3|wav|ogg)$/i;
 const TRIBECA_INSTALL_ASSETS = [
   './',
   './index.html',
-  './pique/menu.js?v=337.0',
+  './pique/menu.js?v=339.0',
   './pique/units.js?v=337.0',
   './styles.css?v=234',
   './profile-ui.css?v=229',
@@ -23,7 +23,7 @@ const TRIBECA_INSTALL_ASSETS = [
   './daily-vocab.css?v=318',
   './tribeca-learning-evidence-v320.css?v=321',
   './tribeca-publisher-v262.css?v=262',
-  './tribeca-aulas.css?v=334.0',
+  './tribeca-aulas.css?v=339.0',
   './assets/materias.svg?v=324',
   './app.js?v=323',
   './supabase-config.js',
@@ -37,7 +37,7 @@ const TRIBECA_INSTALL_ASSETS = [
   './tribeca-studio.css?v=326.0',
   './tribeca-studio.js?v=326.0',
   './tribeca-estudio.js?v=336.0',
-  './supabase-auth.js?v=334.0',
+  './supabase-auth.js?v=339.0',
   './historial-docente.js?v=336.1',
   './actividad-docente-v310.js?v=335.0',
   './daily-vocab.js?v=318',
@@ -245,6 +245,25 @@ self.addEventListener('fetch', event => {
   }
   if (url.pathname === new URL(ENTRY, APP_ROOT).pathname || url.pathname === APP_ROOT.pathname) {
     event.respondWith(packaged(request, ENTRY));
+    return;
+  }
+  // Solo código y estilos públicos de Pique con versión explícita. Los datos
+  // de las salas y las sesiones se consultan siempre en el servidor.
+  if (url.pathname.startsWith(new URL('pique/', APP_ROOT).pathname) &&
+      /\.(?:js|css)$/.test(url.pathname) && /^\?v=\d{3}\.\d{1,2}$/.test(url.search) &&
+      request.cache !== 'reload' && request.cache !== 'no-cache') {
+    event.respondWith((async () => {
+      const cache = await caches.open(TRIBECA_CACHE).catch(() => null);
+      const hit = await cache?.match(request).catch(() => null);
+      if (hit) return hit;
+      const response = await fetch(request);
+      const mime = response.headers.get('content-type') || '';
+      if (cache && response.status===200 && !response.redirected &&
+          (url.pathname.endsWith('.css') ? /^text\/css\b/i : /^(?:application|text)\/(?:java|ecma)script\b/i).test(mime)) {
+        await cache.put(request, response.clone()).catch(() => {});
+      }
+      return response;
+    })());
     return;
   }
   if (/\.(?:js|css)$/i.test(url.pathname)) {

@@ -22,11 +22,12 @@
   const fmtDT = iso => iso ? new Date(iso).toLocaleString('gl-ES', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
   const toast = (msg) => typeof window.showToast === 'function' ? window.showToast(msg) : alert(msg);
   const TRIBECA_QUERY_TIMEOUT_MS = 9000;
-  function tribecaTimeoutPromise(ms=TRIBECA_QUERY_TIMEOUT_MS, label='operación') {
-    return new Promise((_, reject) => setTimeout(() => reject(new Error(`${label} ha tardado demasiado. Se continúa con la carga básica.`)), ms));
-  }
-  function tribecaWithTimeout(promise, ms=TRIBECA_QUERY_TIMEOUT_MS, label='operación') {
-    return Promise.race([promise, tribecaTimeoutPromise(ms, label)]);
+  function tribecaWithTimeout(promise, ms=12000, label='La operación de notificaciones tardó demasiado.'){
+    let timer;
+    const timeout=new Promise((_,reject)=>{
+      timer=setTimeout(()=>reject(new Error(label)),ms);
+    });
+    return Promise.race([promise,timeout]).finally(()=>clearTimeout(timer));
   }
   function deferTribecaBackgroundTask(task, delay=900) {
     const runner = () => {
@@ -304,9 +305,6 @@
     localStorage.removeItem(tribecaPushUserStorageKey(TRIBECA_PUSH_LAST_OK_KEY));
     localStorage.removeItem(TRIBECA_PUSH_LAST_ERROR_KEY);
     localStorage.removeItem(TRIBECA_PUSH_LAST_OK_KEY);
-  }
-  function tribecaWithTimeout(promise, ms=12000, label='La operación de notificaciones tardó demasiado.'){
-    return Promise.race([promise, new Promise((_, reject)=>setTimeout(()=>reject(new Error(label)), ms))]);
   }
   async function tribecaServiceWorkerReady(){
     await registerTribecaPwa({ immediate:true });
@@ -1334,12 +1332,15 @@
   async function refreshSelfPause() {
     State.selfPause = null;
     if(!State.profile || roleTeacher()) return null;
+    const requestedBy=State.profile.id;
+    const current=()=>State.profile?.id===requestedBy&&!roleTeacher();
     const today = todayIso();
     let pause = null;
     try {
       const rpc = await maybe(State.client.rpc('tribeca_current_student_pause'), null);
       pause = Array.isArray(rpc) ? (rpc[0] || null) : (rpc || null);
     } catch(_e) { pause = null; }
+    if(!current())return null;
     if(!pause) {
       const direct = await maybe(
         table('student_pauses')
@@ -1354,6 +1355,7 @@
       );
       pause = Array.isArray(direct) ? (direct[0] || null) : (direct || null);
     }
+    if(!current())return null;
     State.selfPause = pause || null;
     if(pause) {
       State.data.studentPauses = [pause, ...((State.data.studentPauses||[]).filter(p => p.id !== pause.id))];
@@ -1376,8 +1378,9 @@
       State.activitySince = localStorage.getItem(key) || new Date(0).toISOString();
       localStorage.setItem(key, new Date().toISOString());
     }
-    await loadData(force);
-    await refreshSelfPause();
+    const owner=State.profile.id;
+    await loadData(force,true);
+    if(State.profile?.id!==owner)return;
     if(!State.selfPause) updatePresence().catch(()=>{});
     if(!roleTeacher()) deferTribecaBackgroundTask(()=>flushExternalAttemptQueueV245(),300);
   }
@@ -1453,11 +1456,16 @@
 
   async function runDataTasksV236(tasks=[], batchSize=5){
     const list=(tasks||[]).filter(fn=>typeof fn==='function');
-    const size=Math.max(1, Number(batchSize||5));
-    for(let i=0;i<list.length;i+=size){
-      const batch=list.slice(i,i+size);
-      await Promise.allSettled(batch.map(fn=>Promise.resolve().then(fn)));
+    const size=Math.min(list.length,Math.max(1,Number(batchSize)||5));
+    // Cada hueco se reutiliza al terminar una lectura sin esperar a la más lenta.
+    let next=0;
+    async function worker(){
+      while(next<list.length){
+        const task=list[next++];
+        try{await task();}catch(_error){/* Cada lectura conserva su propio tratamiento de errores. */}
+      }
     }
+    await Promise.all(Array.from({length:size},worker));
   }
 
   function visibleAssignedClassIdsV236(profile=State.profile){
@@ -1473,36 +1481,54 @@
   async function loadMaterialsReliableV236(){
     const requestedBy=State.profile?.id;
     const previous=Array.isArray(State.data.materials) ? State.data.materials : [];
-    let lastError=null;
+    let lastError=null,distribution=null;
     for(let attempt=1;attempt<=3;attempt++){
       if(!requestedBy||State.profile?.id!==requestedBy)return [];
       try{
-        let query=table('subject_materials').select(TRIBECA_MATERIAL_META_SELECT_V237).order('created_at',{ascending:false});
-        if(!roleTeacher()){
+        const teacher312=roleTeacher(),owner312=State.profile?.id;
+        // Leer solo metadatos. El límite efectivo de filas puede ser menor que el solicitado.
+        const pageSize=1000;
+        const teacherPage=offset=>table('subject_materials')
+          .select(TRIBECA_MATERIAL_META_SELECT_V237,{count:'exact'})
+          .order('created_at',{ascending:false}).order('id').range(offset,offset+pageSize-1);
+        let query;
+        if(!teacher312){
+          query=table('subject_materials').select(TRIBECA_MATERIAL_META_SELECT_V237).order('created_at',{ascending:false});
           const classIds=visibleAssignedClassIdsV236(State.profile);
           if(classIds.length) query=query.or('class_id.in.('+classIds.join(',')+'),and(class_id.is.null,target_scope.eq.selected)');
+        }else{
+          query=teacherPage(0);
+          // La distribución es opcional, independiente de las páginas del catálogo.
+          if(!distribution)distribution=Promise.resolve().then(()=>
+            tribecaWithTimeout(State.client.rpc('teacher_distribution_v312'),8000,'Distribución')
+          ).catch(()=>null);
         }
-        const teacher312=roleTeacher(),owner312=State.profile?.id;
-        if(teacher312)query=query.order('id').range(0,499);
         const response=await tribecaWithTimeout(query, 15000, 'Carga de materiales');
         if(teacher312&&!response.error){
-          let last=response.data||[];
-          while(last.length===500){
-            const offset=response.data.length;
-            const more=await tribecaWithTimeout(table('subject_materials').select(TRIBECA_MATERIAL_META_SELECT_V237).order('created_at',{ascending:false}).order('id').range(offset,offset+499),15000,'Catálogo docente');
+          response.data ||= [];
+          const total=Number.isSafeInteger(response.count)?response.count:null;
+          let last=response.data.length;
+          // Si no viene el total, mantener la paginación conservadora de 500 filas.
+          while(total===null?last>=500:response.data.length<total){
+            if(owner312!==State.profile?.id||!roleTeacher())return [];
+            if(!last)throw Error('Catálogo incompleto');
+            const more=await tribecaWithTimeout(teacherPage(response.data.length),15000,'Catálogo docente');
             if(more.error)throw more.error;
-            last=more.data||[];response.data.push(...last);
+            if(total!==null&&more.count!==total)throw Error('El catálogo ha cambiado durante la carga');
+            last=more.data?.length||0;
+            if(last)response.data.push(...more.data);
           }
+          if(total!==null&&response.data.length!==total)throw Error('Catálogo incompleto');
           if(new Set(response.data.map(r=>r.id)).size!==response.data.length)throw Error('Catálogo modificado durante la carga');
         }
         if(owner312!==State.profile?.id)return [];
         if(response?.error) throw response.error;
         const rows=(Array.isArray(response?.data) ? response.data : []).map(m=>({...m,_metadata_only_v237:true}));
         State.data.distribution312=null;
-        if(roleTeacher())try{
-          const result=await tribecaWithTimeout(State.client.rpc('teacher_distribution_v312'),8000,'Distribución');
-          if(requestedBy===State.profile?.id&&roleTeacher()&&!result.error&&Array.isArray(result.data))State.data.distribution312=result.data;
-        }catch{}
+        if(teacher312&&roleTeacher()){
+          const result=await distribution;
+          if(requestedBy===State.profile?.id&&roleTeacher()&&result&&!result.error&&Array.isArray(result.data))State.data.distribution312=result.data;
+        }
         if(owner312!==State.profile?.id)return [];
         // Las unidades y los horarios se evalúan al mostrar la ficha. No descartar material futuro.
         State.data.materials=rows.filter(m=>!(m.hidden&&m.active===false)&&(teacher312||
@@ -1525,12 +1551,13 @@
     return [];
   }
 
-  async function loadData(force=false) {
-    if(!State.profile || (!force && Date.now() - State.loadedAt < 1200)) return;
+  async function loadData(force=false,checkPause=false) {
+    if(!State.profile || (!force && Date.now() - State.loadedAt < 1200)){
+      if(checkPause)await refreshSelfPause();
+      return;
+    }
     State.loadedAt = Date.now(); const p=State.profile;
 
-    // Las lecturas de clases y de alumnado no dependen entre sí. Hasta cinco
-    // consultas por tanda, sin adelantar el catálogo a la validación de clases.
     const teacher333=roleTeacher();
     const current333=()=>State.profile?.id===p.id&&roleTeacher()===teacher333;
     const store333=key=>rows=>{if(current333())State.data[key]=rows||[]};
@@ -1542,30 +1569,33 @@
         if(current333()&&State.ta334Read===check334)State.data[key]=rows;
       }catch(e){check334.failed=true;if(['schedules','studentPauses','attendance'].includes(key))check334.agendaError=true;console.warn('[Tribeca Aula] Lectura incompleta',name);}
     };
+    // Dos lecturas de matrícula y tres independientes. Al terminar la matrícula,
+    // reutilizamos sus dos huecos para el catálogo y su consulta complementaria.
+    const membership=Promise.all([
+      maybe(table('tribeca_classes').select('*').order('center').order('stage').order('course').order('name'), []).then(store333('classrooms')),
+      maybe(table('tribeca_class_students').select('*').order('created_at',{ascending:false}), []).then(store333('classStudents'))
+    ]);
+    const completions=()=>maybe(table('material_completions').select('*'), []).then(store333('materialCompletions'));
+    const pause=checkPause?refreshSelfPause():null;
     await Promise.all([
-      teacher333?loadTeacherStudentsV235():null,
+      membership.then(()=>{
+        if(!current333())return;
+        return Promise.all([loadMaterialsReliableV236(),teacher333?null:completions()]);
+      }),
+      // El control de pausa participa en el límite y debe concluir antes de mostrar el panel.
+      pause,
       runDataTasksV236([
-        ()=>maybe(table('tribeca_classes').select('*').order('center').order('stage').order('course').order('name'), []).then(store333('classrooms')),
-        ()=>maybe(table('tribeca_class_students').select('*').order('created_at',{ascending:false}), []).then(store333('classStudents')),
+        teacher333?loadTeacherStudentsV235:pause?()=>pause:null,
         ()=>maybe(table('tribeca_class_subjects').select('*').order('sort_order').order('subject'), []).then(store333('classSubjects')),
         ()=>maybe(table('tribeca_class_units').select('*').order('sort_order').order('title'), []).then(store333('classUnits')),
-        ()=>maybe(table('tribeca_student_unit_positions').select('*'), []).then(store333('studentUnitPositions'))
-      ],teacher333?4:5)
-    ]);
-    if(!current333())return;
-
-    // Los datos ligeros del panel pueden llegar mientras se pagina el catálogo.
-    // No se muestra el panel hasta que las tres lecturas se hayan resuelto.
-    await Promise.all([
-      loadMaterialsReliableV236(),
-      runDataTasksV236([
+        ()=>maybe(table('tribeca_student_unit_positions').select('*'), []).then(store333('studentUnitPositions')),
         ()=>maybe(table('tribeca_video_classes').select('*').order('starts_at',{ascending:true}), []).then(store333('videoClasses')),
-        ()=>maybe(table('material_completions').select('*'), []).then(store333('materialCompletions'))
-      ],2)
+        teacher333?completions:null
+      ],3)
     ]);
     if(!current333())return;
 
-    // El resto se procesa por tandas para no saturar PostgREST.
+    // Máximo cinco lecturas secundarias simultáneas.
     const common = [
       ()=>maybe(table('announcements').select('*').order('created_at',{ascending:false}), []).then(d=>State.data.announcements=d||[]),
       ()=>ta279Read('calendar_events','*',['event_date','id']).then(d=>State.data.events=d).catch(e=>console.warn('[Tribeca Aula] Calendario no actualizado',e?.message||e)),
@@ -3182,7 +3212,6 @@
  const agenda=!m.pending&&(m.closure||!m.timetable.length)
    ? `<div class="ta283-top"><div class="ta-day-directory">${ta283DayPanel(m)}${ta283ClassesPanel(m)}</div>${ta283EventPanel(m)}</div>`
    : `<div class="ta283-top">${ta283DayPanel(m)}${ta283EventPanel(m)}</div>${ta283ClassesPanel(m)}`;
- const number=(icon,n,label,attr)=>`<button type="button" class="ta333-metric" ${attr}>${ta274Icon(icon)}<span><strong>${n}</strong><small>${label}</small></span><i aria-hidden="true">↗</i></button>`;
  return `<section class="ta283-home">
    <header class="ta283-welcome">
      <div class="ta283-greeting">
@@ -3190,26 +3219,8 @@
        <p>${safe(date.charAt(0).toUpperCase()+date.slice(1))}</p></div>
        <div class="ta333-notices"></div>
      </div>
-     <nav class="ta283-overview" aria-label="Resumen de hoy">
-       ${number('check',m.pending?'—':m.closure?0:m.attendance,'Sesiones hoy','data-jump333="day"')}
-       ${number('calendar',m.pending&&!Array.isArray(State.data.events)?'—':m.exams.length,'Exámenes próximos','data-jump333="events"')}
-       ${number('users',m.students.length,'Alumnado activo','data-t16-tool="studentProfiles"')}
-       ${number('book',m.classes.length,'Mis aulas','data-jump333="classes"')}
-     </nav>
    </header>${teacherBirthdayNotice(parseIso(m.today))}${ta331Teacher(m)}<div class="ta-agenda">${agenda}</div></section>`;
 }
-  function ta333Jump(ev){
-    const from=ev.target.closest?.('[data-jump333]');
-    if(!from||!roleTeacher())return;
-    const id=from.dataset.jump333;
-    if(!['classes','events','day'].includes(id))return;
-    const target=from.closest('.ta283-home')?.querySelector('.ta283-'+id);
-    const heading=target?.querySelector('h2');
-    if(!heading)return;
-    heading.tabIndex=-1;
-    heading.focus({preventScroll:true});
-    target.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-  }
   function ta333Match(input){
     const root=input.closest('.ta333-directory');if(!root)return;
     const term=normalizeLooseText(input.value.trim());let count=0;
@@ -3233,7 +3244,7 @@
       field.value='';ta333Match(field);field.focus();
     });
   }
-  function ta283Bind(){ta333Find();document.addEventListener('click',ta333Jump);document.addEventListener('click',ta331Open);document.addEventListener('input',ev=>{const el=ev.target;if(!el.matches?.('[data-ta283-search]'))return;const root=el.closest('.ta283-home'),q=normalizeLooseText(el.value.trim());let count=0;root.querySelectorAll('[data-ta283-search-key]').forEach(x=>{x.hidden=!!q&&!x.dataset.ta283SearchKey.includes(q);if(!x.hidden)count++;});root.querySelectorAll('.ta283-center').forEach(g=>g.hidden=!g.querySelector('[data-ta283-search-key]:not([hidden])'));root.querySelector('[data-ta283-results]').textContent=q?count+' '+(count===1?'aula':'aulas'):'';});document.addEventListener('click',ev=>{if(!ev.target.closest?.('[data-ta283-attendance]')||!roleTeacher())return;ev.preventDefault();const s=ta281State();s.day=ta277Today();s.month=s.day.slice(0,7);s.view='day';s.filter='all';s.type='all';s.query='';openTool('attendance');});}
+  function ta283Bind(){ta333Find();document.addEventListener('click',ta331Open);document.addEventListener('input',ev=>{const el=ev.target;if(!el.matches?.('[data-ta283-search]'))return;const root=el.closest('.ta283-home'),q=normalizeLooseText(el.value.trim());let count=0;root.querySelectorAll('[data-ta283-search-key]').forEach(x=>{x.hidden=!!q&&!x.dataset.ta283SearchKey.includes(q);if(!x.hidden)count++;});root.querySelectorAll('.ta283-center').forEach(g=>g.hidden=!g.querySelector('[data-ta283-search-key]:not([hidden])'));root.querySelector('[data-ta283-results]').textContent=q?count+' '+(count===1?'aula':'aulas'):'';});document.addEventListener('click',ev=>{if(!ev.target.closest?.('[data-ta283-attendance]')||!roleTeacher())return;ev.preventDefault();const s=ta281State();s.day=ta277Today();s.month=s.day.slice(0,7);s.view='day';s.filter='all';s.type='all';s.query='';openTool('attendance');});}
 
   function videoClassStartsAt(v={}){ return v.starts_at || v.start_time || v.date_time || v.scheduled_at || v.event_date || ''; }
   function videoClassDateText(v={}){
