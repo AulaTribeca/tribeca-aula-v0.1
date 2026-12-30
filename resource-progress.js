@@ -3,6 +3,7 @@
   'use strict';
   if (window.TribecaProgress) return;
 
+  const audit=()=>window.TribecaLearningAudit;
   const timers = new Map();
   const pendingWrites = new Map();
   const writeChains = new Map();
@@ -112,7 +113,7 @@
     }
   }
   function status(mid){return statuses.get(keyOf(profile()?.id,mid))||''}
-  function attach(mid){if(mine(profile()?.id))showState({uid:profile().id,materialId:mid},status(mid))}
+  function attach(mid){audit()?.attach();if(mine(profile()?.id))showState({uid:profile().id,materialId:mid},status(mid))}
   function compareDialog(k,viewer){
     const remote=conflicts.get(k),job=latest.get(k);
     if(!remote||!job||!mine(job.uid))return;
@@ -142,7 +143,7 @@
         job.source=copy(sources.get(k));job.retries=0;job.stored=journal(job);
         pendingWrites.set(k,job);flushPending(k);
       }else{
-        const root=boundRoots.get(job.materialId);rootBindings.get(root)?.observer?.disconnect();
+        const root=boundRoots.get(job.materialId);rootBindings.get(root)?.capture?.destroy();rootBindings.get(root)?.observer?.disconnect();
         boundRoots.delete(job.materialId);pendingNative.delete(k);pageSnapshots.delete(k);
         viewer.querySelectorAll('iframe[data-tribeca-progress-material]').forEach(f=>f.removeAttribute('data-tribeca-progress-material'));
         pendingWrites.delete(k);latest.delete(k);removeDraft(job);
@@ -244,6 +245,7 @@
     const k=queueSave(materialId,payload,meta);return k?flushPending(k):null;
   }
   function resume(){
+    audit()?.resume();
     const uid=profile()?.id;
     if(!mine(uid))return;
     const stored=[];
@@ -287,14 +289,15 @@
       timer=setTimeout(stop,260);
       try{f.contentWindow.postMessage({type:'TRIBECA_RESOURCE_PROGRESS_FLUSH',materialId:mid,token},'*')}catch(_){stop()}
     })));
-    if(mine(uid))flushAll();
+    if(mine(uid)){flushAll();audit()?.flush()}
   }
   async function beforeLogout(){
     const uid=profile()?.id;if(!mine(uid))return true;
     await finishFrame(document.getElementById?.('ta267MaterialViewer'));
-    await Promise.race([flushAll(),new Promise(resolve=>setTimeout(resolve,3000))]);
+    for(const root of boundRoots.values())rootBindings.get(root)?.capture?.flush();
+    await Promise.race([Promise.all([flushAll(),audit()?.flush()]),new Promise(resolve=>setTimeout(resolve,3000))]);
     if(!mine(uid))return false;
-    const pending=[...latest.values()].some(j=>j.uid===uid);
+    const pending=[...latest.values()].some(j=>j.uid===uid)||audit()?.pending(uid);
     if(!pending)return true;
     return window.confirm('Quedan respuestas sin sincronizar. Si cierras la sesión se borrarán las copias de este navegador. ¿Cerrar igualmente?');
   }
@@ -395,6 +398,7 @@
     root.dataset.tribecaProgressBound='1';
     const old=boundRoots.get(key),oldBinding=old&&rootBindings.get(old);
     if(old?.isConnected&&oldBinding?.uid===uid)oldBinding.persist();
+    oldBinding?.capture?.destroy();
     boundRoots.set(key,root);
     restoreDom(root,pendingNative.get(cacheKey)||getState(key));
     const active=()=>root.isConnected&&boundRoots.get(key)===root&&profile()?.id===uid;
@@ -405,21 +409,22 @@
     root.addEventListener('click',()=>setTimeout(persist,0),true);
     const mo=new MutationObserver(persist);
     mo.observe(root,{subtree:true,attributes:true,attributeFilter:['class','hidden','open','aria-pressed','aria-selected','aria-expanded']});
-    rootBindings.set(root,{uid,kind,persist,active,snapshot,observer:mo});
+    const capture=audit()?.bind(root,key,getState(key));
+    rootBindings.set(root,{uid,kind,persist,active,snapshot,observer:mo,capture});
   }
   // One pagehide handler: detached or superseded forms must never overwrite active progress.
   window.addEventListener('pagehide',()=>{
-    for(const [key,root] of boundRoots){const binding=rootBindings.get(root);if(binding?.active()){try{save(key,binding.snapshot(),{progressPercent:progressPercent(root)}).catch(()=>{});}catch(e){}}}
+    for(const [key,root] of boundRoots){const binding=rootBindings.get(root);if(binding?.active()){try{binding.capture?.flush();audit()?.flush();save(key,binding.snapshot(),{progressPercent:progressPercent(root)}).catch(()=>{});}catch(e){}}}
   });
   function flushWithin(scope){
     for(const [key,root] of boundRoots){
       if(!scope?.contains(root))continue;
       const binding=rootBindings.get(root);
       if(binding?.active())binding.persist();
-      binding?.observer.disconnect();
+      binding?.capture?.destroy();binding?.observer.disconnect();
       boundRoots.delete(key);
     }
-    flushAll();
+    flushAll();audit()?.flush();
   }
   async function markCompleted(materialId){
     const key=String(materialId||'');
@@ -472,6 +477,8 @@ window.TribecaResourceState.recordAttempt=function(event){
   question:event.question==null?null:String(event.question),source:String(event.source||'resource'),
   version:event.version==null?null:String(event.version)},'*');}catch(e){}
 };
+window.TribecaResourceState.currentActivity=function(){return explicit?explicit.payload:INITIAL.activity||null;};
+${audit()?.source(materialId)||''}
 function collect(){
  return {activity:explicit?explicit.payload:INITIAL.activity||null,activityPercent:explicit?explicit.percent:INITIAL.activityPercent||0,dom:{controls:controls(),details:Array.prototype.map.call(document.querySelectorAll('details'),function(d,i){return {index:i,open:!!d.open};}),scrollY:Number(window.scrollY||0)},storage:storage(),hash:location.hash||'',savedAt:new Date().toISOString()};
 }

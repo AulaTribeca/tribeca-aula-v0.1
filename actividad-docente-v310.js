@@ -238,7 +238,27 @@ function practiceCard(s){
  items.map((x,i)=>'<div class="ta310item" style="--tone:var(--'+tone(x.status)+')">'+(x.topic?'<small>'+esc(x.topic)+'</small><br>':'')+esc(x.q)+' · '+tag(tone(x.status),statusLabel[x.status]+(x.help?' · con ayuda':''))+(x.answer!=null?'<br><small>Primera: '+esc(x.firstAnswer)+' · Última: '+esc(x.answer)+' · '+x.attempts+' intento'+(x.attempts===1?'':'s')+'</small>':'')+'</div>').join('')+'</details>'
 }
 
+let answerFilter={};
+function responses(){
+ const local=panel,gen=++generation,id=owner,body=local.querySelector('.ta310body');
+ const active=()=>tab==='answers'&&gen===generation&&local===panel&&local.isConnected&&teacher()&&profile().id===id&&(!state().user?.id||state().user.id===id);
+ if(!active())return;
+ body.replaceChildren();
+ if(!validFilters331(opt)){body.textContent='Revisa el intervalo de fechas.';return}
+ const subjects=new Set((state().data.materials||[]).map(m=>m.subject).filter(Boolean));
+ if(opt.subject)subjects.add(opt.subject);
+ local.querySelector('[data-f="subject"]').innerHTML=options([...subjects].sort((a,b)=>a.localeCompare(b,'es')).map(v=>[v,v]),opt.subject,'Todas');
+ if(!window.TribecaHistorialDocente?.mount){body.textContent='No se pudo cargar el historial. Recarga el aula para volver a intentarlo.';return}
+ window.TribecaHistorialDocente.mount({body,active,owner:id,opt:{...opt},filters:answerFilter,name,group,selectPerson:uid=>{
+  if(!active())return;
+  const person=local.querySelector('[data-f="person"]');
+  if(Array.from(person.options).some(o=>o.value===uid)){
+   answerFilter.focus=true;person.value=uid;person.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+ }});
+}
 async function refresh(){
+ if(tab==='answers'){responses();return}
  if(!teacher()||!panel?.isConnected)return;
  if(!validFilters331(opt)){panel.querySelector('.ta310body').textContent='Revisa el intervalo de fechas.';return}
  const gen=++generation,id=owner,from=opt.from,to=opt.to;
@@ -476,7 +496,7 @@ function pedagogicalNotes(){
 }
 
 function draw(){
- if(!teacher()||profile().id!==owner||!panel||!loaded)return;
+ if(tab!=='sessions'||!teacher()||profile().id!==owner||!panel||!loaded)return;
  let {events,subjects}=model(),s=stats(events),el=panel.querySelector('.ta310body');
  if(opt.subject)subjects.add(opt.subject);
  let select=panel.querySelector('[data-f="subject"]');select.innerHTML=options([...subjects].sort().map(v=>[v,v]),opt.subject,'Todas');
@@ -527,18 +547,22 @@ function transfer331(target,detail){
 }
 function show(root){
  let p=root.querySelector('.ta310');if(!p)return;
- root.classList.toggle('ta310current',tab==='sessions');p.hidden=tab!=='sessions';
+ root.classList.toggle('ta310current',tab!=='detail');p.hidden=tab==='detail';
+ p.querySelector('.ta310top h2').textContent=tab==='answers'?'Historial de respuestas':'Actividad del alumnado';
+ p.querySelector('[data-f="by"]').parentElement.hidden=tab==='answers';
  root.querySelectorAll('[data-310tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset['310tab']===tab)))
 }
 function mount(root){
  const newOwner=owner!==profile().id;
- if(newOwner){owner=profile().id;opt={from:dayFrom(6),to:dayFrom(0),person:'',group:'',subject:'',by:'day',limit:14};tab='sessions';loaded=null}
+ if(newOwner){answerFilter={};owner=profile().id;opt={from:dayFrom(6),to:dayFrom(0),person:'',group:'',subject:'',by:'day',limit:14};tab='sessions';loaded=null}
  const people=(state().data.students||[]).slice().sort((a,b)=>name(a).localeCompare(name(b),'es'));
  // Intento de navegación de un solo uso, sin información del alumnado en la URL.
+ if(newOwner&&state().activeInlineOptions?.view==='answers'){tab='answers';}
  const entry=state().ta331Entry;
  if(entry){
   delete state().ta331Entry;
   if(entry.owner===profile().id){
+   answerFilter={};
    tab=entry.tab==='detail'?'detail':'sessions';
    if(tab==='sessions'){
     ++generation;loaded=null;
@@ -549,7 +573,7 @@ function mount(root){
  }
  const groups=[...new Set(people.map(group).filter(Boolean))].sort();
  const list=()=>options(people.filter(p=>!opt.group||group(p)===opt.group).map(p=>[p.id,name(p)]),opt.person,'Todo el alumnado');
- const nav=document.createElement('div');nav.className='ta310switch';nav.setAttribute('role','group');nav.setAttribute('aria-label','Vista de seguimiento');nav.innerHTML='<button type="button" data-310tab="sessions">Sesiones</button><button type="button" data-310tab="detail">Detalle y corrección</button>';
+ const nav=document.createElement('div');nav.className='ta310switch';nav.setAttribute('role','group');nav.setAttribute('aria-label','Vista de seguimiento');nav.innerHTML='<button type="button" data-310tab="sessions">Sesiones</button><button type="button" data-310tab="answers">Respuestas</button><button type="button" data-310tab="detail">Detalle y corrección</button>';
  panel=document.createElement('section');const local=panel;
  let bg=root;let dark=matchMedia('(prefers-color-scheme: dark)').matches;
  while(bg){let color=getComputedStyle(bg).backgroundColor.match(/[\d.]+/g);if(color&&color.length>=3&&Number(color[3]??1)>.6){dark=Number(color[0])*.3+Number(color[1])*.6+Number(color[2])*.1<125;break}bg=bg.parentElement}
@@ -583,9 +607,19 @@ function mount(root){
   const b=e.target.closest('[data-310tab]'),target=b?.getAttribute('data-310tab');
   if(!target||target===tab||!teacher()||profile().id!==owner||panel!==local)return;
   if(target==='detail'&&!validFilters331(opt)){local.querySelector('.ta310body').textContent='Revisa el intervalo antes de abrir la ficha.';return}
-  tab=target;
+  const previous=tab;tab=target;++generation;
   const api=window.TribecaActivity279,detail=state().ta279;
-  if(!detail||!api?.render){show(root);if(tab==='sessions'&&!loaded)refresh();return}
+  if(previous==='answers')local.querySelector('.ta310body').replaceChildren();
+  if(previous!=='detail'&&target!=='detail'||!detail||!api?.render){
+   show(root);
+   if(tab==='answers')responses();
+   else if(tab==='sessions'){
+    if(loaded&&Date.now()-loaded.at<30000&&validFilters331(opt)&&loaded.from===opt.from&&loaded.to===opt.to)draw();
+    else refresh()
+   }
+   return
+  }
+  if(previous==='detail')answerFilter={};
   transfer331(tab,detail);
   api.render();
   requestAnimationFrame(()=>document.querySelector('.ta310switch [aria-pressed="true"]')?.focus({preventScroll:true}));
@@ -607,12 +641,19 @@ function mount(root){
   if(label.nodeType===3)label.nodeValue='Desde';
   syncRange();
  }
+ if(tab==='answers'){
+  if(k==='from'||k==='to')loaded=null;
+  if(['group','subject','person'].includes(k)&&!answerFilter.focus)answerFilter={};
+  if(answerFilter.focus)delete answerFilter.focus;
+  responses();return
+ }
  if(['from','to'].includes(k)||!loaded){++generation;loaded=null;refresh()}else draw()};
  panel.onclick=e=>{
   if(panel!==local||!teacher()||profile().id!==owner)return;
   if(e.target.closest('[data-refresh]'))refresh();
   if(e.target.closest('[data-more]')){opt.limit+=14;draw()}
   if(e.target.closest('[data-reset333]')){
+   answerFilter={};
    Object.assign(opt,{person:'',group:'',subject:'',from:dayFrom(6),to:dayFrom(0),all:false,by:'day',limit:14});
    updateDates();
    local.querySelector('[data-f="person"]').innerHTML=list();
@@ -634,13 +675,17 @@ function mount(root){
   }
  };
  root.prepend(nav,panel);show(root);
- if(loaded&&Date.now()-loaded.at<30000)draw();else if(tab==='sessions')refresh();else loaded=null
+ if(tab==='answers')responses();else if(loaded&&Date.now()-loaded.at<30000)draw();else if(tab==='sessions')refresh();else loaded=null
 }
 function sync(){
  installBridge();
  let current=mat()||'',who=profile()?.id||'';
  if(current!==lastMaterial||who!==watch){lastMaterial=current;watch=who;track(true)}
- if(!teacher()){if(owner){++generation;loaded=null;owner='';panel?.remove();panel=null;opt={}}return}
+ if(owner&&(!teacher()||profile().id!==owner||(state().user?.id&&state().user.id!==owner))){
+  ++generation;loaded=null;owner='';answerFilter={};const root=panel?.closest('.ta279-analytics');
+  root?.querySelector('.ta310switch')?.remove();root?.classList.remove('ta310current');panel?.remove();panel=null;opt={}
+ }
+ if(!teacher()||state().user?.id&&state().user.id!==profile().id)return;
  for(const button of document.querySelectorAll('[data-ta276-route="newPublication"],[data-t29-new-material],[data-t82-new-material]'))button.remove();
  let root=document.querySelector('.ta279-analytics');
  if(root&&!root.querySelector('.ta310switch'))mount(root)

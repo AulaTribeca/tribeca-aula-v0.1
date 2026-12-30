@@ -1,6 +1,6 @@
 # Protocolo de producción de recursos educativos de Tribeca Aula
 
-Versión 1.1 · 19 de diciembre de 2026
+Versión 1.2 · 30 de diciembre de 2026
 
 ## 1. Fundamentación y alcance
 Aplicar a los recursos nuevos y revisiones, manuales o programados. Identificar centro, curso, materia, lengua, libro y edición, unidad, temario, conocimientos previos, objetivos, fecha y formato real de evaluación. Comprobar la clase y asignatura exactas y evitar duplicados. Si faltan fuentes fiables, indicar qué falta; nunca atribuir contenidos a una unidad por intuición. Utilizar materiales originales y fuentes autorizadas, citar cuando corresponda y respetar los derechos de autor. Adaptar al nivel y necesidades sin infantilizar ni etiquetar al alumno.
@@ -40,3 +40,55 @@ El guardado es requisito funcional en los nuevos recursos con estado. En HTML em
 
 ## 10. Inglés: formación de comparativos y superlativos
 Aplicar la regla mnemotécnica YOWER de la docente como primer esquema de decisión. Separar adjetivos cortos (una sílaba) de largos (tres o más sílabas); para dos sílabas, tratar como cortos los que terminan en Y, OW o ER (happy, narrow, clever) y como largos los demás en la regla básica de aula (careful). Mostrar primero cómo clasificar y después cómo formar: corto → -er/-est; largo → more/the most. Enseñar por separado la ortografía (-e, consonante + y, duplicación de consonante) y los irregulares. La regla es una guía práctica, no una ley exhaustiva: señalar discretamente que algunos adjetivos de dos sílabas admiten ambas formas y que existen otras excepciones (simple → simpler). Practicar cada decisión por separado antes de integrarlas en oraciones con el vocabulario de la unidad. Las explicaciones gramaticales deben ser breves, claras, ordenadas y completas, con estructuras, ejemplos traducidos, errores concretos y práctica inmediata, sin frases motivacionales ni relleno.
+
+## 11. Historial individual de respuestas y ayudas
+
+Cada recurso interactivo nuevo o revisado debe permitir reconstruir el aprendizaje desde **Actividad y resultados → Respuestas**. El progreso reanuda el trabajo y el historial conserva las versiones anteriores. Mantener ambos canales. La actividad debe explicar al alumnado, en su idioma y antes de empezar, que su profesora podrá revisar borradores, respuestas, cambios y ayudas.
+
+### Qué registrar
+
+- Asignar una clave estable a cada pregunta o apartado. Identificar la versión del recurso y cada variante con sus datos concretos. Al cambiar los datos de un ejercicio aleatorio, cambiar también la clave de esa variante. Conservar el enunciado y los textos o datos necesarios para interpretarlo.
+- Guardar un borrador al hacer una pausa, abandonar un campo o cambiar de actividad. Conservar el texto original con espacios, saltos de línea, tildes y errores. Conservar el valor y la etiqueta visible de las opciones, los cambios y las deselecciones. Representar explícitamente un campo vacío y una selección vacía.
+- Al abrir una pista, una guía, un ejemplo resuelto o un modelo, capturar primero el estado de la respuesta. Guardar junto a él la ayuda literal que llegó a mostrarse. Evitar contar un cierre como una consulta.
+- Registrar cada comprobación, revisión, entrega, reintento o reinicio. Incluir la respuesta exacta, el valor anterior, el número de intento y el feedback que vio el alumno. Si la corrección llega después, vincularla al mismo intento. Registrar también las rúbricas de escritura, los criterios marcados y sus cambios. Distinguir orientación automática, autoevaluación y calificación.
+- Distinguir las ayudas abiertas expresamente del comentario automático de un intento anterior. «Sin ayuda registrada» se refiere a lo observado en ese recurso. La interfaz no puede determinar si el alumnado recurrió a fuentes externas.
+- Al recargar, recuperar los datos de reanudación sin volver a registrar los intentos ya realizados. Mantener las evidencias anteriores aunque se reinicie la actividad.
+
+### Integración en el visor
+
+Para un HTML nuevo, declarar `<html data-tribeca-audit="explicit">` e implementar `window.TribecaResourceState.recordEvent`. La marca desactiva la captura genérica para evitar duplicados. Añadirla únicamente al implementar el registro completo. Seguir utilizando `save` para el progreso y, donde proceda, `recordAttempt` para los indicadores existentes. El visor vincula el envío con la sesión, la cuenta y el material. Un recurso nunca debe incluir identificadores de estudiantes, credenciales ni claves de base de datos.
+
+Ejemplo de uso en una actividad con una respuesta por texto.
+
+```js
+const api = window.TribecaResourceState
+const question = {
+  key: 'relacion-03-a',
+  version: 'causas-v1',
+  question: enunciado.innerText,
+  variant: 'A',
+  source: 'actividad'
+}
+// Al pulsar la pista, antes de modificar el campo.
+const antes = respuesta.value
+pista.hidden = false
+api.recordEvent({ ...question, kind: 'hint', answer: antes,
+  help: pista.innerText, attempt: intento, assisted: true })
+// Al comprobar después de editar, guardar el valor sin normalizar.
+const escrito = respuesta.value
+mostrarCorreccion(escrito)
+api.recordEvent({ ...question, kind: 'check', answer: escrito,
+  previous: antes, feedback: correccion.innerText,
+  status: resultado, attempt: intento, assisted: true })
+```
+
+Los tipos admitidos son `draft`, `selection`, `hint`, `solution`, `check`, `review`, `retry`, `submit`, `feedback` y `reset`. Se pueden incluir `criteria`, `expected`, `selection`, `mode`, `scoring` y `run` cuando ayuden a interpretar la acción. Usar objetos con etiquetas para preguntas con varios campos. En actividades gráficas, registrar en orden el elemento elegido, su origen, su destino y el resultado. Una acción debe ocupar como máximo 220 000 bytes de detalle. Diseñar la división por apartados para preservar los textos completos.
+
+La compatibilidad automática de los controles HTML habituales cubre recursos anteriores de forma parcial. Un lienzo, una interacción personalizada o un recurso externo requieren integración propia y verificación de cada tipo de acción. Evitar que se confundan recursos con cobertura parcial y recursos verificados.
+
+### Comprobación antes de publicar
+
+1. Usar datos ficticios. Probar error inicial, pista, edición, segunda comprobación, solución y reintento. Comparar en el panel el texto exacto de cada momento con el que vio el alumno.
+2. Probar opciones marcadas y desmarcadas, respuesta en blanco, comentario largo con varios párrafos, cierre rápido, reanudación y corte de conexión. Verificar el orden y la ausencia de duplicados.
+3. Comprobar la vista docente en móvil y escritorio. Verificar que cambiar de cuenta o entrar en vista previa no crea respuestas de un alumno.
+4. Limitar el registro al trabajo didáctico. Excluir pulsaciones individuales, contraseñas, búsquedas, ajustes y datos ajenos a la actividad. Usar `data-tribeca-audit="off"` en controles excluidos de la captura automática. Las pruebas y el repositorio solo deben contener ejemplos ficticios.
