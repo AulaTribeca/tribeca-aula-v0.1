@@ -19,13 +19,25 @@
  const check=await client.rpc('tribeca_pop_live',{p_action:'poll',p_n:0,p_choice:null});
  if(!check.data||check.error)throw Error('game');
  const frame=document.createElement('iframe');frame.title='ENCORE · Duelo en directo';frame.setAttribute('sandbox','allow-scripts');frame.referrerPolicy='no-referrer';
+ const attached=new WeakSet();
+function listenEncore(client,frame){
+ if(attached.has(frame)||!client?.channel)return;
+ attached.add(frame);
+ const emit=(connected)=>{if(frame.isConnected)frame.contentWindow?.postMessage({type:'ENCORE_SYNC',connected},'*')};
+ try{
+  const c=client.channel('encore-'+Date.now()).on('postgres_changes',{event:'UPDATE',schema:'public',table:'tribeca_pop_signal'},()=>emit(true)).subscribe(status=>emit(status==='SUBSCRIBED'));
+  const cleanup=()=>{clearInterval(check);window.removeEventListener('pagehide',leave);client.removeChannel(c).catch(()=>{})};
+  const leave=e=>{if(!e.persisted)cleanup()};
+  const check=setInterval(()=>{if(!frame.isConnected)cleanup()},2200);window.addEventListener('pagehide',leave)
+ }catch{}
+}
  let busy=false;
  window.addEventListener('message',async event=>{
   const d=event.data;
-  if(!frame.isConnected||frame.contentWindow!==event.source||d?.type!=='TRIBECA_POP_LIVE'||!['poll','next','reveal','answer','finish','restart'].includes(d.action)||!Number.isInteger(d.seq)||!Number.isInteger(d.n))return;
+  if(!frame.isConnected||frame.contentWindow!==event.source||d?.type!=='TRIBECA_POP_LIVE'||!['poll','next','reveal','answer','finish','restart','pause'].includes(d.action)||!Number.isInteger(d.seq)||!Number.isInteger(d.n))return;
   if(!['poll','answer'].includes(d.action)&&check.data.role!=='host')return;
   if(d.action==='answer'&&(!Number.isInteger(d.choice)||d.choice<0||d.choice>3))return;
-  const send=state=>{if(frame.isConnected)frame.contentWindow.postMessage({type:'TRIBECA_POP_RESULT',seq:d.seq,state},'*')};
+  const send=state=>{if(frame.isConnected)frame.contentWindow.postMessage({type:'TRIBECA_POP_RESULT',seq:d.seq,state,supportsPause:true},'*')};
   if(busy)return send(null);
   busy=true;
   const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),6800);
@@ -33,7 +45,7 @@
   catch(e){send(null)}finally{clearTimeout(timeout);busy=false}
  });
  client.auth.onAuthStateChange((event,session)=>{if(!session||session.user.id!==user)stop('La sesión ha cambiado. Vuelve a entrar en el aula.')});
- frame.srcdoc=response.data.embed_code;$('main').hidden=true;document.body.append(frame);
+ frame.srcdoc=response.data.embed_code;$('main').hidden=true;document.body.append(frame);listenEncore(client,frame);
  }catch(e){stop('La conexión con la sala no se ha completado. Comprueba la red y vuelve a entrar.')}
 })();
 </script></html>
