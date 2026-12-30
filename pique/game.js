@@ -48,6 +48,10 @@ function wardrobe(){
   if(piqueCloset.paired[outfit[1]])piqueCloset.change(look,11,piqueCloset.paired[outfit[1]]);
  }
  const test=route.get('extras');
+ if(test==='cuerpo'){piqueCloset.change(look,58,5);piqueCloset.change(look,64,7)}
+ if(test==='pokemon'){
+  piqueCloset.change(look,11,46);piqueCloset.change(look,12,18);piqueCloset.change(look,33,16);
+ }
  if(test==='bandanas')piqueCloset.change(look,11,13);
  if(test==='stickers')piqueCloset.change(look,51,1);
  if(test==='rastas')piqueCloset.change(look,3,134);
@@ -86,7 +90,7 @@ async function redeem(sku,price){
  if(!sku)return (await call('store')).wallet;
  return call('exchange',{sku,price})
 }
-async function myWardrobe(){
+async function myWardrobe(shop=false){
  const version=epoch;
  const data=await call('store');
  if(version!==epoch)return;
@@ -94,7 +98,7 @@ async function myWardrobe(){
  $('subtitle').textContent='Mi vestuario';
  root.className='scene dress';
  root.innerHTML='<div id="dressing"></div>';
- drawDress($('dressing'),{look:data.look||PiqueLooks.presets[24],personal:true,shop:true},data.wallet,async ({look})=>{
+ drawDress($('dressing'),{look:data.look||PiqueLooks.presets[24],personal:true,shop},data.wallet,async ({look})=>{
   const run=epoch;
   await call('save_outfit',{look});
   if(epoch===run){toast('Avatar guardado para tu próxima partida.');await start()}
@@ -284,7 +288,7 @@ function finale(s,justFinished){
  const rank=p=>sorted.findIndex(x=>x.points===p.points)+1;
  const heads=sorted.filter(p=>p.points===sorted[0]?.points);
  root.innerHTML='<div class="finishTop"><p class="kicker">'+esc(s.title)+'</p><h1>'+(heads.length>1?'¡Empate!':'¡Gana '+esc(sorted[0]?.nick||'el equipo')+'!')+'</h1></div>'+
- reveal+'<div class="podium">'+top.map((p,i)=>'<div class="star" style="--rank:'+rank(p)+';--place:'+([2,1,3][i])+'">'+av(p.look,rank(p)===1?'win':'hit')+'<bdi>'+esc(p.nick)+'</bdi><div><b>'+rank(p)+'º</b><strong>'+p.points+' pts</strong></div></div>').join('')+'</div>'+
+ reveal+'<div class="podium">'+top.map((p,i)=>'<div class="star" style="--rank:'+rank(p)+';--place:'+([2,1,3][i])+'">'+avatarHTML(p.look,rank(p)===1?'win':'hit',true)+'<bdi>'+esc(p.nick)+'</bdi><div><b>'+rank(p)+'º</b><strong>'+p.points+' pts</strong></div></div>').join('')+'</div>'+
  '<div class="panel">'+button('list','Resultados')+reward+button('history','Histórico','primary')+(project?'':s.host?button('report','Informe privado')+button('again','Nueva sala →')+button('home','Biblioteca'):button('home','Salir'))+'</div>'
 }
 function popup(title,html,mode=''){
@@ -322,7 +326,7 @@ document.addEventListener('click',async e=>{
  if(cmd==='viewhistory'){modal.close();return api.history(id)}
  if(cmd==='shop'&&!project&&!home?.host){
   if(state&&state.phase!=='end')return;
-  await myWardrobe();return
+  await myWardrobe(state?.phase==='end');return
  }
  if(!state)return;
  if(cmd==='history')return api.history(state.quiz);

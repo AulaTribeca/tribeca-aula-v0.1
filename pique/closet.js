@@ -16,14 +16,22 @@ const paired={11:44,12:13,13:15,14:16,15:15,16:13,17:16,18:14,19:14,20:14,21:14,
  24:12,25:12,26:45,27:17,28:18,29:19,30:19,31:19,44:18,45:27,46:10,47:37,48:14,49:12,50:7,51:43,52:37,53:36,54:34,55:35};
 const extras={10:['glasses',26],12:['earrings',27],47:['mask',48],49:['piercing',50],51:['sticker',52]};
 function change(look,key,i){
- if(key===56){express(look,i);return}
+ if(key===69){express(look,i);return}
+ if(key===13||key===58)look[61]=0;
  if(look[key]===i)return;
  if(key===3)look[30]=0;
+ if(key===58||key===61&&i||key===64){
+  const pair=(key===58?piqueBottoms:key===61?piqueDresses:piqueFootwear).palette[i];
+  look[key+1]=rgb(pair[0]);look[key+2]=rgb(pair[1])
+ }
+ if(key===67&&i)look[68]=i===4?0xf9f6ec:0x2d233a;
  if(key===13&&i>=12){
   const [base,accent]=i<24?piqueStreet.palette[i-12]:i<32?piqueUniforms.palette[i-24]:i<44?piqueCollections.palette[i-32]:i<52?piqueSpecialCloth.palette[i-44]:i<56?piqueCostume.palette[i-52]:piqueFashion340.palette[i-56];
   look[14]=rgb(base);look[15]=rgb(accent);
  }
- if(key===11&&i>=12)look[20]=rgb(i<20?piqueCaps.palette[i-12]:i<34?piqueSpecialCap.palette[i-20]:piqueHeadwear340.palette[i-34]);
+ if(key===12&&i===18)look[27]=0xef3949;
+ if(key===11&&i===46)look[20]=0xffda44;
+ else if(key===11&&i>=12)look[20]=rgb(i<20?piqueCaps.palette[i-12]:i<34?piqueSpecialCap.palette[i-20]:piqueHeadwear340.palette[i-34]);
  if(key===10&&i>=10&&i<=12)look[26]=rgb(piqueFunnyGlasses.palette[i-10]);
  if(extras[key]&&i){
   const [family,slot]=extras[key],value=piqueDetails340[family].palette[i];
@@ -32,5 +40,8 @@ function change(look,key,i){
  look[key]=i;
 }
 const crop='43 135 114 66';
-window.piqueCloset={brand,rack,crop,paired,change};
+// El catálogo y el conjunto inicial se validan también al guardar en la sala.
+const basics={"3":[50,6,0,91,2,7,5,4,1,10],"13":[0,1,2,8,10,59,68,69,72,4],"11":[2,13],"12":[1,2],"10":[1,7],"19":[],"47":[],"49":[],"51":[],"58":[0,1,2,3,4,5,6,7,17,18],"61":[1,2,3,5,6,8],"64":[0,1,2,3,4,5,6,7,14,16],"67":[1,2]};
+const included={"11":44,"24":12,"25":12,"26":45,"27":17,"28":18,"47":37,"51":43,"52":37,"53":36,"54":34,"55":35};
+window.piqueCloset={brand,rack,crop,paired,change,basics,included};
 })();
