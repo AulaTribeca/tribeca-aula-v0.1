@@ -150,8 +150,8 @@ function frame(api,mid,uid,initial,capture,version,adapters){
  // Se mantiene el canal antiguo de indicadores del panel, sin rebajar la precisión del nuevo.
  const old=api.recordAttempt;
  api.recordAttempt=function(event){
-  old?.call(api,event);if(dedicated()||observer?.managed||!event?.key)return;
-  observer?.attempt(event);
+  old?.call(api,event);if(dedicated()||!event?.key)return;
+  observer?.attempt(event);if(observer?.managed)return;
   let e={kind:event.status==='shown'?'solution':'check',assisted:event.help===true,...event,source:event.source||'recordAttempt'};
   if(typeof e.help==='boolean')delete e.help;
   if(e.version)e.variant=e.variant||('Versión declarada '+String(e.version));e.version=sharedVersion();
@@ -160,7 +160,8 @@ function frame(api,mid,uid,initial,capture,version,adapters){
  const oldCheck=api.recordCheck;
  if(oldCheck)api.recordCheck=function(k,status,help){
    oldCheck.call(api,k,status,help);
-   if(dedicated()||observer?.managed)return;
+   if(dedicated())return;
+   if(observer?.managed){observer.checked?.(k,status,help);return}
    
    queueMicrotask(()=>{
     const a=window.TribecaResourceState.currentActivity?.()||initial;
@@ -196,13 +197,13 @@ function frame(api,mid,uid,initial,capture,version,adapters){
    }
    emit(e)
   };
-  for(const name of ['hist','arte','latin','mates','english','sintaxis','atomos','social','extra','lab','directo','practica']){
+  for(const name of ['hist','arte','latin','mates','english','sintaxis','atomos','grafica','repaso','guia','juegos','social','extra','lab','directo','practica']){
    if(!adapters[name])continue;
    try{const item=adapters[name](document,evidence,opts);if(item){tracked.push(item);break}}catch{}
   }
   if(adapters.desk)try{const desk=adapters.desk(document,evidence,opts);if(desk)tracked.push(desk)}catch{}
   if(tracked.length){
-   observer={managed:tracked.some(t=>t.managed),attempt(event){for(const i of tracked)i.attempt?.(event)},flush(){for(const item of tracked)try{item.flush()}catch{}},destroy(){for(const item of tracked)try{item.destroy()}catch{}}};
+   observer={managed:tracked.some(t=>t.managed),checked(k,status,help){for(const i of tracked)try{i.checked?.(k,status,help)}catch{}},attempt(event){for(const i of tracked)i.attempt?.(event)},flush(){for(const item of tracked)try{item.flush()}catch{}},destroy(){for(const item of tracked)try{item.destroy()}catch{}}};
   }else if(capture)try{observer=capture(document,emit,opts)}catch{}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
@@ -218,6 +219,8 @@ function source(mid){
  const known={'Historia de España':['hist','desk'],'Historia da Arte':['arte','desk'],'Historia da Filosofía':['hist','desk'],'Latín II':['latin']};
  const common={'Matemáticas':['mates'],'English':['english','extra','directo'],'Lengua Castellana y Literatura':['sintaxis'],'Física e Química':['atomos','lab'],'Tecnología':['lab'],'Tecnología y Digitalización':['lab'],'Ciencias Sociais':['social'],'Xeografía e Historia':['social'],'Filosofía':['social']};
  const names=known[subject]||(common[subject]?[...common[subject],'practica']:null)||(!subject?Object.keys(library).filter(x=>!['nativo','hoja'].includes(x)):['mates','english','atomos','sintaxis','social','extra','lab','directo','practica']);
+ const additions={'Matemáticas':['grafica'],'Xeografía e Historia':['grafica','guia'],'Ciencias Sociais':['grafica','guia'],'English':['juegos','repaso','guia'],'Tecnología':['repaso','guia'],'Tecnología y Digitalización':['repaso','guia'],'Lengua Castellana y Literatura':['guia']};
+ for(const n of additions[subject]||(!known[subject]&&!common[subject]?['grafica','repaso','guia','juegos']:[]))if(!names.includes(n))names.push(n);
  if(!names.includes("confirm"))names.push("confirm");
  const body=names.filter(name=>typeof library[name]==='function').map(name=>name+':('+library[name].toString()+')').join(',\n');
  return '('+frame.toString()+')(window.TribecaResourceState,MID,UID,INITIAL.activity,('+capture+'),'+JSON.stringify(materialRevision(mid)||'aula-335')+',{'+body+'});'

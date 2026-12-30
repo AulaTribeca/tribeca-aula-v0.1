@@ -3051,9 +3051,9 @@ function adaptPractica(root,emit,opts={}){
  const flds='input:not([type]),input[type=text],input[type=number],input[type=radio],input[type=checkbox],input[type=range],textarea,select,[contenteditable=true]';
  const choice='[role=option],[role=checkbox],[role=radio],button.choice,button.option,button.opt,.answers button,.choices button,.options button,.opts button,.answer-options button,button[data-answer],button[data-ans],button[data-op],button[data-o],button[data-choice],button[data-choice-inline],button[data-option],button[data-pick],button[data-correct],button[data-grade],button[data-select],button[data-mark],button[data-shape],button[data-pin],button[data-word],button[data-match-term],button[data-match-def],button[data-grab],button[data-drop],button[data-value],button[data-point],button[data-dest],button[data-criterion],button[data-order],button[data-country],button[data-undoslot],button[data-remove],button[data-move],button[data-term],button[data-a^="choice"],button[data-a^="answer"],button[data-go="answer"],button[data-do="choose"],button[data-act="answer"],button[data-action="answer"],button[data-r="choice"],button[data-index].option,[data-diagram],[data-good].choice,.pt button,.map-region,[role="button"][data-answer]';
  const shell='[data-tribeca-question],[data-question-id],[data-exercise-id],[data-tribeca-key]:not(html),.exercise-item,.examitem,.quiz-question,.quiz-card,.ius-card[data-answer],.item,.match-item,.question-card,.exercise-card,.exercise,.prompt-card,.task,.quiz-item,.question-box,.activity-card,.qblock,.question-block,.problem,.inline-task,.pair,.answerRow,.answerline,.work-item,.exam-question,.q-card,fieldset,.practice-item,.practice-card,.activity,.challenge,.question:has(input,textarea,button,select),.answer-card,.q:has(input,textarea,button,select)';
- const prompt='[data-prompt],.question-text,.prompt,.query,.ask,legend,.enunciado,.statement,.qtext,.sentence,.qtitle,.stem,.question:not(:has(input,select,button,textarea)),.q:not(:has(input,select,button,textarea)),.exercise-question,.practice-question,.instruction,#question,#prompt,.problem-text,.question-title,.problem-title,.task-title,.exercise-title,.entry-title';
+ const prompt='#studyBase,#practiceBase,#quickQuestion,[data-prompt],.question-text,.prompt,.query,.ask,legend,.enunciado,.statement,.qtext,.sentence,.qtitle,.stem,.question:not(:has(input,select,button,textarea)),.q:not(:has(input,select,button,textarea)),.exercise-question,.practice-question,.instruction,#question,#prompt,.problem-text,.question-title,.problem-title,.task-title,.exercise-title,.entry-title';
  const feedback='[data-feedback],[data-fb],.feedback,.status,.fb,.feed,.result-feedback,.answer-feedback,.answer-note,.correction,.correccion,.explain,.response,.result,.solution-feedback,.review-result,.evaluation,.flash-result,.explanation,.message,.result-box,.schema-live-feedback,.score,.scoreline,#feedback,#result,#msg,#message,#fb,#out,#correction,#explanation,#liveFeedback,.feedback-message,.answer-result,.validation,.review-text,[aria-live=polite]:not(.timer),[role=status],[role=alert]';
- const hints='.model,.hint,.pista,.tip,.ayuda,.guide,.solution,.sol,.key,.model-answer,.solucion,.example,.answer-key,.flip-back,.back-face,.back,.hint-box,[data-solution]:not(button),[data-hint]:not(button),[id^=hint]:not(button),.guide-body,.help-text,.help-content,.hint-content,.model-text,.solution-text,.help-box,.correct-answer,details[open]';
+ const hints='#answerBox,#studyReveal,.model,.hint,.pista,.tip,.ayuda,.guide,.solution,.sol,.key,.model-answer,.solucion,.example,.answer-key,.flip-back,.back-face,.back,.hint-box,[data-solution]:not(button),[data-hint]:not(button),[id^=hint]:not(button),.guide-body,.help-text,.help-content,.hint-content,.model-text,.solution-text,.help-box,.correct-answer,details[open]';
  const hidden='script,style,noscript,svg,button,input,textarea,select,option,audio,video,details:not([open]),'+avoid+','+omit;
  const doc=root,ctrl=new AbortController(),pending=new Set(),cache=new Map(),dirty=new Map(),beforeHelp=new Map();
  const list=(el,s)=>el?[...el.querySelectorAll(s)]:[];
@@ -3087,7 +3087,7 @@ function adaptPractica(root,emit,opts={}){
  }
  const targets=(area)=>list(area,flds).filter(field);
  const render=(q,selector)=>{
-  const all=list(q,selector).filter(z=>visible(z)&&!z.matches('button,textarea,select,input,summary')&&!z.matches('time,.timer,.clock,.progress,.counter,.scoreboard,.question-count,#clock,#timer,#time')&&!z.querySelector('input[type=password],[data-private],[data-sensitive]'));
+  const all=list(q,selector).filter(z=>visible(z)&&!z.matches('button,textarea,select,input,summary')&&!z.matches('time,.timer,.clock,.progress,.counter,.scoreboard,.question-count,#saveStatus,#clock,#timer,#time')&&!z.querySelector('input[type=password],[data-private],[data-sensitive]'));
   return [...new Set(all.filter(z=>!all.some(y=>y!==z&&y.contains(z))).map(z=>z.querySelector(flds+',button')?plain(z):text(z)).filter(Boolean))].join('\n')
  };
  function identity(q,trigger){
@@ -3217,7 +3217,8 @@ function adaptPractica(root,emit,opts={}){
   if(/^(ocultar|agochar|pechar|cerrar|hide|siguiente|seguinte|anterior|next|back|close|cancel|imprimir|descargar)\b/.test(name))return;
   let kind;
   if(b.matches('summary')&&!/pista|axuda|ayuda|soluc|respost|respuest|corre|forma de|proced|exemplo|ejemplo|guia|explica|modelo|hint|answer|example|solution|recuerdas|recordas/.test(name))return;
-  if(b.matches(choice)&&!b.matches('[data-solution],[data-hint],[data-reveal]'))kind='selection';else if(b.matches('[data-solution],[data-reveal],[data-show-inline],[data-reveal-conv],[data-reveal-concept],[data-sol],.flip-card')||/\b(solution|reveal|model|sol|solucion|solucions|soluciones|solucionario|modelo|ver os pasos|ver pasos|show answer|ver resposta|ver respuesta|answer key|explicacion completa)\b/.test(act+' '+name))kind='solution';
+  if(b.id==='deferBtn'&&doc.querySelector('#showAnswerBtn')&&doc.querySelector('#answerText')){const area=surrounding(b);write(identity(area,b),'selection',snapshot(area),{selection:text(b)});return}
+  if(b.matches(choice)&&!b.matches('[data-solution],[data-hint],[data-reveal]'))kind='selection';else if(b.matches('[data-solution],[data-reveal],[data-show-inline],[data-reveal-conv],[data-reveal-concept],[data-sol],.flip-card')||/\b(solution|reveal|model|sol|solucion|solucions|soluciones|solucionario|modelo|ver os pasos|ver pasos|show answer|mostrar resposta|mostrar formas|ver resposta|ver respuesta|answer key|explicacion completa)\b/.test(act+' '+name))kind='solution';
   else if(b.matches('summary,[data-hint],[data-help]')||/\b(hint|pista|ayuda|axuda|ayudame|formula|clue|pauta|ver ejemplo|ver exemplo|help|guia|tip)\b/.test(act+' '+name))kind='hint';
   else if(b.matches('[data-reset],[data-clear],input[type=reset]')||/^(reset|reiniciar|borrar todo|limpar|limpiar)\b/.test(name+' '+act))kind='reset';
   else if(/\b(again|retry|reintentar|intentar de nuevo|tentar de novo|repetir ejercicio|rehacer|refacer|nuevo intento)\b/.test(act+' '+name))kind='retry';
@@ -3374,5 +3375,538 @@ function hojaDeRespuestas(host,material,saveEvent,owns,queued){
  restore()
 }
 
-window.TribecaReviewAdapters=Object.freeze({mates:adaptCalculo,arte:adaptArte,desk:adaptDesk,hist:adaptHumanidades,latin:adaptLatin,english:adaptEnglish,sintaxis:adaptSintaxis,atomos:adaptAtomos,social:adaptSocial,extra:adaptExtra,nativo:adaptNativo,confirm:confirmacionAula,lab:adaptLab,practica:adaptPractica,directo:adaptDirecto,hoja:hojaDeRespuestas});
+/* Guías con una pregunta por pantalla. Capturar antes de reemplazar #root
+   y leer la corrección que acaba de mostrar la aplicación. */
+function adaptGuia(root,emit,opts={}){
+ if(!root?.documentElement||root.documentElement.dataset.tribecaAudit)return null;
+ const app=root.getElementById('root');if(!app)return null;
+ const one=(s,r=app)=>r?.querySelector(s),all=(s,r=app)=>Array.from(r?.querySelectorAll(s)||[]);
+ const text=x=>x&&!x.closest('[hidden],details:not([open])')?(x.innerText||'').trim():'';
+ const tx=(s,r)=>text(one(s,r));
+ const join=(...x)=>x.filter(Boolean).join('\n');
+ const family=new Map([
+  ['Tasty treats · Secuencia didáctica','secuencia'],['Tasty treats · Consolidación','ronda'],
+  ['Mecanismos · Repaso completo','mecanismos'],['Lengua · Repaso completo','lengua']
+ ]).get(root.title)||(one('article textarea#answer')&&one('[data-a="show"]')&&tx('article h1')==='Escribe e explica'?'explica':'');
+ if(!family)return null;
+ const english=family==='secuencia'||family==='ronda',written=family==='explica';
+ if(!written&&!one(english?'button[data-act]':'button[data-action]'))return null;
+ const source='guia-'+family;
+ const digest=s=>{let h=17;for(const c of s)h=Math.imul(h,31)+c.codePointAt(0)|0;return(h>>>0).toString(36)};
+ const snap=(question,answer,more={})=>question?{key:source+'-'+digest(question),version:opts.version||source,source,question,answer,...more}:null;
+ const criteria=()=>Object.fromEntries(all('input[data-criterion],input[data-check]').map(x=>[text(x.closest('label')),x.checked]));
+ const rawChoices=()=>all('.options [data-act^="choice:"]').map(x=>({valor:x.dataset.act.split(':')[1],opción:text(x).replace(/ [✓×]$/,'')}));
+ const field='#reply,#answer,#draft';
+ function read(){
+  const el=one(field);
+  if(written)return snap(tx('.intro'),el?.value,{scoring:criteria()});
+  if(el?.id==='draft')return snap(text(el.previousElementSibling),el.value,{scoring:criteria()});
+  if(el?.id==='reply'){
+   const article=el.closest('article');
+   return snap(join(tx('h2',article),tx('.note',article)),el.value,{task:tx('.meta span',article).replace(/ · \d+\/\d+$/,'')});
+  }
+  if(one('.stage-practice')){
+   const choices=rawChoices(),q=join(tx('.passage'),tx('.audio-block'),tx('.stage-practice .question'));
+   const task=family==='secuencia'?tx('.micro-hero h1'):tx('.hero-meta').split(' · PREGUNTA')[0];
+   const p=snap(q,el?.value??'',{task});
+   if(!p)return null;
+   if(choices.length){
+    p.variant=choices.map(o=>o.opción).join(' · ');
+    p.key=source+'-'+digest(q+JSON.stringify(choices.slice().sort((a,b)=>a.valor.localeCompare(b.valor))));
+   }
+   return p;
+  }
+  if(one('.vocab-word'))return snap(tx('.vocab-word'),'',{task:'Vocabulario'});
+  return null;
+ }
+ let dirty=null,timer,linked=null,enabled=true;
+ const state=new Map(),pending=new WeakMap(),round=new Map(),hooks=[];
+ function send(x,kind,extra={}){
+  if(!x||!enabled)return;
+  const h=state.get(x.key)||{};
+  const aid=kind==='hint'||kind==='solution',graded=kind==='check'||kind==='review';
+  const event={...x,kind,assisted:!!(aid||h.aid),...extra};
+  if(kind==='draft'&&h.last===event.answer)return;
+  if(event.previous===undefined)event.previous=graded?h.preHelp??h.checked??h.last:h.last;
+  if(aid){h.aid=true;h.preHelp=x.answer}
+  if(graded){event.attempt=h.n=(h.n||0)+1;h.checked=event.answer;delete h.preHelp}
+  if(event.answer!==undefined)h.last=event.answer;
+  state.set(x.key,h);
+  try{emit(event)}catch{}
+ }
+ function flush(){
+  clearTimeout(timer);
+  if(dirty){const d=dirty;dirty=null;send(d,'draft')}
+ }
+ function listen(type,cb,capture=false){
+  const fn=e=>{if(enabled&&e.isTrusted&&app.contains(e.target))try{cb(e)}catch{}};
+  const wrapped=capture||!['keydown','click'].includes(type)?fn:e=>{if(enabled&&pending.has(e))try{cb(e)}catch{}};
+  root.addEventListener(type,wrapped,capture);hooks.push(()=>root.removeEventListener(type,wrapped,capture));
+ }
+ listen('focusin',e=>{
+  if(!e.target.matches(field))return;
+  const x=read();if(x&&!state.has(x.key))state.set(x.key,{last:x.answer});
+ },true);
+ listen('input',e=>{
+  if(!e.target.matches(field))return;
+  const x=read();if(!x)return;
+  if(dirty&&dirty.key!==x.key)flush();
+  dirty=x;clearTimeout(timer);timer=setTimeout(flush,1500);
+ });
+ listen('focusout',e=>{if(e.target.matches(field))flush()},true);
+ listen('change',e=>{
+  if(e.target.matches('[data-select=lesson]'))linked=null;
+  if(!e.target.matches('input[data-check],input[data-criterion]'))return;
+  flush();const x=read();
+  send(x,'selection',{mode:'Autoevaluación',selection:{criterio:text(e.target.closest('label')),marcado:e.target.checked},feedback:tx('.checklist + .muted,.solution p:last-child')});
+ });
+ function before(e){
+  const key=e.type==='keydown';
+  if(key&&(e.key!=='Enter'||e.isComposing||!e.target.matches('input#reply,input#answer')))return;
+  const b=key?e.target:e.target.closest('button');
+  if(!b||b.disabled)return;
+  const a=key?'check':b.dataset.act||b.dataset.action||b.dataset.a;
+  if(!a)return;
+  flush();
+  const x=read(),h=x&&state.get(x.key);
+  if(x?.variant&&one('.feedback'))x.answer=h?.last??text(one('.options .bad')||one('.options .good')).replace(/ [✓×]$/,'');
+  if(family==='ronda'&&x&&one('.stage-practice'))round.set(tx('.stage-practice .question'),x);
+  pending.set(e,{x,a,label:text(b),shown:!!one('.solution,.example'),fb:tx('.feedback')});
+ }
+ function after(e){
+  const {x,a,label,shown,fb}=pending.get(e);
+  const choice=a.startsWith('choice:');
+  if(a==='recommended'||a==='start'||a==='retryerrors')round.clear();
+  if(a==='check'||choice||a==='skip'){
+   const area=one('.feedback');if(!x||!area||fb)return;
+   const answer=choice?label:a==='skip'?'':x.answer;
+   const extra=choice?{selection:{valor:a.split(':')[1],opción:label}}:a==='skip'?{selection:label,previous:x.answer,mode:'Omitida'}:{};
+   if(family==='ronda')round.set(tx('.stage-practice .question'),{...x,answer});
+   send(x,'check',{answer,...extra,feedback:join(text(area),...all('.options .good,.options .bad').map(text)),status:area.classList.contains('good')?'ok':'wrong'});
+   return;
+  }
+  if(a==='hint'&&!shown&&one('.example'))return send(x,'hint',{help:tx('.example')});
+  if(a==='show'&&!shown&&one('.solution'))return send(x,'solution',{help:tx('.solution')});
+  if(a==='retry'||a==='retryerrors'||a==='restart'||a==='repeat')return send(x||read(),'retry',{selection:label});
+  if(a==='flip')return send(x,'solution',{help:tx('.meaning')});
+  if(['knownnext','known','cardnext'].includes(a))return send(x,'review',{answer:label,selection:label,mode:'Autoevaluación'});
+  if(a==='next'&&!fb&&english&&x)return send(x,'selection',{selection:label,mode:'Omitida'});
+  if(a==='phase:learn'&&x)linked=x;
+  if(a==='phase:practice'||a.startsWith('lesson:')||a==='advance')linked=null;
+  if(english&&['phase:learn','phase:examples','phase:study','micronext','microprev','revealwork'].includes(a)){
+   const stage=one('.stage-learn,.stage-examples,.stage-study');
+   if(!stage||one('textarea,.vocab-card',stage))return;
+   const help=Array.from(stage.children).filter(el=>!el.matches('.stage-foot,.micro-links,details')).map(text).join('\n').trim();
+   if(help)send(linked||snap(tx('.micro-hero h1'),undefined),'hint',{help,label});
+  }
+  if((a==='learn'||a.startsWith('learn:'))&&x){
+   const help=all('article h2,article p,article .example,article .formula,article li').map(text).filter(Boolean).join('\n');
+   if(help)send(x,'hint',{help,label});
+  }
+ }
+ for(const type of ['click','keydown']){listen(type,before,true);listen(type,after)}
+ if(english)listen('toggle',e=>{
+  const d=e.target;
+  if(!d.open||!d.matches('details.review-collapse'))return;
+  for(const item of all('.review-detail',d)){
+   const title=tx('b',item);
+   const answer=tx('p',item).split(' → ')[0];
+   const x=round.get(title)||snap(title,answer==='Sin responder'||!answer?undefined:answer);
+   if(one('p',item))send(x,'solution',{help:text(item)});
+  }
+ },true);
+ // Los cierres automáticos de ronda pueden ocurrir sin una pulsación.
+ const observer=new MutationObserver(()=>{
+  const result=one('article .stats,.result-big');
+  if(!result||!one('.stage-review,article .eyebrow')&&!tx('.hero-meta').includes('RESULTADOS'))return;
+  flush();
+  const area=result.closest('article,.stage-review')||app;
+  const words=Array.from(area.children).filter(z=>!z.matches('button,footer,.stage-foot,.review')).map(text).filter(Boolean);
+  send(snap('Resultado de la ronda',text(result)),'feedback',{feedback:words.join('\n'),scoring:text(result)});
+ });
+ observer.observe(app,{childList:true});
+ return {managed:true,flush,destroy(){flush();enabled=false;observer.disconnect();hooks.forEach(fn=>fn())},attempt(){}};
+}
+
+/* Mapa político y laboratorios de intervalos. Solo se conserva cada decisión final. */
+function adaptGrafica(root,emit,opts={}){
+ const q=(s,x=root)=>x?.querySelector(s),all=(s,x=root)=>[...x.querySelectorAll(s)];
+ const mapa=q('#v7-capitales-sonido-script')&&q('#capitalCommunitySeatInput');
+ const labs=q('#root [data-drag="interval"]')&&q('#q-0-0 [data-hint]')&&q('#roundMode');
+ if(!mapa&&!labs)return null;
+ const ctrl=new AbortController(),on=(n,f,c=false)=>root.addEventListener(n,f,{capture:c,signal:ctrl.signal});
+ const txt=x=>{
+  if(x?.querySelector('.frac')){
+   const copy=x.cloneNode(true);
+   for(const f of all('.frac',copy))f.replaceWith([...f.children].map(y=>y.textContent).join('/'));
+   return copy.textContent.trim();
+  }
+  return (x?.innerText||x?.textContent||'').trim();
+ };
+ const join=(...xs)=>xs.filter(Boolean).join('\n');
+ const checked=new Map(),old=new Map(),helped=new Set(),pending=new Map();
+ function report(kind,c,more={}){
+  if(!c||!c.question)return;
+  const {key,answer}=c;
+  const help=kind==='hint'||kind==='solution';
+  const previous=(kind==='check'?checked:old).get(key)??'';
+  if(kind==='draft'&&JSON.stringify(answer)===JSON.stringify(previous))return;
+  emit({kind,version:opts.version||'grafica-336',source:mapa?'mapa':'intervalos',previous,assisted:help||helped.has(key),...c,...more});
+  old.set(key,answer);
+  if(help||kind==='check'||kind==='review')checked.set(key,answer);
+  if(help||kind==='check'&&more.feedback)helped.add(key);
+ }
+ function flush(){
+  for(const [key,{timer,c}] of pending){clearTimeout(timer);pending.delete(key);report('draft',c)}
+ }
+ function draft(c){
+  if(!c)return;
+  clearTimeout(pending.get(c.key)?.timer);
+  pending.set(c.key,{c,timer:setTimeout(flush,650)});
+ }
+ const handle={managed:true,flush,destroy(){flush();ctrl.abort()},attempt(){}};
+ if(mapa){
+  // Este mapa publica el ejercicio activo y las etiquetas en enlaces léxicos globales.
+  if(typeof state==='undefined'||typeof byArea==='undefined'||typeof byCommunity==='undefined')return null;
+  const names=(id,cc=false)=>(cc?byCommunity:byArea)[id]?.name||id;
+  const capital=()=>({comunidad:q('#capitalCenterInput').value,capital:q('#capitalCommunitySeatInput').value});
+  const base=(t,answer)=>({key:'mapa:'+t.type+':'+t.id,question:join(txt(q('#mapTitle')),txt(q('#mapInstruction'))),variant:names(t.id,t.type!=='province'),answer});
+  const cap=()=>state.question?.type==='capital'?base(state.question,capital()):null;
+  const isCap=e=>e.target.matches?.('#capitalCenterInput,#capitalCommunitySeatInput');
+  on('input',e=>{if(isCap(e))draft(cap())});
+  on('focusout',e=>{if(isCap(e))flush()});
+  const status=()=>join(txt(q('#mapStatusTitle')),txt(q('#mapStatusText')));
+  function before(e){
+   if(e.type==='keydown'&&(e.key!=='Enter'||e.target.id!=='capitalCommunitySeatInput'))return;
+   const t=state.question,shape=e.target.closest?.('.province-shape,[data-community]');
+   if(state.locked)return;
+   if(!t){
+    const id=shape?.dataset.area;
+    if(id&&byArea[id])queueMicrotask(()=>{
+     if(q('#infoPop.show')&&txt(q('#infoTitle'))===names(id))report('solution',{key:'mapa:estudio:'+id,question:'Identifica el territorio seleccionado',answer:names(id)},{help:join(txt(q('#infoTitle')),txt(q('#infoMeta')))});
+    });
+    return;
+   }
+   const cc=t.type==='ccaa',compose=t.type==='compose',written=t.type==='capital';
+   const id=cc?shape?.dataset.community:shape?.dataset.area;
+   if(written?!(e.type==='keydown'||e.target.closest?.('#capitalCenterCheck')):!(id&&(cc?byCommunity[id]:byArea[id])))return;
+   flush();
+   const selected=compose?[...state.selection]:[],prior=selected.map(x=>names(x));
+   const c=base(t,written?capital():names(id,cc));
+   const count=state.session.correct,errors=state.session.errors;
+   const after=()=>{
+    if(state.question!==t)return;
+    const ok=state.session.correct>count,bad=state.session.errors>errors;
+    if(compose){
+     if(state.selection.has(id)===selected.includes(id))return;
+     c.answer=[...state.selection].map(x=>names(x));
+     const yes=byCommunity[t.id].provinces.includes(id);
+     const label=selected.includes(id)?'Retirada':yes?'Verde = correcta':'Rojo = incorrecta';
+     report('selection',c,{previous:prior,selection:{id,provincia:names(id),seleccionada:state.selection.has(id)},feedback:label});
+    }
+    if(!ok&&!bad&&!written)return;
+    const details=written?{campos:all('.floating-capital-answer input').map(x=>({campo:x.placeholder,marca:x.classList.contains('v7-good')?'verde':x.classList.contains('v7-bad')?'rojo':''}))}:{id,nombre:names(id,cc)};
+    report(ok||bad?'check':'feedback',c,{selection:details,status:ok?'ok':bad?'wrong':'form',feedback:status(),...(compose?{previous:prior}:{})});
+   };
+   const end=()=>{root.removeEventListener(e.type,end);after()};
+   root.addEventListener(e.type,end,{once:true,signal:ctrl.signal});
+  }
+  on('click',before,true);on('keydown',before,true);
+  return handle;
+ }
+ const current=()=>window.TribecaResourceState?.currentActivity?.()||opts.initial||{};
+ function item(a){
+  const k=a.id.slice(2),choice=q('[data-choice][aria-pressed=true]',a);
+  const c={key:'intervalos:'+k,question:txt(q('.prompt',a)),variant:txt(q('h2',a.closest('section'))),answer:q('[data-answer]',a)?.value??txt(choice)};
+  if(choice){c.selection={valor:choice.dataset.value,opción:txt(choice)};c.task=all('[data-choice]',a).map(txt)}
+  if(current().aid?.[k]||q('.hint,.solution',a))helped.add(c.key);
+  return c;
+ }
+ const dirty=new WeakSet();
+ function check(a){
+  if(!dirty.has(a)||!a.dataset.status)return;
+  dirty.delete(a);
+  const c=item(a),k=a.id.slice(2),rec=pending.get(c.key);
+  if(rec){clearTimeout(rec.timer);pending.delete(c.key)}
+  report('check',c,{status:a.dataset.status,feedback:txt(q('.feedback',a)),attempt:current().attemptCounts?.[k]});
+ }
+ const mo=new MutationObserver(records=>{for(const r of records)if(r.target.matches('article.q'))check(r.target)});
+ mo.observe(q('#root'),{attributes:true,attributeFilter:['data-status'],subtree:true});
+ ctrl.signal.addEventListener('abort',()=>mo.disconnect());
+ on('input',e=>{if(e.target.matches('[data-answer]')){const a=e.target.closest('article.q');dirty.add(a);draft(item(a))}});
+ on('focusout',e=>{if(e.target.matches('[data-answer]')){check(e.target.closest('article.q'));flush()}});
+ const unchanged=new WeakSet();
+ on('click',e=>{
+  const b=e.target.closest('button[data-choice]');
+  if(b?.getAttribute('aria-pressed')==='true'&&b.closest('article.q')?.dataset.status)unchanged.add(e);
+ },true);
+ on('click',e=>{
+  const b=e.target.closest('button'),a=b?.closest('article.q');if(!a)return;
+  const d=b.dataset,c=item(a);
+  if(d.choice){
+   report('selection',c);
+   if(a.dataset.status&&!unchanged.has(e)){dirty.add(a);check(a)}
+  }else if(d.hint||d.reveal){
+   const h=q(d.hint?'.hint':'.solution',a);
+   if(h)report(d.hint?'hint':'solution',c,{help:all(':scope > b,:scope > p',h).map(txt).join('\n'),status:'shown'})
+  }else if(d.paper)report('review',{...c,answer:txt(b)},{selection:d.value,status:d.value,feedback:txt(q('.status',a))});
+ });
+ function lab(node){
+  const l=node.closest('.lab,.base'),id=node.dataset.lab||node.dataset.drag||node.id;
+  const controls=all('[data-lab],[data-drag],#confidence',l),answer={};
+  for(const x of controls){
+   if(x.dataset.drag)answer[x.getAttribute('aria-label')]=x.getAttribute('aria-valuenow');
+   else if(x.type==='checkbox')answer[txt(x.parentNode)]=x.checked;
+   else answer[x.id]=x.selectedOptions[0]?.label||'';
+  }
+  const result=q('#'+(id==='confidence'?'confidenceResult':id));
+  const question=join(txt(q('h2',l.closest('section'))),txt(q('h3',l)),txt(q(':scope > p',l)),id==='confidence'?node.parentNode.firstChild.textContent:'');
+  const feedback=all('p,.result',result).map(txt).join('\n')||txt(result);
+  return {key:'laboratorio:'+id,question,answer,feedback};
+ }
+ function changed(c,after){
+  if(JSON.stringify(c.answer)!==JSON.stringify(after.answer))report('selection',after,{previous:c.answer,selection:after.answer});
+ }
+ on('change',e=>{if(e.target.matches('[data-lab],#confidence')){const c=lab(e.target);report('selection',c,{selection:c.answer})}});
+ on('keydown',e=>{if(e.target.matches('[data-drag]')&&/^(Arrow|Home|End)/.test(e.key)){const c=lab(e.target);if(JSON.stringify(old.get(c.key))!==JSON.stringify(c.answer))report('selection',c,{selection:c.answer})}});
+ let active=null;
+ on('pointerdown',e=>{const x=e.target.closest?.('[data-grab]')?.closest('[data-drag]');if(x&&!active&&e.isPrimary!==false&&e.button===0)active={x,c:lab(x),id:e.pointerId}});
+ for(const name of ['pointerup','pointercancel','lostpointercapture'])on(name,e=>{if(active&&active.id===e.pointerId){const a=active;active=null;changed(a.c,lab(a.x))}},true);
+ function seed(){
+  for(const el of all('[data-drag],[data-lab],#confidence')){const c=lab(el);old.set(c.key,c.answer)}
+  for(const a of all('article.q')){const c=item(a);if(c.answer!==''){old.set(c.key,c.answer);if(a.dataset.status)checked.set(c.key,c.answer)}}
+ }
+ seed();on('click',e=>{if(e.target.id==='mode')seed()});
+ return handle;
+}
+
+/* Respuestas académicas de Marea y Starter Circus. No se observa el movimiento ni se lee el lienzo. */
+function adaptJuegos(root,emit,opts={}){
+ const doc=root?.ownerDocument||root,w=doc?.defaultView;
+ if(!w||typeof emit!=='function'||doc.documentElement.dataset.tribecaAudit==='explicit')return null;
+ const q=(s,r=doc)=>r?.querySelector(s),all=(s,r=doc)=>[...r?.querySelectorAll(s)||[]];
+ const sea=!!q('#shell #main')&&q('#shade #modal')&&/Marea · Guardianes del faro/.test(doc.title);
+ if(!sea&&!(q('#stage')&&q('#booths')&&/Starter Circus · All About Us Now 5/.test(doc.title)))return null;
+ const family=sea?'marea':'starter',ctrl=new w.AbortController(),prior=new Map();
+ const txt=b=>b?.innerText||'',t=(s,r)=>txt(q(s,r)),join=(...a)=>a.filter(Boolean).join('\n');
+ const hash=s=>{let n=19;for(const c of s)n=(Math.imul(n,31)+c.codePointAt(0))>>>0;return n.toString(36)};
+ let dirty,timer,job;
+ const box=()=>q('#stage');
+ function send(d,kind,more={}){
+  if(!d?.question||ctrl.signal.aborted)return;
+  const e={source:family,version:opts.version||family,kind,...d,...more},prev=prior.get(e.key);
+  if(prev===e.answer&&kind==='draft')return;
+  if(prev!==undefined&&prev!==e.answer&&e.previous===undefined)e.previous=prev;
+  prior.set(e.key,e.answer);emit(e)
+ }
+ const item=(question,answer='',k=question)=>({key:family+'-'+hash(k),question,answer});
+ const pieces=r=>sea?all('.draft .word',r).map(txt).join(' '):q('#zone',r)?.textContent||'';
+ function data(r){
+  const label=t(sea?'.spread .hint':'.prompt .label',r),stem=t(sea?'.prompt':'.prompt-text',r);
+  if(!stem)return;
+  const help=t(sea?'.prompt + .hint':'.prompt .hint',r),question=join(label,stem);
+  const a=q('#typed,#typedDate',r)?.value??pieces(r);
+  const d=item(question,a,label.toLowerCase()==='spell the word'&&help?join(label,help):question);
+  if(help&&/(pista)/i.test(help))Object.assign(d,{help,assisted:true});
+  else if(help)d.question=join(question,help);
+  if(sea)d.mode=r.closest('#modal')?'Entrenamiento':'Combate';
+  return d
+ }
+ function drafts(){clearTimeout(timer);const d=dirty;dirty=null;if(d)send(d,'draft')}
+ function flush(){drafts();const f=job;job=null;if(f)try{f()}catch{}}
+ function after(fn){job=fn;setTimeout(()=>{if(job===fn)flush()},0)}
+ function handle(b){
+  if(!b||b.disabled)return;
+  flush();
+  const r=sea?b.closest('#modal .content,#panel'):box(),a=b.dataset.act||b.id;
+  if(sea&&/^book:(lex|grammar)$/.test(a)){
+   after(()=>{const help=all('#modal .info,#modal .entry').map(txt).join('\n');
+    if(help)send(item(a==='book:lex'?'Vocabulario':'Gramática'),'hint',{help})});return
+  }
+  if(!r)return;
+  if(!sea){
+   if(b.matches('.card:not(.flipped)')){
+    const d=item(t('.front',b));
+    return after(()=>{if(b.matches('.flipped'))send(d,'solution',{help:t('.back',b)})})
+   }
+   if(a==='donePaint'){
+    const d=item(t('aside',r),'Entrega declarada · dibujo no registrado');
+    return after(()=>send(d,'submit',{status:'Sin evaluar',feedback:t('#feedback',r)}))
+   }
+   if(b.matches('[data-id=learnDates]'))return after(()=>send(item(t('h2',r)),'hint',{help:join(...all('.learn-card,.warning',r).map(txt))}));
+   if(b.matches('.memory:not(.open):not(.done)')){
+    const active=q('.memory.open:not(.done)',r),d=data(r);
+    return after(()=>{
+     if(!b.matches('.open'))return;
+     const selection={posición:1+Number(b.dataset.i),opción:txt(b)};
+     if(!active)return send(d,'selection',{answer:txt(b),selection});
+     send(d,'check',{answer:join(txt(active),txt(b)),selection,previous:txt(active),feedback:t('#feedback',r),status:b.matches('.done')?'ok':'wrong'})
+    })
+   }
+  }
+  const d=data(r);if(!d)return;
+  if(/^piece:|^undo:/.test(a)||b.matches('.chip[data-c],#clear')){
+   const selection={opción:txt(b),operación:a==='clear'?'vaciar':a.startsWith('undo:')?'quitar':'añadir',posición:a.split(':')[1]??all('.chip',r).indexOf(b)};
+   return after(()=>{const next=pieces(sea&&!r.isConnected?q('#modal .content'):r);
+    if(next!==d.answer)send(d,a==='clear'?'retry':'selection',{previous:d.answer,answer:next,selection})})
+  }
+  const choice=b.matches('[data-act^="answer:"],.answer[data-a]');
+  if((!choice&&a!=='check')||(!sea&&q('#feedback.show',r)))return;
+  if(choice){
+   const answer=b.dataset.a??b.lastChild?.textContent;
+   d.answer=answer;d.selection={opción:answer,posición:all('.answers button',r).indexOf(b)+1}
+  }
+  after(()=>{
+   let feedback,status;
+   if(!sea){
+    const f=q('#feedback.show',r);if(!f)return;
+    feedback=txt(f);status=f.matches('.good')?'ok':'wrong'
+   }else if(d.mode==='Entrenamiento'&&q('#modal .info')){
+    const h=t('#modalHeading');feedback=join(h,t('#modal .info'));status=h==='¡Muy bien!'?'ok':'wrong'
+   }else if(q('#panel .answer')){
+    const h=q('#panel h2.correct,#panel h2.wrong');
+    feedback=join(txt(h),t('#panel .answer'),t('#panel .explain'));status=h?.matches('.correct')?'ok':'wrong'
+   }else if(!d.answer.trim()&&t('#toast')==='Escribe tu respuesta primero.')feedback=t('#toast');
+   if(feedback)send(d,status?'check':'feedback',{feedback,status})
+  })
+ }
+ function bind(el,type,f,capture=true){el.addEventListener(type,e=>{if(e.isTrusted)try{f(e)}catch{}},{capture,signal:ctrl.signal})}
+ bind(doc,'input',e=>{
+  if(!e.target.matches('#typed,#typedDate'))return;
+  dirty=data(e.target.closest('#stage,#modal .content,#panel'));clearTimeout(timer);timer=setTimeout(drafts,1600)
+ });
+ bind(doc,'focusout',drafts);
+ bind(doc,'click',e=>handle(e.target.closest('button')));
+ bind(doc,'keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey)return;
+  const r=sea?(q('#shade:not([hidden])')||q('#main')):box();
+  if(e.target.matches('input')){
+   if(e.key==='Enter'&&e.target.matches('#typed,#typedDate'))handle(q('#check,[data-act=check]',r));
+   return
+  }
+  if(!sea||e.repeat)return;
+  if(/^[1-9]$/.test(e.key))handle(all('.pick,.chip,.move,.words .word,.tile[data-act]',r)[Number(e.key)-1]);
+  if((e.key==='Enter'||e.key===' ')&&!e.target.matches('button'))handle(q('[data-act=check]',r))
+ });
+ for(const type of ['click','keydown'])bind(w,type,()=>{if(job)flush()},false);
+ return {managed:true,flush,attempt(){},destroy(){flush();ctrl.abort()}}
+}
+
+/* Hojas con referencias estables, corrección diferida y autocorrección guiada. */
+function adaptRepaso(root,emit,opts={}){
+ const q=(s,x=root)=>x?.querySelector(s),all=(s,x=root)=>[...x.querySelectorAll(s)];
+ const voc=q('#fb3bank'),u4=q('.task[data-id][data-answers][data-why] input[id^="q-"]');
+ const tech=q('#root section.q[id^="question-"] [data-hint]')&&q('#root section.q [data-reveal]')&&[...root.scripts].some(s=>s.textContent.includes('function qHTML(q,j,i=state.index)')&&!s.textContent.includes('TRIBECA_EVIDENCE_335'));
+ if(!voc&&!u4&&!tech)return null;
+ const ctrl=new AbortController(),dirty=new Map(),history=new Map(),help=new Set();
+ const on=(t,f)=>root.addEventListener(t,e=>{if(e.isTrusted)try{f(e)}catch{}},{capture:true,signal:ctrl.signal});
+ const text=e=>e?.innerText?.trim()||'';
+ const unit=u4?(q('#q-c1-0')?'consolidacion':'secuencia'):'';
+ const at=(d,k)=>q('#question-'+k,d);
+ function describe(el){
+  if(voc){
+   if(!el.matches('.row input[data-i]'))return;
+   const mode=q('[data-mode][aria-pressed=true]')?.dataset.mode;
+   if(!mode)return;
+   return {key:mode+'-'+el.dataset.i,question:el.getAttribute('aria-label'),answer:el.value}
+  }
+  if(u4){
+   const item=el.closest('.task[data-id][data-answers]');if(!item)return;
+   return {key:'english.unit4.'+unit+'.'+item.dataset.id,question:text(q('label',item)),answer:q('input',item).value}
+  }
+  const item=el.closest('section.q[id^="question-"]');if(!item)return;
+  const k=item.id.slice(9),v=q('[data-answer]',item),chosen=q('[data-choice][aria-pressed=true]',item);
+  const a=v?v.value:chosen?text(chosen):undefined;
+  return {key:k,question:text(q('.prompt',item)),answer:a,mode:v||chosen||q('[data-choice]',item)?'Pantalla':'Papel'}
+ }
+ function send(d,kind,more={}){
+  if(!d)return;
+  const h=history.get(d.key)||{};
+  if(kind==='draft'&&h.value===d.answer)return;
+  if(kind==='hint'||kind==='solution')help.add(d.key);
+  const previous=kind==='check'?h.before??h.last:h.value;
+  emit({...d,kind,previous,assisted:help.has(d.key),source:tech?'mecanismos':voc?'vocabulario-tandas':'ingles-unidad4',version:opts.version,...more});
+  if(kind==='check'){h.last=d.answer;delete h.before}
+  if(kind==='hint'||kind==='solution')h.before=d.answer;
+  h.value=d.answer;history.set(d.key,h)
+ }
+ function flush(key){
+  for(const [k,d] of dirty)if(key==null||k===key){clearTimeout(d.timer);dirty.delete(k);send(d.entry,'draft')}
+ }
+ on('input',e=>{
+  if(!e.target.matches('input:not([type]),input[type=text],input[type=number],textarea'))return;
+  const d=describe(e.target);if(!d)return;
+  clearTimeout(dirty.get(d.key)?.timer);
+  dirty.set(d.key,{entry:d,timer:setTimeout(()=>flush(d.key),1550)})
+ });
+ on('focusout',e=>{const d=describe(e.target);if(d)flush(d.key)});
+ const checkU4=b=>{
+  const d=describe(b);if(!d)return;flush(d.key);
+  const box=b.closest('.task');
+  setTimeout(()=>{
+   const fb=q('.feedback',box);if(!text(fb))return;
+   send(d,'check',{feedback:text(fb),status:!d.answer.trim()?'form':fb.classList.contains('good')?'ok':'wrong'})
+  },0)
+ };
+ if(u4)on('keydown',e=>{if(e.key==='Enter'&&unit==='secuencia'&&e.target.matches('.task input'))checkU4(e.target)});
+ on('click',e=>{
+  const b=e.target.closest('button,summary');if(!b)return;
+  flush();
+  if(voc)return;
+  const d=describe(b);
+  if(u4&&d&&b.matches('button')){checkU4(b);return}
+  if(b.matches('summary')&&!b.parentElement.open){
+   const t=b.parentElement;
+   const item=d||{key:'guia-'+(b.closest('article')?.id||'')+text(b),question:text(b)};
+   setTimeout(()=>{if(t.open&&text(t))send(item,'hint',{help:text(t)})},0);return
+  }
+  if(!tech)return;
+  if(!d){
+   if(b.matches('[data-rad],#stepmotion,#reversemotion,#resetlab')){
+    const num=q('#index')?.value;
+    setTimeout(()=>send({key:'laboratorio-'+num,question:text(q('.section-title h2'))||'Experimenta',answer:b.innerText},'selection',{feedback:text(q('#diagram'))}),0)
+   }return
+  }
+  if(b.hasAttribute('data-choice')){send({...d,answer:text(b)},'selection',{selection:text(b)});return}
+  if(b.matches('[data-mark]')){send({...d,mode:'Papel'},'review',{selection:text(b),status:b.dataset.value,feedback:text(b)});return}
+  if(!b.matches('[data-hint],[data-reveal]')||b.getAttribute('aria-expanded')==='true')return;
+  const hint=b.hasAttribute('data-hint');
+  setTimeout(()=>{const shown=text(q(hint?'.hint-box':'.solution',at(root,d.key)));if(shown)send(d,hint?'hint':'solution',{help:shown})},0)
+ });
+ if(tech)on('change',e=>{
+  if(!e.target.matches('[data-lab],#radAngle'))return;
+  const number=q('#index')?.value||'0',title=text(q('.section-title h2')),z=e.target;
+  const value={parámetro:z.dataset.lab||z.id,valor:z.value,opción:z.selectedOptions?.[0]?.textContent};
+  setTimeout(()=>send({key:'laboratorio-'+number,question:title||'Experimenta',answer:value},'selection',{feedback:text(q('#diagram'))}),0)
+ });
+ function checked(key,status,assisted){
+  if(!tech||['shown','paper-ok','paper-no'].includes(status))return;
+  const area=at(root,key);if(!area)return;
+  const d=describe(area);if(!d)return;
+  flush(key);
+  if(assisted)help.add(key);
+  queueMicrotask(()=>{
+   const box=at(root,key)||area,chosen=q('[data-choice][aria-pressed=true]',box),fb=q('.feedback',box);
+   if(chosen)d.answer=text(chosen);send(d,'check',{feedback:text(fb)||fb?.textContent,status})
+  })
+ }
+ function attempt(a){
+  if(!voc||a?.source!=='fb2-vocabulary')return;
+  const el=q('#v'+a.key.split('-')[1]),d=el&&describe(el);if(!d||d.key!==a.key)return;
+  flush(d.key);send(d,'check',{status:a.status,expected:a.expected,question:a.question})
+ }
+ let obs;
+ if(voc){
+  let shown='';
+  obs=new MutationObserver(()=>{
+   const result=q('h2.result');if(!result)return;
+   const active=q('[data-mode][aria-pressed=true]')?.dataset.mode||'todas',key='resultado-'+active;
+   if(shown===key)return;shown=key;
+   send({key,question:'Revisión de la prueba de vocabulario'},'feedback',{feedback:[text(result),text(q('h2.result + .desc')),...all('.review').map(text)].filter(Boolean).join('\n')})
+  });obs.observe(root.body,{subtree:true,childList:true})
+ }
+ return {managed:true,checked,attempt,flush:()=>flush(),destroy(){flush();ctrl.abort();obs?.disconnect()}}
+}
+
+window.TribecaReviewAdapters=Object.freeze({mates:adaptCalculo,arte:adaptArte,desk:adaptDesk,hist:adaptHumanidades,latin:adaptLatin,english:adaptEnglish,sintaxis:adaptSintaxis,atomos:adaptAtomos,social:adaptSocial,extra:adaptExtra,nativo:adaptNativo,confirm:confirmacionAula,lab:adaptLab,practica:adaptPractica,directo:adaptDirecto,hoja:hojaDeRespuestas,guia:adaptGuia,grafica:adaptGrafica,juegos:adaptJuegos,repaso:adaptRepaso});
 })();

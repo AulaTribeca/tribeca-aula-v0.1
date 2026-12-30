@@ -512,7 +512,15 @@ try{new MutationObserver(schedule).observe(document.documentElement,{subtree:tru
     return '<!doctype html><html><head><meta charset="utf-8">'+viewport+style+'</head><body>'+raw+'</body></html>';
   }
   function injectBridgeIntoHtml(html,materialId,pageKey=''){
-    const raw=responsiveResourceHtmlV287(html);
+    let raw=responsiveResourceHtmlV287(html);
+    // Mecanismos. El tercer argumento de map es la lista, no el número de apartado.
+    if(raw.includes('function qHTML(q,j,i=state.index)')&&raw.includes('figure(q,D.sections[i])')){
+      raw=raw.replace('s.questions.map(qHTML)', 's.questions.map((q,j)=>qHTML(q,j,state.index))');
+    }
+    // No ocultar las tarjetas de otra ronda si ya se cambió de actividad.
+    if(raw.includes('function flipMem(i)')&&raw.includes('Starter Circus')){
+      raw=raw.replace('setTimeout(()=>{[a,c].forEach(idx=>','setTimeout(()=>{if(state.memory!==m||state.active!=="memory")return;[a,c].forEach(idx=>');
+    }
     const p=profile();
     if(!mine(p?.id)||!materialId)return raw;
     const key=p.id+':'+String(materialId);
