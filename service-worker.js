@@ -1,9 +1,11 @@
 /* Tribeca Aula · v278 · arranque y respuestas offline coherentes */
-const TRIBECA_CACHE = 'tribeca-aula-static-v336-4';
+const TRIBECA_CACHE = 'tribeca-aula-static-v337-0';
 const TRIBECA_STATIC_MATCH = /\.(?:html|css|js|webmanifest|png|webp|svg|ico|mp3|wav|ogg)$/i;
 const TRIBECA_INSTALL_ASSETS = [
   './',
   './index.html',
+  './pique/menu.js?v=337.0',
+  './pique/units.js?v=337.0',
   './styles.css?v=234',
   './profile-ui.css?v=229',
   './tribeca-ui-preserve-v253.css?v=263.2',

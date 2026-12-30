@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#090a24">
+<title>Pique · Tribeca Aula</title>
+<link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="pique/stage.css?v=337.0">
+<link rel="stylesheet" href="pique/game.css?v=337.0">
+<link rel="stylesheet" href="pique/dress.css?v=337.0">
+<link rel="stylesheet" href="pique/library.css?v=337.0">
+<link rel="stylesheet" href="pique/results.css?v=337.0">
+<script defer src="supabase-config.js"></script><script defer src="seeded-auth-bootstrap.js?v=325.1"></script>
+<script defer src="pique/stage.js?v=337.0"></script><script defer src="pique/avatars.js?v=337.0"></script><script defer src="pique/fx.js?v=337.0"></script>
+<script defer src="pique/dress.js?v=337.0"></script><script defer src="pique/library.js?v=337.0"></script>
+<script defer src="pique/results.js?v=337.0"></script><script defer src="pique/game.js?v=337.0"></script>
+</head><body>
+<div id="showstage" aria-hidden="true"></div>
+<header id="hud">
+ <a href="./" id="back" class="tool" aria-label="Volver a Tribeca Aula" title="Volver al aula"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a>
+ <button id="brand" data-do="home" aria-label="Inicio de Pique"><span>PIQUE</span><i></i></button>
+ <span id="subtitle"></span>
+ <div id="tools">
+ <button class="tool" id="motion" title="Pausar los focos" aria-label="Pausar los focos" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M6 3h12l-2 7H8zM7 14l-3 6m8-6v7m5-7 3 6"/></svg></button>
+ <button class="tool" id="sound" title="Efectos de sonido" aria-label="Efectos de sonido" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+ <button class="tool" id="music" title="Música de fondo" aria-label="Música de fondo" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 17V6l11-3v12M9 9l11-3"/><ellipse cx="6" cy="17.5" rx="3" ry="2.5"/><ellipse cx="17" cy="15.5" rx="3" ry="2.5"/></svg></button>
+ <button class="tool" id="full" title="Pantalla completa" aria-label="Pantalla completa"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+ </div>
+</header>
+<main id="root"><div class="center"><h1 class="logo">PIQUE</h1><p role="status">Conectando con el aula…</p></div></main>
+<div id="alert" role="status" hidden></div>
+<div id="pre" hidden><span>¡Prepárate!</span><b id="digit"></b></div>
+<dialog id="modal"></dialog>
+</body></html>

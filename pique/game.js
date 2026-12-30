@@ -1,0 +1,288 @@
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),root=$('root'),modal=$('modal'),route=new URLSearchParams(location.hash.slice(1));
+const esc=x=>String(x??'').replace(/[<>"'&]/g,c=>({'<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','&':'&amp;'}[c]));
+const button=(act,txt,cls='minor',attrs='')=>'<button class="'+cls+'" data-do="'+act+'" '+attrs+'>'+txt+'</button>';
+const av=(look,mode='idle')=>'<span class="ava">'+avatarHTML(look,mode)+'</span>';
+const screenId=route.get('show'),project=!!screenId,focus=route.get('quiz')||'';
+let client,identity,home,state,epoch=0,busy=false,polling=0,controller,stamp='',roster='',draft=false,offset=0,toastId,clockDigit=-1,preflight=-1,record=null,awake;
+let errorCount=0,attempt=0;
+const now=()=>performance.now()+offset;
+const music=new Audio();music.loop=true;music.preload='none';music.src='./assets/encore-calm.mp3';music.volume=.28;
+function toast(message){clearTimeout(toastId);$('alert').textContent=message;$('alert').hidden=false;toastId=setTimeout(()=>$('alert').hidden=true,4400)}
+function pressed(el,value){el.setAttribute('aria-pressed',String(value))}
+$('motion').onclick=()=>{const q=document.body.classList.toggle('quiet');pressed($('motion'),!q);$('motion').title=q?'Animar los focos':'Pausar los focos'};
+$('sound').onclick=()=>pressed($('sound'),FX.toggle());
+$('music').onclick=async()=>{if(!music.paused){music.pause();pressed($('music'),false)}else try{await music.play();pressed($('music'),true)}catch{toast('El navegador no ha podido activar la música.')}};
+async function fullscreen(){
+ try{if(document.fullscreenElement||document.webkitFullscreenElement)await (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+ else{const el=document.documentElement;await (el.requestFullscreen||el.webkitRequestFullscreen).call(el,{navigationUI:'hide'})}}
+ catch{toast('Vista ampliada. El navegador mantiene sus barras.')}
+}
+$('full').onclick=fullscreen;
+async function wake(){if(state&&state.phase!=='end'&&!document.hidden&&navigator.wakeLock&&!awake)try{awake=await navigator.wakeLock.request('screen');awake.onrelease=()=>awake=null}catch{}}
+function expand(){if(!document.fullscreenElement&&document.fullscreenEnabled)fullscreen();wake()}
+function onExit(){if(awake)awake.release().catch(()=>{});music.pause();pressed($('music'),false)}
+window.addEventListener('pagehide',onExit);
+async function call(op,args={},poll=false){
+ const ctrl=new AbortController();if(poll)controller=ctrl;
+ const timeout=setTimeout(()=>ctrl.abort(),poll?5400:11500);
+ try{
+ const req=client.rpc('pique_v1',{p_action:op,p_payload:args});
+ const {data,error}=await(req.abortSignal?req.abortSignal(ctrl.signal):req);
+ if(error)throw Error(error.code==='P0001'?error.message:'No se ha podido confirmar la operación. Comprueba tu conexión.');
+ if(!data||data.error){const err=Error(data?.error||'No se ha recibido respuesta.');err.left=data?.left;throw err}
+ return data;
+ }finally{clearTimeout(timeout);if(controller===ctrl)controller=null}
+}
+const api={call,toast,refresh:()=>start(),open:s=>enter(s),history:id=>piqueHistory(id,api),report:id=>piqueReport(id,api)};
+function invalidate(){epoch++;clearTimeout(polling);controller?.abort();state=null;stamp=roster='';record=null;busy=false;draft=false;document.body.classList.remove('reading');$('pre').hidden=true;if(modal.open)modal.close();root.className='';root.innerHTML='';$('subtitle').textContent='';errorCount=0;clockDigit=preflight=-1}
+function fail(msg){invalidate();onExit();root.innerHTML='<div class="center"><h1 class="logo">PIQUE</h1><p>'+esc(msg)+'</p><a class="primary" href="./">Ir a Tribeca Aula →</a>'+button('reload','Volver a intentar')+'</div>'}
+async function start(initial=false){
+ invalidate();onExit();
+ const run=epoch;
+ root.innerHTML='<div class="center"><span class="kicker">Cargando Pique…</span></div>';
+ try{
+ home=await call('home');if(run!==epoch)return;
+ if(project){
+   if(!home.host)throw Error('Esta vista solo está disponible para la profesora.');
+   $('back').hidden=$('brand').disabled=true;document.body.classList.add('project');
+   await enter(await call('state',{room:screenId}));return;
+ }
+ if(home.host){
+ $('subtitle').textContent='Biblioteca docente';root.className='shelf';root.replaceChildren();drawLibrary(root,home,focus,api)
+ }else{
+ joinView();
+ if(initial&&route.get('pin')){let code=route.get('pin');route.delete('pin');history.replaceState(null,'',location.pathname+(focus?'#quiz='+encodeURIComponent(focus):''));$('code').value=code;await join(code)}
+ }
+ }catch(e){if(run===epoch)fail(e.message)}
+}
+function joinView(){
+ const deck=home.decks.find(d=>d.id===focus);
+ $('subtitle').textContent=deck?.title||'Tribeca Aula';
+ let linked=focus&&deck;
+ root.innerHTML='<section class="center welcome"><div class="mascots">'+[ [15,0,4,0,0,0,2,0],[7,0,0,3,5,0,1,7],[17,0,1,0,0,0,0,1] ].map(l=>av(l,'idle')).join('')+'</div><div><h1 class="logo">PIQUE</h1><p class="kicker">'+(linked?esc(deck.title):'Tribeca Aula')+'</p></div>'+
+ '<form id="enter"><label for="code">PIN de la partida</label><input id="code" required inputmode="numeric" autocomplete="off" placeholder="000000" pattern="[0-9]{6}" maxlength="6" aria-describedby="warn"><button class="primary">Entrar en la sala →</button><div id="warn" role="alert"></div></form>'+
+ (home.resume?button('resume','Volver a mi partida'):'')+
+ (home.rooms.length?button('played','Mis resultados'):'')+'</section>';
+ $('enter').onsubmit=e=>{e.preventDefault();expand();join($('code').value.trim())}
+}
+async function join(pin){
+ if(busy)return;busy=true;
+ const no=epoch;
+ try{const s=await call('join',{pin,quiz:focus});if(no===epoch)await enter(s)}
+ catch(e){if($('warn'))$('warn').textContent=e.message}
+ finally{busy=false}
+}
+function played(){
+ const choices=new Map(home.rooms.map(r=>[r.quiz,home.decks.find(d=>d.id===r.quiz)?.title||({'english-u4':'Entertain us!','english-u4-mix':'Entertain us! · Pop culture'}[r.quiz]||r.quiz)]));
+ popup('Mis resultados',Array.from(choices).map(([id,title])=>'<p class="histrow">'+esc(title)+button('viewhistory','Clasificación','minor','data-id="'+esc(id)+'"')+'</p>').join('')+
+ home.rooms.filter(r=>r.phase==='end').map(r=>'<p class="histrow"><span>'+esc(choices.get(r.quiz))+'<br><small>'+new Date(r.created).toLocaleDateString('es-ES')+'</small></span>'+button('previous','Resultado →','minor','data-id="'+esc(r.id)+'"')+'</p>').join(''))
+}
+async function enter(s){
+ invalidate();const run=epoch;draft=s.phase==='lobby'&&!s.host&&!s.players.find(p=>p.me)?.ready;
+ accept(s,performance.now());wake();schedule();
+ try{
+  const board=await call('history',{quiz:s.quiz});
+  if(state?.id!==s.id)return;record=board[0]||null;writeRecord();
+ }catch{}
+}
+function writeRecord(){if($('record'))$('record').textContent=record?'Récord · '+record.nick+' · '+record.points+' pts':'Clasificación histórica'}
+function schedule(delay){
+ clearTimeout(polling);if(!state||state.phase==='end')return;
+ polling=setTimeout(poll,delay??(document.hidden?4200:state.phase==='open'?950:state.phase==='lobby'?1250:1050))
+}
+async function poll(){
+ if(!state||busy||controller)return;
+ const e=epoch,at=performance.now(),room=state.id;
+ try{
+  const data=await call('state',{room},true);
+  if(e!==epoch||busy)return;
+  if(errorCount)toast('Conexión recuperada.');errorCount=0;
+  accept(data,at)
+ }catch(x){if(epoch!==e||busy)return;if(x.left){toast(x.message);return start()}if(++errorCount===2)toast('Reconectando con la sala…')}
+ finally{if(e===epoch&&!busy)schedule()}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake();if(state?.phase!=='end')schedule(0)}});
+window.addEventListener('online',()=>schedule(0));
+async function act(op,extra={}){
+ if(!state||busy)throw Error('Espera a que se confirme la acción anterior.');
+ busy=true;controller?.abort();clearTimeout(polling);const e=++epoch,at=performance.now();
+ try{
+  const s=await call(op,{room:state.id,n:state.n,rev:state.rev,...extra});
+  if(epoch!==e)return;
+  if(op==='style')draft=false;
+  accept(s,at);
+  if(op==='style'){FX.play('hit');piqueBurst()}
+ }catch(er){if(er.left){start()}throw er}
+ finally{if(epoch===e){busy=false;schedule()}}
+}
+function accept(s,since,redraw=false){
+ if(state&&s.id===state.id&&s.rev<state.rev)return;
+ const old=state,at=performance.now();
+ const sample=Number(s.now)-(since+at)/2;
+ if(!redraw){if(!old||Math.abs(sample-offset)>250)offset=sample;else if(at-since<600)offset=.75*offset+.25*sample;}
+ state=s;
+ const me=s.players.find(p=>p.me);
+ const mode=s.phase==='lobby'&&draft?'dress':s.phase;
+ const key=[s.id,mode==='dress'?0:s.rev,mode,me?.answered,me?.choice].join('|');
+ if(old?.phase==='lobby'&&s.phase!=='lobby')document.querySelectorAll('dialog[open]').forEach(x=>x.close());
+ if(mode!=='lobby'&&mode!=='dress')draft=false;
+ if(mode==='dress'&&old&&old.players.find(p=>p.me)?.nick!==me.nick&&root.querySelector('.pqd-identity input'))root.querySelector('.pqd-identity input').value=me.nick;
+ if(mode==='lobby'&&me&&old?.players.find(p=>p.me)?.nick!==me.nick&&old?.players.find(p=>p.me)?.ready)toast('Tu apodo ahora es '+me.nick+'.');
+ if(key!==stamp){
+  stamp=key;roster='';root.className='scene '+mode;root.scrollTop=0;
+  document.body.classList.toggle('reading',['open','pause'].includes(s.phase));
+  $('subtitle').textContent=s.title;
+  if(mode==='dress'){
+   root.innerHTML='<div class="salonhead"><span class="kicker">En directo</span><span id="counts"></span>'+button('history','Histórico')+'</div><div id="dressing"></div>';
+   drawDress($('dressing'),me,s.flags,v=>act('style',v))
+  }else if(mode==='lobby')lobby(s);
+  else if(mode==='end'){finale(s);onExit();if(s.complete){FX.play('win');piqueBurst()}}
+  else if(mode==='pause')root.innerHTML='<div class="center"><span class="kicker">Pregunta '+s.n+' / '+s.total+'</span><h1 class="pauseTitle">En pausa</h1><p>Quedan '+Math.ceil(s.remaining/1000)+' segundos</p>'+panel(s,button('next','Reanudar →','primary'))+'</div>';
+  else question(s,me);
+  if(mode==='show'){
+    const hit=me?me.earned>0:s.players.some(p=>p.earned>0);
+    FX.play(hit?'hit':'miss');if(hit)piqueBurst()
+  }
+ }
+ if($('counts'))$('counts').textContent=s.players.filter(p=>p.online).length+' en la sala';
+ if(mode==='lobby')rosterView(s);
+ if($('count'))$('count').textContent=s.players.filter(p=>p.answered).length+' de '+s.players.length+' respuestas';
+ if(modal.open&&modal.dataset.mode==='people')updatePeople();
+ tick()
+}
+function panel(s,main){
+ if(!s.host||project)return '';
+ return '<div class="panel">'+button('people','Participantes')+button('project','Proyectar')+
+ (s.phase==='lobby'?button('lock',s.locked?'Abrir entradas':'Cerrar entradas'):'')+
+ (s.n===s.total&&s.phase==='show'?'':button('stop',s.phase==='lobby'?'Cerrar sala':'Terminar','danger'))+main+'</div>'
+}
+function lobby(s){
+ const pin=esc(s.pin);
+ root.innerHTML='<div class="lobbyTop"><div><p class="kicker">'+(s.locked?'Acceso cerrado':'PIN de la sala')+'</p><div class="bigpin">'+pin.slice(0,3)+' '+pin.slice(3)+'</div></div>'+
+ '<div class="intro"><h1>'+esc(s.title)+'</h1><p>'+s.total+' preguntas'+(s.bonus?' · +50 por cada 3 aciertos seguidos':' · 100 puntos por acierto')+'</p></div></div>'+
+ '<div class="bar"><span id="total"></span>'+button('history','Clasificación histórica','record','id="record"')+'</div>'+
+ '<div id="people" class="people"></div>'+
+ (s.host?panel(s,button('launch','Empezar →','primary','id="begin"')):'<div class="panel"><span class="waitmsg">¡Listo! Espera a que empiece la partida.</span>'+button('dress','Editar mi avatar')+'</div>');
+ writeRecord()
+}
+function rosterView(s){
+ const list=s.players,key=JSON.stringify(list.map(p=>[p.tag,p.nick,p.look,p.ready,p.online]));
+ if(roster===key)return;roster=key;
+ const live=list.filter(p=>p.online);
+ $('total').textContent=live.length+' en sala · '+live.filter(p=>p.ready).length+' listos';
+ if($('begin'))$('begin').disabled=!live.length;
+ const board=$('people');board.dataset.size=list.length>14?'many':list.length>6?'mid':'few';
+ const old=new Map(Array.from(board.children).map(x=>[x.dataset.id,x]));
+ if(!list.length){board.innerHTML='<div class="invite"><div>'+av([3,0,4,0,0,0,0,0])+av([7,0,0,3,0,0,1,2])+av([4,3,0,0,0,0,0,0])+'</div><p>Entra en Pique desde el menú del aula o desde la unidad e introduce el PIN.</p></div>';return}
+ board.querySelector('.invite')?.remove();
+ for(const p of list){
+  const node=old.get(p.tag)||document.createElement('div');old.delete(p.tag);
+  node.className='person'+(p.me?' self':'')+(!p.online?' offline':'');node.dataset.id=p.tag;
+  if(!node.parentElement)board.append(node);
+  const a=p.look.join();
+  if(node.dataset.look!==a){
+   node.dataset.look=a;node.innerHTML=av(p.look,'enter')+'<bdi></bdi><small></small>';
+   FX.play('choose');
+  }
+  node.querySelector('bdi').textContent=p.nick+(p.me?' · tú':'');node.querySelector('small').textContent=!p.online?'Sin conexión':p.ready?'✓ Listo':'En el vestuario';
+ }
+ old.forEach(x=>x.remove())
+}
+const icons=['▲','◆','●','■'];
+function question(s,me){
+ const show=s.phase==='show';
+ const text=show?(s.host?'Solución':me?.earned?'¡Acierto! +'+me.earned+' pts':me?.answered?'Revisa tu elección':'Sin respuesta'):'';
+ const next=s.n===s.total?button('finish','Ver podio →','primary'):button('next','Siguiente →','primary');
+ root.innerHTML='<div class="qbar"><span>'+s.n+' / '+s.total+'</span><span class="category">'+esc(s.cat)+'</span><span class="stake">'+s.stake+' pts</span><span id="count"></span><b id="clock">'+(show?'Solución':'')+'</b></div>'+
+ '<div class="track"><div id="timebar"></div></div><h1 class="prompt" lang="en">'+esc(s.q)+'</h1><div class="answers">'+s.a.map((a,i)=>{
+ let right=show&&s.correct===i,picked=me?.choice===i;
+ return '<button data-do="answer" data-i="'+i+'" class="pick c'+i+(show?(right?' right':picked?' wrong':' dim'):me?.answered?(picked?' picked':' dim'):'')+'" '+(show||s.host||me?.answered?'disabled':'')+'><span class="symbol">'+icons[i]+'</span><span><span lang="en">'+esc(a)+'</span>'+(right||picked?'<small>'+(right?'✓ Correcta':'')+(right&&picked?' · ':'')+(picked?'Tu respuesta':'')+'</small>':'')+'</span></button>'
+ }).join('')+'</div>'+
+ (show?'<div class="reason">'+(me?av(me.look,me.earned?'hit':'miss'):'')+'<div><b>'+text+'</b> '+esc(s.why)+'</div></div>':'')+
+ (s.host?panel(s,show?next:button('pause','Ⅱ Pausa')+button('reveal','Mostrar solución','primary')):'<div class="mine"><span>'+esc(me?.nick)+' · '+me?.points+' pts</span><span>'+(show?'Racha · '+me.streak:me.answered?'Respuesta guardada':'Elige una opción')+'</span></div>');
+ if(!show)clockDigit=-1
+}
+function tick(){
+ if(!state||state.phase!=='open'){$('pre').hidden=true;preflight=-1;return}
+ const t=now(),before=Math.max(0,Math.ceil((state.start-t)/1000));
+ if(before!==preflight){
+   if(before){$('digit').textContent=before;FX.play('tick')}
+   else if(preflight>0)FX.play('go');
+   preflight=before;$('pre').hidden=!before
+ }
+ const left=Math.max(0,Math.min(state.duration,state.deadline-t)),seconds=Math.ceil(left/1000);
+ if($('timebar'))$('timebar').style.transform='scaleX('+left/state.duration+')';
+ if($('clock')&&seconds!==clockDigit){clockDigit=seconds;$('clock').textContent=seconds+' s';$('clock').classList.toggle('urgent',seconds<=5);if(seconds<=5&&!before)FX.play(seconds?'hurry':'timeout');if(seconds===0&&!busy)schedule(20)}
+}
+setInterval(tick,90);
+function finale(s){
+ const sorted=s.players,complete=s.complete,top=sorted.slice(0,3);
+ const rank=p=>sorted.findIndex(x=>x.points===p.points)+1;
+ const heads=sorted.filter(p=>p.points===sorted[0]?.points);
+ root.innerHTML='<div class="finishTop"><p class="kicker">'+esc(s.title)+'</p><h1>'+(complete?(heads.length>1?'¡Empate!':'¡Gana '+esc(sorted[0]?.nick||'el equipo')+'!'):'Partida cerrada')+'</h1></div>'+
+ '<div class="podium">'+top.map((p,i)=>'<div class="star" style="--rank:'+rank(p)+';--place:'+([2,1,3][i])+'">'+av(p.look,rank(p)===1?'win':'hit')+'<bdi>'+esc(p.nick)+'</bdi><div><b>'+rank(p)+'º</b><strong>'+p.points+' pts</strong></div></div>').join('')+'</div>'+
+ (!complete?'<p class="waitmsg">Los puntos parciales se guardan fuera del histórico competitivo.</p>':'')+
+ '<div class="panel">'+button('list','Resultados')+button('history','Histórico','primary')+(project?'':s.host?button('report','Informe privado')+button('again','Nueva sala →')+button('home','Biblioteca'):button('home','Salir'))+'</div>'
+}
+function popup(title,html,mode=''){
+ if(modal.open)modal.close();modal.dataset.mode=mode;modal.innerHTML='<div class="dlgtitle"><h2>'+esc(title)+'</h2>'+button('close','×','minor','aria-label="Cerrar"')+'</div><div id="dlgbody">'+html+'</div>';modal.showModal()
+}
+function updatePeople(){
+ if(!state?.host||project)return;
+ const sig=JSON.stringify(state.players.map(p=>[p.tag,p.nick,p.online,p.ready,p.choice,p.points]));
+ if($('dlgbody').dataset.sig===sig)return;
+ $('dlgbody').dataset.sig=sig;
+ $('dlgbody').innerHTML=state.players.map(p=>'<div class="padmin">'+av(p.look,'still')+'<div><b>'+esc(p.name)+' · '+esc(p.nick)+'</b><br><small>'+(!p.online?'Sin conexión':p.ready?'Listo':'En la sala')+' · '+p.points+' pts'+(p.choice!=null?' · '+esc(state.a?.[p.choice]||('Opción '+(p.choice+1))):'')+'</small></div>'+button('resetnick','Cambiar apodo','minor','data-id="'+p.tag+'"')+button('remove','Retirar','danger','data-id="'+p.tag+'"')+'</div>').join('')||'<p>Aún no ha entrado nadie.</p>';
+}
+async function boot(){
+ try{
+ const cfg=window.TRIBECA_SUPABASE;
+ client=await window.tribecaCreateAuthClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+ const {data,error}=await client.auth.getSession();
+ if(error||!data?.session)throw Error('Inicia sesión en Tribeca Aula desde este navegador para entrar en Pique.');
+ identity=data.session.user.id;
+ client.auth.onAuthStateChange((_,s)=>{if(!s||s.user.id!==identity){document.querySelectorAll('dialog').forEach(x=>x.close());fail('La sesión ha cambiado. Vuelve al aula.')}});
+ await start(true);
+ }catch(e){fail(e.message?.includes('Inicia sesión')?e.message:'No se ha podido conectar con el aula. Comprueba la red y vuelve a intentarlo.')}
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button[data-do]');if(!b||b.disabled)return;
+ const cmd=b.dataset.do,id=b.dataset.id;
+ if(busy&&cmd!=='close')return;
+ try{
+ if(cmd==='close'){modal.close();return}
+ if(cmd==='reload'){location.reload();return}
+ if(cmd==='home'){if(!project)await start();return}
+ if(cmd==='resume'||cmd==='previous'){if(modal.open)modal.close();await enter(await call('state',{room:id||home.resume}));return}
+ if(cmd==='played'){played();return}
+ if(cmd==='viewhistory'){modal.close();return api.history(id)}
+ if(!state)return;
+ if(cmd==='history')return api.history(state.quiz);
+ if(cmd==='list')return popup('Resultados',state.players.map((p,i)=>'<p class="histrow">'+av(p.look,'still')+'<bdi>'+esc(p.nick)+'</bdi><b>'+p.points+' pts</b></p>').join(''));
+ if(project)return;
+ if(cmd==='dress'){draft=true;accept(state,performance.now(),true);return}
+ if(cmd==='people'){popup('Control docente · Privado','','people');updatePeople();return}
+ if(cmd==='project'){window.open('./pique.html#show='+state.id,'_blank','noopener,noreferrer');toast('Abre la pestaña del concurso en el proyector. Los controles se quedan aquí.');return}
+ if(cmd==='report')return api.report(state.id);
+ if(cmd==='again'){await enter(await call('create',{quiz:state.quiz}));return}
+ if(cmd==='answer'){
+   if(state.host||now()<state.start||now()>=state.deadline||state.phase!=='open')return;
+   FX.play('choose');b.classList.add('pending');
+   try{await act('answer',{choice:Number(b.dataset.i)})}finally{b.classList.remove('pending')}return
+ }
+ if(cmd==='remove'){popup('Retirar participante','<p>Se cerrará su acceso a esta partida.</p>'+button('confirmremove','Retirar de la sala','danger','data-id="'+id+'"'));return}
+ if(cmd==='confirmremove'){modal.close();await act('remove',{tag:id});return}
+ if(cmd==='resetnick'){await act('resetnick',{tag:id});return}
+ if(cmd==='launch'){
+   const pending=state.players.filter(p=>!p.ready&&p.online);
+   if(pending.length)return popup('Quedan participantes en el vestuario','<p>'+pending.map(p=>esc(p.nick)).join(', ')+'. Al empezar se usará el último avatar guardado.</p>'+button('next','Empezar igualmente','primary'));
+   await act('next');return
+ }
+ if(cmd==='stop'){popup('¿Cerrar la partida?','<p>La partida quedará cerrada y sus puntos parciales se conservarán fuera de la clasificación.</p>'+button('finish','Cerrar partida','danger'));return}
+ if(['next','lock','reveal','pause','finish'].includes(cmd)){if(modal.open)modal.close();await act(cmd);return}
+ }catch(x){toast(x.message);schedule(0)}
+});
+boot()
+})();

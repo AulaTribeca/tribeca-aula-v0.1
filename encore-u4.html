@@ -5,6 +5,7 @@
 <script src="adaptadores-aula.js?v=336.3"></script><script src="registro-aprendizaje.js?v=336.3"></script><script src="supabase-config.js"></script><script src="seeded-auth-bootstrap.js?v=325.1"></script>
 <script>
 (async()=>{
+ if(new URLSearchParams(location.search).get('legacy')!=='1'){location.replace('./pique.html#quiz=english-u4');return}
  const $=s=>document.querySelector(s), mid='e2482940-7384-42e9-9791-e096920a4d4a';
  function stop(message){document.body.classList.remove('encore-room');$('iframe')?.remove();$('main').hidden=false;$('#status').textContent=message;$('#again').hidden=false}
  try{
