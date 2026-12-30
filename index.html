@@ -997,7 +997,7 @@ body.tribeca-preserve-v253 #inicio:has(.ta309-frame) .workshops-inline{padding:0
 #ta267MaterialViewer.encore-room[open] :is(.ta267-viewer-head,.ta286-viewer-actions,.ta286-resource-notes,.ta267-viewer-links,.ta267-viewer-description){display:none!important}
 body.tribeca-preserve-v253 #ta267MaterialViewer.encore-room[open] iframe.encore-large{position:fixed!important;z-index:9999!important;inset:0!important;height:100vh!important;height:100dvh!important;max-height:none!important;min-height:0!important;width:100%!important;max-width:none!important;margin:0!important;border:0!important;background:#100d24!important;box-sizing:border-box!important;display:block!important;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)!important}</style>
 </head>
-<body class="font-default tribeca-preserve-v253" data-ui-version="336.3">
+<body class="font-default tribeca-preserve-v253" data-ui-version="336.4">
   <div id="tribecaBoot" aria-label="Tribeca Aula">
     <div class="tb278-inner">
       <img src="assets/logo-tribeca.png" alt="" width="68" height="68" fetchpriority="high" />
@@ -1466,6 +1466,12 @@ new MutationObserver(schedule).observe(main,{childList:true});media.addEventList
   const actions=['poll','next','reveal','answer','finish','restart','pause'];
   const pending=new WeakMap();
 const attached=new WeakSet();
+function encoreStyle(client,frame,d){
+ if(!Number.isInteger(d.look)||d.look<0||d.look>4095||typeof d.nickname!=='string'||d.nickname.length>16||!Number.isInteger(d.attempt)||!Number.isSafeInteger(d.seq))return;
+ const target=frame.contentWindow;
+ const send=state=>{if(frame.isConnected&&frame.contentWindow===target)target.postMessage({type:'ENCORE_STYLE_RESULT',seq:d.seq,state},'*')};
+ try{Promise.resolve(client.rpc('tribeca_pop_style',{p_attempt:d.attempt,p_nickname:d.nickname,p_avatar:d.look})).then(r=>send(r.error?null:r.data),()=>send(null))}catch{send(null)}
+}
 function encoreViewport(frame,op,dialog){
  const full=()=>document.fullscreenElement||document.webkitFullscreenElement;
  const notify=(blocked=false)=>{
@@ -1504,9 +1510,9 @@ function encoreViewport(frame,op,dialog){
 }
 
   window.addEventListener('message',ev=>{
-   if(ev.data?.type!=='ENCORE_VIEW')return;
+   if(!['ENCORE_VIEW','ENCORE_STYLE'].includes(ev.data?.type))return;
    const box=document.querySelector('#ta267MaterialViewer[open][data-material-id="'+match+'"]'),frame=box?.querySelector('iframe[data-tribeca-progress-material="'+match+'"]');
-   if(frame&&frame.contentWindow===ev.source)encoreViewport(frame,ev.data.op,box)
+   if(frame&&frame.contentWindow===ev.source){if(ev.data.type==='ENCORE_STYLE'){const a=window.TribecaAuth;if(a?.profile?.id&&a.client)encoreStyle(a.client,frame,ev.data)}else encoreViewport(frame,ev.data.op,box)}
   });
 function listenEncore(client,frame){
  if(attached.has(frame)||!client?.channel)return;

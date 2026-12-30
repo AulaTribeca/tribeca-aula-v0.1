@@ -53,7 +53,13 @@ function listenEncore(client,frame){
   try{display=window.TribecaLearningAudit?.livePage(frame,client,user,mid,display)||display}catch{}
   const note=document.createElement('span');note.textContent='Tu profesora puede revisar tus respuestas.';note.style.cssText='font-size:11px;max-width:45%;line-height:1.15;text-align:center';document.querySelector('header')?.lastElementChild?.replaceWith(note)
  }
- function encoreViewport(frame,op,dialog){
+ function encoreStyle(client,frame,d){
+ if(!Number.isInteger(d.look)||d.look<0||d.look>4095||typeof d.nickname!=='string'||d.nickname.length>16||!Number.isInteger(d.attempt)||!Number.isSafeInteger(d.seq))return;
+ const target=frame.contentWindow;
+ const send=state=>{if(frame.isConnected&&frame.contentWindow===target)target.postMessage({type:'ENCORE_STYLE_RESULT',seq:d.seq,state},'*')};
+ try{Promise.resolve(client.rpc('tribeca_pop_style',{p_attempt:d.attempt,p_nickname:d.nickname,p_avatar:d.look})).then(r=>send(r.error?null:r.data),()=>send(null))}catch{send(null)}
+}
+function encoreViewport(frame,op,dialog){
  const full=()=>document.fullscreenElement||document.webkitFullscreenElement;
  const notify=(blocked=false)=>{
    if(frame.isConnected)frame.contentWindow?.postMessage({type:'ENCORE_SCREEN',full:full()===frame,blocked,compact:frame.classList.contains('encore-large')},'*');
@@ -91,7 +97,7 @@ function listenEncore(client,frame){
 }
 
  window.addEventListener('message',ev=>{
-   if(frame.isConnected&&ev.source===frame.contentWindow&&ev.data?.type==='ENCORE_VIEW')encoreViewport(frame,ev.data.op,null)
+   if(frame.isConnected&&ev.source===frame.contentWindow){if(ev.data?.type==='ENCORE_VIEW')encoreViewport(frame,ev.data.op,null);if(ev.data?.type==='ENCORE_STYLE')encoreStyle(client,frame,ev.data)}
  });
  frame.srcdoc=display;$('main').hidden=true;document.body.append(frame);listenEncore(client,frame);
  }catch(e){stop('La conexión con la sala no se ha completado. Comprueba la red y vuelve a entrar.')}
