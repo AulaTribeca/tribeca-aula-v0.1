@@ -49,7 +49,7 @@ function listenEncore(client,frame){
  });
  client.auth.onAuthStateChange((event,session)=>{if(!session||session.user.id!==user)stop('La sesión ha cambiado. Vuelve a entrar en el aula.')});
  let display=response.data.embed_code;
- if(['a','b'].includes(check.data.role)){
+ if(check.data.role!=='host'&&check.data.players?.some(p=>p.slot===check.data.role)){
   try{display=window.TribecaLearningAudit?.livePage(frame,client,user,mid,display)||display}catch{}
   const note=document.createElement('span');note.textContent='Tu profesora puede revisar tus respuestas.';note.style.cssText='font-size:11px;max-width:45%;line-height:1.15;text-align:center';document.querySelector('header')?.lastElementChild?.replaceWith(note)
  }
