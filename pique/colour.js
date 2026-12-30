@@ -62,6 +62,13 @@ const css=`
 .pqw-wheel.pqw-narrow .pqw-entry>span{display:none}
 .pqw-wheel.pqw-narrow .pqw-entry{padding:0 5px}
 .pqw-wheel.pqw-narrow .pqw-entry input{text-align:center}
+.pqw-wheel.pqw-tall .pqw-ui{grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto;row-gap:12px}
+.pqw-wheel.pqw-tall .pqw-tools{display:contents}
+.pqw-wheel.pqw-tall .pqw-wheel-disc{grid-area:1/1/3/2}
+.pqw-wheel.pqw-tall .pqw-readout{grid-area:1/2;align-self:end}
+.pqw-wheel.pqw-tall .pqw-level{grid-area:2/2;align-self:start}
+.pqw-wheel.pqw-tall .pqw-samples{grid-area:3/1/4/3}
+.pqw-wheel.pqw-tall .pqw-samples .pqw-line{padding-left:5px}
 .pqw-wheel .pqw-desc{position:absolute;overflow:hidden;white-space:nowrap;clip-path:inset(50%);height:1px;width:1px}
 @media (forced-colors:active){.pqw-wheel :is(.pqw-wheel-disc,.pqw-dot,.pqw-track,.pqw-preview,.pqw-swatches button::before){forced-color-adjust:none}}
 `;
@@ -98,18 +105,22 @@ window.piqueWheel=function(el,hex,callback,swatches){
  function layout(){
   const w=root.clientWidth,b=root.clientHeight;
   if(!w||!b)return;
-  const tight=b<172,pad=clamp(Math.floor(b*.045),5,18);
+  const tight=b<190,tall=w<540&&b>=250&&b>=w*.74,pad=clamp(Math.floor(b*.045),5,tall?10:18);
   const height=b-2*pad,gap=clamp(Math.round(.043*w),9,29);
-  const d=Math.round(Math.max(28,Math.min(height-4,w*.48,w-2*pad-gap-133)));
+  const sampleTall=clamp(Math.floor(height*.132),30,48);
+  const d=Math.floor(Math.max(28,Math.min(tall?height-2*sampleTall-42:height-4,w*(tall?.55:.48),w-2*pad-gap-134)));
   const rhs=w-d-2*pad-gap;
   const cols=Math.ceil(colours.length/2);
   const pointer=clamp(Math.round(d*.095),14,25);
-  const row=clamp(Math.floor(height*(tight?.286:.222)),27,61);
-  const sample=Math.floor(Math.min(tight?(height-row-pointer-6)/2:height*.194,56));
-  const chip=Math.max(10,Math.floor(Math.min(sample,rhs/cols)-clamp(rhs/29,5.5,10)));
+  const hexSize=clamp(Math.floor(w*.044),16,21);
+  const row=clamp(Math.floor(height*(tight?.286:.222)),27,Math.max(27,Math.min(61,rhs-23-Math.ceil(hexSize*4.5))));
+  const sample=tall?sampleTall:Math.floor(Math.min(tight?(height-row-pointer-6)/2:height*.194,56));
+  const sampleWidth=tall?w-2*pad:rhs;
+  const chip=Math.max(10,Math.floor(Math.min(sample,sampleWidth/cols)-clamp(sampleWidth/29,5.5,10)));
   root.classList.toggle('pqw-tight',tight);
-  root.classList.toggle('pqw-narrow',rhs-row<115);
-  const styles={diam:d,pad,gap,pointer,row,sample,chip,font:clamp(Math.floor(w*.039),12,16),hex:clamp(Math.floor(w*.044),16,21),rail:clamp(Math.round(pointer*.65),9,16)};
+  root.classList.toggle('pqw-tall',tall);
+  root.classList.toggle('pqw-narrow',rhs-row<Math.ceil(hexSize*4.5)+72);
+  const styles={diam:d,pad,gap,pointer,row,sample,chip,font:clamp(Math.floor(w*.039),12,16),hex:hexSize,rail:clamp(Math.round(pointer*.65),9,16)};
   for(const [key,value] of Object.entries(styles))root.style.setProperty('--'+key,value+'px');
   root.style.setProperty('--cols',cols);
  }
