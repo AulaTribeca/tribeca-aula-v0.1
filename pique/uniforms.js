@@ -1,8 +1,8 @@
-/* Pique · Uniformes de oficio y colección tropical. */
+/* Pique · Uniformes de oficio, bandanas y estampados urbanos. */
 ;(()=>{
 'use strict';
 let seq=0;
-const milk='#fffbec',white='#ffffff',ink='#17172c',gold='#deac51',sun='#ffdf86',wood='#785333',leaf='#55784e';
+const milk='#fffbec',white='#ffffff',ink='#17172c',gold='#deac51',sun='#ffdf86',wood='#785333';
 const valid=(s,f)=>typeof s==='string'&&/^#[a-f0-9]{6}$/i.test(s)?s:f;
 const mix=(s,t,v)=>'#'+[1,3,5].map(k=>Math.round(parseInt(s.slice(k,k+2),16)*(1-v)+parseInt(t.slice(k,k+2),16)*v).toString(16).padStart(2,'0')).join('');
 const dark=(c,v=.32)=>mix(c,ink,v),light=(c,v=.24)=>mix(c,milk,v);
@@ -29,14 +29,16 @@ function wings(x,y,s,foil){
  const feather='M-2-2L-15-5Q-14-2-11-2L-14-2Q-13 0-10 0H-12Q-10 2-3 3Z';
  return at(x,y,s,pair(P(feather,foil)+L('M-3-.5L-11-2M-3 1L-10 0',wood,.6,.7),0)+C(0,0,4.7,wood)+C(0,0,4.1,foil)+C(0,0,3,ink)+P('M0-2.6L.8-.8 2.7-.7 1.1.6 1.6 2.4 0 1.3-1.6 2.4-1.1.6-2.7-.7-.8-.8Z',sun));
 }
-// El plátano conserva el rabillo y la flor en los estampados más pequeños.
-function fruit(x,y,s,rot=0,c='#ffd64b'){
- return at(x,y,s,P('M-14-3Q-12 8 1 8Q14 8 14-9L11-10Q6 3-12-5Z',dark(c,.42))+
-  P('M-14-4Q-9 7 2 6Q14 5 13-9L10-10Q7 1-12-5Z',c)+
-  P('M-12-4Q6 4 11-9Q8 8-12-4',light(c,.52))+
-  L('M-12-3Q-6 5 3 4',wood,.7,.56)+P('M10-9L9-13 12-14 14-9Z',leaf)+L('M9-13L12-14',wood,1.8)+P('M-15-3L-13-6-11-5-13-2Z',wood),rot);
-}
-const leaves=(x,y,k,a,c=leaf)=>at(x,y,k,P('M0 5Q-15-1-11-8Q-4-7 0 5M0 5Q-1-8 9-10Q11 0 0 5',c)+L('M-8-5L0 6 6-5',light(c,.48),1.2),a);
+// Estampados en dos tintas, con contraste incluso si el tejido es muy claro.
+const printOn=c=>[1,3,5].reduce((t,k,i)=>t+parseInt(c.slice(k,k+2),16)*[.3,.59,.11][i],0)>156?ink:milk;
+const diamond=(x,y,k,r,fill,thread)=>at(x,y,k,
+ P('M0-9L7 0L0 9L-7 0Z',fill)+P('M0-5.8L4.4 0L0 5.8L-4.4 0Z',thread)+
+ P('M0-2.7L2 0L0 2.7L-2 0Z',fill)+C(-8.1,0,.94,fill)+C(8.1,0,.94,fill),r);
+const paisley=(x,y,k,r,fill,thread)=>at(x,y,k,
+ P('M7-11C-1-12-10-5-8 4C-6 14 9 11 7 3C6-2-2-3 7-11Z',fill)+
+ P('M2-8C-5-5-9 5-2 7C5 9 8 2 3 0Q-1-2 2-8Z',thread)+
+ L('M-3 4Q-4 0 0-1Q3 0 2 3Q1 5-.8 4',fill,1.4)+
+ L('M-6 4Q-10-3 3-10',thread,.84,.96,'1 2')+C(6,-6,1.25,fill)+C(9,-1,1,fill),r);
 const round='C88 158 112 158 120 146';
 const bodice=(c,d=round)=>P('M80 146'+d+'C143 152 160 163 163 175L171 212H29L37 175C40 163 57 152 80 146Z',c)+
  pair(P('M56 158Q67 174 60 196L68 178Q69 170 56 158',ink,.12)+L('M41 169Q58 156 78 149',white,1.4,.29)+P('M75 186L82 200 76 202Z',ink,.08));
@@ -81,25 +83,37 @@ function uniform(index,base,accent){
    L('M100 149V204',ink,6)+L('M100 150V203',milk,2.8,.93,'1 2')+
    P('M96 152H104L102 164H98Z',foil)+C(100,161,1.2,ink)+P('M81 187H94L87 193 91 193 82 201 85 194 80 194Z',sun);
   break;
- case 29:
+ case 29:{
+  const stamp=printOn(a);
   s=bodice(B)+L('M79 146Q100 170 121 146',A,6)+L('M79 146Q100 170 121 146',milk,1.1,.58)+
-   pair(L('M45 164L65 175',A,6)+seam('M51 164L64 171'))+
-   C(100,179,19,A)+C(100,179,16.9,milk,.84)+C(100,179,15.3,A)+
-   leaves(96,174,.77,-25)+fruit(99,181,1.14,-16)+L('M88 168v5M85.5 170.5h5M112 183v5M109.5 185.5h5',milk,1.55);
+   pair(P('M64 152L47 162 39 171 62 185 72 149Z',A)+seam('M70 151L61 182',stamp)+
+    L('M47 164L61 172M43 168L60 178',stamp,2.1))+
+   C(100,179,18.3,A)+C(100,179,16.3,stamp,.86)+C(100,179,14.8,A)+
+   P('M100 165L104 175 114 175 106 182 109 192 100 186 91 192 94 182 86 175 96 175Z',stamp)+
+   P('M100 171L102 177 108 177 103 181 105 186 100 183 95 186 97 181 92 177 98 177Z',a)+
+   L('M75 186Q88 173 120 170Q125 170 122 173L114 178',stamp,1.4,.78)+
+   pair(L('M76 165V173M72 169H80',a,1.8)+C(79,180,1.5,a));
   break;
- case 30:
+ }
+ case 30:{
+  const stamp=printOn(b);
   s=bodice(B,'L100 169 120 146')+
-    [[60,166,-35],[79,179,-25],[86,197,17],[118,178,32],[136,165,5],[132,194,-43],[61,188,23],[110,197,-9]].map(([x,y,r])=>
-       leaves(x-2,y-6,.64,r-19,dark(b,.4))+fruit(x,y,.76,r)).join('')+
+    [[60,169,-35],[79,179,-25],[86,197,17],[118,178,32],[136,165,5],[132,194,-43],[61,188,23],[110,197,-9]].map(([x,y,r])=>
+       paisley(x,y,.96,r,stamp,b)).join('')+
+    pair(diamond(73,192,.64,-15,a,b)+diamond(89,172,.52,8,a,b)+C(85,188,1.5,stamp)+C(67,175,1.5,stamp))+
     L('M100 168V204',A,6)+pair(P('M80 142L65 154 76 158 71 165 100 172Z',ink,.24)+P('M79 142L64 153 79 156 72 163 100 170Z',A)+L('M68 153L79 156 73 163 98 169',milk,1.3))+
     times(3,i=>stud(100,171+i*12,milk,1.85));
   break;
- case 31:
-  s=bodice(B)+pair(P('M82 144Q46 125 46 150Q50 171 100 169L100 161Z',B)+L('M53 148Q61 157 98 165',a,4)+
-    stud(79,162,ink,3.1)+L('M79 162L77 188',milk,2.7)+L('M77 186V191',gold,3.4)+fruit(59,178,.76,42))+
-    fruit(98,180,1.16,-21)+fruit(103,186,1.16,-21)+leaves(111,171,.67,34)+
+ }
+ case 31:{
+  const stamp=printOn(b);
+  s=bodice(B)+window.piqueOutfit.hoodFront(index,b,a)+pair(
+    P('M51 165L67 170L61 191L37 177Z',A)+diamond(55,176,.83,26,printOn(a),a))+
+    diamond(100,180,1.34,0,a,b)+pair(diamond(86,180,.72,0,stamp,b)+
+     L('M81 173H91M81 187H91',a,1.4)+seam('M85 170H92M85 190H92',stamp))+
     pair(L('M77 201L88 195H100',D,2)+seam('M80 201L89 197H100'));
   break;
+ }
  }
  return wrap(s);
 }
@@ -159,11 +173,27 @@ function cap(index,color){
    stud(100,16,b,4)+checks(79,30,8,5.25)+L('M81 44H117',milk,1.6)+visor(B,milk)+
    L('M50 55Q100 41 150 55',ink,3.7)+seam('M50 56Q100 42 150 56');
   break;
- case 19:
-  s=L('M38 70C47 6 153 6 162 70',D,12)+L('M38 69C47 7 153 7 162 69',B,9)+
-   pair(leaves(53,45,1.65,-26,b)+fruit(70,40,1.35,-14)+C(79,46,2.2,sun))+leaves(99,28,1.47,6,D)+
-   fruit(99,31,1.28,24)+fruit(104,40,1.23,12);
+ case 19:{
+  const stamp=printOn(b),cloth='M34 49Q100 19 166 49L161 74Q100 42 39 74Z';
+  // Banda de tela con las costuras siguiendo la frente y el nudo en la sien.
+  s=P('M34 52Q100 22 166 52L161 77Q100 45 39 77Z',ink,.25)+
+   P(cloth,B)+P('M38 60Q99 32 162 60L161 74Q100 41 39 74Z',D,.18)+
+   L('M35 49Q100 20 165 49',H,2.1,.81)+L('M39 73Q100 41 161 73',D,1.6)+
+   seam('M38 51Q100 23 162 51M40 70Q100 39 160 70',stamp)+
+   times(7,i=>{const x=i-3;return diamond(100+x*16,46+x*x*.97,.91,x*7,stamp,b)})+
+   C(157,58,1.25,stamp)+
+   P('M44 56Q24 62 22 93L34 82L42 87Q50 71 44 56Z',B)+
+   P('M43 58Q31 75 34 82L42 87Q49 73 43 58Z',D,.59)+
+   L('M42 61Q33 68 27 85',H,2.1)+seam('M42 66L39 81',stamp)+
+   P('M45 55Q26 34 11 46L19 54L11 62Q27 69 45 55Z',B)+
+   P('M45 55Q32 47 19 54L11 62Q24 57 45 55Z',D,.64)+
+   seam('M16 47Q26 44 39 53',stamp)+diamond(26,55,.56,-9,stamp,b)+
+   P('M33 50L46 44Q51 46 53 60L41 68Q30 65 33 50',ink,.28)+
+   P('M32 49Q37 43 45 44Q51 46 52 60L40 66Q32 64 32 49',B)+
+   L('M35 49Q41 52 42 63M44 47Q46 51 49 58',H,1.7)+
+   L('M36 58L43 52',stamp,1.6)+C(45,58,1.45,stamp);
   break;
+ }
  }
  return wrap(s);
 }

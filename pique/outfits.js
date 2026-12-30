@@ -34,6 +34,54 @@
     path('M60 178L87 182V205H61Z',c,.8)+denimSeam('M63 181V202M85 183V203',topstitch)+
     path('M59 177L88 181 87 189 74 193 60 186Z',ink,.23)+path('M59 176L88 180 87 187 74 191 60 184Z',shadeColor)+
     stitch('M61 182L74 189 86 185',topstitch)+line('M60 176L87 180',ivory,1,.46)+stud(74,185,2));
+  // La capucha descansa en la espalda. El cuello del retrato oculta el centro del forro.
+  const hooded=new Set([1,15,31,33,34,37,41,43]);
+  function hoodBack(index,b,a){
+    if(!hooded.has(index))return '';
+    const shadow=mix(b,'#101020',.54),lining=index===34?shade(b,.47):a;
+    const large=index===1||index===15;
+    const rise=large?'M48 157C38 152 45 144 54 142C63 139 69 133 82 133':
+      'M49 156C39 151 49 146 56 144C64 142 70 135 82 135';
+    const inner=large?'M47 151Q49 146 60 143Q72 136 84 136':'M49 151Q56 145 64 144Q73 138 84 138';
+    return pair(path(rise+'L91 161L63 165Z',b)
+      +line(rise,lit(b,.23),1.1,.84)
+      +path(inner+'L91 158L57 157Z',shadow)
+      +path('M55 150C67 143 73 141 82 141L84 153Z',lining)
+      +path('M69 145Q75 141 81 140L84 152L73 150Z',shadow,.58)
+      +line('M52 147Q59 143 63 143',lit(b,.56),1.1,.66));
+  }
+  function hoodFront(index,b,a){
+    const large=index===1||index===15,printed=index>=32;
+    const dark=mix(b,'#0b0c1a',.51),light=lit(b,.48),edge=index===31?a:light;
+    const id='pq-hood-'+(++serial);
+    const fabric='url(#'+id+')';
+    const ridge=large?'M44 150C53 144 72 146 80 150C85 155 89 158 95 161Q65 163 50 159Q41 156 44 150Z':
+      'M45 151C52 148 72 146 80 150C83 154 89 158 94 160Q71 161 55 158Q45 157 45 151Z';
+    const neckline='M75 149C76 149 77 148 79 147C87 160 113 160 121 147Q124 149 125 149';
+    const x=index===1?80:index===31?76:index===15?71:73;
+    const y=large?156:155.6;
+    const cord=printed?a:cream,tip=index===15?a:brass;
+    const outline=mix(cord,'#10111e',.67);
+    function lace(right){
+      const length=(large?29:26)+(right?1.6:0);
+      const end=printed?-5:index===15?-2:-3;
+      const d='M0 0C-1 6 '+(end-2)+' 10 '+end+' '+length;
+      return g('translate('+x+' '+y+')',stud(0,0,2.45,index===31?ink:'#ba9764')
+        +dot(0,0,1.56,'#1b1524')
+        +line(d,'#080612',4.2,.17)+line(d,outline,3.3,.83)+line(d,cord,2.32)
+        +line(d,ivory,.74,.52)
+        +g('translate('+end+' '+(length-.7)+')',line('M0 0V4',outline,3.25)
+          +line('M0 0V4',tip,2.64)+line('M-.52 0V3',ivory,.95,.93)));
+    }
+    return '<defs>'+grad(id,[[0,lit(b,.26)],[34,lit(b,.09)],[74,b],[100,shade(b,.25)]],'y')+'</defs>'
+      +line(neckline,dark,5.5,.75)+line(neckline,b,3.5)+line(neckline,light,.8,.55)
+      +pair(g('translate(0 1.7)',path(ridge,dark,.31))+path(ridge,fabric)
+        +path('M48 154Q62 150 72 152Q56 152 51 156Z',dark,.45)
+        +line('M49 151Q66 145 80 152',edge,index===31?2.8:1.55,.91)
+        +stitch('M53 157Q63 159 68 158',light,.74)
+        +path('M77 152Q82 157 93 160Q83 159 77 156Z',dark,.5))
+      +lace(false)+g('translate(200 0) scale(-1 1)',lace(true));
+  }
   function outfit(index,base,accent){
     const b=hex(base,'#a2b8c5'),a=hex(accent,'#d99d8b');
     const id='pq-fabric-'+(++serial)+'-';
@@ -53,21 +101,8 @@
         break;
       }
       case 1:{
-        // Capucha rematada con canalé y cordones.
-        extra+=grad(id+'hood',[[0,lit(b,.37)],[40,lit(b,.14)],[100,shade(b,.28)]],'d');
-        s=body('Q100 186 120 146',B)+
-          pair(path('M79 143Q62 136 50 148Q46 161 61 171Q79 181 100 176L100 166Z',ink,.22))+
-          pair(path('M83 146Q67 130 53 141C41 150 56 165 73 170L100 176V164Z',url('hood'))+
-            path('M82 144Q64 133 57 145Q64 159 100 171L100 164Q85 154 82 144Z',D)+
-            path('M81 144Q64 138 60 145Q72 150 86 156Z',a,.84)+
-            line('M56 143Q52 147 61 154Q74 162 98 173',H,2,.85)+
-            stitch('M52 153Q62 167 91 172',ivory,.42))+
-          path('M77 164Q90 165 103 170L99 176Z',ink,.2)+
-          pair(path('M68 208L77 192H100V209Z',D,.28)+line('M68 208L77 192H100',H,1.2)+
-            stud(84,171,2.45)+dot(84,171,.95,D)+
-            line('M84 172C81 181 86 183 82 189',ink,3.8,.22)+
-            line('M83.5 171C80 180 85 183 81 188',cream,2.4)+
-            line('M82 187L81 191',brass,2.9)+line('M81 187L80 190',ivory,.8));
+        s=body(crew,B)+hoodFront(index,b,a)+
+          pair(path('M68 208L77 192H100V209Z',D,.28)+line('M68 208L77 192H100',H,1.2));
         break;
       }
       case 2:{
@@ -213,5 +248,5 @@
     }
     return '<g class="pq-threads" stroke="none" stroke-linecap="round" stroke-linejoin="round"><defs>'+defs+extra+'</defs>'+s+'</g>';
   }
-  window.piqueOutfit=outfit;
+  window.piqueOutfit=Object.assign(outfit,{hoodBack,hoodFront});
 })();

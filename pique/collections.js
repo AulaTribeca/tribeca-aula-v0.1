@@ -81,15 +81,7 @@
     const sleeves=()=>pair(P('M69 150Q50 156 39 170Q31 182 28 208H60Q57 176 69 150Z',A)
       +P('M46 164Q53 160 60 158Q44 173 37 199L31 198Z',ivory,.13)
       +L('M69 150Q58 176 60 205',ink,2,.19)+seam('M66 153Q55 175 58 205'));
-    const drawstrings=(y=160)=>pair(pin(75,y,2.4)+C(75,y,1,ink)
-      +L('M75 '+y+'q-6 7-5 25',ink,3.8,.26)+L('M75 '+y+'q-7 7-6 25',a,2.5)+L('M75 '+y+'q-7 7-6 25',ivory,.77,.62)
-      +L('M69 '+(y+24)+'v5',copper,3)+L('M68.6 '+(y+24)+'v4',ivory,1.1));
-    const hood=(lining=a)=>pair(P('M79 143Q56 129 44 147Q36 168 99 171L104 160Z',ink,.21)
-      +P('M80 141Q59 127 45 144Q39 159 100 168L102 159Z',hoodB)
-      +P('M82 144Q63 133 52 146Q65 156 101 164L100 159Z',dark)
-      +P('M80 143Q67 136 56 146L92 157Z',lining)
-      +L('M51 144Q49 152 94 164',light,1.7,.89)+seam('M47 148Q50 158 89 165',ivory,.54)
-      +P('M69 155L96 165L100 161Z',ink,.2));
+    const hood=()=>window.piqueOutfit.hoodFront(index,b,a);
     const pouch=()=>pair(P('M72 206L77 193L100 192V206Z',ink,.13)+L('M73 204L78 193L100 192',light,1.45,.8)+seam('M77 205L81 195H99'));
     const zip=(y=156)=>L('M100 '+y+'V208',ink,6,.22)+L('M100 '+y+'V208',dark,2.8)
       +L('M100 '+y+'V208',ivory,2.1,.85,'1 1.55')+L('M101.8 '+y+'V208',light,.8)
@@ -102,10 +94,20 @@
       return L(wide?'M'+x+' '+y+'Q'+(x-12)+' 164 '+(x-12)+' 194':'M'+x+' '+y+'L'+(x-9)+' 183',a,3.1);
     }).join(''));
     const field=(x,y,w,h,r,c)=>'<rect x="'+(x-w/2)+'" y="'+(y-h/2)+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>';
-    const workLabel=(y,w=59)=>field(100,y+1,w+1,19,4,dim(b,.55))+field(100,y,w,18,4,ivory)
-      +field(100,y,w-2,16,3,'#932e39')+field(100,y,w-6,13,2,'#192e48')
-      +type('DICKIES',100,y,w-12,9.7,ivory,-.1,1.52)
-      +pair(pin(100-w/2+2,y,1.1));
+    // Insignia ovalada, herradura y letras de parche en dos tamaños.
+    const workLabel=(y,w=59)=>{
+      const blue='#00365d',red='#c60029',yellow='#ffdc23',white='#fffefa';
+      const oval=(rx,ry,c)=>'<ellipse rx="'+rx+'" ry="'+ry+'" fill="'+c+'"/>';
+      const ribbon='M-39-9H47Q51-9 49-6L40 8Q39 9 37 9H-48Q-51 9-49 6L-41-7Q-40-9-39-9Z';
+      const holes=[[4,18],[10,17],[16,15],[21,12]].map(([x,y])=>C(x,y,1.35,red)+C(x,-y,1.35,red)).join('');
+      const patch=oval(40,28,white)+oval(39,27,blue)+oval(37.8,25.9,white)+oval(36.8,24.8,red)
+        +L('M-16-14C32-31 38 29-16 14',yellow,6.1)+holes
+        +P('M-23-16L-18-17L-16-11L-21-10ZM-23 16L-18 17L-16 11L-21 10Z',yellow)
+        +L('M-12-11V11',yellow,3.8)+L(ribbon,white,3.2)+L(ribbon,blue,1.8)+P(ribbon,white)
+        +G('scale(.955 .825)',P(ribbon,blue))
+        +G('skewX(-19)', '<text x="0" y="4.65" text-anchor="middle" fill="'+white+'" stroke="'+white+'" stroke-width=".34" font-size="14.6" font-family="Georgia,DejaVu Serif,serif" font-weight="900" textLength="73" lengthAdjust="spacingAndGlyphs">Dickies</text>');
+      return G('translate(100 '+y+') scale('+w/100+')',patch);
+    };
     const racer=(y,w=41)=>type('NIKE',100,y,w,13.4,mark,-.3,1)
       +P('M77 '+(y+9)+'l39-1-3 2h-31Z',mark,.91);
     const sports=(y,w=49)=>type('adidas',100,y,w,14.2,mark,0,1.06);
@@ -122,7 +124,7 @@
         break;
       case 33:
         s=torso()+pair(P('M63 155L39 171L32 190L57 176Z',A)
-          +L('M44 173L61 161',ivory,1.4)+seam('M64 158L57 182'))+hood()+pouch()+drawstrings()
+          +L('M44 173L61 161',ivory,1.4)+seam('M64 158L57 182'))+hood()+pouch()
           +P('M87 169L94 160L97 164L102 157L106 164L116 159L113 170L109 185L93 191L98 180Z',a,.72)
           +field(100,176.8,56,17.4,4,dim(b,.57))
           +type('POKÉMON',100,178,50,10.6,thread(dim(b,.57),a),0,1.34)
@@ -130,7 +132,7 @@
         break;
       case 34:
         s=torso()+pair(denim('M59 157Q68 163 61 203')+P('M48 171L54 195L45 183Z',dark,.68))
-          +hood(dim(b,.43))+drawstrings(159)+pouch()+workLabel(179,54);
+          +hood()+pouch()+workLabel(179,54);
         break;
       case 35:
         s=torso()+sleeves()+zip(154)
@@ -148,7 +150,7 @@
         break;
       case 37:
         s=torso()+pair(P('M47 168L70 158L49 181Q48 172 47 168Z',a,.73)
-          +L('M54 181L64 168',ivory,2,.77))+hood()+drawstrings()+pouch()
+          +L('M54 181L64 168',ivory,2,.77))+hood()+pouch()
           +G('rotate(-6 100 178)',racer(178,39))
           +pair(L('M76 186L74 190M79 187L77 191',mark,1.55));
         break;
@@ -170,7 +172,7 @@
           +L('M80 187H120',mark,1.4,.75);
         break;
       case 41:
-        s=torso()+stripes(true)+hood()+pouch()+drawstrings()+sports(178,45);
+        s=torso()+stripes(true)+hood()+pouch()+sports(178,45);
         break;
       case 42:
         s=torso()+rib(a,4.4)+pair(P('M70 150Q58 169 62 192L68 204Q64 180 72 169Z',a,.58)
@@ -180,7 +182,7 @@
         break;
       case 43:
         s=torso()+sleeves()+pair(L('M44 171L62 178',b,4)+L('M41 175L61 183',b,1.7))
-          +hood()+pouch()+drawstrings(159)
+          +hood()+pouch()
           +field(100,178,53,16,2,a)+type('GUESS',100,178,47,10.9,thread(a,b),0,2.4)
           +pair(L('M83 188H97',mark,1.4))+star(100,189,.61,mark);
         break;

@@ -10,17 +10,17 @@ const skin=pigments('ffe4d1 f8d6bf f9c8ac ebb894 e9b298 d99b75 c88d69 b87853 a46
 const clothNames='Marfil|Arena|Avellana|Teja|Vino|Rosa té|Miel|Salvia|Eucalipto|Abeto|Bruma|Denim|Marino|Malva|Ciruela|Carbón'.split('|');
 const labels=[[],['Ovalada','Redonda','Corazón','Angular','Alargada','Mejillas','Diamante','Cuadrada'],
  Array.from({length:12},(_,i)=>'Tono '+(i+1)),
- ['Largo liso','Semirrecogido','Seis twists','Dos twists','Bob rizado','Mullet ondulado','Degradado','Coleta larga','Extralargo','Ondas al centro',...piqueHairLabels,...piqueWildNames,...piqueRingletNames,...piqueShortNames,...piqueCoilNames],
+ ['Largo liso','Semirrecogido','Seis twists','Dos twists','Bob rizado','Mullet ondulado','Degradado','Coleta larga','Extralargo','Ondas al centro',...piqueHairLabels,...piqueWildNames,...piqueRingletNames,...piqueShortNames,...piqueCoilNames,...Array(8).fill('')],
  'Tinta|Café|Castaño|Nogal|Caramelo|Rubio oscuro|Miel|Trigo|Cobre|Caoba|Berenjena|Ceniza|Plata|Rosa viejo|Azul humo|Verde mar'.split('|'),
  ['Natural','Almendrados','Grandes','Con pestañas','Relajados','Sonrientes','Guiño','Mirada lateral'],
  ['Negro','Café','Castaño','Miel','Avellana','Verde','Petróleo','Azul','Gris','Violeta'],
  ['Suaves','Rectas','Arqueadas','Pobladas','Finísimas','Alzadas','Decididas','Asimétricas'],
  ['Sonrisa','Serena','Risa','Curiosa','Media sonrisa','Dientes','Labios','Asombro','Pícara','Silbido'],
  ['Natural','Pecas','Lunar','Rubor','Tiritas','Estrellitas','Corazones','Pecas y rubor','Rayas','Luz'],
- ['Sin gafas','Redondas','Cuadradas','Ovaladas','De gato','Aviador','Montura fina','De sol','Rectangulares','Retro'],
- ['Sin gorro','Gorro de lana','Gorra','Boina','Sombrero de pescador','Diadema','Sombrero de mago','Lazo','Sombrero de paja','Pañuelo','Auriculares','Corona',...Array(8).fill('')],
+ ['Sin gafas','Redondas','Cuadradas','Ovaladas','De gato','Aviador','Montura fina','De sol','Rectangulares','Retro',...Array(3).fill('')],
+ ['Sin gorro','Gorro de lana','Gorra','Boina','Sombrero de pescador','Diadema','Sombrero de mago','Lazo','Sombrero de paja','Pañuelo','Auriculares','Corona',...Array(22).fill('')],
  ['Sin pendientes','Perlas','Aros','Lunas','Estrellas','Cristal','Cerezas','Corazón','Asimétricos','Flor'],
- ['Camiseta','Sudadera','Varsity','Jersey','Polo','Peto','Gabardina','Marinera','Blazer','Cuello bobo','Vaquera','Capa real',...Array(32).fill('')],
+ ['Camiseta','Sudadera','Varsity','Jersey','Polo','Peto','Gabardina','Marinera','Blazer','Cuello bobo','Vaquera','Capa real',...Array(44).fill('')],
  clothNames,clothNames,['Vainilla','Avena','Melocotón','Arcilla','Rosa','Brezo','Limón','Pistacho','Té verde','Menta','Lago','Cielo','Aciano','Lavanda','Lila','Piedra'],
  ['Liso','Rayas','Puntos','Cuadros','Chispas','Flores','Nubes','Supernova'],
  ['Sutil','Botón','Recta','Redonda','Ancha','Pecas','Aguileña','Respingona'],
@@ -31,13 +31,13 @@ const labels=[[],['Ovalada','Redonda','Corazón','Angular','Alargada','Mejillas'
  [],[],[],[],[],[],
  ['Del peinado','Liso','Ondulado','Rizado','Afro','Trenzado'],[],
  ['Naturales','Finos','Arco de Cupido','Carnosos','Redondeados','Anchos','Pequeños','Labio inferior'],
- ['Sin compañía','Pollito','Lunita','Gotita','Nube','Abejita','Chispa','Plántula','Bola de polvo','Planeta','Burbujita','Miniovni'],
+ ['Sin compañía','Pollito','Lunita','Gotita','Nube','Abejita','Chispa','Plántula','Bola de polvo','Planeta','Burbujita','Miniovni',...Array(4).fill('')],
  ['Pequeños','Medianos','Normales','Grandes','Muy grandes'],['Original','En espejo'],[],[],['Juntos','Próximos','Normal','Separados','Muy separados'],
  ...[5,5,5,5,5,0,5,5].map(n=>Array(n).fill(''))];
 
 const colors={2:skin,4:hair,6:iris,14:fabric,15:fabric,16:paper,20:fabric,24:pigments('bb645a e49882 9d494b b77867 bc8382 824648 c49082 a66053 ce7378 8f4e62 734741 764041'),25:hair,26:fabric,27:fabric,28:fabric,29:hair,31:hair,36:pigments('fffaf1 fff3ce ece2d2 ffffff fdeee1 e9d2ac d9b978 c9cae2'),37:fabric,44:hair};
 const AUTO=16777216,hex=n=>'#'+n.toString(16).padStart(6,'0'),rgb=s=>parseInt(s.slice(1),16);
-const max=[102,7,16777215,99,16777215,7,16777215,7,9,9,9,19,9,43,16777215,16777215,16777215,7,7,9,16777215,5,7,7,16777215,16777216,16777215,16777215,16777215,16777216,5,16777216,7,11,4,1,16777215,16777215,4,4,4,4,4,4,16777216,4,4];
+const max=[102,7,16777215,107,16777215,7,16777215,7,9,9,12,33,9,55,16777215,16777215,16777215,7,7,9,16777215,5,7,7,16777215,16777216,16777215,16777215,16777215,16777216,5,16777216,7,15,4,1,16777215,16777215,4,4,4,4,4,4,16777216,4,4];
 const defaults=[2,2,2,2,2,AUTO,2,2];
 const cuts=[0,1,2,4,5,6,7,8,3,9,16,19,12,22,15,20,34,41,38,47,45,43,40,49];
 const tones=[1,0,0,3,0,2,6,6,0,3,0,1,2,1,8,0,14,13,7,4,9,11,15,10];
@@ -185,12 +185,12 @@ function portrait(args,mood='idle'){
  
  const stripes=streak===AUTO?undefined:hex(streak);
  // El cambio de textura modifica el volumen y el contorno además de los mechones.
- const hairstyle=i=>i<10?piqueRealHair(i,h,stripes):i<34?piqueHair(i-10,h,stripes):i<50?piqueWildHair(i-34,h,stripes):i<66?piqueRinglets(i-50,h,stripes):i<86?piqueShortcuts(i-66,h,stripes,k):piqueCoils(i-86,h,stripes,k);
- const isShort=i=>i>=66||[6,10,11,12,17,18,22,27,29,30,32,34,35,38,40,43].includes(i);
+ const hairstyle=i=>i<10?piqueRealHair(i,h,stripes):i<34?piqueHair(i-10,h,stripes):i<50?piqueWildHair(i-34,h,stripes):i<66?piqueRinglets(i-50,h,stripes):i<86?piqueShortcuts(i-66,h,stripes,k):i<100?piqueCoils(i-86,h,stripes,k):piqueSpecialHair(i-100,h,stripes,k);
+ const isShort=i=>i>=66&&i<104||[6,10,11,12,17,18,22,27,29,30,32,34,35,38,40,43].includes(i);
  const short=isShort(hc),mid=[4,5,13,16,31,33,54,55,56,57,63,64].includes(hc);
  const ties=[7,15,21,24,28,36,41,44,49,58,59,60,61].includes(hc);
- const variants=short?[hc,6,74,91,95,30]:ties?[hc,7,28,58,41,47]:mid?[hc,13,4,63,56,19]:[hc,0,9,50,57,19];
- const chosen=texture===0||hc>=34&&hc<50&&!ties?hc:variants[texture];
+ const variants=short?[hc,6,74,91,95,30]:ties?[hc,7,28,58,15,19]:mid?[hc,13,4,63,56,19]:[hc,0,9,50,57,19];
+ const chosen=texture===0||hc>=100||hc>=34&&hc<50&&!ties?hc:variants[texture];
  const locks=hairstyle(chosen),cropped=isShort(chosen);
  const widthScale=(cropped?[.975,.99,1,1.05,1.1]:[.937,.97,1,1.07,1.14])[volume];
  const rise=[.925,.97,1,1.059,1.11][volume];
@@ -222,7 +222,30 @@ function portrait(args,mood='idle'){
   return '<g transform="translate(100 69) scale('+(flip?-widthScale:widthScale)+' '+rise+') translate(-100 -69) translate(0 '+(28*(1-stretchY))+') scale(1 '+stretchY+')">'+layer+'</g>';
  }
 
- const back=hairLayer('back');
+ // La boca de cada pieza indica dónde vuelve a salir el pelo, en las
+ // coordenadas del cráneo. Diademas, auriculares y bandas abiertas dejan la coronilla libre.
+ const brim={
+  1:[57,60,44],2:[53,56,41],3:[51,51,38],4:[56,57,38],
+  6:[57,55,48],8:[61,54,49],9:[57,63,38],12:[55,52,36],
+  13:[58,60,39],15:[56,53,39],16:[59,58,43],17:[52,55,36],
+  18:[56,53,39],22:[59,48,36],23:[62,54,41],25:[54,57,36],
+  27:[65,70,6],29:[60,51,41],32:[60,58,40],33:[58,58,42]
+ }[hat];
+ const fluffy=[1,4,12,16,23,37,38,43,45,48,50,51,52,53,54,55,56,57,58,59,61,62,63,65,103,106,107].includes(chosen)||chosen>=86&&chosen<=99;
+ const fullness=Math.max(0,Math.min(1,(fluffy ? .63 : cropped ? .06 : .32)+(volume-2)*.185));
+ const broad=[6,8,12,23,25].includes(hat),helmet=hat===27;
+ const sizeX=helmet?1:1+fullness*(brim ? (broad ? .12 : .205) : .105)+(jawWidth-2)*.012;
+ const sizeY=helmet?1:1+fullness*(brim ? .058 : .052);
+ const fit='translate(100 63) scale('+sizeX+' '+sizeY+') translate(-100 -63)';
+ if(brim){
+  const [radius,y,top]=brim,x=100-radius;
+  const edge=helmet?'M-60 151Q20 137 22 107C16 39 48 10 100 10S184 39 178 107Q180 137 260 151':
+   'M-60 130C-2 108 '+(x-12)+' '+(y+4)+' '+x+' '+y+'Q100 '+top+' '+(200-x)+' '+y+
+   'C'+(212-x)+' '+(y+4)+' 202 108 260 130';
+  defs+='<clipPath id="'+prefix+'hatFit"><path transform="'+fit+'" d="'+edge+'V320H-60Z"/></clipPath>';
+ }
+ const tuck=layer=>!layer||!brim?layer:'<g clip-path="url(#'+prefix+'hatFit)">'+layer+'</g>';
+ const back=tuck(hairLayer('back'));
  let front=hairLayer('front');
  // Los mechones largos caen a los lados del bordado al apoyarse en los hombros.
  if(outfit>=12&&!cropped&&front){
@@ -233,12 +256,13 @@ function portrait(args,mood='idle'){
    defs+='<clipPath id="'+mask+'"><rect x="'+x+'" y="'+y+'" width="'+width+'" height="'+height+'"/></clipPath>';
    return '<use href="#'+lock+'" clip-path="url(#'+mask+')" transform="matrix(1 0 '+skew+' 1 '+(-132*skew)+' 0)"/>';
   };
-  front=drape('upper',-64,-52,328,184.75,0)+drape('left',-64,132,164,146,-.17)+drape('right',100,132,164,146,.17);
+  front=drape('upper',-64,-52,328,185.6,0)+drape('left',-64,132,164,146,-.17)+drape('right',100,132,164,146,.17);
  }
+ front=tuck(front);
  const neck=P('M80 107L79 140Q79 146 67 150L100 176L133 150Q121 146 121 140L120 107Z',grad('neck',[[0,shade(k,.51)],[60,shade(k,.14)],[100,k]]))
   +P('M80 119L120 117V139L96 153L79 141Z',shade(k,.43),'opacity=".6"');
- const tailor=outfit<12?piqueOutfit:outfit<24?piqueStreet:outfit<32?piqueUniforms:piqueCollections;
- const body=portraitLayer(back)+neck+tailor(outfit,base,accent);
+ const tailor=outfit>=52?((i,b,a)=>piqueCostume(i-52,b,a)):outfit>=44?((i,b,a)=>piqueSpecialCloth(i-44,b,a)):outfit<12?piqueOutfit:outfit<24?piqueStreet:outfit<32?piqueUniforms:piqueCollections;
+ const body=portraitLayer(back)+piqueOutfit.hoodBack(outfit,base,accent)+neck+tailor(outfit,base,accent);
  const [ex,ey,ew,eh]=[[47,93,9,15],[47,93,7,11],[46,94,12,13],[45,93,13,17],[47,94,9,18],[42,92,13,15],[45,92,11,16],[45,92,11,15]][earType];
  let ears=pair((earType>=6?P(earType===6?'M54 91Q36 89 21 70Q23 105 48 110Z':'M52 90Q22 65 14 84Q31 87 28 96L47 109Z',k,'stroke="'+dim+'" stroke-width="1.5"')+L('M45 99L30 86',shade(k,.32),2):'')+
   '<g transform="translate('+ex+' '+ey+') scale('+(ew/10)+' '+(eh/15)+')">'+
@@ -352,7 +376,8 @@ function portrait(args,mood='idle'){
  const pinAt=G(ex-45,ey+eh-109,1,earrings);
  let jewellery=ear===8?pinAt+pearl(200-ex,ey+eh-3,3.6,gold):pair(pinAt);
  let frames='';
- if(g){
+ if(g>=10)frames=piqueFunnyGlasses(g-10,hex(frameColor));
+ else if(g){
   const frame=hex(frameColor),shadeFrame=shade(frame,.18),lw=g===6?1.3:g===7?3.2:2.35;
   const lens=[null,'M57 94A18.2 17.8 0 1 0 93.4 94A18.2 17.8 0 1 0 57 94','M58 84Q58 79 65 79H87Q94 79 94 85L92 102Q92 109 85 109H66Q59 109 58 102Z','M55 94A20 13.5 0 1 0 95 94A20 13.5 0 1 0 55 94','M53 80Q72 78 90 85Q98 90 90 103C83 113 63 110 60 100Z','M55 92Q56 74 87 81C102 86 89 106 75 110Q53 112 55 92','M56 94A19.2 17 0 1 0 94.4 94A19.2 17 0 1 0 56 94','M54 83Q75 79 94 85L91 100C84 112 60 111 57 100Z','M55 85Q73 83 94 85L91 102Q74 107 58 102Z','M56 87L65 79H84L94 87V101L86 109H64L56 101Z'][g];
   frames=pair(L('M47 87L59 88',shadeFrame,lw)+P(lens,g===7?'#303043f5':'#e5f6ff18','stroke="'+frame+'" stroke-width="'+lw+'"')+L('M64 91l4-5m1 4 2-2','#ffffff86',1.5))+L('M94 91Q100 87 106 91',frame,lw)+(g===5?L('M86 82Q100 80 114 82',frame,lw-1):'')
@@ -360,7 +385,7 @@ function portrait(args,mood='idle'){
 
  if(frames)frames='<g transform="translate(0 -5)">'+frames+'</g>';
  const hem=shade(metal,.24),shine=lite(metal,.28),brass='#d5a74e';
- let cap=hat>=12?piqueCaps(hat,metal):'';
+ let cap=hat>=20?piqueSpecialCap(hat-20,metal):hat>=12?piqueCaps(hat,metal):'';
  switch(hat){
  case 1:cap=pearl(100,16,12,metal)+P('M43 62C44 1 156 1 157 62Z',opt)+P('M39 54Q100 36 161 54L161 71Q100 55 39 71Z',metal,'stroke="'+hem+'" stroke-width="1"')+Array.from({length:20},(_,i)=>G(43+i*6,49+.0023*(i*6-57)**2,1,L('M0 0v12',shine,2))).join('')+P('M124 50l17 3-2 12-17-3Z',ivory)+heart(132,57,.58,metal);break;
  case 2:cap=P('M44 65C43 5 149 1 156 57Q103 46 44 65',opt)+L('M94 21Q70 30 73 58M95 21Q120 28 122 53',hem,1.3)+E(94,21,6,3,metal)+P('M44 64Q99 42 155 56Q184 69 151 68Q97 59 44 67',hem)+L('M48 64Q104 47 157 60',shine,2)+star(96,38,1.33,ivory);break;
@@ -375,10 +400,12 @@ function portrait(args,mood='idle'){
  case 11:cap=P('M59 60L48 25L76 40L100 13L123 40L152 25L141 60Q105 52 59 60','#eabc66','stroke="#c28937" stroke-width="2"')+pair(pearl(49,25,5.4)+pearl(70,49,3.8,ivory))+pearl(100,14,5.6)+L('M61 59Q100 53 139 59',brass,7)+L('M61 57Q100 51 139 57','#ffeca2',2)+P('M100 28L111 39L100 51L89 39Z',opt,'stroke="#fff2b0" stroke-width="2"');break;
  }
 
+ if(cap)cap='<g transform="'+fit+'">'+cap+'</g>';
  const clipArt=['',L('M46 69L64 57',shade(pin,.28),7)+L('M46 68L64 56',lite(pin,.14),4),L('M43 69L60 57M48 74L65 62',pin,3.9),petal(53,61,1.6,pin),star(54,58,1.75,pin)+star(69,53,.76,pin),heart(53,60,1.46,pin),pair(L('M44 68L62 57',pin,6)+star(55,61,.64,lite(pin,.3))),pair(petal(48,66,1.13,lite(pin,.3))+petal(61,56,.82,lite(pin,.3))),G(55,59,1,P('M0 5Q-20-6-4-16Q5-5 0 5M0 5Q3-15 18-10Q15 6 0 5',pin)+pearl(0,5,4,pin)),bow(55,58,1.1,pin,-31)][clip];
 
  let pal='';
- if(companion){
+ if(companion>=12)pal=piqueShoulder(companion-12);
+ else if(companion){
  const c=['','#ffda86','#ffdf9a','#74bdcc','#fffaf2','#f6c164','#ffcb73','#b5d58c','#524357','#c6a9dc','#cae6f4','#9dd2c6'][companion];
  const edge=shade(c,.18);
  const orb=C(0,0,17,edge)+C(0,-1,16,c)+E(-6,-9,4,2,'#ffffff8a');
@@ -396,7 +423,7 @@ function portrait(args,mood='idle'){
  pal='<g class="pva-pal">'+G(158,145,.99,form+G(companion===2?-6:companion===5?-4:0,companion===11?-4:companion===2?3:0,companion===2?.76:1,C(-5,-1,2.1,t)+C(5,-1,2.1,t)+(companion===1?'':L('M-2 3Q0 5 2 3',t,1.4))))+'</g>'
  }
  const style=['idle','enter','still','miss','hit','win'].includes(mood)?mood:'still';
- return '<svg class="pva pva-'+style+'" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 200 200" stroke-linecap="round" stroke-linejoin="round" style="--pva-delay:-'+((face*31)%89)/19+'s"><defs>'+defs+'</defs><g clip-path="url(#'+prefix+'crop)">'+C(100,100,99,bgfill)+bgMarks(pat)+'<g class="pva-figure">'+body+portraitLayer(ears+features+front+jewellery+frames+cap+clipArt)+'</g>'+pal+'</g>'+C(100,100,98.5,'none','stroke="#352b3917" stroke-width="1"')+'</svg>'
+ return '<svg class="pva pva-'+style+'" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 200 200" stroke-linecap="round" stroke-linejoin="round" style="--pva-delay:-'+((face*31)%89)/19+'s"><defs>'+defs+'</defs><g clip-path="url(#'+prefix+'crop)">'+C(100,100,99,bgfill)+bgMarks(pat)+'<g class="pva-figure">'+body+portraitLayer(ears+tuck(features)+front+jewellery+frames+clipArt+cap)+(companion>=12?pal:'')+'</g>'+(companion<12?pal:'')+'</g>'+C(100,100,98.5,'none','stroke="#352b3917" stroke-width="1"')+'</svg>'
 }
 
 window.avatarHTML=portrait;

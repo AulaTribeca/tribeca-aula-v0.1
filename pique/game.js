@@ -41,16 +41,19 @@ function wardrobe(){
  root.className='scene dress';
  root.innerHTML='<div id="dressing"></div>';
  const look=PiqueLooks.presets[24].slice();
- const demoRacks=new Map([['marcas',['Marcas',32]],['uniformes',['Uniformes',24]],['urbana',['Urbana y hip hop',12]],['preppy',['Preppy',18]],['bananas',['Bananas',30]]]);
+ const demoRacks=new Map([['marcas',['Marcas',32]],['uniformes',['Uniformes',24]],['urbana',['Urbana y hip hop',12]],['preppy',['Preppy',18]],['estampados',['Estampados',30]],['disfraces',['Disfraces',52]]]);
  const outfit=route.has('vestuario')&&demoRacks.get(route.get('ropa'));
  if(outfit){
   piqueCloset.change(look,13,outfit[1]);
   if(outfit[1]===24)piqueCloset.change(look,11,12);
  }
- drawDress($('dressing'),{look,rack:outfit?.[0]},[true,true,true],async()=>leaveWardrobe(),true);
+ const test=route.get('extras');
+ if(test==='bandanas')piqueCloset.change(look,11,13);
+ if(test==='gorros'){look[39]=4;piqueCloset.change(look,11,1);look[20]=PiqueLooks.rgb('#475f89')}
+ drawDress($('dressing'),{look,rack:outfit?.[0],test,shop:route.has('tienda')},null,async()=>leaveWardrobe(),true);
 }
 function leaveWardrobe(){
- route.delete('vestuario');route.delete('ropa');
+ route.delete('vestuario');route.delete('ropa');route.delete('tienda');route.delete('extras');
  history.replaceState(null,'',location.pathname+location.search+(route.size?'#'+route.toString():''));
  if(identity)return start();
  return boot();
@@ -77,14 +80,32 @@ async function start(initial=false){
  }
  }catch(e){if(run===epoch)fail(e.message)}
 }
+async function redeem(sku,price){
+ if(!sku)return (await call('store')).wallet;
+ return call('exchange',{sku,price})
+}
+async function myWardrobe(){
+ const version=epoch;
+ const data=await call('store');
+ if(version!==epoch)return;
+ invalidate();
+ $('subtitle').textContent='Mi vestuario';
+ root.className='scene dress';
+ root.innerHTML='<div id="dressing"></div>';
+ drawDress($('dressing'),{look:data.look||PiqueLooks.presets[24],personal:true,shop:true},data.wallet,async ({look})=>{
+  const run=epoch;
+  await call('save_outfit',{look});
+  if(epoch===run){toast('Avatar guardado para tu próxima partida.');await start()}
+ },false,redeem);
+}
 function joinView(){
  const deck=home.decks.find(d=>d.id===focus);
  $('subtitle').textContent=deck?.title||'Tribeca Aula';
  let linked=focus&&deck;
  root.innerHTML='<section class="center welcome"><div class="mascots">'+[PiqueLooks.presets[26],PiqueLooks.presets[24],PiqueLooks.presets[25]].map(l=>av(l,'idle')).join('')+'</div><div><h1 class="logo">PIQUE</h1><p class="kicker">'+(linked?esc(deck.title):'Tribeca Aula')+'</p></div>'+
  '<form id="enter"><label for="code">PIN de la partida</label><input id="code" required inputmode="numeric" autocomplete="off" placeholder="000000" pattern="[0-9]{6}" maxlength="6" aria-describedby="warn"><button class="primary">Entrar en la sala →</button><div id="warn" role="alert"></div></form>'+
- (home.resume?button('resume','Volver a mi partida'):'')+
- (home.rooms.length?button('played','Mis resultados'):'')+'</section>';
+ '<div class="pqs-home">'+(home.resume?button('resume','Volver a mi partida'):'')+button('shop','Tienda y vestuario','record')+
+ (home.rooms.length?button('played','Mis resultados'):'')+'</div></section>';
  $('enter').onsubmit=e=>{e.preventDefault();expand();join($('code').value.trim())}
 }
 async function join(pin){
@@ -157,7 +178,7 @@ function accept(s,since,redraw=false){
   $('subtitle').textContent=s.title;
   if(mode==='dress'){
    root.innerHTML='<div class="salonhead"><span class="kicker">En directo</span><span id="counts"></span>'+button('history','Histórico')+'</div><div id="dressing"></div>';
-   drawDress($('dressing'),me,s.flags,v=>act('style',v),false,s.earnedHits)
+   drawDress($('dressing'),me,s.wallet,v=>act('style',v),false,redeem)
   }else if(mode==='lobby')lobby(s);
   else if(mode==='end'){finale(s,old?.id===s.id&&old.phase!=='end');onExit();if(s.complete){FX.play('win');piqueBurst()}}
   else if(mode==='pause')root.innerHTML='<div class="center"><span class="kicker">Pregunta '+s.n+' / '+s.total+'</span><h1 class="pauseTitle">En pausa</h1><p>Quedan '+Math.ceil(s.remaining/1000)+' segundos</p>'+panel(s,button('next','Reanudar →','primary'))+'</div>';
@@ -242,10 +263,9 @@ setInterval(tick,90);
 function finale(s,justFinished){
  const sorted=s.players,complete=s.complete,top=sorted.slice(0,3);
  const me=sorted.find(p=>p.me);
- const prizes=complete&&me&&!s.host&&Number.isInteger(s.earnedHits);
- const won=prizes&&justFinished?piqueCloset.brand.filter(i=>piqueCloset.goal(i)<=s.earnedHits&&piqueCloset.goal(i)>s.earnedHits-me.hits):[];
- const reward=prizes?button('achievements',won.length?'+'+won.length+' prendas':'Logros',won.length?'minor pqc-unlock':'minor'):'';
- const reveal=won.length?'<div class="pqc-reveal"><b>¡Has conseguido '+won.length+' prendas!</b><div>'+won.slice(-4).map(i=>'<span>'+piqueCloset.garment(PiqueLooks.normal(me.look),i)+'</span>').join('')+'</div></div>':'';
+ const hasWallet=complete&&me&&!s.host&&s.wallet;
+ const reward=hasWallet?button('shop','Tienda','minor pqc-unlock'):'';
+ const reveal=hasWallet?'<div class="pqc-reveal"><b>'+(justFinished?'+'+me.points+' puntos':'Puntos de la partida · '+me.points)+'</b><span>Saldo disponible · '+Number(s.wallet.balance).toLocaleString('es-ES',{useGrouping:'always'})+' pts</span></div>':'';
  const rank=p=>sorted.findIndex(x=>x.points===p.points)+1;
  const heads=sorted.filter(p=>p.points===sorted[0]?.points);
  root.innerHTML='<div class="finishTop"><p class="kicker">'+esc(s.title)+'</p><h1>'+(complete?(heads.length>1?'¡Empate!':'¡Gana '+esc(sorted[0]?.nick||'el equipo')+'!'):'Partida cerrada')+'</h1></div>'+
@@ -286,11 +306,9 @@ document.addEventListener('click',async e=>{
  if(cmd==='resume'||cmd==='previous'){if(modal.open)modal.close();await enter(await call('state',{room:id||home.resume}));return}
  if(cmd==='played'){played();return}
  if(cmd==='viewhistory'){modal.close();return api.history(id)}
- if(cmd==='achievements'){
-   const demo=!!document.querySelector('.pqd-demo');
-   const me=state?.players?.find(p=>p.me);
-   if(demo||me)popup(demo?'Logros de Pique':'Mis logros',piqueCloset.progress(PiqueLooks.normal(me?.look||PiqueLooks.presets[24]),demo?0:Number(state?.earnedHits||0),demo),'achievements');
-   return;
+ if(cmd==='shop'&&!project&&!home?.host){
+  if(state&&state.phase!=='end')return;
+  await myWardrobe();return
  }
  if(!state)return;
  if(cmd==='history')return api.history(state.quiz);

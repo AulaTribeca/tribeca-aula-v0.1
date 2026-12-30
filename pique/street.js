@@ -110,12 +110,7 @@
       case 15:{
         // Capucha extragrande y relámpago de pintura en varias pasadas.
         const bolt='M89 164L110 161L102 173L119 169L93 195L97 181L82 185Z';
-        s=body(crew,B)+pair(path('M81 140Q60 126 47 145Q39 162 75 172L100 164Z',B)
-          +path('M83 146Q62 129 54 145Q66 160 100 164Z',D)
-          +path('M79 144Q67 137 59 144Q67 152 81 153Z',A)
-          +line('M48 147Q52 163 87 166',H,2,.73)+stitch('M48 154Q55 166 80 169',H)
-          +stud(70,163,2.3,cream)+line('M70 163Q69 175 74 185',D,3.8)+line('M70 163Q69 175 74 185',cream,2.1)
-          +line('M73 182L75 186',a,3.1))
+        s=body(crew,B)+window.piqueOutfit.hoodFront(index,b,a)
           +path('M72 181L90 168L86 166L125 160L115 170L128 175L105 189L113 182L81 191L89 179Z',D)
           +line('M86 182V190M114 172V185M118 177V181',a,2.1)
           +line(bolt,D,4.1)+g('translate(2 2)',path(bolt,ivory))+path(bolt,A)
