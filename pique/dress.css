@@ -315,3 +315,10 @@ body:has(#dressing) #showstage{opacity:.42;filter:saturate(.6)}
  .pqc-progress>p{font-size:12px;line-height:1.25}
  .pqc-progress section strong{font-size:12px}
 }
+@media (orientation:landscape) and (max-width:600px){
+ .pqc-progress>div{grid-template-columns:repeat(3,minmax(0,1fr));margin:4px auto;gap:4px}
+ #modal[data-mode=achievements] #dlgbody{padding:4px 10px 6px}
+ .pqc-progress section{padding-block:1px}
+ .pqc-progress section span{width:min(50%,18dvh)}
+ .pqc-progress>p{font-size:11px}
+}
