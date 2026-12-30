@@ -93,24 +93,76 @@
   }
   window.drawLibrary=(root,home,focus,api)=>{
     if(!home?.host){root.replaceChildren();return;}
-    const decks=[...(home.decks||[])], rooms=home.rooms||[];
+    const trash=home.trash||[], rooms=home.rooms||[];
+    const removed=new Set(trash.map(d=>d.id));
+    const decks=[...(home.decks||[]).filter(d=>!removed.has(d.id)),...trash];
+    const bin=icon('M3 6h18M10 10v7m4-7v7M5 6l1 14q0 1 1 1h10q1 0 1-1l1-14M9 6V3h6v3');
+    const restore=icon('M4 4v6h6M4 10a8.6 8.6 0 1 1 1.5 8');
+    const active=d=>rooms.some(r=>r.quiz===d.id&&r.phase!=='end');
+    let inTrash=false,pending=false,cards=[],lastMove=0;
+    const saved=[null,null];
     const priority=d=>d.id===focus?-1:edition.indexOf(d.id)<0?edition.length:edition.indexOf(d.id);
     decks.sort((a,b)=>priority(a)-priority(b));
     const filters=[['course','Nivel'],['subject','Materia'],['unit','Unidad'],['book','Libro']];
     const box=document.createElement('div');
     box.className='lib-host';
-    box.innerHTML=`<div class="lib-top"><h1>Mis piques</h1><button type="button" class="lib-wardrobe"><span class="ava">${window.avatarHTML(PiqueLooks.presets[1],"still")}</span>Vestuario</button><button type="button" class="lib-refresh" aria-label="Actualizar biblioteca">${icon('M20 5v5h-5m-11 9v-5h5m-5-5a8.3 8.3 0 0 1 15-2l1 3M4 14l1 3a8.3 8.3 0 0 0 15-2')} <span>Actualizar</span></button></div>
+    box.innerHTML=`<div class="lib-top"><h1>Mis piques</h1><button type="button" class="lib-bin"></button><button type="button" class="lib-wardrobe" aria-label="Vestuario" title="Vestuario"><span class="ava">${window.avatarHTML(home.demo_look||PiqueLooks.presets[1],"still")}</span>Vestuario</button><button type="button" class="lib-refresh" aria-label="Actualizar biblioteca">${icon('M20 5v5h-5m-11 9v-5h5m-5-5a8.3 8.3 0 0 1 15-2l1 3M4 14l1 3a8.3 8.3 0 0 0 15-2')} <span>Actualizar</span></button></div>
       <div class="lib-filters"><label class="lib-find">${search}<input type="search" placeholder="Buscar…" aria-label="Buscar por título, libro, materia, nivel o unidad"></label>
       <button type="button" class="lib-toggle" aria-expanded="false">${icon('M3 5h18M6 12h12M9 19h6')}<span>Filtros</span></button>
       <div class="lib-selects">${filters.map(([prop,label])=>`<select aria-label="${label}"><option value="">${label}</option>${[...new Set(decks.map(d=>d[prop]).filter(Boolean))].sort().map(v=>'<option>'+esc(v)+'</option>').join('')}</select>`).join('')}</div>
       <button type="button" class="lib-reset" aria-label="Limpiar búsqueda y filtros" title="Limpiar búsqueda y filtros">×</button></div>
-      <div class="lib-grid"></div><p class="lib-empty" role="status" hidden></p>`;
+      <div class="lib-grid"></div><p class="lib-empty" role="status" hidden></p>
+      <div class="lib-notice" hidden><span role="status"></span><button type="button" class="lib-undo">Deshacer</button><button type="button" class="lib-dismiss" aria-label="Cerrar aviso">×</button></div>`;
     root.replaceChildren(box);
     const grid=box.querySelector('.lib-grid');
     const error=m=>api.toast(m);
-    box.querySelector('.lib-wardrobe').onclick=api.wardrobe;
-    box.querySelector('.lib-refresh').onclick=e=>run(e.currentTarget,()=>api.refresh(),error);
-    const cards=decks.map((d,i)=>{
+    const folder=box.querySelector('.lib-bin'),notice=box.querySelector('.lib-notice'),undo=notice.querySelector('.lib-undo');
+    const refresh=box.querySelector('.lib-refresh'),wardrobe=box.querySelector('.lib-wardrobe');
+    wardrobe.onclick=api.wardrobe;
+    refresh.onclick=e=>run(e.currentTarget,()=>api.refresh(),error);
+    const dismiss=notice.querySelector('.lib-dismiss');
+    const hideNotice=()=>{notice.hidden=true;undo.onclick=null};
+    dismiss.onclick=hideNotice;
+    function announce(d,restored){
+      notice.querySelector('span').textContent='«'+d.title+'» '+(restored?'restaurado.':'en la papelera.');
+      undo.hidden=restored;
+      undo.onclick=restored?null:e=>move(d,true,e.currentTarget);
+      notice.hidden=false;
+      (restored?dismiss:undo).focus({preventScroll:true});
+    }
+    function lock(on){
+      pending=on;
+      grid.inert=on;
+      folder.disabled=refresh.disabled=wardrobe.disabled=undo.disabled=on;
+      box.setAttribute('aria-busy',String(on));
+    }
+    async function move(d,restoring,button){
+      if(pending||!box.isConnected||removed.has(d.id)!==restoring||box.querySelector('[aria-busy="true"]'))return;
+      if(!restoring&&active(d))return;
+      // Tras quitar una tarjeta, la siguiente puede quedar justo bajo el puntero.
+      if(!restoring&&lastMove&&performance.now()-lastMove<450)return;
+      lock(true);button.setAttribute('aria-busy','true');
+      let moved=false;
+      try{
+        const result=await api.call(restoring?'restore':'trash',{quiz:d.id});
+        if(!result?.ok)throw Error('No se pudo confirmar el cambio. Actualiza la biblioteca.');
+        try{localStorage.setItem('pique.catalog.updated',String(Date.now()))}catch{}
+        if(!box.isConnected)return;
+        if(restoring){removed.delete(d.id);delete d.removed_at}
+        else{removed.add(d.id);d.removed_at=new Date().toISOString()}
+        lastMove=restoring?0:performance.now();
+        home.decks=decks.filter(d=>!removed.has(d.id));
+        home.trash=decks.filter(d=>removed.has(d.id));
+        render();
+        moved=true;
+      }catch(e){
+        if(box.isConnected)error(e?.message||'No se pudo confirmar el cambio. Actualiza la biblioteca.');
+      }finally{
+        button.removeAttribute('aria-busy');lock(false);
+        if(moved)announce(d,restoring);
+      }
+    }
+    function card(d,i){
       const sessions=rooms.filter(r=>r.quiz===d.id);
       const live=sessions.find(r=>r.phase!=='end'), past=sessions.filter(r=>r.phase==='end'&&r.complete===true);
       const el=document.createElement('article');
@@ -120,20 +172,30 @@
       const round=edition.indexOf(d.id);
       if(round>=0)el.classList.add('lib-round','lib-round-'+round);
       const face=round>=0?badge(round):window.avatarHTML?.(PiqueLooks.presets[alt?5:3],'still')||'';
-      el.innerHTML=`<div class="lib-cover">
+      const cover=`<div class="lib-cover">
         <div><div class="lib-kicker">${esc([d.course,d.subject,d.unit].filter(Boolean).join(' · '))}</div>
           <h2>${esc(d.title)}</h2><p>${esc(d.book)}</p></div>
-        <div class="lib-face" aria-hidden="true">${face}</div></div>
-        <div class="lib-body">
-        <div class="lib-data"><span>${d.times.length} preguntas · ${min===max?min:min+'–'+max} s</span>${live?'<strong>'+(live.phase==='lobby'?'En espera':live.phase==='pause'?'En pausa':'En juego')+'</strong>':''}</div>
+        <div class="lib-face" aria-hidden="true">${face}</div></div>`;
+      if(inTrash){
+        const date=new Date(d.removed_at);
+        el.innerHTML=cover+`<div class="lib-body"><div class="lib-data">En la papelera${d.removed_at&&Number.isFinite(date.getTime())?' · '+esc(when.format(date)):''}</div>
+          <button type="button" class="lib-restore" aria-label="Restaurar ${esc(d.title)}">${restore}Restaurar</button></div>`;
+        el.querySelector('.lib-restore').onclick=e=>move(d,true,e.currentTarget);
+        return el;
+      }
+      el.innerHTML=cover+`<div class="lib-body">
+        <div class="lib-data"><span>${d.times.length} ${d.times.length===1?'pregunta':'preguntas'} · ${min===max?min:min+'–'+max} s</span>${live?'<strong>'+(live.phase==='lobby'?'En espera':live.phase==='pause'?'En pausa':'En juego')+'</strong>':''}</div>
         <button type="button" class="lib-cta">${live?'Volver a la sala':'Crear sala'} <span aria-hidden="true">→</span></button>
         <div class="lib-tools"><button type="button" class="lib-inspect">${list}Preguntas</button><button type="button" class="lib-links">${chain}Vínculos (${d.unit_ids?.length||0})</button>
         <button type="button" class="lib-history">${cup}Histórico</button></div>
-        <details class="lib-sessions"><summary>Partidas anteriores (${past.length})</summary>
+        <div class="lib-foot"><details class="lib-sessions"><summary>Partidas anteriores (${past.length})</summary>
           ${past.map((r,j)=>`<div class="lib-session"><div>${esc(when.format(new Date(r.created)))}<small>Completada</small></div>
           <button type="button" data-report="${j}">Ver informe</button></div>`).join('')||'<p class="lib-summary">Todavía no hay partidas completas.</p>'}
-        </details></div>`;
-      const bind=(sel,fn)=>el.querySelector(sel).onclick=e=>run(e.currentTarget,fn,error);
+        </details>
+        <button type="button" class="lib-trash" aria-label="Eliminar ${esc(d.title)}" title="${live?'Cierra la sala para eliminar este pique':'Enviar a la papelera'}" ${live?'disabled aria-describedby="lib-reason-'+i+'"':''}>${bin}</button></div>
+        ${live?'<p class="lib-reason" id="lib-reason-'+i+'">Cierra la sala para eliminar este pique.</p>':''}</div>`;
+      el.querySelector('.lib-trash').onclick=e=>move(d,false,e.currentTarget);
+      const bind=(sel,fn)=>el.querySelector(sel).onclick=e=>{if(!pending&&el.isConnected)return run(e.currentTarget,fn,error)};
       bind('.lib-cta',async()=>{
         const state=live?await api.call('state',{room:live.id}):await api.call('create',{quiz:d.id});
         if(el.isConnected)await api.open(state);
@@ -142,26 +204,43 @@
       bind('.lib-links',async()=>{const units=await api.call('unitlist',{});if(el.isConnected)linkUnits(d,units,api)});
       bind('.lib-history',()=>api.history(d.id));
       for(const b of el.querySelectorAll('[data-report]')) b.onclick=()=>run(b,()=>api.report(past[Number(b.dataset.report)].id),error);
-      grid.append(el);
       return el;
-    });
+    }
+    function render(){
+      box.querySelector('h1').textContent=inTrash?'Papelera':'Mis piques';
+      folder.innerHTML=inTrash?icon('M20 12H4m7-7-7 7 7 7')+'Mis piques':bin+'Papelera'+(removed.size?' <b>'+removed.size+'</b>':'');
+      cards=decks.filter(d=>removed.has(d.id)===inTrash);
+      if(inTrash)cards.sort((a,b)=>Date.parse(b.removed_at)-Date.parse(a.removed_at));
+      grid.replaceChildren(...cards.map((d,i)=>card(d,i)));
+      filter();
+    }
     const searchBox=box.querySelector('input'),selects=[...box.querySelectorAll('select')],empty=box.querySelector('.lib-empty');
     const toggle=box.querySelector('.lib-toggle');
     toggle.onclick=()=>toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded')!=='true'));
     function filter(){
       let total=0;
-      cards.forEach((card,i)=>{
-        const d=decks[i],visible=selects.every((sel,j)=>!sel.value||d[filters[j][0]]===sel.value)&&matches([d.title,d.subject,d.course,d.book,d.unit].join(' '),searchBox.value);
+      cards.forEach((d,i)=>{
+        const card=grid.children[i],visible=selects.every((sel,j)=>!sel.value||d[filters[j][0]]===sel.value)&&matches([d.title,d.subject,d.course,d.book,d.unit].join(' '),searchBox.value);
         card.hidden=!visible;
         if(visible)total++;
       });
       const n=selects.filter(s=>s.value).length;
       toggle.querySelector('span').textContent=n?'Filtros ('+n+')':'Filtros';
       empty.hidden=total>0;
-      empty.textContent=decks.length?'No hay coincidencias. Cambia la búsqueda o limpia los filtros.':'Todavía no hay cuestionarios.';
+      empty.textContent=cards.length?'No hay coincidencias. Cambia la búsqueda o limpia los filtros.':inTrash?'La papelera está vacía.':removed.size?'No quedan piques en la biblioteca. Puedes recuperarlos en la papelera.':'Todavía no hay cuestionarios.';
     }
     box.querySelector('.lib-reset').onclick=()=>{searchBox.value='';selects.forEach(s=>s.value='');filter();searchBox.focus()};
     if(new URLSearchParams(location.hash.slice(1)).get('coleccion')==='nochevieja')searchBox.value='Nochevieja';
-    searchBox.oninput=filter;selects.forEach(s=>s.onchange=filter);filter();
+    folder.onclick=()=>{
+      if(pending||box.querySelector('[aria-busy="true"]'))return;
+      saved[+inTrash]={q:searchBox.value,values:selects.map(s=>s.value),open:toggle.getAttribute('aria-expanded')};
+      inTrash=!inTrash;
+      const previous=saved[+inTrash];
+      searchBox.value=previous?.q||'';
+      selects.forEach((s,i)=>s.value=previous?.values[i]||'');
+      toggle.setAttribute('aria-expanded',previous?.open||'false');
+      hideNotice();render();root.scrollTop=0;
+    };
+    searchBox.oninput=filter;selects.forEach(s=>s.onchange=filter);render();
   };
 })();

@@ -28,7 +28,7 @@
     body #inicio .pique-links .pq-join :is(a,button):hover{background:#f0ffbc!important}
     body #inicio .pique-links .pq-join :focus-visible{outline:2px solid #ffe6a3!important;outline-offset:2px!important}
     body.tribeca-preserve-v253 #inicio :is(${panel}):has(> .pique-links) :is(.ta268-material-list>.ta268-empty,.ta296-material-list>p.meta,.subject-material-list>.empty-state){display:none!important}
-    body.tribeca-preserve-v253 #inicio :is(${panel}):has(> .pique-links [data-pique-id="english-u4"]) :is(${oldCard}){display:none!important}
+    body.tribeca-preserve-v253 #inicio :is(${panel}) :is(${oldCard}){display:none!important}
   `;
   document.head.append(style);
 
@@ -67,7 +67,7 @@
     return row;
   }
 
-  let user = '', units = new Map(), pending = false;
+  let user = '', units = new Map(), pending = false, lastLoad = 0;
   function refresh() {
     pending = false;
     const auth = window.TribecaAuth;
@@ -101,6 +101,7 @@
     }
   }
   async function load(client, cache) {
+    lastLoad = Date.now();
     try {
       const {data,error} = await client.rpc('pique_v1',{p_action:'home',p_payload:{}});
       if (cache !== units || error || !Array.isArray(data?.decks)) return;
@@ -129,5 +130,11 @@
     }
   }).observe(main,{childList:true,subtree:true,attributes:true,attributeFilter:['class','data-ta268-unit-id','data-ta296-unit-panel','data-ta332-id']});
   new MutationObserver(schedule).observe(document.body,{attributes:true,attributeFilter:['class']});
+  const reload=()=>{user='';units=new Map();main.querySelectorAll('.pique-links').forEach(n=>n.remove());schedule()};
+  window.addEventListener('pageshow',e=>{if(e.persisted)reload()});
+  window.addEventListener('storage',e=>{if(e.key==='pique.catalog.updated')reload()});
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden && user && Date.now()-lastLoad>60000 && !main.querySelector('.pique-links input:not(:placeholder-shown)'))reload();
+  });
   schedule();
 })();

@@ -40,7 +40,11 @@ function wardrobe(){
  $('subtitle').textContent='Vestuario de prueba';
  root.className='scene dress';
  root.innerHTML='<div id="dressing"></div>';
- const look=PiqueLooks.presets[24].slice();
+ const example='tribeca.pique.preview.105';
+ let stored=home?.host?home.demo_look:null;
+ if(!identity)try{stored=JSON.parse(localStorage.getItem(example))}catch{}
+ const ref=route.has('extras')||route.has('ropa');
+ const look=PiqueLooks.normal((!ref&&stored)||PiqueLooks.presets[24]);
  const demoRacks=new Map([['marcas',['Marcas',32]],['uniformes',['Uniformes',24]],['urbana',['Urbana y hip hop',12]],['preppy',['Preppy',18]],['estampados',['Estampados',30]],['disfraces',['Disfraces',52]],['chef',['Uniformes',27]],['pirata',['Disfraces',54]],['novedades',['Novedades',56]]]);
  const outfit=route.has('vestuario')&&demoRacks.get(route.get('ropa'));
  if(outfit){
@@ -48,7 +52,7 @@ function wardrobe(){
   if(piqueCloset.paired[outfit[1]])piqueCloset.change(look,11,piqueCloset.paired[outfit[1]]);
  }
  const test=route.get('extras');
- if(test==='cuerpo'){piqueCloset.change(look,58,5);piqueCloset.change(look,64,7)}
+ if(test==='cuerpo'||test==='poses'){look[69]=1;piqueCloset.change(look,58,5);piqueCloset.change(look,64,7)}
  if(test==='pokemon'){
   piqueCloset.change(look,11,46);piqueCloset.change(look,12,18);piqueCloset.change(look,33,16);
  }
@@ -56,7 +60,21 @@ function wardrobe(){
  if(test==='stickers')piqueCloset.change(look,51,1);
  if(test==='rastas')piqueCloset.change(look,3,134);
  if(test==='gorros'){look[39]=4;piqueCloset.change(look,11,1);look[20]=PiqueLooks.rgb('#475f89')}
- drawDress($('dressing'),{look,rack:outfit?.[0],test,shop:route.has('tienda')},null,async()=>leaveWardrobe(),true);
+ const finish=async saved=>{
+  if(identity){await leaveWardrobe();if(saved)toast('Avatar guardado.');return}
+  invalidate();
+  $('subtitle').textContent='Vestuario de prueba';
+  root.innerHTML='<section class="center pq-sample"><h2>'+(saved?'Avatar guardado':'Has salido sin guardar')+'</h2>'+
+   (saved||stored?avatarHTML(saved||stored,'idle',true):'')+
+   (saved?'<p>La prueba se ha guardado en este navegador.</p>':'')+
+   '<button type="button" class="primary" id="sample-again">Abrir el vestuario</button><a href="./">Ir a Tribeca Aula</a></section>';
+  $('sample-again').onclick=()=>{route.delete('extras');route.delete('ropa');route.delete('tienda');history.replaceState(null,'',location.pathname+location.search+'#vestuario');wardrobe()};
+ };
+ drawDress($('dressing'),{look,rack:outfit?.[0],test,shop:route.has('tienda'),teacher:!!identity},null,async({look})=>{
+  if(identity)await call('save_demo',{look});
+  else try{localStorage.setItem(example,JSON.stringify(look))}catch{throw Error('El navegador no permite guardar la prueba.')}
+  await finish(look)
+ },true,null,()=>finish(null));
 }
 function leaveWardrobe(){
  route.delete('vestuario');route.delete('ropa');route.delete('tienda');route.delete('extras');
@@ -102,7 +120,7 @@ async function myWardrobe(shop=false){
   const run=epoch;
   await call('save_outfit',{look});
   if(epoch===run){toast('Avatar guardado para tu próxima partida.');await start()}
- },false,redeem);
+ },false,redeem,()=>start());
 }
 const scored=r=>r.phase==='end'&&r.complete===true;
 function joinView(){
@@ -161,7 +179,7 @@ async function act(op,extra={}){
   if(epoch!==e)return;
   if(op==='style')draft=false;
   accept(s,at);
-  if(op==='style'){FX.play('hit');piqueBurst()}
+  if(op==='style'&&!extra.discard){FX.play('hit');piqueBurst()}
  }catch(er){if(er.left){start()}throw er}
  finally{if(epoch===e){busy=false;schedule()}}
 }
@@ -185,7 +203,10 @@ function accept(s,since,redraw=false){
   $('subtitle').textContent=s.title;
   if(mode==='dress'){
    root.innerHTML='<div class="salonhead"><span class="kicker">En directo</span><span id="counts"></span>'+button('history','Histórico')+'</div><div id="dressing"></div>';
-   drawDress($('dressing'),me,s.wallet,v=>act('style',v),false,redeem)
+   drawDress($('dressing'),me,s.wallet,v=>act('style',v),false,redeem,()=>{
+    if(!state?.players.find(p=>p.me)?.ready)return act('style',{discard:true});
+    draft=false;accept(state,performance.now(),true)
+   })
   }else if(mode==='lobby')lobby(s);
   else if(mode==='end'){finale(s,old?.id===s.id&&old.phase!=='end');onExit();if(s.complete){FX.play('win');piqueBurst()}}
   else if(mode==='pause')root.innerHTML='<div class="center"><span class="kicker">Pregunta '+s.n+' / '+s.total+'</span><h1 class="pauseTitle">En pausa</h1><p>Quedan '+Math.ceil(s.remaining/1000)+' segundos</p>'+panel(s,button('next','Reanudar →','primary'))+'</div>';
@@ -277,7 +298,7 @@ function finale(s,justFinished){
  if(!scored(s)){
   document.querySelectorAll('dialog[open]').forEach(x=>x.close());
   root.innerHTML='<section class="center"><p class="kicker">'+esc(s.title)+'</p><h1>Partida sin resultados</h1><p class="waitmsg">'+(s.n?'Esta partida no cuenta para la clasificación ni suma puntos.':'La sala se cerró antes de empezar.')+'</p>'+
-   (project?'':'<div class="panel">'+(s.host?button('again','Nueva sala →'):'')+button('home',s.host?'Biblioteca':'Volver a Pique','primary')+'</div>')+'</section>';
+   (project?'':'<div class="panel">'+(s.host?button('again','Nueva sala →'):'')+button('home',s.host?'Biblioteca':'Inicio','primary')+'</div>')+'</section>';
   return
  }
  const sorted=s.players,top=sorted.slice(0,3);
@@ -320,7 +341,7 @@ document.addEventListener('click',async e=>{
  try{
  if(cmd==='close'){modal.close();return}
  if(cmd==='reload'){location.reload();return}
- if(cmd==='home'){if(route.has('vestuario')&&!project)return leaveWardrobe();if(!project)await start();return}
+ if(cmd==='home'){if($('dressing'))return;if(route.has('vestuario')&&!project)return leaveWardrobe();if(!project)await start();return}
  if(cmd==='resume'||cmd==='previous'){if(modal.open)modal.close();await enter(await call('state',{room:id||home.resume}));return}
  if(cmd==='played'){played();return}
  if(cmd==='viewhistory'){modal.close();return api.history(id)}

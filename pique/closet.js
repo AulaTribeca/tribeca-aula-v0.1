@@ -16,7 +16,7 @@ const paired={11:44,12:13,13:15,14:16,15:15,16:13,17:16,18:14,19:14,20:14,21:14,
  24:12,25:12,26:45,27:17,28:18,29:19,30:19,31:19,44:18,45:27,46:10,47:37,48:14,49:12,50:7,51:43,52:37,53:36,54:34,55:35};
 const extras={10:['glasses',26],12:['earrings',27],47:['mask',48],49:['piercing',50],51:['sticker',52]};
 function change(look,key,i){
- if(key===69){express(look,i);return}
+ if(key===70){express(look,i);return}
  if(key===13||key===58)look[61]=0;
  if(look[key]===i)return;
  if(key===3)look[30]=0;

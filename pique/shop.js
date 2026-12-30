@@ -14,8 +14,8 @@ function model(look,k,i){
  if(k===3)trial[30]=0;
  piqueCloset.change(trial,k,i);return trial;
 }
-window.piqueShop=function(demo,initial,exchange,apply,refresh,showcase=false){
- let wallet=demo?{balance:2500,earned:2500,spent:0,prices:samplePrices,owned:showcase?Object.fromEntries(collection.map(s=>[s,samplePrices[s]])):{}}:initial;
+window.piqueShop=function(demo,initial,exchange,apply,refresh,showcase=false,wearing=[]){
+ let wallet=demo?{balance:2500,earned:2500,spent:0,prices:samplePrices,owned:Object.fromEntries(Object.keys(samplePrices).filter(s=>{const [k,i]=s.split('-').map(Number);return wearing[k]===i||showcase&&collection.includes(s)}).map(s=>[s,samplePrices[s]]))}:initial;
  const price=(k,i)=>wallet.prices[id(k,i)]||0;
  const owned=sku=>Object.hasOwn(wallet.owned,sku);
  const locked=(k,i)=>!!price(k,i)&&!owned(id(k,i));
@@ -63,13 +63,14 @@ window.piqueShop=function(demo,initial,exchange,apply,refresh,showcase=false){
   const rest=wallet.balance-cost;
   const displayLook=sample.slice();
   if(k===3){displayLook[11]=0;displayLook[19]=0}
+  if(k===67&&![2,3,15,16,17,18,19,20,21,22].includes(displayLook[58])&&!displayLook[61])piqueCloset.change(displayLook,58,2);
   const matching=k===13&&piqueCloset.paired[i];
   const gift=k===13&&piqueCloset.included[i];
   const bonus=gift&&locked(11,gift)?{['11-'+gift]:0}:{};
   if(matching&&(gift||!locked(11,matching)))piqueCloset.change(displayLook,11,matching);
-  display('<div class="pqs-offer"><div class="pqs-look">'+avatarHTML(displayLook,'still',k>=58)+'</div><div class="pqs-copy"><small>'+(demo?'PRUEBA · PUNTOS FICTICIOS':'TIENDA · PIQUE')+'</small><h2 id="pqs-title">'+(rest<0?'Vista previa':'¿Te lo quedas?')+'</h2>'+
+  display('<div class="pqs-offer"><div class="pqs-look">'+avatarHTML(displayLook,'still',k===13||k>=58)+'</div><div class="pqs-copy"><small>'+(demo?'PRUEBA · PUNTOS FICTICIOS':'TIENDA · PIQUE')+'</small><h2 id="pqs-title">'+(rest<0?'Vista previa':'¿Te lo quedas?')+'</h2>'+
    '<dl><div><dt>Saldo actual</dt><dd>'+total()+'</dd></div><div><dt>'+parts[k]+'</dt><dd>−'+pts(cost)+'</dd></div><div><dt>'+(rest<0?'Te faltan':'Te quedarían')+'</dt><dd>'+pts(Math.abs(rest))+'</dd></div></dl>'+
-   '<p role="status">'+(gift?'Incluye el complemento de cabeza a juego. ':matching&&!locked(11,matching)?'El complemento a juego ya está disponible. ':'')+(demo?'Esta prueba no gasta puntos reales.':rest<0?'Puedes conseguir más puntos jugando a Pique.':'La compra es permanente y no afecta a tu clasificación.')+'</p>'+
+   '<p role="status">'+(gift?'Incluye el complemento de cabeza a juego. ':matching&&!locked(11,matching)?'El complemento a juego ya está disponible. ':'')+(demo?'Esta prueba no gasta puntos reales.':rest<0?'Puedes conseguir más puntos jugando a Pique.':'La compra se conserva aunque salgas sin guardar el avatar.')+'</p>'+
    '<div class="pqs-actions"><button type="button" class="pqs-cancel" autofocus>'+(rest<0?'Volver':'Cancelar')+'</button>'+
    (rest<0?'':'<button type="button" class="pqs-confirm">'+(demo?'Simular compra':'Comprar')+' · '+pretty(cost)+'</button>')+'</div></div></div>');
   const confirm=panel.querySelector('.pqs-confirm');
