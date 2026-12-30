@@ -993,8 +993,11 @@ body.tribeca-preserve-v253 #inicio:has(.ta309-frame) .workshops-inline{padding:0
 </style>
   <link rel="stylesheet" href="tribeca-aulas.css?v=334.0" />
   <link rel="stylesheet" href="tribeca-studio.css?v=326.0" />
+<style id="encore-viewport">body.tribeca-preserve-v253 #ta267MaterialViewer.encore-room[data-material-id="e2482940-7384-42e9-9791-e096920a4d4a"][open]{padding:0!important;margin:0!important;border:none!important;inset:0!important;overflow:hidden!important;background:#100d24!important}
+#ta267MaterialViewer.encore-room[open] :is(.ta267-viewer-head,.ta286-viewer-actions,.ta286-resource-notes,.ta267-viewer-links,.ta267-viewer-description){display:none!important}
+body.tribeca-preserve-v253 #ta267MaterialViewer.encore-room[open] iframe.encore-large{position:fixed!important;z-index:9999!important;inset:0!important;height:100vh!important;height:100dvh!important;max-height:none!important;min-height:0!important;width:100%!important;max-width:none!important;margin:0!important;border:0!important;background:#100d24!important;box-sizing:border-box!important;display:block!important;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)!important}</style>
 </head>
-<body class="font-default tribeca-preserve-v253" data-ui-version="336.1">
+<body class="font-default tribeca-preserve-v253" data-ui-version="336.2">
   <div id="tribecaBoot" aria-label="Tribeca Aula">
     <div class="tb278-inner">
       <img src="assets/logo-tribeca.png" alt="" width="68" height="68" fetchpriority="high" />
@@ -1463,6 +1466,48 @@ new MutationObserver(schedule).observe(main,{childList:true});media.addEventList
   const actions=['poll','next','reveal','answer','finish','restart','pause'];
   const pending=new WeakMap();
 const attached=new WeakSet();
+function encoreViewport(frame,op,dialog){
+ const full=()=>document.fullscreenElement||document.webkitFullscreenElement;
+ const notify=(blocked=false)=>{
+   if(frame.isConnected)frame.contentWindow?.postMessage({type:'ENCORE_SCREEN',full:full()===frame,blocked,compact:frame.classList.contains('encore-large')},'*');
+ };
+ const compact=enable=>{
+   frame.classList.toggle('encore-large',enable);
+   (dialog||document.body).classList.toggle('encore-room',enable);
+ };
+ if(op==='ready'){
+  if(!frame.dataset.encoreView){
+    frame.dataset.encoreView='1';compact(true);
+    const changed=()=>notify();
+    const clean=()=>{compact(false);delete frame.dataset.encoreView;for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.removeEventListener(ev,changed)};
+    for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,changed);
+    if(dialog)dialog.addEventListener('close',clean,{once:true});
+  }
+  notify();return
+ }
+ if(op==='back'){
+  if(dialog){let close=dialog.querySelector('.ta267-viewer-head button');if(close)close.click();else dialog.close()}
+  else location.assign('./');
+  return
+ }
+ if(op!=='expand'&&op!=='toggle')return;
+ if(op==='toggle'&&full()===frame){
+    try{Promise.resolve((document.exitFullscreen||document.webkitExitFullscreen).call(document)).then(()=>notify(),()=>notify(true))}catch{notify(true)}return
+ }
+ if(op==='toggle'&&frame.dataset.encoreBlocked==='1'){compact(!frame.classList.contains('encore-large'));notify(true);return}
+ compact(true);
+ const fail=()=>{frame.dataset.encoreBlocked='1';notify(true)};
+ if(full()===frame)return notify();
+ const launch=frame.requestFullscreen||frame.webkitRequestFullscreen;
+ if(!launch||navigator.userActivation?.isActive===false)return fail();
+ try{Promise.resolve(launch.call(frame,{navigationUI:'hide'})).then(()=>notify(),fail)}catch{fail()}
+}
+
+  window.addEventListener('message',ev=>{
+   if(ev.data?.type!=='ENCORE_VIEW')return;
+   const box=document.querySelector('#ta267MaterialViewer[open][data-material-id="'+match+'"]'),frame=box?.querySelector('iframe[data-tribeca-progress-material="'+match+'"]');
+   if(frame&&frame.contentWindow===ev.source)encoreViewport(frame,ev.data.op,box)
+  });
 function listenEncore(client,frame){
  if(attached.has(frame)||!client?.channel)return;
  attached.add(frame);
