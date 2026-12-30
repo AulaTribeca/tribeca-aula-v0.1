@@ -37,13 +37,13 @@ const statusLabel=s=>statuses.get(s)||s;
 const aid=r=>r.kind==='hint'||r.kind==='solution';
 const compare=(a,b)=>'<div class="hrv-compare">'+a+b+'</div>';
 const validText=v=>v!==undefined&&v!==null&&v!==''&&(!Array.isArray(v)||v.length>0);
-const guidance=r=>r.detail.source==='historia20'&&r.detail.mode?r.detail.mode:r.detail.assisted===true?'Con ayuda registrada':r.detail.assisted===false&&answerEvent(r)?'Sin ayuda registrada':'';
+const guidance=r=>r.detail.source==='anotacion-del-alumno'?'Anotación manual':r.detail.source==='historia20'&&r.detail.mode?r.detail.mode:r.detail.assisted===true?'Con ayuda registrada':r.detail.assisted===false&&answerEvent(r)?'Sin ayuda registrada':'';
 const answerEvent=r=>['check','submit','review'].includes(r.kind)&&own(r.detail,'answer');
 const answered=r=>own(r.detail,'answer')&&['draft','selection','check','submit','review'].includes(r.kind);
 function record(r,q){
  const d=r.detail||{},status=statusLabel(d.status);
  const type=aid(r)?'support':['wrong','incorrect','form'].includes(d.status)?'adjust':['ok','correct'].includes(d.status)?'success':'';
- const details=join([Number.isSafeInteger(d.attempt)&&d.attempt>0?'Intento '+d.attempt:'',status,guidance(r)]);
+ const details=join([/papel/i.test(String(d.mode||''))?'En papel':'',Number.isSafeInteger(d.attempt)&&d.attempt>0?'Intento '+d.attempt:'',status,guidance(r)]);
  const past=own(d,'previous')?data('Valor anterior',d.previous):'';
  const present=own(d,'answer')?data(aid(r)?'Respuesta al pedir ayuda':r.kind==='selection'?'Selección registrada':r.kind==='draft'?'Texto o valor guardado':'Respuesta',d.answer):'';
  const support=validText(d.help)&&typeof d.help!=='boolean'?data(r.kind==='solution'?'Modelo mostrado':'Ayuda mostrada',d.help,'support'):'';
@@ -74,14 +74,16 @@ function timeline(arr,more,heading){
  const rows=arr.map(r=>({...r,detail:r.detail||{}})), attempts=rows.filter(answerEvent), assists=rows.filter(aid);
  const first=attempts[0],last=attempts.at(-1),q=heading.question;
  let html='<div class="hrv-context"><b>'+E(q||heading.exercise_key)+'</b><p class="hrv-small">'+E(join(['Ejercicio '+heading.exercise_key,heading.version?'Versión '+heading.version:'','Horas de Madrid']))+'</p></div>';
- if(rows.some(r=>['controls','recordCheck','recordAttempt'].includes(r.detail.source)))html+='<p class="hrv-small">Registro automático. Puede faltar información si el recurso utiliza controles propios o muestra la corrección fuera de la pregunta.</p>';
+ if(rows.some(r=>['controls','controles-documento','recordCheck','recordAttempt'].includes(r.detail.source)))html+='<p class="hrv-small">Registro automático. Puede faltar información si el recurso utiliza controles propios o muestra la corrección fuera de la pregunta.</p>';
+ if(rows.some(r=>r.detail.source==='anotacion-del-alumno'))html+='<p class="hrv-small">Anotación manual del alumno. Las respuestas y ayudas se han escrito en el aula. La herramienta externa o el trabajo en papel quedan fuera del registro automático.</p>';
+ if(rows.some(r=>/papel/i.test(String(r.detail.mode||''))))html+='<p class="hrv-small">En modo papel solo figuran las consultas y las valoraciones que se anotaron en pantalla.</p>';
  if(!rows.length)return html+'<p>Sin acciones para este ejercicio en las fechas indicadas.</p>';
  if(more)html+='<p class="ta310note">Historial parcial. Carga los pasos siguientes para ver la evolución completa del periodo.</p>';
  if(attempts.length>1&&new Set(attempts.map(r=>r.detail.variant).filter(Boolean)).size<=1){
   const caption=r=>E(join([kinds.get(r.kind),at(r.occurred_at),statusLabel(r.detail.status),guidance(r)]));
   html+='<h4>Comparación del periodo</h4>'+compare(
-   '<section>'+data('Primera respuesta comprobada',first.detail.answer)+'<p class="hrv-small">'+caption(first)+'</p></section>',
-   '<section>'+data(more?'Última comprobación cargada':'Última respuesta comprobada',last.detail.answer)+'<p class="hrv-small">'+caption(last)+'</p></section>'
+   '<section>'+data(first.detail.source==='anotacion-del-alumno'?'Primera respuesta anotada':'Primera respuesta comprobada',first.detail.answer)+'<p class="hrv-small">'+caption(first)+'</p></section>',
+   '<section>'+data(more?'Última comprobación cargada':last.detail.source==='anotacion-del-alumno'?'Última respuesta anotada':'Última respuesta comprobada',last.detail.answer)+'<p class="hrv-small">'+caption(last)+'</p></section>'
   )
  }
  if(assists.length){

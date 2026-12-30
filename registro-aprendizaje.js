@@ -2,7 +2,8 @@
 (()=>{
 'use strict';
 if(window.TribecaLearningAudit)return;
-const AUTH=()=>window.TribecaAuth;
+let live=null;
+const AUTH=()=>window.TribecaAuth||live;
 const valid=x=>typeof x==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(x);
 function current(){
  const auth=AUTH(),p=auth?.profile;
@@ -30,7 +31,7 @@ function announce(){
   status=document.createElement('div');status.dataset.history335='';status.style.cssText='font-size:12px;line-height:1.28;white-space:normal;overflow-wrap:anywhere;max-width:100%';
   area.append(status)
  }
- const warning=flag?'Hay respuestas sin registrar. Mantén abierta la actividad.':error?'Historial pendiente de sincronización.':rows.length?'Guardando historial…':'Tu profesora puede revisar tus respuestas, borradores y ayudas.';
+ const warning=flag?'Hay respuestas sin registrar. Mantén abierta la actividad.':error?'Historial pendiente de sincronización.':rows.length?'Guardando historial…':host.querySelector('[data-sheet336]')?'Tu profesora verá lo que anotes en el aula.':'Tu profesora puede revisar tus respuestas, borradores y ayudas.';
  if(warning===status.dataset.value)return;
  status.dataset.value=warning;status.textContent=warning;
  if(error||flag){
@@ -171,6 +172,7 @@ function frame(api,mid,uid,initial,capture,version,adapters){
  };
  function mount(){
   if(dedicated()||observer)return;
+  try{adapters.confirm?.()}catch{}
   const opts={initial,version:sharedVersion()},tracked=[];
   // Contadores de reanudación, separados de las respuestas y del estado evaluable.
   const key='ta336:events:'+opts.version;
@@ -194,13 +196,13 @@ function frame(api,mid,uid,initial,capture,version,adapters){
    }
    emit(e)
   };
-  for(const name of ['hist','arte','latin','mates','english','sintaxis','atomos','practica']){
+  for(const name of ['hist','arte','latin','mates','english','sintaxis','atomos','social','extra','lab','directo','practica']){
    if(!adapters[name])continue;
    try{const item=adapters[name](document,evidence,opts);if(item){tracked.push(item);break}}catch{}
   }
   if(adapters.desk)try{const desk=adapters.desk(document,evidence,opts);if(desk)tracked.push(desk)}catch{}
   if(tracked.length){
-   observer={managed:true,flush(){for(const item of tracked)try{item.flush()}catch{}},destroy(){for(const item of tracked)try{item.destroy()}catch{}}};
+   observer={managed:tracked.some(t=>t.managed),attempt(event){for(const i of tracked)i.attempt?.(event)},flush(){for(const item of tracked)try{item.flush()}catch{}},destroy(){for(const item of tracked)try{item.destroy()}catch{}}};
   }else if(capture)try{observer=capture(document,emit,opts)}catch{}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
@@ -214,16 +216,39 @@ function source(mid){
  const library=window.TribecaReviewAdapters||{};
  const subject=AUTH()?.data?.materials?.find(m=>m.id===mid)?.subject||'';
  const known={'Historia de España':['hist','desk'],'Historia da Arte':['arte','desk'],'Historia da Filosofía':['hist','desk'],'Latín II':['latin']};
- const names=known[subject]||(!subject?Object.keys(library):['mates','english','atomos','sintaxis','practica']);
+ const common={'Matemáticas':['mates'],'English':['english','extra','directo'],'Lengua Castellana y Literatura':['sintaxis'],'Física e Química':['atomos','lab'],'Tecnología':['lab'],'Tecnología y Digitalización':['lab'],'Ciencias Sociais':['social'],'Xeografía e Historia':['social'],'Filosofía':['social']};
+ const names=known[subject]||(common[subject]?[...common[subject],'practica']:null)||(!subject?Object.keys(library).filter(x=>!['nativo','hoja'].includes(x)):['mates','english','atomos','sintaxis','social','extra','lab','directo','practica']);
+ if(!names.includes("confirm"))names.push("confirm");
  const body=names.filter(name=>typeof library[name]==='function').map(name=>name+':('+library[name].toString()+')').join(',\n');
  return '('+frame.toString()+')(window.TribecaResourceState,MID,UID,INITIAL.activity,('+capture+'),'+JSON.stringify(materialRevision(mid)||'aula-335')+',{'+body+'});'
 }
 function bind(root,mid,initial){
  const u=current();if(!u||typeof captureTribecaActivity!=='function')return;
- try{return captureTribecaActivity(root,e=>{if(root.isConnected)record(root,u,mid,e)}, {initial,version:materialRevision(mid)||'native-335'})}catch{}
+ const deliver=e=>{if(root.isConnected)record(root,u,mid,e)};
+ const opts={initial,version:materialRevision(mid)||'native-335'};
+ try{const handler=window.TribecaReviewAdapters?.nativo?.(root,deliver,opts);if(handler)return handler}catch{}
+ try{return captureTribecaActivity(root,deliver,opts)}catch{}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 window.addEventListener('online',()=>{waitTime=900;flush()});
 window.addEventListener('pagehide',flush);
-window.TribecaLearningAudit={source,bind,flush,resume,attach:announce,pending:u=>pending(u).length||[...oversize].some(k=>k.startsWith(u+':'))};
+function attach(){
+ const host=document.getElementById('ta267MaterialViewer'),uid=current();if(!uid||!host)return;
+ const mid=host.dataset.materialId,mat=AUTH()?.data?.materials?.find(m=>m.id===mid);
+ try{window.TribecaReviewAdapters?.hoja?.(host,mat,e=>record(host,uid,mid,e),()=>current()===uid&&host.dataset.materialId===mid,()=>pending(uid).some(r=>r.material_id===mid))}catch{}
+ announce()
+}
+function livePage(frame,client,user,mid,html){
+ if(window.TribecaAuth||live||!valid(user)||!valid(mid)||!client?.rpc||!frame||!frame.hasAttribute('sandbox'))return html;
+ live={profile:{id:user,role:'student'},user:{id:user},data:{materials:[{id:mid,subject:'English'}]},client};
+ client.auth.onAuthStateChange((_event,session)=>{if(session?.user?.id!==user)live=null});
+ frame.dataset.tribecaProgressMaterial=mid;
+ resume();
+ const fn=window.TribecaReviewAdapters?.directo;
+ if(!fn)return html;
+ const code='document.addEventListener("DOMContentLoaded",()=>('+fn.toString()+')(document,event=>parent.postMessage({type:"TRIBECA_EVIDENCE_335",event,owner:'+JSON.stringify(user)+',materialId:'+JSON.stringify(mid)+'},"*"),{version:"ronda-336"}),{once:true})';
+ const script='<script>'+code+'<'+ '/script>';
+ return html.replace(/<head[^>]*>/i,x=>x+script)
+}
+window.TribecaLearningAudit={source,bind,flush,resume,attach,livePage,pending:u=>pending(u).length||[...oversize].some(k=>k.startsWith(u+':'))};
 })();

@@ -2,7 +2,7 @@
 <style>*{box-sizing:border-box}body{margin:0;background:#100d24;color:white;font:16px/1.5 system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}a{color:#d8fd65;font-weight:bold}header{padding:9px 16px;display:flex;align-items:center;justify-content:space-between;font-size:14px}main{align-self:center;max-width:480px;padding:20px;margin:auto;text-align:center}button{background:#d8fd65;color:#171332;border:none;border-radius:12px;padding:14px 20px;font:bold 16px system-ui}iframe{height:100%;width:100%;border:0}h1{font-size:38px;letter-spacing:-.04em}</style>
 <header><a href="./">← Tribeca Aula</a><span>English · Unit 4</span></header>
 <main><h1>ENCORE</h1><p id="status" role="status">Comprobando tu acceso a la sala…</p><button hidden id="again" onclick="location.reload()">Volver a entrar</button></main>
-<script src="supabase-config.js"></script><script src="seeded-auth-bootstrap.js?v=325.1"></script>
+<script src="adaptadores-aula.js?v=336.1"></script><script src="registro-aprendizaje.js?v=336.1"></script><script src="supabase-config.js"></script><script src="seeded-auth-bootstrap.js?v=325.1"></script>
 <script>
 (async()=>{
  const $=s=>document.querySelector(s), mid='e2482940-7384-42e9-9791-e096920a4d4a';
@@ -48,7 +48,12 @@ function listenEncore(client,frame){
   catch(e){send(null)}finally{clearTimeout(timeout);if(inflight?.ctrl===ctrl)inflight=null}
  });
  client.auth.onAuthStateChange((event,session)=>{if(!session||session.user.id!==user)stop('La sesión ha cambiado. Vuelve a entrar en el aula.')});
- frame.srcdoc=response.data.embed_code;$('main').hidden=true;document.body.append(frame);listenEncore(client,frame);
+ let display=response.data.embed_code;
+ if(['a','b'].includes(check.data.role)){
+  try{display=window.TribecaLearningAudit?.livePage(frame,client,user,mid,display)||display}catch{}
+  const note=document.createElement('span');note.textContent='Tu profesora puede revisar tus respuestas.';note.style.cssText='font-size:11px;max-width:45%;line-height:1.15;text-align:center';document.querySelector('header')?.lastElementChild?.replaceWith(note)
+ }
+ frame.srcdoc=display;$('main').hidden=true;document.body.append(frame);listenEncore(client,frame);
  }catch(e){stop('La conexión con la sala no se ha completado. Comprueba la red y vuelve a entrar.')}
 })();
 </script></html>
