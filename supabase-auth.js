@@ -1534,6 +1534,14 @@
     const teacher333=roleTeacher();
     const current333=()=>State.profile?.id===p.id&&roleTeacher()===teacher333;
     const store333=key=>rows=>{if(current333())State.data[key]=rows||[]};
+    const check334={loading:true,failed:false,agendaError:false};
+    if(teacher333)State.ta334Read=check334;
+    const read334=async(key,name,order)=>{
+      try{
+        const rows=await ta279Read(name,'*',order);
+        if(current333()&&State.ta334Read===check334)State.data[key]=rows;
+      }catch(e){check334.failed=true;if(['schedules','studentPauses','attendance'].includes(key))check334.agendaError=true;console.warn('[Tribeca Aula] Lectura incompleta',name);}
+    };
     await Promise.all([
       teacher333?loadTeacherStudentsV235():null,
       runDataTasksV236([
@@ -1567,7 +1575,7 @@
       ()=>maybe(table('guidance_resources').select('*').order('created_at',{ascending:false}), []).then(d=>State.data.guidance=d||[]),
       ()=>maybe(table('subject_overrides').select('*').order('stage').order('course').order('subject'), []).then(d=>State.data.subjects=d||[]),
       ()=>maybe(table('exam_attempts').select('*').order('completed_at',{ascending:false}), []).then(d=>State.data.examAttempts=d||[]),
-      ()=>maybe(table('student_pauses').select('*').order('start_date',{ascending:false}), []).then(d=>State.data.studentPauses=d||[])
+      ()=>teacher333?read334('studentPauses','student_pauses',['start_date','id']):maybe(table('student_pauses').select('*').order('start_date',{ascending:false}), []).then(d=>State.data.studentPauses=d||[])
     ];
     if(roleTeacher()) {
       common.push(
@@ -1578,10 +1586,10 @@
         ()=>maybe(table('teacher_tasks').select('*').order('task_date',{ascending:true}).order('created_at',{ascending:false}), []).then(d=>State.data.teacherTasks=d||[]),
         ()=>maybe(table('grades').select('*').order('created_at',{ascending:false}), []).then(d=>State.data.grades=d||[]),
         ()=>maybe(table('difficult_subjects').select('*').order('created_at',{ascending:false}), []).then(d=>State.data.difficulties=d||[]),
-        ()=>maybe(table('student_billing').select('*'), []).then(d=>State.data.billing=d||[]),
-        ()=>maybe(table('student_schedules').select('*').order('weekday').order('start_time'), []).then(d=>State.data.schedules=d||[]),
-        ()=>ta279Read('attendance_records','*',['class_date','id']).then(d=>State.data.attendance=d).catch(e=>console.warn('[Tribeca Aula] No se pudo actualizar asistencia:',e?.message||e)),
-        ()=>maybe(table('payment_months').select('*').order('month',{ascending:false}), []).then(d=>State.data.paymentMonths=d||[]),
+        ()=>read334('billing','student_billing',['user_id']),
+        ()=>read334('schedules','student_schedules',['weekday','start_time','id']),
+        ()=>read334('attendance','attendance_records',['class_date','id']),
+        ()=>read334('paymentMonths','payment_months',['month','id']),
         ()=>maybe(table('teacher_material_repository').select('*').order('stage').order('course').order('subject').order('unit_title').order('created_at',{ascending:false}), []).then(d=>State.data.materialRepository=d||[])
       );
     } else {
@@ -1621,6 +1629,8 @@
     }
     const finishSecondaryV237=async()=>{
       await runDataTasksV236(common,5);
+      if(!current333())return;
+      check334.loading=false;
       updateBadges();
       deferTribecaBackgroundTask(() => processDueScheduledPublications(), 1800);
       if(!force && State.profile){
@@ -2682,6 +2692,115 @@
     return `<article class="teacher-birthday-notice"><div><strong>🎂 Cumpleaños de hoy</strong><p>${rows.map(s=>{ const age=ageOnBirthday(s,date); return `${safe(displayName(s))}${age?` cumple ${age} años`:''}`; }).join(' · ')}</p></div><button type="button" class="secondary-btn compact-btn" data-t16-tool="studentProfiles">Ver perfil</button></article>`;
   }
 
+  // BEGIN TA334 CORE
+  // The exceptional winter timetable is limited to this academic year.
+  function ta334Winter(date){return date>='2026-12-22'&&date<='2027-01-07';}
+  function ta334Replaced(row,date){
+    if(!ta334Winter(date)||String(row.start_time||'').slice(0,5)<'13:00')return false;
+    return !(row.valid_from>='2026-12-22'&&row.valid_to&&row.valid_to<='2027-01-07');
+  }
+  function ta334Minutes(start,end){
+    const t=x=>/^([01]\d|2[0-3]):[0-5]\d$/.test(x)?60*Number(x.slice(0,2))+Number(x.slice(3)):NaN;
+    const elapsed=t(end)-t(start);return elapsed>0?elapsed:0;
+  }
+  function ta334Span(mins){
+    const h=Math.floor(mins/60),m=mins%60;return (h?h+' h':'')+(m?(h?' ':'')+m+' min':h?'':'0 h');
+  }
+  function ta334SessionAudit(userId,month,bill,days,records,fullyPaused){
+    const id=String(userId),mixed=bill.tariff_type==='mixed',rate=Number(bill.class_rate||0),start=String(bill.billing_start_date||'').slice(0,10);
+    const current=ta277Today(),time=ta281Now(),issues=[],map=new Map(),key=(date,at)=>date+'|'+at;
+    const isEligible=t=>!mixed||t==='individual';
+    const raw=(State.data.schedules||[]).filter(s=>String(s.user_id)===id&&s.active!==false);
+    const [y,m]=month.split('-').map(Number),last=new Date(y,m,0).getDate(),endMonth=month+'-'+last;
+    const empty=(date,at)=>({date,start:at,end:'',type:'individual',sources:[],records:[],issues:[]});
+    for(const d of days){
+      if(!isEligible(d.type))continue;
+      const k=key(d.date,d.start),o=map.get(k)||empty(d.date,d.start);
+      o.sources.push(d);map.set(k,o);
+    }
+    // A row with a short validity interval and an impossible weekday otherwise disappears entirely.
+    for(const s of raw){
+      if(!isEligible(s.class_type)||!s.valid_from||!s.valid_to||s.valid_from>endMonth||s.valid_to<month+'-01')continue;
+      const a=s.valid_from.slice(0,10),b=s.valid_to.slice(0,10),first=new Date(a+'T12:00:00');
+      if(!Number.isFinite(first.getTime())||!Number.isInteger(Number(s.weekday))||Number(s.weekday)<1||Number(s.weekday)>7){
+        issues.push({date:a,message:'Falta el día de la semana o la fecha no es válida.'});continue;
+      }
+      first.setDate(first.getDate()+(Number(s.weekday)-first.getDay()+7)%7);
+      if(toIso(first)>b){
+        const date=a<month+'-01'?month+'-01':a;
+        issues.push({date,message:'Horario sin fecha válida. '+['','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'][s.weekday]+' a las '+String(s.start_time||'').slice(0,5)+' del '+a.slice(8)+'/'+a.slice(5,7)+' al '+b.slice(8)+'/'+b.slice(5,7)+'. No se suma.'});
+      }
+    }
+    for(const a of records){
+      const date=String(a.class_date).slice(0,10),at=String(a.scheduled_start||'').slice(0,5);
+      const k=key(date,at),o=map.get(k)||empty(date,at);
+      if(!o.sources.length&&!isEligible(a.class_type||'individual'))continue;
+      o.records.push(a);map.set(k,o);
+    }
+    const ledger=[...map.values()].sort((a,b)=>a.date.localeCompare(b.date)||a.start.localeCompare(b.start));
+    for(const o of ledger){
+      const d=o.sources[0],r=o.records[0],stored=r?.status||'',date=o.date;
+      o.record=r||null;o.end=d?.end||String(r?.scheduled_end||'').slice(0,5);
+      o.type=d?.type||r?.class_type||'individual';
+      o.origin=d?(d.special?'Turno especial':o.type==='group'?'Clase compartida con tarifa individual':'Horario habitual'):'Registro fuera del horario';
+      o.minutes=ta334Minutes(o.start,o.end);
+      if(!o.minutes)o.issues.push('Hora incompleta o intervalo no válido.');
+      if(o.records.length>1)o.issues.push('Más de un registro para la misma hora.');
+      if(o.sources.length>1||d?.duplicate)o.issues.push('Horario duplicado. Se cuenta como máximo una vez.');
+      if(d&&r?.scheduled_end&&String(r.scheduled_end).slice(0,5)!==d.end)o.issues.push('El registro termina a las '+String(r.scheduled_end).slice(0,5)+' y el horario a las '+d.end+'.');
+      const closed=ta281Closure(date),paused=fullyPaused||d?.paused||pausedOnDate(userId,date);
+      const elapsed=date<current||(date===current&&o.end<=time);
+      o.status=closed?'closed':paused?'paused':start&&date<start?'before':stored&&stored!=='pending'?(['present','absent','justified','cancelled'].includes(stored)?stored:'unknown'):elapsed?'pending':'scheduled';
+      o.closure=closed;o.confirmed=stored==='present';
+      if(o.status==='unknown')o.issues.push('Estado de asistencia desconocido.');
+      if(o.confirmed&&['closed','paused','before'].includes(o.status))o.issues.push('Hay una asistencia en un día excluido.');
+      if(o.confirmed&&date>current)o.issues.push('Hay una asistencia marcada en el futuro.');
+      if(o.confirmed&&!d)o.issues.push('Asistencia adicional fuera del horario.');
+      o.counted=!!o.minutes&&(o.status==='present'||(!!d&&['pending','scheduled'].includes(o.status)&&bill.attendance_policy!=='confirmed_only'));
+      o.cents=o.counted?Math.round(rate*100)*o.minutes/60:0;
+    }
+    for(let i=0;i<ledger.length;i++){
+      const a=ledger[i];if(!a.minutes)continue;
+      if(a.counted&&ledger.some(b=>b.date===a.date&&b.counted&&((a.start<'14:00')!==(b.start<'14:00'))))a.issues.push('Tiene clase por la mañana y por la tarde. Comprueba los dos turnos.');
+      for(let j=i+1;j<ledger.length&&ledger[j].date===a.date;j++){
+        const b=ledger[j];if(b.start>=a.end)break;
+        if(!b.minutes)continue;
+        if(!a.counted&&!b.counted)continue;
+        const reason='Se solapa con otra sesión del mismo alumno.';
+        for(const row of [a,b])if(!row.issues.includes(reason))row.issues.push(reason);
+      }
+    }
+    const counted=ledger.filter(o=>o.counted),minutes=counted.reduce((n,r)=>n+r.minutes,0);
+    const variable=Math.round(Math.round(rate*100)*minutes/60)/100;
+    return {ledger,issues,minutes,variable,count:counted.length};
+  }
+  function ta334DayAgenda(students,date,closure){
+    const day=(new Date(date+'T12:00:00').getDay()+6)%7+1,slots=new Map();let paused=0;
+    if(!closure)for(const st of students){
+      const sources=new Map();
+      for(const row of scheduleRowsForStudentDate(st.id,date)){
+        if(Number(row.weekday)!==day)continue;
+        const start=String(row.start_time||'').slice(0,5),end=String(row.end_time||'').slice(0,5);
+        if(!sources.has(start))sources.set(start,{start,end,type:row.class_type||row.type||'group'});
+      }
+      for(const record of State.data.attendance||[]){
+        if(String(record.user_id)!==String(st.id)||String(record.class_date).slice(0,10)!==date)continue;
+        const start=String(record.scheduled_start||'').slice(0,5);
+        const row=sources.get(start)||{start,end:String(record.scheduled_end||'').slice(0,5),type:record.class_type||'group'};
+        if(sources.has(start)||record.status==='present')sources.set(start,{...row,record});
+      }
+      for(const {start,end,type,record} of sources.values()){
+        if(!ta334Minutes(start,end)||['cancelled','absent','justified'].includes(record?.status))continue;
+        if(pausedOnDate(st.id,date)){paused++;continue;}
+        const key=start+'|'+end;
+        if(!slots.has(key))slots.set(key,{start,end,people:[]});
+        slots.get(key).people.push({st,type,record});
+      }
+    }
+    return {slots,paused};
+  }
+  // END TA334 CORE
+
   function scheduleRecordSeason(row={}){
     const raw=String(row.schedule_season || row.season || row.scheduleMode || row.mode || 'school').toLowerCase();
     return raw==='summer' || raw==='verano' ? 'summer' : 'school';
@@ -2754,10 +2873,8 @@
   }
   function scheduleRowsForStudentDate(studentId, isoDate, opts={}){
     const dateKey=String(isoDate||'').slice(0,10);
-    const rows=dedupeScheduleRowsV222(
-      (State.data.schedules||[]).filter(x=>String(x.user_id)===String(studentId) && scheduleRowValidOnDateV207(x,dateKey||todayIso())),
-      true
-    );
+    const candidates=(State.data.schedules||[]).filter(x=>String(x.user_id)===String(studentId) && scheduleRowValidOnDateV207(x,dateKey||todayIso())&&!ta334Replaced(x,dateKey));
+    const rows=opts.audit?candidates:dedupeScheduleRowsV222(candidates,true);
     if(opts.allSeasons) return rows;
     if(opts.season) return rows.filter(x=>scheduleRecordSeason(x)===opts.season);
     const preferred=preferredScheduleSeasonForDate(isoDate);
@@ -2921,8 +3038,7 @@
  const classes=(State.data.classrooms||[]).filter(c=>c&&c.active!==false&&!c.hidden).sort((a,b)=>String(a.center||'').localeCompare(String(b.center||''),'es')||String(a.course||'').localeCompare(String(b.course||''),'es',{numeric:true})||String(a.name||'').localeCompare(String(b.name||''),'es'));
  const closedEvent=relevantEvents().find(e=>e.date===today&&!e.hidden&&ta282Kind(e)==='closed');
  const closure=ta281Closure(today)||closedEvent?.title||'';
- const weekday=(new Date(today+'T12:00:00').getDay()+6)%7+1,slots=new Map(),seen=new Set();let paused=0;
- for(const st of students){for(const row of scheduleRowsForStudentDate(st.id,today)){if(Number(row.weekday)!==weekday)continue;const start=String(row.start_time||'').slice(0,5),end=String(row.end_time||'').slice(0,5),type=String(row.class_type||row.type||'group');if(!start||!end)continue;const k=String(st.id)+'|'+start+'|'+end+'|'+type;if(seen.has(k))continue;seen.add(k);if(pausedOnDate(st.id,today)){paused++;continue;}const key=start+'|'+end;if(!slots.has(key))slots.set(key,{start,end,people:[]});slots.get(key).people.push({st,type,record:attendanceRecordForScheduledDay(st.id,{date:today,start,end})});}}
+ const {slots,paused}=ta334DayAgenda(students,today,closure);
  const timetable=[...slots.values()].sort((a,b)=>a.start.localeCompare(b.start)||a.end.localeCompare(b.end));for(const slot of timetable)slot.people.sort((a,b)=>displayName(a.st).localeCompare(displayName(b.st),'es'));
  const until=toIso(addDays(parseIso(today),7));
  const events=relevantEvents().filter(e=>!e.hidden&&e.date>=today&&e.date<=until).sort((a,b)=>String(a.date).localeCompare(String(b.date))||Number(ta282Kind(b)==='exam')-Number(ta282Kind(a)==='exam')||String(a.title).localeCompare(String(b.title),'es'));
@@ -2933,15 +3049,16 @@
  const attendance=timetable.reduce((n,x)=>n+x.people.length,0);
  // The timetable is loaded after the first paint. Only a loaded, empty
  // array means there are no scheduled lessons.
- const pending=!Array.isArray(State.data.schedules);
+ const pending=!Array.isArray(State.data.schedules)||!!State.ta334Read?.loading;
  return {today,students,classes,groups,materials,counts,timetable,paused,closure,events,exams,attendance,pending};
 }
   function ta283Link(tool,label){return `<button type="button" class="ta283-link" data-t16-tool="${safe(tool)}">${safe(label)} <span aria-hidden="true">→</span></button>`;}
   function ta283DayPanel(m){
+ if(State.ta334Read?.agendaError||State.teacherStudentsLoadError)return '<section class="ta283-panel ta283-day"><h2>Clases de hoy</h2><p role="alert">No se ha podido comprobar el horario completo. Actualiza el aula.</p></section>';
  if(m.pending)return `<section class="ta283-panel ta283-day" aria-busy="true"><header class="ta283-panel-head"><div><h2>Clases de hoy</h2><p role="status">Cargando el horario…</p></div><button type="button" class="ta283-link" data-ta283-attendance>Pasar lista <span aria-hidden="true">→</span></button></header></section>`;
  const now=ta281Now();const active=!m.closure?m.timetable.filter(x=>x.start<=now&&x.end>now):[];const next=!m.closure?m.timetable.find(x=>x.start>now):null;
  const slots=m.timetable.map(slot=>{const state=slot.end<=now?'done':slot.start<=now?'current':'next';const individual=slot.people.filter(x=>x.type==='individual').length;const group=slot.people.length-individual;const recorded=slot.people.filter(x=>['present','absent','justified'].includes(x.record?.status)).length;return `<article class="ta283-slot is-${state}"><div class="ta283-slot-time"><strong>${safe(slot.start)}</strong><small>${safe(slot.end)}</small></div><div class="ta283-slot-content"><div class="ta283-slot-top"><strong>${safe([group?group+(group===1?' grupal':' grupales'):'',individual?individual+(individual===1?' individual':' individuales'):''].filter(Boolean).join(' · '))}</strong><small>${state==='current'?'En horario':state==='done'?'Finalizada':'Programada'}</small></div><div class="ta283-people">${slot.people.map(x=>`<span class="ta283-person ${x.type==='individual'?'is-individual':''}" title="${safe(displayName(x.st)+' · '+(x.type==='individual'?'Individual':'Grupal'))}">${studentAvatarMarkup(x.st,'ta283-avatar')}<span>${safe(displayName(x.st))}</span></span>`).join('')}</div>${recorded?`<small class="ta283-recorded">${recorded} de ${slot.people.length} con asistencia registrada</small>`:''}</div></article>`;}).join('');
- return `<section class="ta283-panel ta283-day"><header class="ta283-panel-head"><div><h2>Clases de hoy</h2><p>${m.closure?'Centro cerrado · '+safe(m.closure):!m.timetable.length?(m.paused?'Las sesiones de hoy están en pausa.':'Sin clases programadas'):m.attendance+(m.attendance===1?' sesión':' sesiones')+' · '+m.timetable.length+(m.timetable.length===1?' franja horaria':' franjas horarias')}</p></div><button type="button" class="ta283-link" data-ta283-attendance>Pasar lista <span aria-hidden="true">→</span></button></header>${!m.closure&&m.timetable.length?`<div class="ta283-day-note">${active.length?`<strong>En curso según horario</strong><span>${active.map(x=>safe(x.start+'–'+x.end)).join(' · ')}</span>`:next?`<strong>Próxima franja</strong><span>${safe(next.start+'–'+next.end)}</span>`:'<strong>Jornada programada finalizada</strong>'}${m.paused?`<small>${m.paused} sesiones en pausa, excluidas</small>`:''}</div><div class="ta283-timeline">${slots}</div>`:''}</section>`;
+ return `<section class="ta283-panel ta283-day"><header class="ta283-panel-head"><div><h2>Clases de hoy</h2><p>${m.closure?'Centro cerrado · '+safe(m.closure):!m.timetable.length?(m.paused?'Las sesiones de hoy están en pausa.':'Sin clases programadas'):m.attendance+(m.attendance===1?' sesión':' sesiones')+' · '+m.timetable.length+(m.timetable.length===1?' franja horaria':' franjas horarias')}</p></div><button type="button" class="ta283-link" data-ta283-attendance>Pasar lista <span aria-hidden="true">→</span></button></header>${!m.closure&&ta334Winter(m.today)?'<p class="ta334-winter">Horario de Navidad · Solo constan los turnos guardados. Las tardes ordinarias se retoman el 8 de enero.</p>':''}${!m.closure&&m.timetable.length?`<div class="ta283-day-note">${active.length?`<strong>En curso según horario</strong><span>${active.map(x=>safe(x.start+'–'+x.end)).join(' · ')}</span>`:next?`<strong>Próxima franja</strong><span>${safe(next.start+'–'+next.end)}</span>`:'<strong>Jornada programada finalizada</strong>'}${m.paused?`<small>${m.paused} sesiones en pausa, excluidas</small>`:''}</div><div class="ta283-timeline">${slots}</div>`:''}</section>`;
 }
   function ta283EventPanel(m){
  if(m.pending&&!Array.isArray(State.data.events))return `<section class="ta283-panel ta283-events" aria-busy="true"><header class="ta283-panel-head"><div><h2>Próximos eventos</h2><p role="status">Cargando el calendario…</p></div>${ta283Link('calendar','Calendario')}</header></section>`;
@@ -2964,7 +3081,8 @@
     if(model.pending||model.closure)return {};
     const slot=model.timetable.find(x=>x.end>now&&x.people.length);
     if(!slot)return {};
-    const members=[...new Map(slot.people.map(x=>[String(x.st.id),x.st])).values()];
+    const simultaneous=model.timetable.filter(x=>x.end>now&&x.start<= (slot.start>now?slot.start:now));
+    const members=[...new Map(simultaneous.flatMap(x=>x.people).map(x=>[String(x.st.id),x.st])).values()];
     const groups=new Set(members.map(st=>[st.center,st.stage,st.course].filter(Boolean).join(' · ')));
     // El filtro de Sesiones es de centro y curso, no de franja horaria.
     return {start:slot.start,end:slot.end,person:members.length===1?String(members[0].id):'',
@@ -6887,6 +7005,9 @@ render();
     if(id && id !== 'home') setTribecaHistory(id, opts || {});
     if(id==='activityAnalytics'&&roleTeacher()){const s=ta279State();if(opts.studentId&&String(opts.studentId)!==s.lastRouteStudent){s.selected=String(opts.studentId);s.filterPerson=s.selected;s.lastRouteStudent=String(opts.studentId);s.group='';s.subject='';}if(State.activeInlineSection!==id&&s.loaded&&!s.loading&&Date.now()-s.loadedAt>60000)s.loaded=false;}
     if(!roleTeacher()||!['classroomDetail','classSubjectDetail'].includes(id)||String(opts.manageClass)==='1'||String(State.ta331View?.cid)!==String(opts.classId))State.ta331View=null;
+    if(id==='payments'&&roleTeacher()&&opts.view==='individuals'&&State.activeInlineSection!=='payments'){
+      const calendar=ta334State();Object.assign(calendar,{view:'calendar',mode:'grid',id:'',day:'',filter:'all',expanded:false});
+    }
     State.activeInlineSection = id;
     State.activeInlineOptions = opts || {};
     main.classList.toggle('ta303-pupil-preview',!!ta303Shared(opts.classId));
@@ -8663,9 +8784,11 @@ return '';
   function paymentSnapshotDetailV222(pay={},calc={}){
     const snap=pay.billing_snapshot && typeof pay.billing_snapshot==='object' ? pay.billing_snapshot : {};
     const type=String(snap.tariff_type||'');
-    const classes=finitePaymentValueV222(snap.billable_classes);
+    const classes=finitePaymentValueV222(snap.billable_classes),minutes=finitePaymentValueV222(snap.billable_minutes);
     const rate=finitePaymentValueV222(snap.class_rate);
     const fixed=finitePaymentValueV222(snap.monthly_fee);
+    if(['individual','mixed'].includes(type)&&minutes!==null&&rate!==null)
+      return (type==='mixed'&&fixed!==null?'Cuota fija '+money(fixed)+' + ':'')+ta334Span(minutes)+' × '+money(rate)+'/h';
     if(type==='individual' && classes!==null && rate!==null) return `${classes} clases computadas × ${money(rate)}`;
     if(type==='mixed'){
       const pieces=[];
@@ -8703,10 +8826,7 @@ return '';
     const c = calculatePaymentAmount(userId, month);
     return Number(c.amount||0) === 0;
   }
-  function defaultBillingMonth(){
-    const today=new Date();
-    return `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;
-  }
+  function defaultBillingMonth(){return ta277Today().slice(0,7);}
   function paymentDueDate(student, month){
     const [y,m]=String(month).split('-').map(Number);
     if(!y||!m) return new Date();
@@ -8822,6 +8942,166 @@ return '';
     return `<label class="finance-search-v146"><span>Buscar</span><input class="t16-search" type="search" placeholder="${safe(placeholder)}" data-t16-student-search></label>`;
   }
   // v277: read-only overview and a payment-only, explicitly confirmed write path.
+  // Calendario mensual docente. Todas las acciones de esta vista son de consulta.
+  function ta334Signature(calc){return JSON.stringify((calc.ledger||[]).map(d=>[d.date,d.start,d.end,d.status==='pending'?'scheduled':d.status,d.counted,d.issues]));}
+  function ta334State(){
+    const owner=String(State.profile?.id||'');
+    if(State.ta334?.owner!==owner)State.ta334={owner,view:'charges',id:'',day:'',mode:'grid',filter:'all',expanded:false};
+    return State.ta334;
+  }
+  function ta334Roster(rows){
+    return rows.filter(x=>['individual','mixed'].includes(x.bill.tariff_type)||['individual','mixed'].includes(x.pay.billing_snapshot?.tariff_type))
+      .sort((a,b)=>displayName(a.s).localeCompare(displayName(b.s),'es'));
+  }
+  function ta334Review(m){
+    const c=m.calc,p=m.pay,list=[...(c.issues||[])],closed=finitePaymentValueV222(p.amount_due_snapshot),received=finitePaymentValueV222(p.amount_paid);
+    const add=message=>list.push({message});
+    if(!Array.isArray(c.ledger))add('La tarifa actual es grupal. El cobro se hizo con otra configuración.');
+    for(const d of c.ledger||[])for(const issue of d.issues)if(!list.some(a=>a.date===d.date&&a.message===issue))list.push({date:d.date,message:issue});
+    if(p.paid){
+      if(received!==null&&closed!==null&&Math.abs(received-closed)>.004)add('Constan '+money(received)+' cobrados frente a '+money(closed)+' al cierre. Diferencia de '+money(Math.abs(received-closed))+'.');
+      if(closed!==null&&Math.abs(closed-c.amount)>.004)add('El horario y la tarifa actuales dan '+money(c.amount)+'. El importe cerrado de '+money(closed)+' se conserva.');
+      else if(closed===null)add('No se guardó un importe de cierre. El horario actual solo sirve de referencia.');
+    }
+    return list;
+  }
+  function ta334Button(data,label,cls='',attrs=''){
+    return '<button type="button" class="ta334-btn '+cls+'" data-334-act="'+safe(data)+'" '+attrs+'>'+label+'</button>';
+  }
+  function ta334Nav(rows){
+    const v=ta334State(),n=v.view==='calendar'?0:ta334Roster(rows).filter(m=>ta334Review(m).length).length;
+    const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h1m3 0h1m3 0h1m-9 3h1m3 0h1"/></svg>';
+    return '<nav class="ta334-nav" aria-label="Vistas de mensualidades">'+ta334Button('charges','Cobros','','aria-pressed="'+(v.view==='charges')+'"')+ta334Button('calendar',icon+'Calendario de individuales','','aria-pressed="'+(v.view==='calendar')+'"')+(n?ta334Button('review','<b>!</b> '+n+' '+(n===1?'ficha':'fichas')+' para revisar','ta334-counter'):'')+'</nav>';
+  }
+  const ta334Type=d=>d.issues.length?'issue':d.status==='present'?'yes':d.status==='pending'?'wait':d.status==='scheduled'?'next':'no';
+  const ta334Flag=k=>({issue:'!',yes:'✓',wait:'●',next:'○',no:'−'}[k]);
+  const ta334Label=d=>d.status==='before'?'Antes del alta':d.status==='pending'?'Sin marcar':d.status==='scheduled'?'Prevista':ta281Labels(d.status);
+  const ta334Time=d=>(d.start||'Sin hora')+(d.end?'–'+d.end:'');
+  function ta334Date(date,mode='short'){
+    return new Date(date+'T12:00:00').toLocaleDateString('es-ES',mode==='full'?{weekday:'long',day:'numeric',month:'long'}:{day:'2-digit',month:'2-digit'});
+  }
+  function ta334Legend(){
+    return '<div class="ta334-legend">'+[['yes','Asistió'],['wait','Sin marcar'],['next','Prevista'],['no','Excluida'],['issue','Revisar']].map(([k,l])=>'<span class="k-'+k+'"><i aria-hidden="true">'+ta334Flag(k)+'</i>'+l+'</span>').join('')+'</div>';
+  }
+  function ta334Lines(rows){
+    return rows.flatMap(m=>(m.calc.ledger||[]).map(d=>({...d,m,who:displayName(m.s)}))).sort((a,b)=>a.date.localeCompare(b.date)||a.start.localeCompare(b.start)||a.who.localeCompare(b.who,'es'));
+  }
+  function ta334Stats(lines,compact){
+    const counted=lines.filter(x=>x.counted),n=lines.filter(x=>x.confirmed),pending=lines.filter(x=>x.status==='pending'),mins=t=>ta334Span(t.reduce((sum,d)=>sum+d.minutes,0));
+    const k=(l,v)=>'<div><strong>'+safe(v)+'</strong><span>'+l+'</span></div>';
+    return '<div class="ta334-stats">'+(compact?'':k('Sesiones computadas',counted.length))+k('Horas computadas',mins(counted))+k('Horas confirmadas',mins(n))+k('Sin marcar',pending.length)+'</div>';
+  }
+  function ta334Grid(month,lines,solo,compact,dates=[]){
+    const v=ta334State(),today=ta277Today(),[year,num]=month.split('-').map(Number);
+    const offset=(new Date(year,num-1,1).getDay()+6)%7,days=new Date(year,num,0).getDate();
+    let html='<div class="ta334-grid'+(compact?' is-mini':'')+'" role="group" aria-label="Calendario de '+safe(monthLabel(month))+'">'+['Lu','Ma','Mi','Ju','Vi','Sá','Do'].map(d=>'<span class="ta334-weekday">'+d+'</span>').join('');
+    for(let n=1-offset;n<=days+(7-(offset+days)%7)%7;n++){
+      if(n<1||n>days){html+='<span class="ta334-out"></span>';continue}
+      const date=month+'-'+String(n).padStart(2,'0'),items=lines.filter(d=>d.date===date);
+      const closed=ta281Closure(date),focused=v.day===date&&!compact,issue=dates.includes(date)||items.some(d=>d.issues.length);
+      const title=[ta334Date(date,'full'),closed,issue?'Revisar':'',...items.map(d=>(solo?'':d.who+' ')+ta334Time(d)+' · '+ta334Label(d)+(d.counted?' · suma':' · no suma'))].filter(Boolean).join('. ');
+      const cap='<span class="ta334-num"><b>'+n+'</b>'+(issue?'<i>!</i>':'')+'</span>';
+      const tags=items.map(d=>{
+        const type=ta334Type(d),first=d.who.split(/\s/)[0],name=items.some(a=>a.who!==d.who&&a.who.split(/\s/)[0]===first)?d.who:first;
+        return '<span class="ta334-slot k-'+type+'"><i>'+ta334Flag(type)+'</i><span><strong>'+(solo?'':'<span>'+safe(name)+'</span><abbr aria-hidden="true">'+safe(d.who.trim().split(/\s+/).slice(0,2).map(x=>x.charAt(0)).join(''))+'</abbr>')+'</strong><time>'+safe(d.start||'—')+'<span>'+(d.end?'–'+safe(d.end):'')+'</span></time></span></span>';
+      }).join('');
+      let body=cap+(closed?'<span class="ta334-closed">Cierre</span>':'')+'<span class="ta334-tags">'+tags+'</span>';
+      html+=ta334Button((compact?'mini:':'day:')+date,body,'ta334-cell'+(closed?' is-closed':'')+(issue?' is-issue':'')+(items.length?' has-lines':''),'aria-label="'+safe(title)+'" title="'+safe(title)+'" aria-pressed="'+focused+'"'+(date===today?' aria-current="date"':''));
+    }
+    return html+'</div>';
+  }
+  function ta334Mini(m,month){
+    if(!ta334Roster([m]).length)return '';
+    const issues=ta334Review(m),lines=ta334Lines([m]);
+    return '<section class="ta334-mini" data-334-for="'+safe(m.s.id)+'"><div class="ta334-line"><h3>Clases individuales</h3>'+ta334Button('expand','Ampliar calendario ↗','ta334-link')+'</div>'+
+      ta334Stats(lines,true)+ta334Grid(month,lines,true,true,issues.map(a=>a.date))+ta334Legend()+
+      (m.pay.paid?'<p class="ta334-note">Horario actual. El cobro registrado se conserva.</p>':'')+
+      (issues.length?'<div class="ta334-warning"><strong>Revisar</strong>'+issues.map(a=>'<p>'+safe(a.message)+'</p>').join('')+'</div>':'')+
+      '</section>';
+  }
+  function ta334IssuePanel(rows,force){
+    const groups=rows.map(m=>({m,list:ta334Review(m)})).filter(a=>a.list.length);
+    if(!groups.length)return '';
+    const count=groups.reduce((n,a)=>n+a.list.length,0);
+    return '<details class="ta334-warnings" '+(force?'open':'')+'><summary><b>!</b> '+count+' '+(count===1?'aviso':'avisos')+' para revisar</summary>'+groups.map(({m,list})=>
+      '<section><strong>'+safe(displayName(m.s))+'</strong>'+list.map(a=>'<p>'+(a.date?ta334Button('goto:'+a.date+':'+m.s.id,ta334Date(a.date)+' ↗','ta334-link'):'')+safe(a.message)+'</p>').join('')+ta334Button('person:'+m.s.id,'Ver ficha económica ›','ta334-link')+'</section>').join('')+'</details>';
+  }
+  function ta334Day(date,lines){
+    const group=lines.filter(d=>d.date===date),closed=ta281Closure(date);
+    return '<section class="ta334-day"><div class="ta334-line"><h3>'+safe(ta334Date(date,'full'))+'</h3>'+ta334Button('attendance:'+date,'Ver en Asistencia ↗','ta334-link')+'</div>'+
+      (closed?'<p class="ta334-note">Centro cerrado · '+safe(closed)+'</p>':'')+
+      group.map(d=>{
+        let calc=d.counted?money(d.cents/100):'No suma',extra=d.closure?d.closure:d.origin;
+        if(!d.counted&&['scheduled','pending'].includes(d.status)&&d.m.bill.attendance_policy==='confirmed_only')extra+=' · Solo se computa asistencia confirmada';
+        return '<div class="ta334-entry"><div><strong>'+safe(ta334Time(d))+'</strong><small>'+safe(ta334Span(d.minutes))+'</small></div><div>'+ta334Button('person:'+d.m.s.id,safe(d.who)+' ›','ta334-link')+'<small>'+safe(extra)+'</small></div><span class="ta334-badge k-'+ta334Type(d)+'">'+safe(ta334Label(d))+'</span><div class="ta334-cost"><strong>'+calc+'</strong><small>'+(d.m.pay.paid?'Referencia actual':d.counted?'Previsión':'Excluida')+'</small></div>'+
+          (d.issues.length?'<p class="ta334-alert">'+safe(d.issues.join(' '))+'</p>':'')+'</div>';
+      }).join('')+(!group.length&&!closed?'<p class="ta334-note">Sin sesiones para esta selección.</p>':'')+'</section>';
+  }
+  function ta334Calendar(rows,month){
+    const v=ta334State(),roster=ta334Roster(rows),person=roster.find(m=>String(m.s.id)===v.id);
+    if(!person)v.id='';
+    const shown=person?[person]:roster,all=ta334Lines(shown);
+    const lines=all.filter(d=>v.filter==='all'||(v.filter==='sum'?d.counted:v.filter==='off'?!d.counted:d.status===v.filter));
+    const dates=[...new Set(lines.map(d=>d.date))],today=ta277Today();
+    if(!v.day.startsWith(month+'-'))v.day=dates.includes(today)?today:dates[0]||month+'-01';
+    const opt=(key,label,value)=>'<option value="'+safe(key)+'" '+(String(key)===value?'selected':'')+'>'+safe(label)+'</option>';
+    const tool='<div class="ta334-tools"><label>Alumno/a<select data-334-student>'+opt('','Todos',v.id)+roster.map(m=>opt(m.s.id,displayName(m.s),v.id)).join('')+'</select></label><label>Mostrar<select data-334-status>'+[['all','Todas'],['sum','Computadas'],['present','Asistió'],['pending','Sin marcar'],['scheduled','Previstas'],['off','Excluidas']].map(([k,l])=>opt(k,l,v.filter)).join('')+'</select></label><div class="ta334-switch">'+['grid','list'].map(k=>ta334Button(k,k==='grid'?'Mes':'Lista','','aria-pressed="'+(v.mode===k)+'"')).join('')+'</div>'+(person?ta334Button('person:'+v.id,'Ver ficha económica ›','ta334-link'):'')+'</div>';
+    const calc=person?.calc;
+    const info=person&&calc.ledger?'<div class="ta334-pred"><span>Con el horario actual</span> <b>'+safe(calc.detail)+'</b><strong>'+money(calc.amount)+'</strong>'+(person.pay.paid?'<span>Cobrado <b>'+(person.collectedAmount===null?'Sin importe':money(person.collectedAmount))+'</b></span>':'')+'</div>':'';
+    const main=v.mode==='list'?(dates.length?dates.map(date=>ta334Day(date,lines)).join(''):'<p class="ta334-note">Sin sesiones para este filtro.</p>'):
+      ta334Grid(month,lines,!!person,false,shown.flatMap(m=>ta334Review(m).map(x=>x.date)))+'<div id="ta334-day" tabindex="-1" aria-live="polite">'+ta334Day(v.day,lines)+'</div>';
+    return '<section class="ta334-board" aria-label="Calendario de clases individuales">'+tool+ta334Stats(all,false)+info+
+      '<p class="ta334-note">Las reservas pueden sumar sin asistencia confirmada.'+(v.filter==='all'?'':' El filtro solo cambia las sesiones visibles.')+'</p>'+
+      ta334IssuePanel(shown,v.expanded)+ta334Legend()+main+'</section>';
+  }
+  function ta334Wire(root){
+    const v=ta334State();
+    const update=(target='')=>{
+      rerender();
+      if(target)requestAnimationFrame(()=>{
+        const el=document.querySelector(target);
+        if(!el)return;el.focus({preventScroll:true});el.scrollIntoView({block:target==='#ta277-detail-title'||target==='[data-334-student]'?'start':'nearest'});
+      });
+    };
+    root.addEventListener('change',ev=>{
+      if(!roleTeacher())return;
+      if(ev.target.matches('[data-334-student]')){v.id=ev.target.value;v.filter='all';v.day='';v.expanded=false;update('[data-334-student]');}
+      if(ev.target.matches('[data-334-status]')){v.filter=ev.target.value;v.day='';update('[data-334-status]');}
+    });
+    root.addEventListener('click',ev=>{
+      const btn=ev.target.closest('[data-334-act]');if(!roleTeacher()||!btn)return;
+      const [action,arg,id]=btn.getAttribute('data-334-act').split(':');
+      const focus='[data-334-student]';
+      if(action==='retry'){btn.disabled=true;loadData(true).then(()=>{if(roleTeacher()&&State.activeInlineSection==='payments')rerender();}).catch(()=>{btn.disabled=false;toast('No se han podido comprobar los datos.');});return;}
+      if(action==='attendance'){
+        const s=ta281State();if(s.saving)return;
+        Object.assign(s,{day:arg,month:arg.slice(0,7),view:'day',query:'',filter:'all',type:'all',selected:v.id});
+        openTool('attendance');return;
+      }
+      if(action==='charges'){v.view='charges';State.ta277Selected=null;update();return;}
+      if(action==='person'){
+        State.ta277Selected=arg;v.view='charges';v.id=arg;update('#ta277-detail-title');return;
+      }
+      if(action==='calendar'||action==='review'){
+        v.view='calendar';v.expanded=action==='review';v.id='';v.day='';v.filter='all';v.mode='grid';update(focus);return;
+      }
+      if(action==='list'||action==='grid'){v.mode=action;update('[data-334-act="'+action+'"]');return;}
+      if(action==='mini'||action==='expand'||action==='goto'){
+        v.id=id||btn.closest('[data-334-for]')?.getAttribute('data-334-for')||'';
+        Object.assign(v,{mode:'grid',view:'calendar',expanded:false,filter:'all',day:arg||''});
+        update(arg?'#ta334-day':focus);return;
+      }
+      if(action==='day'){
+        v.day=arg;const detail=root.querySelector('#ta334-day');
+        if(!detail)return;
+        root.querySelectorAll('.ta334-board .ta334-cell').forEach(cell=>cell.setAttribute('aria-pressed',String(cell===btn)));
+        const shown=ta334Roster(ta277PaymentRows(State.billingMonth)).filter(m=>!v.id||String(m.s.id)===v.id);
+        const lines=ta334Lines(shown).filter(d=>v.filter==='all'||(v.filter==='sum'?d.counted:v.filter==='off'?!d.counted:d.status===v.filter));
+        detail.innerHTML=ta334Day(arg,lines);detail.scrollIntoView({block:'nearest'});return;
+      }
+    });
+  }
+
   function ta277PaymentRows(month){
     return ta280FinanceStudents(month).map(s=>({s,...financeStudentMetricsV146(s,month)})).sort((a,b)=>({late:0,pending:1,paid:2,paused:3}[a.status.key]??9)-({late:0,pending:1,paid:2,paused:3}[b.status.key]??9)||displayName(a.s).localeCompare(displayName(b.s),'es'));
   }
@@ -8847,13 +9127,14 @@ return '';
     const method=pay.payment_method||'',date=pay.paid_date||'',name=displayName(s);
     const historical=paid&&finitePaymentValueV222(pay.amount_due_snapshot)===null;
     const detail=paid?paymentSnapshotDetailV222(pay,calc):calc.detail;
+    const signature=ta334Signature(calc);
     const methods='<option value="">Sin indicar</option><option value="cash" '+(method==='cash'?'selected':'')+'>Efectivo</option><option value="bizum" '+(method==='bizum'?'selected':'')+'>Bizum</option>';
-    const paymentFields='<input type="hidden" name="userId" value="'+safe(s.id)+'"><input type="hidden" name="month" value="'+safe(month)+'"><input type="hidden" name="expected" value="'+safe(amount)+'"><input type="hidden" name="version" value="'+safe(pay.updated_at||'')+'"><input type="hidden" name="billingVersion" value="'+safe(bill.updated_at||'')+'">';
+    const paymentFields='<input type="hidden" name="sessions334" value="'+safe(signature)+'"><input type="hidden" name="userId" value="'+safe(s.id)+'"><input type="hidden" name="month" value="'+safe(month)+'"><input type="hidden" name="expected" value="'+safe(amount)+'"><input type="hidden" name="version" value="'+safe(pay.updated_at||'')+'"><input type="hidden" name="billingVersion" value="'+safe(bill.updated_at||'')+'">';
     const receipt='<div class="ta277-receipts"><button type="button" class="secondary-btn" onclick="window.TribecaPrintPaymentReceipt && window.TribecaPrintPaymentReceipt(\''+safe(s.id)+'\',\''+safe(month)+'\')">Recibí del mes</button><button type="button" class="secondary-btn" onclick="window.TribecaPrintQuarterReceipts && window.TribecaPrintQuarterReceipts(\''+safe(s.id)+'\',\''+safe(month)+'\')">Recibís del trimestre</button></div>';
     const form=paid?'<div class="ta277-closed"><strong>Pago registrado</strong><dl><div><dt>Importe cobrado</dt><dd>'+(collectedAmount===null?'No consta':money(collectedAmount))+'</dd></div><div><dt>Fecha</dt><dd>'+safe(date?fmtDate(date):'No consta')+'</dd></div><div><dt>Forma de pago</dt><dd>'+safe(paymentMethodLabel(method))+'</dd></div></dl><p>El importe cerrado se conserva. No se recalcula al modificar una tarifa.</p></div>'+receipt:
       paused||amount<=0?'<p class="ta277-note">'+(paused?'Mes excluido por pausa.':'No hay importe que cobrar en este mes.')+'</p>':
       '<form id="ta277PaymentForm" class="ta277-form" method="post" action="javascript:void(0)" onsubmit="return window.TribecaSubmitForm(this,event)">'+paymentFields+'<h3>Registrar cobro</h3><div class="ta277-form-grid"><label>Fecha real del pago<input name="paidDate" type="date" required max="'+ta277Today()+'" value="'+ta277Today()+'"></label><label>Forma de pago<select name="paymentMethod">'+methods+'</select></label></div><label class="ta277-confirm"><input type="checkbox" name="confirmReceived" required> Confirmo que he recibido '+money(amount)+'</label><button class="primary-btn" type="submit">Registrar '+money(amount)+'</button><output class="ta277-form-status" aria-live="polite"></output></form>';
-    return '<aside class="ta277-detail" aria-labelledby="ta277-detail-title"><header><div><p class="eyebrow">Ficha económica · '+safe(monthLabel(month))+'</p><h2 id="ta277-detail-title" tabindex="-1">'+safe(name)+'</h2><p>'+safe(academicLine(s))+'</p></div><button type="button" data-ta277-back class="ta277-back">Volver al listado</button></header><div class="ta277-amount"><span>'+(historical?'Importe de referencia':'Importe de la mensualidad')+'</span><strong>'+money(amount)+'</strong><span class="ta277-status is-'+safe(status.key)+'">'+safe(status.label)+'</span><p>'+safe(detail)+'</p><small>'+safe(paymentModeLabel(s))+' · '+safe(ta277TariffLabel(bill))+'</small>'+(historical?'<small>Sin importe histórico cerrado: la referencia puede diferir del cobro real.</small>':'')+'</div>'+form+
+    return '<aside class="ta277-detail" aria-labelledby="ta277-detail-title"><header><div><p class="eyebrow">Ficha económica · '+safe(monthLabel(month))+'</p><h2 id="ta277-detail-title" tabindex="-1">'+safe(name)+'</h2><p>'+safe(academicLine(s))+'</p></div><button type="button" data-ta277-back class="ta277-back">Volver al listado</button></header><div class="ta277-amount"><span>'+(historical?'Importe de referencia':'Importe de la mensualidad')+'</span><strong>'+money(amount)+'</strong><span class="ta277-status is-'+safe(status.key)+'">'+safe(status.label)+'</span><p>'+safe(detail)+'</p><small>'+safe(paymentModeLabel(s))+' · '+safe(ta277TariffLabel(bill))+'</small>'+(historical?'<small>Sin importe histórico cerrado: la referencia puede diferir del cobro real.</small>':'')+'</div>'+ta334Mini(m,month)+form+
       '<details class="ta277-disclosure"><summary>Tarifa y notas privadas</summary><dl><div><dt>Tarifa</dt><dd>'+safe(ta277TariffLabel(bill))+'</dd></div><div><dt>Cuota fija</dt><dd>'+money(bill.monthly_fee)+'</dd></div><div><dt>Clase individual</dt><dd>'+money(bill.class_rate)+'</dd></div></dl><p>'+safe(bill.payment_notes||'Sin notas privadas.')+'</p><form id="ta277TariffForm" class="ta277-form" method="post" action="javascript:void(0)" onsubmit="return window.TribecaSubmitForm(this,event)"><input type="hidden" name="userId" value="'+safe(s.id)+'"><input type="hidden" name="billingVersion" value="'+safe(bill.updated_at||'')+'"><label>Tipo de tarifa<select name="tariffType"><option value="group" '+(!bill.tariff_type||bill.tariff_type==='group'?'selected':'')+'>Grupal</option><option value="individual" '+(bill.tariff_type==='individual'?'selected':'')+'>Individual</option><option value="mixed" '+(bill.tariff_type==='mixed'?'selected':'')+'>Mixta</option></select></label><div class="ta277-form-grid"><label>Cuota fija (€)<input type="number" name="monthlyFee" min="0" step="0.01" required value="'+safe(bill.monthly_fee??0)+'"></label><label>Clase individual (€)<input type="number" name="classRate" min="0" step="0.01" required value="'+safe(bill.class_rate??0)+'"></label></div><label>Notas privadas<textarea name="paymentNotes" rows="2">'+safe(bill.payment_notes||'')+'</textarea></label><label class="ta277-confirm"><input type="checkbox" name="confirmTariff" required> Confirmo que quiero modificar la configuración de tarifa, no los cobros registrados.</label><button type="submit" class="secondary-btn">Guardar configuración</button><output class="ta277-form-status" aria-live="polite"></output></form></details><details class="ta277-disclosure"><summary>Histórico y recibos</summary><div class="ta277-table-scroll">'+paymentStudentHistory(s.id)+'</div></details><details class="ta277-disclosure"><summary>Información familiar</summary>'+(familyPaymentCard(s,month)||'<p class="ta277-note">Sin agrupación familiar registrada.</p>')+'</details></aside>';
   }
   function ta277FilterRows(root){
@@ -8867,6 +9148,10 @@ return '';
   function paymentsContent(){
     if(!roleTeacher())return '<p>Sección no disponible.</p>';
     const month=/^\d{4}-(0[1-9]|1[0-2])$/.test(State.billingMonth||'')?State.billingMonth:defaultBillingMonth();State.billingMonth=month;
+    if(State.ta334Read?.failed||State.teacherStudentsLoadError||State.ta334Read?.loading||!Array.isArray(State.data.billing)){
+      const failed=State.ta334Read?.failed||State.teacherStudentsLoadError;
+      return '<section class="ta277-payments"><h2>Mensualidades</h2>'+(failed?'<p role="alert">No se han podido verificar los datos del mes. Los importes se mostrarán al completar la consulta.</p>'+ta334Button('retry','Volver a consultar'):'<p role="status">Comprobando horarios, asistencias y cobros…</p>')+'</section>';
+    }
     const rows=ta277PaymentRows(month),t=ta277Totals(rows);
     const selected=rows.find(m=>String(m.s.id)===String(State.ta277Selected||''))||null;
     const filter=State.ta277Filter||'all',query=State.ta277Query||'';
@@ -8875,15 +9160,18 @@ return '';
     const percent=rows.length-t.paused?Math.round(t.paid*100/(rows.length-t.paused)):0;
     const list=rows.map(m=>{const {s,pay,bill,status,financialAmount,collectedAmount,paused}=m,active=selected&&String(s.id)===String(selected.s.id);const search=normalizeLooseText([displayName(s),s.username,academicLine(s),s.family_name].filter(Boolean).join(' '));
       return '<button type="button" class="ta277-row'+(active?' is-selected':'')+'" data-ta277-row data-ta277-select="'+safe(s.id)+'" data-status="'+safe(status.key)+'" data-search="'+safe(search)+'" aria-pressed="'+Boolean(active)+'"><span class="ta277-person"><strong>'+safe(displayName(s))+'</strong><small>'+safe(academicLine(s))+'</small></span><span class="ta277-row-status"><span class="ta277-status is-'+safe(status.key)+'">'+safe(status.label)+'</span><small>'+safe(status.key==='paid'?(pay.paid_date?fmtDate(pay.paid_date):'Sin fecha'):status.key==='paused'?'Excluido':paymentModeLabel(s))+'</small></span><span class="ta277-row-amount"><strong>'+(status.key==='paid'?(collectedAmount===null?'No consta':money(collectedAmount)):money(paused?0:financialAmount))+'</strong><small>'+safe(status.key==='paid'?paymentMethodLabel(pay.payment_method):ta277TariffLabel(bill))+'</small></span><span class="ta277-row-arrow" aria-hidden="true">›</span></button>';}).join('');
-    return '<section class="ta277-payments'+(selected?' has-selection':'')+'"><header class="ta277-heading"><div><p class="eyebrow">Gestión económica</p><h1>Mensualidades</h1><p>Consulta, registra y comprueba los cobros del mes.</p></div><div class="ta277-month-nav"><button type="button" data-ta277-month="'+safe(addMonthsToMonth(month,-1))+'" aria-label="Mes anterior">‹</button><label><span>Mes de referencia</span><input type="month" data-ta277-month-input value="'+safe(month)+'"></label><button type="button" data-ta277-month="'+safe(addMonthsToMonth(month,1))+'" aria-label="Mes siguiente">›</button><button type="button" data-ta277-month="'+defaultBillingMonth()+'">Actual</button></div></header><section class="ta277-kpis" aria-label="Resumen económico">'+kpi('Previsto',t.expected,'Cuotas del mes')+kpi('Cobrado registrado',t.received,t.paid+' pagados'+(t.unknown?' · '+t.unknown+' sin importe':''),'is-paid')+kpi('Por cobrar',t.pending,t.open+' pendientes','is-pending')+kpi('Vencido',t.overdue,t.late+' retrasados','is-late')+'</section><div class="ta277-completion"><span><strong>'+t.paid+'</strong> de '+(rows.length-t.paused)+' mensualidades registradas como pagadas</span><div role="progressbar" aria-label="Mensualidades pagadas" aria-valuenow="'+percent+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+percent+'%"></i></div><strong>'+percent+' %</strong></div>'+(t.unknown?'<p class="ta277-note">Hay cobros históricos sin cuantía almacenada. No se suman al total cobrado ni se inventa su importe.</p>':'')+'<div class="ta277-workspace"><section class="ta277-list"><header><h2>Alumnado</h2><output data-ta277-count aria-live="polite"></output></header><div class="ta277-filterbar"><label>Buscar<input type="search" data-ta277-search placeholder="Nombre, centro o familia" value="'+safe(query)+'"></label><label>Estado<select data-ta277-filter>'+options.map(([k,label,n])=>'<option value="'+k+'" '+(filter===k?'selected':'')+'>'+label+' · '+n+'</option>').join('')+'</select></label></div><div class="ta277-column-head" aria-hidden="true"><span>Alumno/a</span><span>Estado</span><span>Importe</span><span></span></div><div class="ta277-rows">'+list+'<p data-ta277-empty hidden class="ta277-note">No hay alumnos que coincidan con el filtro.</p></div></section>'+(selected?ta277PaymentDetail(selected,month):'<aside class="ta277-detail ta277-placeholder"><h2>Selecciona un alumno</h2><p>Consulta el detalle del mes o registra un cobro sin modificar su tarifa.</p></aside>')+'</div><details class="ta277-disclosure ta277-monthly"><summary>Informes, familias y PDF del mes</summary><div class="ta277-table-scroll">'+paymentSummary(month)+'</div></details></section>';
+    const heading='<section class="ta277-payments'+(selected?' has-selection':'')+'"><header class="ta277-heading"><div><p class="eyebrow">Gestión económica</p><h1>Mensualidades</h1><p>Consulta, registra y comprueba los cobros del mes.</p></div><div class="ta277-month-nav"><button type="button" data-ta277-month="'+safe(addMonthsToMonth(month,-1))+'" aria-label="Mes anterior">‹</button><label><span>Mes de referencia</span><input type="month" data-ta277-month-input value="'+safe(month)+'"></label><button type="button" data-ta277-month="'+safe(addMonthsToMonth(month,1))+'" aria-label="Mes siguiente">›</button><button type="button" data-ta277-month="'+defaultBillingMonth()+'">Actual</button></div></header>'+ta334Nav(rows);
+    if(ta334State().view==='calendar')return heading+ta334Calendar(rows,month)+'</section>';
+    return heading+'<section class="ta277-kpis" aria-label="Resumen económico">'+kpi('Previsto',t.expected,'Cuotas del mes')+kpi('Cobrado registrado',t.received,t.paid+' pagados'+(t.unknown?' · '+t.unknown+' sin importe':''),'is-paid')+kpi('Por cobrar',t.pending,t.open+' pendientes','is-pending')+kpi('Vencido',t.overdue,t.late+' retrasados','is-late')+'</section><div class="ta277-completion"><span><strong>'+t.paid+'</strong> de '+(rows.length-t.paused)+' mensualidades registradas como pagadas</span><div role="progressbar" aria-label="Mensualidades pagadas" aria-valuenow="'+percent+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+percent+'%"></i></div><strong>'+percent+' %</strong></div>'+(t.unknown?'<p class="ta277-note">Hay cobros históricos sin cuantía almacenada. No se suman al total cobrado ni se inventa su importe.</p>':'')+'<div class="ta277-workspace"><section class="ta277-list"><header><h2>Alumnado</h2><output data-ta277-count aria-live="polite"></output></header><div class="ta277-filterbar"><label>Buscar<input type="search" data-ta277-search placeholder="Nombre, centro o familia" value="'+safe(query)+'"></label><label>Estado<select data-ta277-filter>'+options.map(([k,label,n])=>'<option value="'+k+'" '+(filter===k?'selected':'')+'>'+label+' · '+n+'</option>').join('')+'</select></label></div><div class="ta277-column-head" aria-hidden="true"><span>Alumno/a</span><span>Estado</span><span>Importe</span><span></span></div><div class="ta277-rows">'+list+'<p data-ta277-empty hidden class="ta277-note">No hay alumnos que coincidan con el filtro.</p></div></section>'+(selected?ta277PaymentDetail(selected,month):'<aside class="ta277-detail ta277-placeholder"><h2>Selecciona un alumno</h2><p>Consulta el detalle del mes o registra un cobro sin modificar su tarifa.</p></aside>')+'</div><details class="ta277-disclosure ta277-monthly"><summary>Informes, familias y PDF del mes</summary><div class="ta277-table-scroll">'+paymentSummary(month)+'</div></details></section>';
   }
   function ta277WirePayments(main){
-    const root=main.querySelector('.ta277-payments');if(!root)return;ta277FilterRows(root);
+    const root=main.querySelector('.ta277-payments');if(!root)return;ta334Wire(root);
+    if(root.querySelector('[data-ta277-search]'))ta277FilterRows(root);
     root.addEventListener('input',ev=>{if(ev.target.matches('[data-ta277-search]'))ta277FilterRows(root);});
-    root.addEventListener('change',ev=>{if(ev.target.matches('[data-ta277-filter]'))ta277FilterRows(root);if(ev.target.matches('[data-ta277-month-input]')&&/^\d{4}-(0[1-9]|1[0-2])$/.test(ev.target.value)){State.billingMonth=ev.target.value;State.ta277Selected=null;rerender();}});
+    root.addEventListener('change',ev=>{if(ev.target.matches('[data-ta277-filter]'))ta277FilterRows(root);if(ev.target.matches('[data-ta277-month-input]')&&/^\d{4}-(0[1-9]|1[0-2])$/.test(ev.target.value)){State.billingMonth=ev.target.value;if(!State.ta277Selected||!ta334Roster(ta277PaymentRows(State.billingMonth)).some(m=>String(m.s.id)===String(State.ta277Selected)))State.ta277Selected=null;ta334State().day='';rerender();}});
     root.addEventListener('click',ev=>{
       const month=ev.target.closest('[data-ta277-month]'),row=ev.target.closest('[data-ta277-select]'),back=ev.target.closest('[data-ta277-back]');
-      if(month){State.billingMonth=month.dataset.ta277Month;State.ta277Selected=null;rerender();}
+      if(month){State.billingMonth=month.dataset.ta277Month;if(!State.ta277Selected||!ta334Roster(ta277PaymentRows(State.billingMonth)).some(m=>String(m.s.id)===String(State.ta277Selected)))State.ta277Selected=null;ta334State().day='';rerender();}
       else if(row){State.ta277Selected=row.dataset.ta277Select;rerender();requestAnimationFrame(()=>{const h=document.getElementById('ta277-detail-title');h?.focus({preventScroll:true});if(window.matchMedia('(max-width:1100px)').matches)h?.scrollIntoView({block:'start'});});}
       else if(back){const id=State.ta277Selected;State.ta277Selected=null;rerender();requestAnimationFrame(()=>{[...document.querySelectorAll('[data-ta277-select]')].find(x=>x.dataset.ta277Select===id)?.focus();});}
     });
@@ -8906,10 +9194,13 @@ return '';
     // Refresh schedule and attendance before comparing the confirmed amount; no write on discrepancies.
     await loadData(true);
     if(!roleTeacher()||State.billingMonth!==month)throw Error('La sesión o el mes han cambiado. No se ha registrado el cobro.');
+    if(State.ta334Read?.failed||State.ta334Read?.loading||State.teacherStudentsLoadError)throw Error('No se han verificado todos los horarios y registros. No se ha registrado el cobro.');
     const calc=calculatePaymentAmount(userId,month,bill),amount=Number(calc.amount||0);
+    const signature=ta334Signature(calc);
+    if(signature!==fd.get('sessions334'))throw Error('Las sesiones han cambiado. Comprueba el calendario antes de confirmar el importe.');
     if(!Number.isFinite(amount)||amount<=0||Math.abs(amount-Number(fd.get('expected')))>0.001||paymentPausedForMonth(userId,month))throw Error('El importe ya no coincide o el mes está excluido. Recarga y revisa.');
     const now=new Date().toISOString();
-    const payload={paid:true,paid_date:date,payment_method:method||null,amount_due_snapshot:amount,amount_paid:amount,billing_snapshot:{tariff_type:bill.tariff_type,monthly_fee:Number(bill.monthly_fee||0),class_rate:Number(bill.class_rate||0),billable_classes:Number(calc.billableClasses||0),individual_present:Number(calc.individualPresent||0),detail:String(calc.detail||''),source:'closed_on_payment'},snapshot_at:now,updated_at:now};
+    const payload={paid:true,paid_date:date,payment_method:method||null,amount_due_snapshot:amount,amount_paid:amount,billing_snapshot:{tariff_type:bill.tariff_type,monthly_fee:Number(bill.monthly_fee||0),class_rate:Number(bill.class_rate||0),billable_classes:Number(calc.billableClasses||0),...(calc.ledger?{billable_minutes:calc.minutes}:{}),individual_present:Number(calc.individualPresent||0),detail:String(calc.detail||''),source:'closed_on_payment'},snapshot_at:now,updated_at:now};
     let q;
     if(existing){q=table('payment_months').update(payload).eq('id',existing.id).eq('user_id',userId).eq('month',month);q=existing.paid===null?q.is('paid',null):q.eq('paid',false);q=existing.updated_at?q.eq('updated_at',existing.updated_at):q.is('updated_at',null);}
     else q=table('payment_months').insert({...payload,user_id:userId,month});
@@ -9006,7 +9297,24 @@ return '';
     const status=active?`<div class="pause-active-card"><strong>Asistencia pausada</strong><p>${safe(pauseStatusText(s.id))}. El acceso del alumno al aula virtual queda bloqueado mientras dure la pausa.</p></div>`:(upcoming?`<div class="pause-active-card is-upcoming"><strong>Pausa programada</strong><p>Programada desde ${safe(fmtDate(upcoming.start_date))}${upcoming.end_date?` hasta ${safe(fmtDate(upcoming.end_date))}`:' hasta reactivación manual'}.</p></div>`:'<p class="meta">Puedes programar una pausa por fechas o dejarla abierta para activarla y desactivarla manualmente. La pausa se crea solo si marcas expresamente “Pausa activa”.</p>');
     return `<section class="student-pause-panel"><h4>Pausa temporal de asistencia y acceso</h4>${status}<form id="t50PauseForm" method="post" action="javascript:void(0)" onsubmit="return window.TribecaSubmitForm ? window.TribecaSubmitForm(this,event) : false;" class="form-grid"><input type="hidden" name="pauseId" value="${safe(editing.id||'')}"><input type="hidden" name="userId" value="${safe(s.id)}"><div class="window-grid"><label>Tipo de pausa<select name="mode"><option value="scheduled" ${editing.mode!=='manual'?'selected':''}>Programada por fechas</option><option value="manual" ${editing.mode==='manual'?'selected':''}>Manual, hasta reactivación</option></select></label><label class="check-line"><input type="checkbox" name="active" ${(active || (editing.id && editing.active!==false))?'checked':''}> Pausa activa</label></div><div class="window-grid"><label>Fecha de inicio<input name="startDate" type="date" value="${safe(editing.start_date||todayIso())}" required></label><label>Fecha de fin<input name="endDate" type="date" value="${safe(editing.end_date||'')}"><small>Déjala en blanco si la pausa será manual.</small></label></div><label>Motivo o nota visible para el alumno cuando intente iniciar sesión<textarea name="reason" rows="2" placeholder="Ej.: pausa de verano, viaje familiar, descanso temporal... El alumno verá este texto al intentar entrar en el aula.">${safe(editing.reason||'')}</textarea><small class="field-help">No escribas aquí nada que no quieras que el alumno vea en la pantalla de acceso pausado.</small></label><div class="inline-actions"><button class="primary-btn" type="submit">Guardar pausa</button>${active?`<button class="danger-btn" type="button" data-t50-end-pause="${safe(active.id)}">Reanudar asistencia desde hoy</button>`:''}</div></form>${pauses.length?`<details class="pause-history"><summary>Histórico de pausas (${pauses.length})</summary><table class="premium-table compact"><thead><tr><th>Inicio</th><th>Fin</th><th>Estado</th><th>Motivo visible</th></tr></thead><tbody>${pauses.map(p=>`<tr><td>${p.start_date?fmtDate(p.start_date):'–'}</td><td>${p.end_date?fmtDate(p.end_date):'Abierta'}</td><td>${pauseCoversDate(p)?'Activa':'Finalizada/programada'}</td><td>${safe(p.reason||'–')}</td></tr>`).join('')}</tbody></table></details>`:''}</section>`;
   }
-  function monthScheduleDays(userId,month,opts={}){ const [y,m]=String(month).split('-').map(Number); if(!y||!m) return []; const last=new Date(y,m,0).getDate(); const out=[]; const seen=new Set(); for(let d=1; d<=last; d++){ const date=new Date(y,m-1,d); const iso=toIso(date); const isPaused=pausedOnDate(userId,iso); if(isPaused && !opts.includePaused) continue; const weekday=((date.getDay()+6)%7)+1; const sched=scheduleRowsForStudentDate(userId, iso, opts); sched.filter(s=>Number(s.weekday)===weekday).forEach(s=>{ const item={date:iso, start:String(s.start_time||'').slice(0,5), end:String(s.end_time||'').slice(0,5), type:String(s.class_type||s.type||'group'), season:scheduleRecordSeason(s), paused:isPaused}; const key=`${item.date}|${item.start}|${item.end}|${item.type}|${item.season}`; if(seen.has(key)) return; seen.add(key); out.push(item); }); } return out; }
+  function monthScheduleDays(userId,month,opts={}){
+    const [y,m]=String(month).split('-').map(Number);if(!y||!m)return [];
+    const last=new Date(y,m,0).getDate(),out=[],seen=new Map();
+    for(let i=1;i<=last;i++){
+      const dt=new Date(y,m-1,i),date=toIso(dt),paused=pausedOnDate(userId,date);
+      if(paused&&!opts.includePaused)continue;
+      const weekday=(dt.getDay()+6)%7+1;
+      for(const row of scheduleRowsForStudentDate(userId,date,{...opts,audit:true})){
+        if(Number(row.weekday)!==weekday)continue;
+        const start=String(row.start_time||'').slice(0,5),end=String(row.end_time||'').slice(0,5),type=row.class_type||row.type||'group';
+        const key=[date,start,end,type,scheduleRecordSeason(row)].join('|');
+        if(seen.has(key)){seen.get(key).duplicate=true;continue;}
+        const item={date,start,end,type,season:scheduleRecordSeason(row),paused,special:!!(row.valid_from&&row.valid_from===row.valid_to)||ta334Winter(date)};
+        seen.set(key,item);out.push(item);
+      }
+    }
+    return out;
+  }
   function attendanceRecordForScheduledDay(userId,d){
     return (State.data.attendance||[]).find(a=>String(a.user_id)===String(userId) && String(a.class_date||'').slice(0,10)===String(d.date||'').slice(0,10) && String(a.scheduled_start||'').slice(0,5)===String(d.start||'').slice(0,5));
   }
@@ -9031,15 +9339,17 @@ return '';
     const billingStart=String(bill.billing_start_date||'').slice(0,10);
     const [monthYear,monthNumber]=String(month||'').split('-').map(Number);
     const monthEnd=(monthYear&&monthNumber)?toIso(new Date(monthYear,monthNumber,0)):'';
+    const monthFirst=month+'-01';
+    const fullyPaused=pauseRecords(userId).some(p=>pauseCoversDate(p,monthFirst) && pauseCoversDate(p,monthEnd));
+    const audit=['individual','mixed'].includes(bill.tariff_type)?ta334SessionAudit(userId,month,bill,allDays,
+      (State.data.attendance||[]).filter(a=>String(a.user_id)===String(userId)&&String(a.class_date||'').startsWith(month+'-')),fullyPaused):null;
     if(billingStart && monthEnd && monthEnd<billingStart){
-      return {amount:0,detail:'Todavía no había comenzado la facturación de este curso',present:0,billableClasses:0,individualPresent:0,fixedGroupDays:0,absent:0,justified:0,paused:0,totalDays:0,activeDays:0,assumedPresent:false};
+      return {...audit,amount:0,detail:'Todavía no había comenzado la facturación de este curso',present:0,billableClasses:0,individualPresent:0,fixedGroupDays:0,absent:0,justified:0,paused:0,totalDays:0,activeDays:0,assumedPresent:false};
     }
     // Mes íntegramente pausado: no generar cuota fija ni deuda automática.
     // Los meses parcialmente pausados conservan la política de cuota completa.
-    const monthFirst=`${month}-01`;
-    const fullyPaused=pauseRecords(userId).some(p=>pauseCoversDate(p,monthFirst) && pauseCoversDate(p,monthEnd));
     if(fullyPaused){
-      return {amount:0,detail:'Mes íntegramente en pausa',present:0,billableClasses:0,individualPresent:0,fixedGroupDays:0,absent:0,justified:0,paused:0,totalDays:0,activeDays:0,assumedPresent:false};
+      return {...audit,amount:0,detail:'Mes íntegramente en pausa',present:0,billableClasses:0,individualPresent:0,fixedGroupDays:0,absent:0,justified:0,paused:0,totalDays:0,activeDays:0,assumedPresent:false};
     }
     const eligibleDays=allDays.filter(d=>!billingStart || String(d.date)>=billingStart);
     const activeDays=eligibleDays.filter(d=>!d.paused);
@@ -9049,30 +9359,21 @@ return '';
     const absent=scheduledAttendance.filter(a=>a.status==='absent').length;
     const justified=scheduledAttendance.filter(a=>a.status==='justified').length;
     const actualPresent=scheduledAttendance.filter(a=>a.status==='present').length;
-    const extraExplicitPresent=monthAttendance.filter(a=>a.status==='present' && !scheduledKey.has(`${String(a.class_date||'').slice(0,10)}|${String(a.scheduled_start||'').slice(0,5)}`));
     const fixed=Number(bill.monthly_fee||0);
     const rate=Number(bill.class_rate||0);
     const tariff=String(bill.tariff_type||'group');
-    const billableScheduled=activeDays.filter(d=>{ const st=effectiveAttendanceStatus(userId,d,bill); return st!=='absent' && st!=='justified' && st!=='cancelled' && st!=='paused'; });
-    const billableIndividualScheduled=billableScheduled.filter(d=>String(d.type||'group')==='individual');
-    const extraIndividualPresent=extraExplicitPresent.filter(a=>String(a.class_type||a.type||'individual')==='individual').length;
     const paused=eligibleDays.filter(d=>d.paused).length;
     let amount=0, detail='', billableClasses=0, individualPresent=0;
-    if(tariff==='individual'){
-      billableClasses=billableScheduled.length+extraExplicitPresent.length;
-      amount=billableClasses*rate;
-      detail=`${billableClasses} ${String(bill.attendance_policy||'')==='confirmed_only'?'clases con asistencia confirmada':'clases previstas/computadas'} × ${money(rate)}${absent||justified?` · ${absent+justified} falta/s descontada/s`:''}`;
-    } else if(tariff==='mixed'){
-      individualPresent=billableIndividualScheduled.length+extraIndividualPresent;
-      billableClasses=individualPresent;
-      amount=fixed+(individualPresent*rate);
-      detail=`Cuota fija completa ${money(fixed)} + ${individualPresent} clases individuales previstas/computadas × ${money(rate)}`;
-    } else {
+    if(audit){
+      billableClasses=audit.count;individualPresent=tariff==='mixed'?audit.count:0;
+      amount=(Math.round(audit.variable*100)+(tariff==='mixed'?Math.round(fixed*100):0))/100;
+      detail=(tariff==='mixed'?'Cuota fija '+money(fixed)+' + ':'')+ta334Span(audit.minutes)+' × '+money(rate)+'/h'+(bill.attendance_policy==='confirmed_only'?' · Solo confirmadas':' · Según reservas y registros');
+    }else{
       amount=fixed;
       billableClasses=0;
       detail='Cuota fija mensual completa, sin prorrateo';
     }
-    return {amount,detail,present:actualPresent,billableClasses,individualPresent,fixedGroupDays:activeDays.filter(d=>d.type!=='individual').length,absent,justified,paused,totalDays:eligibleDays.length,activeDays:activeDays.length,assumedPresent:String(bill.attendance_policy||'')!=='confirmed_only' && (tariff==='individual'||tariff==='mixed')};
+    return {...audit,amount,detail,present:actualPresent,billableClasses,individualPresent,fixedGroupDays:activeDays.filter(d=>d.type!=='individual').length,absent,justified,paused,totalDays:eligibleDays.length,activeDays:activeDays.length,assumedPresent:String(bill.attendance_policy||'')!=='confirmed_only' && (tariff==='individual'||tariff==='mixed')};
   }
   function studentPaymentAmount(userId,month){ const c=calculatePaymentAmount(userId,month); const pay=paymentMonthRecord(userId,month); const amount=paymentFinancialAmountV222(userId,month,c); const detail=paymentSnapshotDetailV222(pay,c); return `<strong>Total: ${money(amount)}</strong><p>${safe(detail)} · Faltas: ${c.absent} · Justificadas: ${c.justified} · Pausadas: ${c.paused||0} · ${pay.paid?'Pagado '+(pay.paid_date?fmtDate(pay.paid_date):''):'Pendiente de pago'}</p>`; }
   function paymentStudentHistory(userId){
@@ -9191,7 +9492,7 @@ return '';
           tariff_type:rec.tariff_type,
           monthly_fee:Number(rec.monthly_fee||0),
           class_rate:Number(rec.class_rate||0),
-          billable_classes:Number(calc.billableClasses||0),
+          billable_classes:Number(calc.billableClasses||0),...(calc.ledger?{billable_minutes:calc.minutes}:{}),
           individual_present:Number(calc.individualPresent||0),
           detail:String(calc.detail||''),
           source:'closed_on_payment'
