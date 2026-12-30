@@ -1,4 +1,4 @@
-/* PIQUE • Retratos por capas. La versión 105 conserva los campos anteriores y añade la postura. */
+/* Pique · Retratos de busto. Se conserva la lectura del vestuario guardado en cada versión. */
 (()=>{
 'use strict';
 const pigments = arr=>arr.split(' ').map(row=>'#'+row);
@@ -17,10 +17,10 @@ const labels=[[],['Ovalada','Redonda','Corazón','Angular','Alargada','Mejillas'
  ['Suaves','Rectas','Arqueadas','Pobladas','Finísimas','Alzadas','Decididas','Asimétricas',...Array(8).fill('')],
  ['Sonrisa','Serena','Risa','Curiosa','Media sonrisa','Dientes','Labios','Asombro','Pícara','Silbido',...Array(10).fill('')],
  ['Natural','Pecas','Lunar','Rubor','Tiritas','Estrellitas','Corazones','Pecas y rubor','Rayas','Luz'],
- ['Sin gafas','Redondas','Cuadradas','Ovaladas','De gato','Aviador','Montura fina','De sol','Rectangulares','Retro',...Array(13).fill('')],
- ['Sin gorro','Gorro de lana','Gorra','Boina','Sombrero de pescador','Diadema','Sombrero de mago','Lazo','Sombrero de paja','Pañuelo','Auriculares','Corona',...Array(35).fill('')],
- ['Sin pendientes','Perlas','Aros','Lunas','Estrellas','Cristal','Cerezas','Corazón','Asimétricos','Flor',...Array(9).fill('')],
- ['Camiseta','Sudadera','Varsity','Jersey','Polo','Peto','Gabardina','Marinera','Blazer','Cuello bobo','Vaquera','Capa real',...Array(68).fill('')],
+ ['Sin gafas','Redondas','Cuadradas','Ovaladas','De gato','Aviador','Montura fina','De sol','Rectangulares','Retro',...Array(17).fill('')],
+ ['Sin gorro','Gorro de lana','Gorra','Boina','Sombrero de pescador','Diadema','Sombrero de mago','Lazo','Sombrero de paja','Pañuelo','Auriculares','Corona',...Array(41).fill('')],
+ ['Sin pendientes','Perlas','Aros','Lunas','Estrellas','Cristal','Cerezas','Corazón','Asimétricos','Flor',...Array(13).fill('')],
+ ['Camiseta','Sudadera','Varsity','Jersey','Polo','Peto','Gabardina','Marinera','Blazer','Cuello bobo','Vaquera','Capa real',...Array(84).fill('')],
  clothNames,clothNames,['Vainilla','Avena','Melocotón','Arcilla','Rosa','Brezo','Limón','Pistacho','Té verde','Menta','Lago','Cielo','Aciano','Lavanda','Lila','Piedra'],
  ['Liso','Rayas','Puntos','Cuadros','Chispas','Flores','Nubes','Supernova'],
  ['Sutil','Botón','Recta','Redonda','Ancha','Pecas','Aguileña','Respingona',...Array(6).fill('')],
@@ -40,8 +40,8 @@ const colors={59:fabric,60:fabric,62:fabric,63:fabric,65:fabric,66:fabric,68:fab
  52:pigments('ff5475 ffc92a ab83ef 67c8d6 9fdf8c eb82b8 ff8448 ffeeda f8c1a8 993964 373040 ffffff'),
  55:pigments('ebb588 f1dfc7 c76d39 905542 322735 d34353 ed8ac4 b797ff 577bfa 3caacc 57c997 c9de59')};
 const AUTO=16777216,hex=n=>'#'+n.toString(16).padStart(6,'0'),rgb=s=>parseInt(s.slice(1),16);
-const max=[105,15,16777215,135,16777215,19,16777215,15,19,9,22,46,18,79,16777215,16777215,16777215,7,13,9,16777215,11,7,7,16777215,16777216,16777215,16777215,16777215,16777216,5,16777216,11,17,4,1,16777215,16777215,4,4,4,4,4,4,16777216,4,4,5,16777215,10,16777215,10,16777215,1,7,16777215,11,4,23,16777215,16777215,14,16777215,16777215,17,16777215,16777215,7,16777215,4];
-const figureDefault=[0,2,0,0x405e8d,0xc0cfe6,0,0x97466b,0xfff9eb,0,0xf9f8ef,0x6452b0,0,0x2d233a];
+const max=[105,15,16777215,135,16777215,19,16777215,15,19,9,26,52,22,95,16777215,16777215,16777215,7,13,9,16777215,11,7,7,16777215,16777216,16777215,16777215,16777215,16777216,5,16777216,11,17,4,1,16777215,16777215,4,4,4,4,4,4,16777216,4,4,5,16777215,10,16777215,10,16777215,1,7,16777215,11,4,23,16777215,16777215,14,16777215,16777215,17,16777215,16777215,7,16777215,4];
+const legacyFields=[0,2,0,0x405e8d,0xc0cfe6,0,0x97466b,0xfff9eb,0,0xf9f8ef,0x6452b0,0,0x2d233a];
 const details=[0,0x82c7d7,0,0xffdb84,0,0xff5475,0,0,0xf180bd];
 const defaults=[2,2,2,2,2,AUTO,2,2];
 const cuts=[0,1,2,4,5,6,7,8,3,9,16,19,12,22,15,20,34,41,38,47,45,43,40,49];
@@ -88,7 +88,7 @@ const palettes=[
  b[38]=[2,1,2,2,1,1,3,2][i%8];
  if(i===17)b[2]=rgb('#b9dcce');
  if(i===21)b[2]=rgb('#c1bce9');
- return [...b,...defaults,...details,...figureDefault,0]
+ return [...b,...defaults,...details,...legacyFields,0]
 });
 // Cada plantilla es un punto de partida anónimo. Se conservan los índices anteriores.
 for(const [i,cut,shadeHair,top,bg,gesture,irisIndex,faceIndex] of [
@@ -123,7 +123,7 @@ function express(look,i){
 function gestureIndex(look){
  return gestures.findIndex(row=>gestureFor(look,row).every((value,j)=>look[featuresOfGesture[j]]===value))
 }
-// Mezcla de estilos de inicio. Ninguno requiere canjes.
+// Mezcla de estilos de inicio.
 for(let i=0;i<32;i++){
  const a=palettes[i];
  a[33]=0;
@@ -163,12 +163,13 @@ function normal(a){
  if(!Array.isArray(a))a=[0];
  if(a[0]===101&&a.length===39)a=[102,...a.slice(1),...defaults];
  if(a[0]===102&&a.length===47)a=[103,...a.slice(1),...details];
- if(a[0]===103&&a.length===56)a=[104,...a.slice(1),...figureDefault];
+ if(a[0]===103&&a.length===56)a=[104,...a.slice(1),...legacyFields];
  if(a[0]===104&&a.length===69)a=[105,...a.slice(1),0];
  if(a[0]===105&&a.length===max.length){
   const v=max.map((m,i)=>!i?105:Number.isInteger(a[i])&&a[i]>=0&&a[i]<=m?a[i]:0);
   // Los identificadores de figuras retiradas nunca se reasignan.
   if(v[33]!==16&&v[33]!==17)v[33]=0;
+  v[69]=0;
   return v
  }
  if(a[0]===100&&a.length===22){
@@ -215,7 +216,7 @@ function bgMarks(pattern){
  }
 }
 let serial=0;
-function portrait(args,mood='idle',full=false,pose){
+function portrait(args,mood='idle'){
  const data=normal(args);
  const [,face,sc,hc,hue,eye,ir,br,lip,detail,g,hat,ear,outfit,primary,second,bg,pat,nose,clip,ac,beard,earType,teeth,lipColor,browColor,frameColor,jewelColor,pinColor,facialColor,texture,streak,outline,partner,eyeScale,flip,toothColor,markColor,spacing,volume,length,browHeight,mouthWidth,noseWidth,ends,jawWidth,tilt,mask,maskColor,piercing,pierceColor,sticker,stickerColor,sideMark,lockStyle,lockColor]=data;
  
@@ -330,7 +331,7 @@ function portrait(args,mood='idle',full=false,pose){
   18:[56,53,39],22:[59,48,36],23:[62,54,41],25:[54,57,36],
   27:[65,70,6],29:[60,51,41],32:[60,58,40],33:[58,58,42],
   34:[56,55,39],35:[56,55,37],36:[57,56,39],37:[56,55,32],38:[53,56,44],39:[53,58,44],
-  40:[56,58,39],41:[56,60,40],42:[56,58,39],43:[56,57,37],45:[53,53,41],46:[56,58,43]
+  40:[56,58,39],41:[56,60,40],42:[56,58,39],43:[56,57,37],45:[53,53,41],46:[56,58,43],47:[53,56,41],48:[55,56,38],49:[55,55,41],50:[55,55,37]
  }[hat];
  const fluffy=[1,4,12,16,23,37,38,43,45,48,50,51,52,53,54,55,56,57,58,59,61,62,63,65,103,106,107,109,110,111,112,113,114,115,118,120,121,123,124,126,132,133,134,135].includes(chosen)||chosen>=86&&chosen<=99;
  const fullness=Math.max(0,Math.min(1,(fluffy ? .63 : cropped ? .06 : .32)+(volume-2)*.185));
@@ -362,7 +363,7 @@ function portrait(args,mood='idle',full=false,pose){
  front=tuck(front);
  const neck=P('M80 107L79 140Q79 146 67 150L100 176L133 150Q121 146 121 140L120 107Z',grad('neck',[[0,shade(k,.51)],[60,shade(k,.14)],[100,k]]))
   +P('M80 119L120 117V139L96 153L79 141Z',shade(k,.43),'opacity=".6"');
- const tailor=outfit>=56?((i,b,a)=>piqueFashion340(i-56,b,a)):outfit>=52?((i,b,a)=>piqueCostume(i-52,b,a)):outfit>=44?((i,b,a)=>piqueSpecialCloth(i-44,b,a)):outfit<12?piqueOutfit:outfit<24?piqueStreet:outfit<32?piqueUniforms:piqueCollections;
+ const tailor=outfit>=80?((i,b,a)=>piqueTrends(i-80,b,a)):outfit>=56?((i,b,a)=>piqueFashion340(i-56,b,a)):outfit>=52?((i,b,a)=>piqueCostume(i-52,b,a)):outfit>=44?((i,b,a)=>piqueSpecialCloth(i-44,b,a)):outfit<12?piqueOutfit:outfit<24?piqueStreet:outfit<32?piqueUniforms:piqueCollections;
  const upper=data[61]?'':tailor(outfit,base,accent),hood=data[61]?'':piqueOutfit.hoodBack(outfit,base,accent);
  const [ex,ey,ew,eh]=[[47,93,9,15],[47,93,7,11],[46,94,12,13],[45,93,13,17],[47,94,9,18],[42,92,13,15],[45,92,11,16],[45,92,11,15]][earType];
  let ears=pair((earType>=6?P(earType===6?'M54 91Q36 89 21 70Q23 105 48 110Z':'M52 90Q22 65 14 84Q31 87 28 96L47 109Z',k,'stroke="'+dim+'" stroke-width="1.5"')+L('M45 99L30 86',shade(k,.32),2):'')+
@@ -560,9 +561,10 @@ function portrait(args,mood='idle',full=false,pose){
   piqueDetails340.mask(mask,hex(maskColor));
  const earrings=['',pearl(45,106,4,lite(gold,.45)),L('M44 104a7 9 0 1 0 6 2',gold,2.7),pearl(45,106,2,gold)+P('M47 109C40 117 45 121 49 120C39 125 34 111 47 109',gold),pearl(45,105,2,gold)+star(45,114,.96,gold),pearl(45,105,2.3,gold)+P('M45 108L50 115L45 121L40 115Z',gold),L('M45 105L41 115M45 105L49 116','#707644',1.5)+pearl(41,115,3.6,gold)+pearl(49,116,3.6,lite(gold,.13)),heart(45,109,.95,gold),star(45,110,.85,gold),petal(45,108,.8,lite(gold,.45))][ear]||'';
  const pinAt=G(ex-45,ey+eh-109,1,earrings);
- let jewellery=ear===18?piquePokeWear.earrings(gold,ex,ey+eh-3):ear>=10?piqueDetails340.earrings(ear,gold,ex,ey+eh-3):ear===8?pinAt+pearl(200-ex,ey+eh-3,3.6,gold):pair(pinAt);
+ let jewellery=ear>=19?piqueExtras.earrings(ear,gold,ex,ey+eh-3):ear===18?piquePokeWear.earrings(gold,ex,ey+eh-3):ear>=10?piqueDetails340.earrings(ear,gold,ex,ey+eh-3):ear===8?pinAt+pearl(200-ex,ey+eh-3,3.6,gold):pair(pinAt);
  let frames='';
- if(g>=13)frames=piqueDetails340.glasses(g,hex(frameColor));
+ if(g>=23)frames=piqueExtras.glasses(g,hex(frameColor));
+ else if(g>=13)frames=piqueDetails340.glasses(g,hex(frameColor));
  else if(g>=10)frames=piqueFunnyGlasses(g-10,hex(frameColor));
  else if(g){
   const frame=hex(frameColor),shadeFrame=shade(frame,.18),lw=g===6?1.3:g===7?3.2:2.35;
@@ -572,7 +574,7 @@ function portrait(args,mood='idle',full=false,pose){
 
  if(frames)frames='<g transform="translate(0 -5)">'+frames+'</g>';
  const hem=shade(metal,.24),shine=lite(metal,.28),brass='#d5a74e';
- let cap=hat===46?piquePokeWear.cap(metal,sizeX,sizeY):hat>=34?piqueHeadwear340(hat,metal):hat>=20?piqueSpecialCap(hat-20,metal):hat>=12?piqueCaps(hat,metal):'';
+ let cap=hat>=47?piqueHatStyles(hat,metal):hat===46?piquePokeWear.cap(metal,sizeX,sizeY):hat>=34?piqueHeadwear340(hat,metal):hat>=20?piqueSpecialCap(hat-20,metal):hat>=12?piqueCaps(hat,metal):'';
  switch(hat){
  case 1:cap=pearl(100,16,12,metal)+P('M43 62C44 1 156 1 157 62Z',opt)+P('M39 54Q100 36 161 54L161 71Q100 55 39 71Z',metal,'stroke="'+hem+'" stroke-width="1"')+Array.from({length:20},(_,i)=>G(43+i*6,49+.0023*(i*6-57)**2,1,L('M0 0v12',shine,2))).join('')+P('M124 50l17 3-2 12-17-3Z',ivory)+heart(132,57,.58,metal);break;
  case 2:cap=P('M44 65C43 5 149 1 156 57Q103 46 44 65',opt)+L('M94 21Q70 30 73 58M95 21Q120 28 122 53',hem,1.3)+E(94,21,6,3,metal)+P('M44 64Q99 42 155 56Q184 69 151 68Q97 59 44 67',hem)+L('M48 64Q104 47 157 60',shine,2)+star(96,38,1.33,ivory);break;
@@ -591,9 +593,15 @@ function portrait(args,mood='idle',full=false,pose){
  const clipArt=['',L('M46 69L64 57',shade(pin,.28),7)+L('M46 68L64 56',lite(pin,.14),4),L('M43 69L60 57M48 74L65 62',pin,3.9),petal(53,61,1.6,pin),star(54,58,1.75,pin)+star(69,53,.76,pin),heart(53,60,1.46,pin),pair(L('M44 68L62 57',pin,6)+star(55,61,.64,lite(pin,.3))),pair(petal(48,66,1.13,lite(pin,.3))+petal(61,56,.82,lite(pin,.3))),G(55,59,1,P('M0 5Q-20-6-4-16Q5-5 0 5M0 5Q3-15 18-10Q15 6 0 5',pin)+pearl(0,5,4,pin)),bow(55,58,1.1,pin,-31)][clip];
 
 
- const figure=piqueFigure(data,{pose:pose??data[69],prefix,neck,upper,hood,back:portraitLayer(back),face:portraitLayer(ears+tuck(features)+front+jewellery+frames+clipArt+cap),pet:partner?piquePartner(partner,happy,ear):'',skin:k,base,accent,full});
+ // Un único retrato para el selector, la sala, el historial y el podio.
+ const dress=data[61];
+ const under=[1,2,3,4,11].includes(dress)?hex(data[63]):k;
+ const shirt=dress?P('M80 140L120 140Q164 151 177 166L155 214H45L23 166Q36 151 80 140Z',under)+
+  piqueDresses(dress,hex(data[62]),hex(data[63])):upper;
+ const figure=portraitLayer(back)+hood+neck+shirt+
+  portraitLayer(ears+tuck(features)+front+jewellery+frames+clipArt+cap)+
+  (partner?piquePartner(partner,happy,ear):'');
  const style=['idle','enter','still','miss','hit','win'].includes(mood)?mood:'still';
- if(full)return '<svg class="pva pva-full pva-'+style+'" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="-88 -102 376 850" stroke-linecap="round" stroke-linejoin="round" style="--pva-delay:-'+((face*31)%89)/19+'s"><defs>'+defs+'</defs><g class="pva-figure">'+figure+'</g></svg>';
  return '<svg class="pva pva-'+style+'" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 200 200" stroke-linecap="round" stroke-linejoin="round" style="--pva-delay:-'+((face*31)%89)/19+'s"><defs>'+defs+'</defs><g clip-path="url(#'+prefix+'crop)">'+C(100,100,99,bgfill)+bgMarks(pat)+'<g class="pva-figure">'+figure+'</g>'+'</g>'+C(100,100,98.5,'none','stroke="#352b3917" stroke-width="1"')+'</svg>'
 }
 
