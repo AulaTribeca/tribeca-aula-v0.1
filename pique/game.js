@@ -4,16 +4,17 @@ const $=id=>document.getElementById(id),root=$('root'),modal=$('modal'),route=ne
 const esc=x=>String(x??'').replace(/[<>"'&]/g,c=>({'<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','&':'&amp;'}[c]));
 const button=(act,txt,cls='minor',attrs='')=>'<button class="'+cls+'" data-do="'+act+'" '+attrs+'>'+txt+'</button>';
 const av=(look,mode='idle')=>'<span class="ava">'+avatarHTML(look,mode)+'</span>';
-const screenId=route.get('show'),project=!!screenId,focus=route.get('quiz')||'';
+let screenId=route.get('show'),focus=route.get('quiz')||'';
+const project=!!screenId;
 let client,identity,home,state,epoch=0,busy=false,polling=0,controller,stamp='',roster='',draft=false,offset=0,toastId,clockDigit=-1,preflight=-1,record=null,awake;
-let errorCount=0,attempt=0;
+let errorCount=0,attempt=0,clearPodium;
 const now=()=>performance.now()+offset;
-const music=new Audio();music.loop=true;music.preload='none';music.src='./assets/encore-calm.mp3';music.volume=.28;
+const music=piqueMusic($('music'),toast);
+const live=piqueLive({project,call,esc,now});
 function toast(message){clearTimeout(toastId);$('alert').textContent=message;$('alert').hidden=false;toastId=setTimeout(()=>$('alert').hidden=true,4400)}
 function pressed(el,value){el.setAttribute('aria-pressed',String(value))}
 $('motion').onclick=()=>{const q=document.body.classList.toggle('quiet');pressed($('motion'),!q);$('motion').title=q?'Animar los focos':'Pausar los focos'};
 $('sound').onclick=()=>pressed($('sound'),FX.toggle());
-$('music').onclick=async()=>{if(!music.paused){music.pause();pressed($('music'),false)}else try{await music.play();pressed($('music'),true)}catch{toast('El navegador no ha podido activar la música.')}};
 async function fullscreen(){
  try{if(document.fullscreenElement||document.webkitFullscreenElement)await (document.exitFullscreen||document.webkitExitFullscreen).call(document);
  else{const el=document.documentElement;await (el.requestFullscreen||el.webkitRequestFullscreen).call(el,{navigationUI:'hide'})}}
@@ -22,8 +23,14 @@ async function fullscreen(){
 $('full').onclick=fullscreen;
 async function wake(){if(state&&state.phase!=='end'&&!document.hidden&&navigator.wakeLock&&!awake)try{awake=await navigator.wakeLock.request('screen');awake.onrelease=()=>awake=null}catch{}}
 function expand(){if(!document.fullscreenElement&&document.fullscreenEnabled)fullscreen();wake()}
-function onExit(){if(awake)awake.release().catch(()=>{});music.pause();pressed($('music'),false)}
+function onExit(){live.reset();if(awake)awake.release().catch(()=>{});music.stop()}
 window.addEventListener('pagehide',onExit);
+// Switching to a projector URL in the same tab must discard all teacher controls.
+window.addEventListener('hashchange',()=>{
+ if(new URLSearchParams(location.hash.slice(1)).get('show')===screenId)return;
+ document.querySelectorAll('dialog[open]').forEach(x=>x.close());
+ invalidate();onExit();location.reload()
+});
 async function call(op,args={},poll=false){
  const ctrl=new AbortController();if(poll)controller=ctrl;
  const timeout=setTimeout(()=>ctrl.abort(),poll?5400:11500);
@@ -84,7 +91,7 @@ function leaveWardrobe(){
  return boot();
 }
 const api={call,toast,wardrobe,refresh:()=>start(),open:s=>enter(s),history:id=>piqueHistory(id,api),report:id=>piqueReport(id,api)};
-function invalidate(){epoch++;clearTimeout(polling);controller?.abort();state=null;stamp=roster='';record=null;busy=false;draft=false;document.body.classList.remove('reading');$('pre').hidden=true;if(modal.open)modal.close();root.className='';root.innerHTML='';$('subtitle').textContent='';errorCount=0;clockDigit=preflight=-1}
+function invalidate(){clearPodium?.();clearPodium=null;live.reset();epoch++;clearTimeout(polling);controller?.abort();state=null;stamp=roster='';record=null;busy=false;draft=false;document.body.classList.remove('reading');$('pre').hidden=true;if(modal.open)modal.close();root.className='';root.innerHTML='';$('subtitle').textContent='';errorCount=0;clockDigit=preflight=-1}
 function fail(msg){invalidate();onExit();root.innerHTML='<div class="center"><h1 class="logo">PIQUE</h1><p>'+esc(msg)+'</p><a class="primary" href="./">Ir a Tribeca Aula →</a>'+button('reload','Volver a intentar')+'</div>'}
 async function start(initial=false){
  invalidate();onExit();
@@ -126,7 +133,7 @@ function joinView(){
  let linked=focus&&deck;
  root.innerHTML='<section class="center welcome"><div class="mascots">'+[PiqueLooks.presets[26],home.look||PiqueLooks.presets[24],PiqueLooks.presets[25]].map(l=>av(l,'idle')).join('')+'</div><div><h1 class="logo">PIQUE</h1><p class="kicker">'+(linked?esc(deck.title):'Tribeca Aula')+'</p></div>'+
  '<form id="enter"><label for="code">PIN de la partida</label><input id="code" required inputmode="numeric" autocomplete="off" placeholder="000000" pattern="[0-9]{6}" maxlength="6" aria-describedby="warn"><button class="primary">Entrar en la sala →</button><div id="warn" role="alert"></div></form>'+
- '<div class="pq-entry-actions">'+(home.resume?button('resume','Volver a mi partida'):'')+button('wardrobe','Mi avatar','record')+
+ '<div class="pq-entry-actions">'+(home.resume?button('resume','Volver a mi partida'):'')+button('wardrobe','Editar mi avatar','record')+
  (home.rooms.some(scored)?button('played','Mis resultados'):'')+'</div></section>';
  $('enter').onsubmit=e=>{e.preventDefault();expand();join($('code').value.trim())}
 }
@@ -145,10 +152,34 @@ function played(){
 async function enter(s){
  invalidate();const run=epoch;draft=s.phase==='lobby'&&!s.host&&!s.players.find(p=>p.me)?.ready;
  accept(s,performance.now());wake();schedule();
+ if(s.phase==='end')return;
  try{
   const board=await call('history',{quiz:s.quiz});
   if(state?.id!==s.id)return;record=board[0]||null;writeRecord();
  }catch{}
+}
+// Keep a projection in a second tab on this device with its teacher between rooms.
+let displays;
+try{displays=new BroadcastChannel('tribeca.pique.display')}catch{}
+if(project&&displays)displays.onmessage=async({data})=>{
+ if(!state?.host||state.id!==data?.from||screenId!==data.from||!data.to||data.to===screenId)return;
+ const from=screenId;
+ try{
+  const next=await call('state',{room:data.to});
+  if(!next.host||next.id!==data.to||screenId!==from||state?.id!==from)return;
+  screenId=next.id;
+  history.replaceState(null,'','#show='+encodeURIComponent(screenId));
+  await enter(next)
+ }catch{toast('Vuelve a abrir la proyección desde la nueva sala.')}
+};
+async function switchTo(next){
+ const from=state.id;
+ if(focus&&next.quiz!==focus){
+  focus='';route.delete('quiz');route.delete('pin');
+  history.replaceState(null,'',location.pathname+location.search+(route.size?'#'+route.toString():''))
+ }
+ if(state.host&&next.host)displays?.postMessage({from,to:next.id});
+ await enter(next)
 }
 function writeRecord(){if($('record'))$('record').textContent=record?'Récord · '+record.nick+' · '+record.points+' pts':'Clasificación histórica'}
 function schedule(delay){
@@ -205,8 +236,12 @@ function accept(s,since,redraw=false){
     draft=false;accept(state,performance.now(),true)
    })
   }else if(mode==='lobby')lobby(s);
-  else if(mode==='end'){finale(s);onExit();if(s.complete){FX.play('win');piqueBurst()}}
-  else if(mode==='pause')root.innerHTML='<div class="center"><span class="kicker">Pregunta '+s.n+' / '+s.total+'</span><h1 class="pauseTitle">En pausa</h1><p>Quedan '+Math.ceil(s.remaining/1000)+' segundos</p>'+panel(s,button('next','Reanudar →','primary'))+'</div>';
+  else if(mode==='end'){
+   document.querySelectorAll('dialog[open]').forEach(x=>x.close());
+   if(awake)awake.release().catch(()=>{});
+   finale(s,old?.id===s.id&&old.phase!=='end'||project)
+  }
+  else if(mode==='pause')root.innerHTML='<div class="center"><span class="kicker">Pregunta '+s.n+' / '+s.total+'</span><h1 class="pauseTitle">En pausa</h1><p>Quedan '+Math.ceil(s.remaining/1000)+' segundos</p>'+(s.host&&!project?live.trigger(s):'')+panel(s,button('next','Reanudar →','primary'))+'</div>';
   else question(s,me);
   if(mode==='show'){
     const hit=me?me.earned>0:s.players.some(p=>p.earned>0);
@@ -215,7 +250,8 @@ function accept(s,since,redraw=false){
  }
  if($('counts'))$('counts').textContent=s.players.filter(p=>p.online).length+' en la sala';
  if(mode==='lobby')rosterView(s);
- if($('count'))$('count').textContent=s.players.filter(p=>p.answered).length+' de '+s.players.length+(s.players.length===1?' respuesta':' respuestas');
+ if($('count'))$('count').textContent=s.players.filter(p=>p.answered).length+' de '+s.players.length+(s.host&&!project?'':s.players.length===1?' respuesta':' respuestas');
+ live.update(s);
  if(modal.open&&modal.dataset.mode==='people')updatePeople();
  tick()
 }
@@ -229,7 +265,7 @@ function lobby(s){
  const pin=esc(s.pin);
  const qr=s.host&&!s.locked?'<button class="roomQR" data-do="qr" title="Ampliar código QR" aria-label="Ampliar código QR"><img width="144" height="144" src="pique/entrada.svg" alt="Abrir Pique"></button>':'';
  root.innerHTML='<div class="lobbyTop">'+qr+'<div><p class="kicker">'+(s.locked?'Acceso cerrado':'PIN de la sala')+'</p><div class="bigpin">'+pin.slice(0,3)+' '+pin.slice(3)+'</div></div>'+
- '<div class="intro"><h1>'+esc(s.title)+'</h1><p>'+s.total+' preguntas'+(s.bonus?' · +50 por cada 3 aciertos seguidos':' · 100 puntos por acierto')+'</p></div></div>'+
+ '<div class="intro"><h1>'+esc(s.title)+'</h1><p>'+s.total+' preguntas'+(s.quiz==='seguro-segurisimo'?' · 100, 150 o 200 puntos por acierto · ⚡ +50 al primer acierto en las rondas rápidas':s.bonus?' · +50 por cada 3 aciertos seguidos':' · 100 puntos por acierto')+'</p></div></div>'+
  '<div class="bar"><span id="total"></span>'+button('history','Clasificación histórica','record','id="record"')+'</div>'+
  '<div id="people" class="people"></div>'+
  (s.host?panel(s,button('launch','Empezar →','primary','id="begin"')):'<div class="panel"><span class="waitmsg">¡Listo! Tu profesora podrá revisar tus respuestas.</span>'+button('dress','Editar mi avatar')+'</div>');
@@ -261,13 +297,15 @@ function rosterView(s){
 const icons=['▲','◆','●','■'];
 function question(s,me){
  const show=s.phase==='show';
+ const rapid=!!s.rapid,bonus=s.firstBonus||50;
+ root.classList.toggle('pq-fast',rapid);
  const lang=String(s.quiz||'').startsWith('english-')?'en':'es';
  const visual=s.visual&&window.piqueVisual?.(s.visual);
  root.classList.toggle('pq-visual',!!visual);
  root.classList.toggle('pq-spanish',lang==='es');
- const text=show?(s.host?'Solución':me?.earned?'¡Acierto! +'+me.earned+' pts':me?.answered?'Revisa tu elección':'Sin respuesta'):'';
+ const text=show?(s.host?'Solución':me?.earned?(rapid&&me.earned>s.stake?'¡Primer acierto! +':'¡Acierto! +')+me.earned+' pts':me?.answered?'Revisa tu elección':'Sin respuesta'):'';
  const next=s.n===s.total?button('finish','Ver podio →','primary'):button('next','Siguiente →','primary');
- root.innerHTML='<div class="qbar"><span>'+s.n+' / '+s.total+'</span><span class="category">'+esc(s.cat)+'</span><span class="stake">'+s.stake+' pts</span><span id="count"></span><b id="clock">'+(show?'Solución':'')+'</b></div>'+
+ root.innerHTML='<div class="qbar"><span>'+s.n+' / '+s.total+'</span><span class="category">'+esc(s.cat)+'</span><span class="stake">'+(rapid?'⚡ ':'')+s.stake+' pts'+(rapid?' +'+bonus:'')+'</span>'+live.trigger(s)+'<b id="clock">'+(show?'Solución':'')+'</b></div>'+
  '<div class="track"><div id="timebar"></div></div><h1 class="prompt" lang="'+lang+'">'+esc(s.q)+'</h1>'+
  (visual?'<div class="pq-figure">'+visual+'</div>':s.visual?'<p role="alert">Falta el dibujo. Actualiza la página.</p>':'')+
  '<div class="answers">'+s.a.map((a,i)=>{
@@ -276,49 +314,72 @@ function question(s,me){
  }).join('')+'</div>'+
  (show?'<div class="reason">'+(me?av(me.look,me.earned?'hit':'miss'):'')+'<div><b>'+text+'</b> '+esc(s.why)+'</div></div>':'')+
  (s.host?panel(s,show?next:button('pause','Ⅱ Pausa')+button('reveal','Mostrar solución','primary')):'<div class="mine"><span>'+esc(me?.nick)+' · '+me?.points+' pts</span><span>'+(show?'Racha · '+me.streak:me.answered?'Respuesta guardada':'Elige una opción')+'</span></div>');
- if(!show)clockDigit=-1
+ if(!show){
+  clockDigit=preflight=-1;
+  $('pre').classList.toggle('pq-sprint',rapid);
+  $('prelabel').textContent=rapid?'¡Ronda relámpago!':'¡Prepárate!';
+  $('sprintRule').hidden=!rapid;
+  if(rapid)$('sprintRule').textContent='+'+bonus+' puntos al primer acierto';
+ }
 }
 function tick(){
- if(!state||state.phase!=='open'){$('pre').hidden=true;preflight=-1;return}
+ if(!state||state.phase!=='open'){music.sync(state?.phase==='end'&&!state.complete?'closed':state?.phase,0);$('pre').hidden=true;preflight=-1;return}
  const t=now(),before=Math.max(0,Math.ceil((state.start-t)/1000));
  if(before!==preflight){
    if(before){$('digit').textContent=before;FX.play('tick')}
    else if(preflight>0)FX.play('go');
-   preflight=before;$('pre').hidden=!before
+   preflight=before;$('pre').hidden=!before;root.classList.toggle('pq-counting',!!before)
  }
  const left=Math.max(0,Math.min(state.duration,state.deadline-t)),seconds=Math.ceil(left/1000);
+ music.sync('open',seconds);
+ if(seconds===0)live.timeout();
  if($('timebar'))$('timebar').style.transform='scaleX('+left/state.duration+')';
  if($('clock')&&seconds!==clockDigit){clockDigit=seconds;$('clock').textContent=seconds+' s';$('clock').classList.toggle('urgent',seconds<=5);if(seconds<=5&&!before)FX.play(seconds?'hurry':'timeout');if(seconds===0&&!busy)schedule(20)}
 }
 setInterval(tick,90);
-function finale(s){
+function finale(s,animate){
  if(!scored(s)){
-  document.querySelectorAll('dialog[open]').forEach(x=>x.close());
+  music.stop();
   root.innerHTML='<section class="center"><p class="kicker">'+esc(s.title)+'</p><h1>Partida sin resultados</h1><p class="waitmsg">'+(s.n?'Esta partida no cuenta para la clasificación ni suma puntos.':'La sala se cerró antes de empezar.')+'</p>'+
-   (project?'':'<div class="panel">'+(s.host?button('again','Nueva sala →'):'')+button('home',s.host?'Biblioteca':'Inicio','primary')+'</div>')+'</section>';
+   (project?'':'<div class="panel">'+button('switch',s.host?'Elegir otro Pique →':'Introducir otro PIN →','primary')+(s.host?button('again','Repetir Pique'):'')+button('home',s.host?'Biblioteca':'Inicio')+'</div>')+'</section>';
   return
  }
- const sorted=s.players,top=sorted.slice(0,3);
- const me=sorted.find(p=>p.me);
- const outfit=me&&!s.host?button('wardrobe','Mi avatar'):'';
- const reveal=me&&!s.host?'<div class="pq-score"><b>'+me.points+' puntos</b> · '+me.hits+' de '+s.total+' aciertos</div>':'';
- const rank=p=>sorted.findIndex(x=>x.points===p.points)+1;
- const heads=sorted.filter(p=>p.points===sorted[0]?.points);
- root.innerHTML='<div class="finishTop"><p class="kicker">'+esc(s.title)+'</p><h1>'+(heads.length>1?'¡Empate!':'¡Gana '+esc(sorted[0]?.nick||'el equipo')+'!')+'</h1></div>'+
- reveal+'<div class="podium">'+top.map((p,i)=>'<div class="star" style="--rank:'+rank(p)+';--place:'+([2,1,3][i])+'">'+av(p.look,rank(p)===1?'win':'hit')+'<bdi>'+esc(p.nick)+'</bdi><div><b>'+rank(p)+'º</b><strong>'+p.points+' pts</strong></div></div>').join('')+'</div>'+
- '<div class="panel">'+button('list','Resultados')+outfit+button('history','Histórico','primary')+(project?'':s.host?button('report','Informe privado')+button('again','Nueva sala →')+button('home','Biblioteca'):button('home','Salir'))+'</div>'
+ clearPodium=piquePodium({root,s,project,call,button,av,esc,music,animate})
 }
 function popup(title,html,mode=''){
  if(modal.open)modal.close();modal.dataset.mode=mode;modal.innerHTML='<div class="dlgtitle"><h2>'+esc(title)+'</h2>'+button('close','×','minor','aria-label="Cerrar"')+'</div><div id="dlgbody">'+html+'</div>';modal.showModal()
 }
 function updatePeople(){
  if(!state?.host||project)return;
- const sig=JSON.stringify(state.players.map(p=>[p.tag,p.nick,p.online,p.ready,p.choice,p.points]));
+ const sig=JSON.stringify([state.id,state.n,state.phase,state.a,state.players.map(p=>[p.tag,p.name,p.nick,p.online,p.ready,p.choice,p.points])]);
  if($('dlgbody').dataset.sig===sig)return;
  $('dlgbody').dataset.sig=sig;
- $('dlgbody').innerHTML=state.players.map(p=>'<div class="padmin">'+av(p.look,'still')+'<div><b>'+esc(p.name)+' · '+esc(p.nick)+'</b><br><small>'+(!p.online?'Sin conexión':p.ready?'Listo':'En la sala')+' · '+p.points+' pts'+(p.choice!=null?' · '+esc(state.a?.[p.choice]||('Opción '+(p.choice+1))):'')+'</small></div>'+button('resetnick','Cambiar apodo','minor','data-id="'+p.tag+'"')+button('remove','Retirar','danger','data-id="'+p.tag+'"')+'</div>').join('')||'<p>Aún no ha entrado nadie.</p>';
+ $('dlgbody').innerHTML=state.players.map(p=>'<div class="padmin">'+av(p.look,'still')+'<div><b>'+esc(p.name)+' · '+esc(p.nick)+'</b><br><small>'+(!p.online?'Sin conexión':p.ready?'Listo':'En la sala')+' · '+p.points+' pts'+(p.choice!=null?' · '+esc(live.choice(p)):'')+'</small></div>'+button('resetnick','Cambiar apodo','minor','data-id="'+p.tag+'"')+button('remove','Retirar','danger','data-id="'+p.tag+'"')+'</div>').join('')||'<p>Aún no ha entrado nadie.</p>';
+}
+// A self-contained rehearsal, without a session, real scores or a room.
+function previewPodium(){
+ $('subtitle').textContent='Prueba de podio';
+ $('brand').disabled=true;
+ const players=['Lúa','Cometa','Azul'].map((nick,i)=>({nick,look:PiqueLooks.presets[i],points:[1240,1170,990][i]}));
+ const records=[{nick:'Chispa',points:1360},...players,{nick:'Nébula',points:920}];
+ const sampleButton=(action,...args)=>['history','list'].includes(action)?'':button(action,...args);
+ root.className='scene';
+ root.innerHTML='<section class="center"><div class="mascots">'+players.map(p=>av(p.look)).join('')+
+  '</div><p class="kicker">Pique · Demostración</p><h1>La gran final</h1><p>Podio de prueba con puntuaciones ficticias.</p>'+
+  '<button class="primary" id="try-podium">Ver podio con música →</button><button class="minor" id="silent-podium">Ver sin sonido</button></section>';
+ function run(audio){
+  state={phase:'end',complete:true,players,title:'Pique de prueba'};
+  music.sync('show',0);
+  if(($('music').getAttribute('aria-pressed')==='true')!==audio)$('music').click();
+  if(!audio&&FX.isOn())$('sound').click();
+  root.className='scene end';
+  clearPodium=piquePodium({root,s:state,project:true,call:async()=>records,button:sampleButton,av,esc,music,animate:true})
+ }
+ $('try-podium').onclick=()=>run(true);
+ $('silent-podium').onclick=()=>run(false)
 }
 async function boot(){
+ if(route.has('podio-demo')&&!project&&!route.has('pin'))return previewPodium();
  if(route.has('vestuario')&&!project&&!route.has('pin'))return wardrobe();
  try{
  const cfg=window.TRIBECA_SUPABASE;
@@ -351,10 +412,17 @@ document.addEventListener('click',async e=>{
  if(cmd==='list')return popup('Resultados',state.players.map((p,i)=>'<p class="histrow">'+av(p.look,'still')+'<bdi>'+esc(p.nick)+'</bdi><b>'+p.points+' pts</b></p>').join(''));
  if(project)return;
  if(cmd==='dress'){draft=true;accept(state,performance.now(),true);return}
- if(cmd==='people'){popup('Control docente · Privado','','people');updatePeople();return}
+ if(cmd==='responses'&&state.host){live.toggle(state);return}
+ if(cmd==='people'&&state.host){popup('Control docente · Privado','','people');updatePeople();return}
  if(cmd==='project'){window.open('./pique.html#show='+state.id,'_blank','noopener,noreferrer');toast('Abre la pestaña del concurso en el proyector. Los controles se quedan aquí.');return}
  if(cmd==='report'&&scored(state))return api.report(state.id);
- if(cmd==='again'){await enter(await call('create',{quiz:state.quiz}));return}
+ if(cmd==='switch'&&state.phase==='end')return await piqueNext({s:state,call,popup,modal,esc,open:switchTo});
+ if(cmd==='again'&&state.host&&state.phase==='end'){
+  const prior=state;busy=true;
+  try{const next=await call('create',{quiz:prior.quiz});if(state===prior)await switchTo(next)}
+  finally{busy=false}
+  return
+ }
  if(cmd==='answer'){
    if(state.host||now()<state.start||now()>=state.deadline||state.phase!=='open')return;
    FX.play('choose');b.classList.add('pending');
@@ -365,7 +433,7 @@ document.addEventListener('click',async e=>{
  if(cmd==='resetnick'){await act('resetnick',{tag:id});return}
  if(cmd==='launch'){
    const pending=state.players.filter(p=>!p.ready&&p.online);
-   if(pending.length)return popup('Quedan participantes en el vestuario','<p>'+pending.map(p=>esc(p.nick)).join(', ')+'. Al empezar se usará el último avatar guardado.</p>'+button('next','Empezar igualmente','primary'));
+   if(pending.length)return popup('Aún no han pulsado «Listo»','<p>'+pending.map(p=>esc(p.nick)).join(', ')+'. Al empezar se usará el último avatar guardado.</p>'+button('next','Empezar igualmente','primary'));
    await act('next');return
  }
  if(cmd==='stop'){popup('¿Cerrar la partida?','<p>Si la cierras ahora, no aparecerá en los resultados ni sumará puntos.</p>'+button('finish','Cerrar partida','danger'));return}

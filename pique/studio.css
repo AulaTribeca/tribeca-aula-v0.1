@@ -118,18 +118,34 @@ body:has(#dressing) .salonhead .minor{background:#e2dafb;border:0}
 .pq-quick footer button{font-weight:750;color:#51219f;height:calc(var(--size) + 6px);padding:0 1em;border:1px solid #d8ccf4}
 .pq-quick footer .pq-less{padding:0;aspect-ratio:1}
 .pq-tally{font-weight:700;color:var(--muted);font-size:.92em;white-space:nowrap;font-variant-numeric:tabular-nums}
-.pq-quick footer .pq-custom{color:#5523b8;background:#efe9ff;border-color:#e4d7ff}
+/* El acceso al editor permanece a la vista junto al título del catálogo. */
+.pq-quick .pq-custom{padding:.52em 1em;text-align:left;gap:.7em;color:#33195e;background:linear-gradient(112deg,#ffe880,#ffcf44);box-shadow:0 3px 0 #e5a528;line-height:1.16;font-size:clamp(15px,1.3vw,20px);font-weight:820}
+.pq-custom small{display:block;font-size:.78em;font-weight:610;margin-top:3px}
+.pq-custom .pqd-icon:first-child{stroke-width:2.1}
+.pq-custom .pqd-icon:last-child{width:1.1em;stroke-width:2.6}
+
+/* Una muestra aplica el tono directamente. La rueda ofrece más colores y los detalles. */
+.pqd-colors{display:flex;align-items:center;gap:clamp(8px,1.25vw,20px);flex:none;background:#f4f1ff;border-radius:13px;padding:4px 8px 4px 4px;color:#523793}
+.pqd-colors .pqg-paint{flex:none;padding:0 .9em;height:var(--size);background:#5126a8;color:white;font-weight:760;border-radius:10px;gap:.55em}
+.pqd-colors .pqg-paint i{width:1.5em;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 1px #fff9;display:grid;place-items:center}
+.pqd-colors .pqg-paint i:after{content:"";width:57%;aspect-ratio:1;background:var(--pigment);border:1.5px solid white;border-radius:50%}
+.pqd-colors>span{font-size:.96em;text-align:center}
+.pqd-samples{display:flex;gap:clamp(3px,.54vw,9px);justify-content:space-between;flex:1;max-width:460px;margin-left:auto}
+.pqd-samples button{flex:1;aspect-ratio:1;max-width:var(--size);border-radius:50%}
+.pqd-samples button:before{content:"";width:82%;aspect-ratio:1;border-radius:50%;background:var(--tone);box-shadow:inset 0 0 0 1px #2b164428}
+.pqd-samples button[aria-pressed=true]:before{box-shadow:0 0 0 2px white,0 0 0 4px var(--violet),inset 0 0 0 1px #2b164428}
 .pq-quick footer .pqd-icon{width:1.2em;height:1.2em}
 @media(hover:hover){
  .pq-picks button[aria-pressed=false]:hover{box-shadow:inset 0 0 0 2px #a37fe5}
  .pq-quick footer button:hover{background:#e8ddff}
+ .pq-quick .pq-custom:hover{background:#ffdf60}
+ .pqd-colors .pqg-paint:hover{background:#43168d}
+ .pqd-samples button:hover{background:#dcd0ff}
 }
 
 /* Recorte de facciones y mechones. El selector de piel queda fuera de la nariz. */
 .pqd-gallery:is([data-group="18"],[data-group="43"]) .pqd-face{inset:4%;border-radius:calc(var(--round) - 3px);overflow:hidden}
 .pqd-zone .pqd-clear-locks{color:var(--violet);background:var(--lite);padding:10px}
-.pqd-filters:has(.pqg-paint) .pqd-detail{flex:1;max-width:fit-content}
-.pqd-filters .pqg-paint{flex:none}
 .pqd-gallery[data-group="54"]{--cols:4}
 .pqd-gallery[data-group="54"] .pqd-tint{width:clamp(26px,24%,42px)}
 .pqd-gallery[data-group="54"] .pqd-picked{width:clamp(17px,18%,28px)}

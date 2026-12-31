@@ -1,4 +1,4 @@
-/* Pique · Vestuario. Solo Guardar envía cambios a la sala. */
+/* Pique · Vestuario. «Listo» confirma el avatar y el apodo en la sala. */
 (()=>{
 'use strict';
 const {colors,hex,rgb,normal,AUTO}=PiqueLooks;
@@ -14,6 +14,12 @@ const tints={
 const optional=new Set([9,11,10,12,19,21,47,49,51,54,61]);
 const tintNames={2:'Piel',4:'Base',6:'Iris',14:'Tejido',15:'Detalles',16:'Fondo',20:'Color del accesorio',24:'Labios',25:'Cejas',26:'Montura',27:'Pendientes',28:'Pinzas',29:'Barba',31:'Reflejos',36:'Dientes',37:'Marcas',44:'Puntas',48:'Tela',50:'Metal',52:'Sticker',55:'Mechón',62:'Tejido',63:'Detalles'};
 const automatic={25:'Igual que el pelo',29:'Igual que el pelo',31:'Sin reflejos',44:'Sin degradado'};
+const sampleLabels={4:'Pelo',20:'Accesorio',24:'Labios',52:'Sticker'};
+const sampleSource={20:14,25:4,29:4,26:14,27:14,28:14,37:14,48:14,62:14};
+const samples={
+ 2:[0,2,4,5,7,9,10,11],4:[0,2,4,7,8,11,13,14],6:[0,2,3,4,5,6,7,9],
+ 14:[0,3,5,6,8,11,13,15],16:[0,3,4,6,8,10,12,14],55:[1,5,6,7,8,9,10,11]
+};
 const names=['Modelos','Forma','Piel','Corte','Color','Forma','Iris','Cejas','Gesto','Marcas','Gafas','Accesorios de cabeza','Pendientes','Prenda','Tejido','Detalles','Color','Dibujo','Nariz','Pinzas','Color','Barba','Orejas','Dientes','Color de labios','Tono de cejas','Montura','Joya','Adorno','Tono de barba','Textura','Reflejos','Labios','','Tamaño','Raya','Esmalte','Tono de marcas','Distancia','Volumen','Largo','Altura de cejas','Ancho de boca','Ancho de nariz','Puntas','Ancho de cara','Inclinación de ojos','Mascarillas','Tela','Piercings','Metal','Stickers','Color','Lado','Mechones','Color',...Array(5).fill(''),'Prenda',...Array(8).fill(''),'Expresión','Rasgos'];
 const art=[
 'M8 2l2 5 5 2-5 2-2 5-2-5-5-2 5-2zm9 10 1.5 3.5L22 17l-3.5 1.5L17 22l-1.5-3.5L12 17l3.5-1.5z',
@@ -28,6 +34,7 @@ const art=[
 const paths={
     back:'M9 5 3 11l6 6M4 11h11a5 5 0 0 1 0 10',forward:'M15 5l6 6-6 6M20 11H9a5 5 0 0 0 0 10',prev:'m15 6-6 6 6 6',next:'m9 6 6 6-6 6',
     catalogue:'M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h6v6h-6Z',
+    pencil:'M4 15 16 3a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3L9 20l-7 2 2-7zm10-10 5 5M4 15l5 5',
     shuffle:'M3 6h2c5 0 7 12 13 12h3M18 15l3 3-3 3M3 18h2q2 0 4-3m5-6q2-3 4-3h3m-3-3 3 3-3 3',
     undo:'M3 11a9 9 0 1 1 3 8M3 4v7h7',
     tick:'m4 12 5 5L20 6',
@@ -79,7 +86,7 @@ window.drawDress=(root,me,save,discard)=>{
  const original=normal(me.look),undo=[],redo=[],same=(a,b)=>a.join()===b.join();
  const collections=[PiqueClassic,PiqueQuick];
  let look=original.slice(),key=0,stage=0,tint=0,style='',collection=0,page=0;
- let frame=0,wheel,saving=false,revert,watch;
+ let frame=0,wheel,saving=false,revert,watch,fromStrip=false;
  const current=()=>collections[collection];
  const pageSize=8;
  const findLook=()=>current().findIndex(v=>same(v,look));
@@ -91,25 +98,31 @@ window.drawDress=(root,me,save,discard)=>{
  const avThumb=v=>avatarHTML(v,'still');
  const navigation='<nav class="pqg-nav" aria-label="Pasos del vestuario">'+steps.map(([text,ic],i)=>'<button type="button" data-guide="'+i+'">'+icon(ic)+'<span>'+text+'</span></button>').join('')+'</nav>';
  const inRoom=!demo&&!me.personal;
+ // El descarte inicial también marcaría al participante como listo en el servidor.
+ const canLeave=!inRoom||me.ready;
+ const confirmTitle=inRoom?'Guarda tu avatar y tu apodo y avisa a tu profesora de que puedes empezar.':'Guarda tu avatar y cierra el vestuario.';
  form.innerHTML='<section class="pqd-left"><header><button type="button" class="pqd-reset" title="Recuperar el avatar inicial" aria-label="Recuperar el avatar inicial">'+avThumb(original)+'<span>Mi avatar</span></button>'+
    tool('undo','back','Deshacer')+tool('redo','forward','Rehacer')+'</header>'+
   '<div class="pq-stage"><button type="button" class="pqd-preview"></button>'+
   '<div class="pq-switch">'+tool('roll','shuffle','Al azar')+'</div></div>'+
   '<div class="pqd-identity">'+(inRoom?'<label>Tu apodo<input autocomplete="off" type="text" spellcheck="false" maxlength="16" minlength="2" placeholder="Tu apodo" required enterkeyhint="done"></label><p>Elige un apodo sin datos personales.</p>':
    demo&&!me.teacher?'<p>La prueba se guarda en este navegador.</p>':'')+
-  '<div class="pqd-warning" role="alert" hidden></div></div>'+
-  '<div class="pq-exit"><button class="pqd-save" type="submit">'+icon('tick')+'Guardar avatar y salir</button><button type="button" class="pqd-leave">Salir sin guardar</button></div></section>'+
+  '<div class="pqd-warning" id="pqd-warning" role="alert" hidden></div></div>'+
+  '<div class="pq-exit"><button class="pqd-save" type="submit" title="'+confirmTitle+'">'+icon('tick')+(inRoom?'Listo':'Guardar avatar')+'</button>'+
+  '<button type="button" class="pqd-leave"'+(canLeave?'':' hidden disabled')+'>Salir sin guardar</button></div></section>'+
   '<section class="pq-quick" aria-label="Avatares rápidos">'+
-  '<header><h2>Elige tu avatar</h2><select class="pq-collection" aria-label="Colección de avatares"><option>Clásicos</option><option>Más estilos</option></select></header>'+
-  '<div class="pq-picks"></div><footer><div class="pq-pages">'+
+  '<header><h2>Elige tu avatar</h2><button class="pq-custom" type="button" aria-label="Personalizar mi avatar" aria-describedby="pq-custom-hint">'+icon('pencil')+
+  '<span>Personalizar<span class="pq-long"> mi avatar</span><small id="pq-custom-hint">Cara, pelo, ropa y colores</small></span>'+icon('next')+'</button></header>'+
+  '<div class="pq-picks"></div><footer><select class="pq-collection" aria-label="Colección de avatares"><option>Clásicos</option><option>Más estilos</option></select><div class="pq-pages">'+
   '<button class="pq-less" type="button" aria-label="Avatares anteriores">'+icon('prev')+'</button><span class="pq-tally" aria-live="polite"></span>'+
   '<button class="pq-more" type="button">Más avatares '+icon('next')+'</button></div>'+
-  '<button class="pq-custom" type="button">'+icon(0)+'Personalizar</button></footer></section>'+
-  '<section class="pqd-edit" hidden>'+navigation+'<div class="pqd-sub"></div><div class="pqd-filters"></div><div class="pqd-zone"></div>'+
+  '</footer></section>'+
+  '<section class="pqd-edit" hidden>'+navigation+'<div class="pqd-sub"></div><div class="pqd-filters"></div><div class="pqd-colors" role="group" hidden></div><div class="pqd-zone"></div>'+
   '<div class="pqg-actions"><button type="button" class="pqg-back">'+icon('prev')+'Anterior</button><button class="pqg-index" type="button">'+icon('catalogue')+'Todas las opciones</button><button type="button" class="pqg-next"></button></div></section>';
  root.replaceChildren(form);
  const get=s=>form.querySelector(s),all=s=>[...form.querySelectorAll(s)];
  const quick=get('.pq-quick'),picks=get('.pq-picks'),editor=get('.pqd-edit');
+ const strip=get('.pqd-colors');
  const preview=get('.pqd-preview'),sub=get('.pqd-sub'),gallery=get('.pqd-zone'),bar=get('.pqd-filters'),go=get('.pqd-save'),warning=get('.pqd-warning'),nick=get('.pqd-identity input');
  if(nick)nick.value=me.nick||'';
  const index=document.createElement('dialog');
@@ -131,14 +144,30 @@ window.drawDress=(root,me,save,discard)=>{
   for(const btn of index.querySelectorAll('[data-jump]'))btn.onclick=()=>{index.close();openPart(+btn.dataset.jump)};
   index.showModal();index.scrollTop=0
  }
- const clearError=()=>{warning.hidden=true;warning.textContent='';nick?.removeAttribute('aria-invalid')};
- const fail=(msg,invalid=false)=>{warning.textContent=msg;warning.hidden=false;if(invalid)nick.setAttribute('aria-invalid','true')};
+ const clearError=()=>{warning.hidden=true;warning.textContent='';nick?.removeAttribute('aria-invalid');nick?.removeAttribute('aria-describedby')};
+ const fail=(msg,invalid=false)=>{
+  warning.textContent=msg;warning.hidden=false;
+  if(invalid){nick.setAttribute('aria-invalid','true');nick.setAttribute('aria-describedby',warning.id);nick.focus()}
+ };
  const col=k=>hex(look[k]===AUTO?look[4]:look[k]);
  function remember(candidate){
   if(same(candidate,look))return;
   undo.push(look);if(undo.length>80)undo.shift();redo.length=0;look=candidate;
  }
- const canPaint=()=>!!tints[key]&&(!optional.has(key)||!!look[key])&&(key!==23||!!look[23]||look[8]===5);
+ const canPaint=()=>!!tints[key]&&(!optional.has(key)||!!look[key])&&(key!==23||!!look[23]||look[8]===5)
+  &&!(key===13&&look[61])&&!(key===54&&look[3]===10);
+ function colorStrip(){
+  strip.hidden=!!tint||!canPaint();strip.replaceChildren();
+  if(strip.hidden)return;
+  const k=tints[key][0],source=sampleSource[k]||k,name=sampleLabels[k]||tintNames[k];
+  const tones=samples[source]||range(0,8);
+  strip.setAttribute('aria-label','Color · '+name);
+  strip.innerHTML='<button type="button" class="pqg-paint" title="Abrir la rueda de color · '+name+'"><i style="--pigment:'+col(k)+'"></i>Cambiar color</button>'+
+   '<span>'+name+'</span><div class="pqd-samples">'+tones.map(i=>{
+    const color=colors[k][i],label=PiqueLooks.labels[source]?.[i]||'Tono '+(i+1);
+    return '<button type="button" data-swatch="'+i+'" title="'+label+'" aria-label="'+name+' · '+label+'" aria-pressed="'+(look[k]===rgb(color))+'" style="--tone:'+color+'"></button>'
+   }).join('')+'</div>';
+ }
  const apply=(k,i)=>{
   if(k===0)return current()[i].slice();
   const v=look.slice();
@@ -189,11 +218,12 @@ window.drawDress=(root,me,save,discard)=>{
   get('.pqg-next').hidden=stage===steps.length-1;
   get('.pqg-next').innerHTML='Siguiente '+icon('next');
   get('.pqg-actions').hidden=!!tint;
+  colorStrip();
   sub.className='pqd-sub';bar.hidden=false;bar.replaceChildren();
   if(tint){
    sub.classList.add('pqd-paintbar');
    sub.innerHTML=tints[key].map(k=>'<button type="button" data-tint-key="'+k+'" aria-pressed="'+(tint===k)+'"><i style="background:'+col(k)+'"></i>'+tintNames[k]+'</button>').join('')+
-    '<button type="button" class="pqd-done">'+icon('tick')+'Listo</button>';
+    '<button type="button" class="pqd-done" title="Volver al editor de avatar">'+icon('prev')+'Volver</button>';
    if(tint in automatic)bar.innerHTML='<button type="button" class="pqd-auto" aria-pressed="'+(look[tint]===AUTO)+'">'+automatic[tint]+'</button>';
    else bar.hidden=true;
    return
@@ -208,7 +238,6 @@ window.drawDress=(root,me,save,discard)=>{
    html+='<button type="button" class="pqd-match">'+(look[11]===hat?'Quitar complemento':'Completar conjunto')+'</button>';
   }
   if(key===51&&look[51])html+='<button type="button" class="pqd-flip">Cambiar de lado</button>';
-  if(key===71||key===1||key===18)html+='<button type="button" class="pqg-paint"><i style="--pigment:'+col(2)+'"></i>Color de piel</button>';
   if(key===54&&look[3]===10)html+='<span>El corte al cero no admite mechones.</span><button type="button" data-key="3">Elegir peinado</button>';
   else if([3,54].includes(key)&&look[11])html+='<button type="button" class="pqd-uncover">Quitar gorro</button>';
   bar.hidden=!html;
@@ -286,8 +315,9 @@ window.drawDress=(root,me,save,discard)=>{
  function render(reset=false){cancelAnimationFrame(frame);update();controls();options(reset)}
  function closeTint(focus){
   tint=0;render();
-  get('.pqd-tint')?.scrollIntoView({block:'nearest'});
-  if(focus)(get('.pqd-tint')||get('.pqg-paint'))?.focus({preventScroll:true});
+  const opener=fromStrip?get('.pqg-paint'):get('.pqd-tint');
+  if(!fromStrip)opener?.scrollIntoView({block:'nearest'});
+  if(focus)opener?.focus({preventScroll:true});
  }
  form.addEventListener('keydown',e=>{
   if(tint&&e.key==='Escape'&&!saving){e.preventDefault();e.stopPropagation();closeTint(true)}
@@ -322,8 +352,14 @@ window.drawDress=(root,me,save,discard)=>{
    if(stage===0&&btn.matches('.pqg-back'))openPart(0);
    else visit(Math.max(0,Math.min(steps.length-1,stage+(btn.matches('.pqg-next')?1:-1))));
    return
+  }else if(btn.hasAttribute('data-swatch')){
+   if(!canPaint())return;
+   const k=tints[key][0],index=Number(btn.dataset.swatch),v=look.slice();
+   v[k]=rgb(colors[k][index]);remember(v);render();
+   if(!e.detail)get('[data-swatch="'+index+'"]')?.focus({preventScroll:true});
   }else if(btn.matches('.pqd-tint,.pqg-paint')||btn.hasAttribute('data-tint-key')){
    if(!canPaint())return;
+   if(!tint)fromStrip=btn.matches('.pqg-paint');
    tint=Number(btn.dataset.tintKey)||tints[key][0];
    render();
    if(!e.detail)get('.pqw-wheel-disc')?.focus({preventScroll:true});
@@ -356,18 +392,27 @@ window.drawDress=(root,me,save,discard)=>{
  });
  nick?.addEventListener('input',clearError);
  async function finish(keep){
-  if(saving)return;clearError();
+  if(saving||(!keep&&!canLeave))return;clearError();
   const nickname=keep&&nick?nick.value.normalize('NFC').trim().replace(/ +/g,' '):'';
   if(keep&&nick&&!/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ][A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9 ._-]{1,15}$/.test(nickname)){
    fail('Elige un apodo de 2 a 16 caracteres que empiece por una letra.',true);return;
   }
   if(keep)get('.pqw-wheel input')?.blur();
-  saving=true;form.inert=true;
+  saving=true;form.inert=true;form.setAttribute('aria-busy','true');
   const target=keep?go:get('.pqd-leave'),label=target.innerHTML;
-  target.textContent=keep?'Guardando…':'Saliendo…';
+  target.textContent=!keep?'Saliendo…':inRoom?'Confirmando…':'Guardando…';
+  let issue='';
   try{if(keep)await save({nick:nickname,look:look.slice()});else await discard()}
-  catch(err){fail(err?.message||'No se ha podido salir del vestuario. Inténtalo otra vez.')}
-  finally{form.inert=false;saving=false;target.innerHTML=label}
+  catch(err){
+   issue=err?.message||(!keep?'No se ha podido salir del vestuario. Inténtalo otra vez.':inRoom?'No se ha podido confirmar. Vuelve a pulsar «Listo».':'No se ha podido guardar el avatar. Inténtalo otra vez.');
+  }
+  finally{
+   form.inert=false;form.removeAttribute('aria-busy');saving=false;target.innerHTML=label;
+  }
+  if(issue&&form.isConnected){
+   const invalid=!!nick&&/apodo/i.test(issue);
+   fail(issue,invalid);if(!invalid)target.focus()
+  }
  }
  form.onsubmit=e=>{e.preventDefault();finish(true)};
  if(me.rack){openPart(13,me.rack);return}

@@ -1,7 +1,7 @@
 (function piqueResults(){
 'use strict';
 let nextId=0;
-const captions={'quien-se-la-sabe':'¿Quién se la sabe?','modo-fandom':'Modo fandom','ojo-al-dato':'Ojo al dato','english-u4':'Entertain us!','english-u4-mix':'Entertain us! · Pop culture'};
+const captions={'seguro-segurisimo':'¿Seguro, segurísimo?','quien-se-la-sabe':'¿Quién se la sabe?','modo-fandom':'Modo fandom','ojo-al-dato':'Ojo al dato','english-u4':'Entertain us!','english-u4-mix':'Entertain us! · Pop culture'};
 const safe=x=>String(x??'').replace(/[<>&"']/g,t=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[t]));
 const digits=x=>Number(x??0).toLocaleString('es-ES');
 const avatar=p=>`<span aria-hidden="true" class="pqr-face">${typeof window.avatarHTML==='function'?window.avatarHTML(Array.isArray(p.look)?p.look:[], 'still'):''}</span>`;
@@ -100,15 +100,39 @@ function record(item){
    <div><small>Solución</small>${safe(correct+' · '+right)}</div></div>
    ${q.why?`<p class="pqr-why">${safe(q.why)}</p>`:''}</li>`;
 }
+function questionHeading({n,q,right}){
+ const solution=String.fromCharCode(65+Number(q.correct))+' · '+right;
+ return `<div class="pqr-detail">
+   <h3 class="pqr-question">${n}. ${safe(q.q)}</h3>
+   ${q.visual?'<div class="pq-figure">'+(window.piqueVisual?.(q.visual)||'')+'</div>':''}
+   <div class="pqr-solution">Solución · <b>${safe(solution)}</b></div>
+   ${q.why?`<details><summary>Ver explicación</summary><p class="pqr-why">${safe(q.why)}</p></details>`:''}
+ </div>`;
+}
+function answerRow({person,item}){
+ const {letter,chosen,kind,status,pick}=item;
+ return `<li class="pqr-result pqr-entry pqr-${kind}">
+   <div class="pqr-person"><bdi>${safe(person.name||'Sin nombre')}</bdi><small><bdi>${safe(person.nick)}</bdi></small></div>
+   <div class="pqr-choice">${letter?`<span class="pqr-num">${safe(letter)}</span><span>${safe(chosen)}</span>`:''}</div>
+   <div class="pqr-verdict"><b>${status}</b>${letter?`<small>${elapsed(pick.ms)}</small>`:''}</div>
+ </li>`;
+}
+const projecting=()=>document.body.classList.contains('project')||new URLSearchParams(location.hash.slice(1)).has('show');
 window.piqueReport=async function(roomId,api){
+ if(projecting())return;
+ let room;
+ try{room=await api.call('state',{room:roomId})}
+ catch(e){if(!projecting())api.toast?.(e?.message||'No se ha podido abrir el informe.');return}
+ if(projecting())return;
+ if(room?.host!==true){api.toast?.('El informe solo está disponible para la profesora.');return}
  const {el,content}=openBox('Informe de partida',true);
+ const protect=()=>{if(projecting())el.close()};
+ window.addEventListener('hashchange',protect);
+ el.addEventListener('close',()=>window.removeEventListener('hashchange',protect),{once:true});
  try{
-  const room=await api.call('state',{room:roomId});
-  if(!el.open)return;
-  if(room.host===false)throw new Error('El informe solo está disponible para la profesora.');
   if(room.phase==='end'&&!room.complete)throw new Error('Esta partida se cerró sin terminar y no genera resultados.');
   const data=await api.call('report',{room:roomId});
-  if(!el.open)return;
+  if(!el.open||projecting()){el.close();return}
   const results=reportData(room,data);
   const count=results[0]?.items.length||0;
   const title=`<strong>${safe(room.title)}</strong>`;
@@ -117,18 +141,48 @@ window.piqueReport=async function(roomId,api){
   }
   content.innerHTML=`<div class="pqr-tools"><div class="pqr-caption">${title}<small>${room.complete?'Partida completa':'Partida en curso'} · ${count} de ${data.questions.length} preguntas</small></div>
   <button type="button" class="pqr-save">Exportar CSV<span> de la clase</span></button>
+  <div class="pqr-modes" role="group" aria-label="Agrupar respuestas">
+    <button class="pqr-by-person" type="button" aria-pressed="true">Por participante</button>
+    <button class="pqr-by-question" type="button" aria-pressed="false">Por pregunta</button>
+  </div>
   <select class="pqr-picker" aria-label="Participante">${results.map(({person},i)=>`<option value="${i}">${safe(person.name||'Sin nombre')} · ${safe(person.nick)}</option>`).join('')}</select>
+  <select class="pqr-question-picker" aria-label="Pregunta" hidden>${results[0].items.map(({q,n},i)=>`<option value="${i}">${n}. ${safe(q.q)}</option>`).join('')}</select>
   <select class="pqr-filter" aria-label="Filtrar por resultado"><option value="">Todas</option><option value="wrong">Errores</option><option value="empty">Sin respuesta</option><option value="right">Aciertos</option><option value="pending">Sin puntuar</option></select></div>
-  <div class="pqr-summary" aria-live="polite"></div><ol class="pqr-list" aria-label="Respuestas individuales" tabindex="0"></ol>`;
-  const get=key=>content.querySelector('.pqr-'+key),list=get('list');
+  <div class="pqr-summary" aria-live="polite"></div>
+  <div class="pqr-sheet" role="region" aria-label="Detalle de respuestas" tabindex="0">
+    <div class="pqr-prompt"></div><ol class="pqr-list" aria-label="Respuestas individuales"></ol>
+  </div>`;
+  const get=key=>content.querySelector('.pqr-'+key),list=get('list'),summary=get('summary');
+  const picker=get('picker'),question=get('question-picker'),filter=get('filter');
+  const matches=item=>!filter.value||item.kind===filter.value;
+  const empty='<li class="pqr-message">No hay respuestas con este filtro.</li>';
   function show(){
-    const {person,items}=results[Number(get('picker').value)],filter=get('filter').value;
-    const visible=filter?items.filter(i=>i.kind===filter):items;
-    get('summary').innerHTML=`${avatar(person)}<div><bdi>${safe(person.name||"Sin nombre")} · ${safe(person.nick)}</bdi><br>${digits(person.hits)} ${person.hits===1?'acierto':'aciertos'} · ${digits(visible.length)} ${visible.length===1?'registro':'registros'}</div><strong>${digits(person.points)} pts</strong>`;
-    list.innerHTML=visible.length?visible.map(record).join(''):'<li class="pqr-message">No hay respuestas con este filtro.</li>';
-    list.scrollTop=0;
+    if(picker.hidden){
+      const i=Number(question.value);
+      const rows=results.map(({person,items})=>({person,item:items[i]}));
+      const answered=rows.filter(({item})=>item.letter).length;
+      const hits=rows.filter(({item})=>item.kind==='right').length;
+      const visible=rows.filter(({item})=>matches(item));
+      summary.innerHTML=`<div>Respuestas · ${answered} de ${rows.length}${filter.value?' · '+visible.length+' con este filtro':''}</div><strong>${hits} ${hits===1?'acierto':'aciertos'}</strong>`;
+      get('prompt').innerHTML=questionHeading(rows[0].item);
+      list.innerHTML=visible.length?visible.map(answerRow).join(''):empty;
+    }else{
+      const {person,items}=results[Number(picker.value)],visible=items.filter(matches);
+      summary.innerHTML=`${avatar(person)}<div><bdi>${safe(person.name||"Sin nombre")} · ${safe(person.nick)}</bdi><br>${digits(person.hits)} ${person.hits===1?'acierto':'aciertos'} · ${digits(visible.length)} ${visible.length===1?'registro':'registros'}</div><strong>${digits(person.points)} pts</strong>`;
+      get('prompt').replaceChildren();
+      list.innerHTML=visible.length?visible.map(record).join(''):empty;
+    }
+    get('sheet').scrollTop=0;
   }
-  get('picker').onchange=get('filter').onchange=show;
+  function group(byQuestion){
+    picker.hidden=byQuestion;question.hidden=!byQuestion;
+    get('by-person').setAttribute('aria-pressed',String(!byQuestion));
+    get('by-question').setAttribute('aria-pressed',String(byQuestion));
+    show();
+  }
+  get('by-person').onclick=()=>group(false);
+  get('by-question').onclick=()=>group(true);
+  picker.onchange=question.onchange=filter.onchange=show;
   get('save').onclick=()=>{try{exportCSV(room,results)}catch{get('summary').textContent='No se ha podido descargar el CSV. Comprueba los permisos del navegador.'}};
   show();
  }catch(e){issue(el,content,e)}

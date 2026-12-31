@@ -1,0 +1,125 @@
+/* Private teacher view. Keep the question controls available while answers arrive. */
+.pql-toggle,.pql-private{display:inline-flex;align-items:center;gap:7px}
+.pql-toggle svg,.pql-private svg{height:1.04em;width:1.04em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;flex:none}
+.pql-toggle{margin-left:auto;background:#292558;border:1px solid #a69bfc;border-radius:12px;font-size:clamp(14px,1.9vmin,18px);font-weight:770;padding:6px 8px 6px 11px;min-height:42px;white-space:nowrap;line-height:1.1}
+.pql-toggle:hover,.pql-toggle[aria-expanded=true]{background:#453a88;border-color:#cbc5ff}
+.pql-toggle #count{color:#140e35;background:#b9eaff;border-radius:7px;padding:5px 8px;font-size:.95em;font-variant-numeric:tabular-nums;max-width:none;line-height:1}
+.center .pql-toggle{margin:0 auto}
+.pql-board{z-index:1;display:flex;flex-direction:column;min-height:0;min-width:0;background:#141331f7;border:1px solid #968ce85c;border-radius:18px;overflow:hidden;font-size:clamp(14px,1.72vmin,19px)}
+.pql-board header{display:flex;align-items:center;justify-content:space-between;padding:15px 16px 8px;gap:8px}
+.pql-board .tool{font-size:26px;line-height:1}
+.pql-private{color:#bfb5fc;font-size:.78em;font-weight:800;text-transform:uppercase;letter-spacing:.085em}
+.pql-board h2{margin:2px 0 0;font-size:1.42em;line-height:1.15;letter-spacing:-.02em}
+.pql-summary{color:var(--lime);font-weight:720;padding:0 16px 14px;font-variant-numeric:tabular-nums}
+.pql-scroll{overflow:auto;overscroll-behavior:contain;outline-offset:-3px}
+.pql-board table{width:100%;border-spacing:0;table-layout:fixed;text-align:left;overflow-wrap:anywhere;line-height:1.25}
+.pql-board th,.pql-board td{padding:13px 10px 13px 16px;text-align:left;vertical-align:middle}
+.pql-board th{width:43%;font-weight:740}
+.pql-board thead th{position:sticky;top:0;padding-block:9px;background:#28274f;color:#e1e4ff;font-size:.89em}
+.pql-board tbody :is(th,td){border-bottom:1px solid #fff2}
+.pql-board small{display:block;color:#b8c2e8;font-size:.87em;margin-top:3px;font-weight:520}
+.pql-pick{display:flex;align-items:baseline;gap:8px;font-weight:680;min-width:0}
+.pql-pick>div{min-width:0}
+.pql-letter{display:inline-flex;gap:4px;align-items:center;justify-content:center;flex:none;color:var(--ink);background:var(--c,#ccc);padding:4px 6px;border-radius:6px;min-width:2.55em;font-weight:830;line-height:1;font-size:.92em}
+.pql-letter span{font-size:.77em}
+.pql-wait{color:#c0c6e1;font-weight:550;font-size:.94em}
+.pql-board .pql-hit{color:#93f4b7;font-weight:690}
+.pql-board .pql-miss{color:#ffabbf;font-weight:690}
+body.pq-live{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,34vw,580px);grid-template-rows:auto minmax(0,1fr)}
+.pq-live #hud{grid-column:1/-1}
+.pq-live #root.scene{grid-area:2/1;height:100%;padding-inline:clamp(12px,1.7vw,32px)}
+.pq-live .pql-board{grid-area:2/2;margin:1.5dvh 1.6vw 1.5dvh 0}
+.pq-live .prompt{font-size:clamp(17px,min(2.4vw,4vh),49px)}
+.pq-live .pick{font-size:clamp(15px,min(1.9vw,3.2vh),39px);gap:.5em;padding:.6em}
+.pq-live .panel{gap:6px}
+.pq-live .panel button{padding:9px 12px;font-size:clamp(14px,1.25vw,19px);min-height:42px}
+@media(max-width:1100px){
+ .pq-live .qbar .category{display:none}
+ .pq-live .panel button{font-size:13px;padding:7px 9px;min-height:38px}
+}
+@media(max-width:900px),(max-height:520px){
+ .qbar:has(.pql-toggle) .category{display:none}
+ .qbar .pql-toggle{min-height:36px;font-size:13px;padding:4px 6px;gap:5px}
+ .qbar .pql-toggle #count{font-size:12px;padding:5px}
+ .pql-board header{padding:8px 12px 4px}
+ .pql-board h2{font-size:1.15em}
+ .pql-summary{padding:0 12px 8px}
+ .pql-board th,.pql-board td{padding:10px}
+ .pql-board thead th{padding-block:7px}
+ .pql-pick{gap:6px}
+}
+@media(max-width:960px){
+ body.pq-live{display:flex}
+ .pq-live #root.scene{height:auto;flex:0 1 auto;max-height:57dvh;gap:6px;padding:5px 10px 8px}
+ .pq-live .pql-board{flex:1 0 31dvh;margin:0 9px 7px;border-radius:13px}
+ .pq-live .answers{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .pq-live .pick{font-size:clamp(14px,2.1vw,18px);padding:7px 8px;min-height:42px;border-radius:10px}
+ .pq-live .symbol{min-width:1.35em;height:1.35em}
+ .pq-live .prompt{font-size:clamp(16px,2.75vw,25px);padding:3px 0}
+ .pq-live .scene .reason{font-size:14px;padding:6px 9px}
+ .pq-live .center{gap:9px;padding:4px 0}
+ .pq-live .center h1{font-size:28px}
+ .pq-live .pql-board header{padding:6px 12px}
+ .pq-live .pql-board header>div{display:flex;align-items:center;gap:10px;flex-direction:row-reverse}
+ .pq-live .pql-board h2{font-size:1.1em}
+ .pq-live .pql-summary{padding:0 12px 7px;font-size:13px}
+ .pq-live .pq-visual>.pq-figure{width:min(100%,42dvh)}
+}
+@media(max-width:470px){
+ .qbar:has(.pql-toggle) .stake{display:none}
+ .qbar:has(.pql-toggle){gap:4px}
+ .pql-board .pql-private{letter-spacing:.02em}
+ .pq-live .panel{gap:4px}
+ .pq-live .panel button{padding:6px 8px}
+}
+@media(max-width:365px){
+ .qbar .pql-toggle svg,.pql-private svg{display:none}
+ .qbar .pql-toggle{font-size:12px}
+ .qbar:has(.pql-toggle) #clock{font-size:12px;padding-inline:5px}
+ .pql-letter span{display:none}.pql-letter{min-width:1.75em}
+ .pq-live .pql-board header>div{gap:6px}
+}
+/* Keep responses alongside the question on landscape phones. */
+@media(orientation:landscape) and (min-width:560px) and (max-width:960px){
+ body.pq-live{display:grid;grid-template-columns:minmax(0,1fr) clamp(238px,40vw,380px)}
+ .pq-live #root.scene{height:100%;max-height:none;gap:4px;padding:4px 7px 6px}
+ .pq-live .pql-board{margin:4px 6px 6px 0}
+ .pq-live .pql-board header{padding:4px 8px}
+ .pq-live .pql-board header>div{gap:7px}
+ .pq-live .pql-board .pql-private{letter-spacing:.025em}
+ .pq-live .pql-summary{padding:0 8px 5px}
+ .pq-live .pql-board :is(th,td){padding:7px}
+ .pq-live .prompt{font-size:clamp(16px,2.25vw,21px);padding:1px 0}
+ .pq-live .pick{font-size:clamp(14px,1.9vw,17px);padding:5px 7px}
+ .pq-live .scene .reason{font-size:13px;padding:4px 7px}
+ .pq-live .panel{gap:4px;padding:0}
+ .pq-live .panel button{padding:4px 7px;min-height:34px}
+}
+@media(orientation:landscape) and (min-width:560px) and (max-width:740px){
+ .pq-live .qbar{gap:4px;font-size:12px}
+ .pq-live .qbar .stake,.pq-live .qbar .pql-toggle svg,.pq-live .pql-letter span{display:none}
+ .pq-live .qbar .pql-toggle{font-size:12px;min-height:32px}
+ .pq-live .qbar #clock{font-size:12px;padding-inline:6px;margin-left:0}
+ .pq-live .pql-board header>div{display:block}
+ .pq-live .pql-board h2{margin:0;font-size:14px}
+ .pq-live .pql-board :is(th,td){padding:6px;font-size:13px}
+ .pq-live .pql-board thead th{font-size:12px}
+ .pq-live .pql-letter{min-width:1.75em}
+ .pq-live .pql-pick{gap:4px}
+ .pq-live .panel button{font-size:12px;min-height:32px;padding:4px 6px}
+ .pq-live .scene.show:not(.pq-visual) .answers{grid-auto-rows:auto}
+ .pq-live .scene.show .pick{min-height:36px;padding:4px 6px}
+ .pq-live .scene.show .pick small{font-size:10px;margin-top:1px}
+}
+/* The same server start time unlocks every screen. Keep choices out of focus before the start. */
+#root.pq-counting{visibility:hidden;pointer-events:none}
+#pre.pq-sprint{background:radial-gradient(ellipse at 50% 70%,#712578,#361265 48%,#100c36 90%);overflow:hidden;isolation:isolate;text-align:center;padding:12px;line-height:1.04}
+#pre.pq-sprint::before,#pre.pq-sprint::after{content:'';position:absolute;inset:-40%;z-index:-1;background:repeating-linear-gradient(117deg,transparent 0 34px,#ffbb5010 35px 48px,transparent 49px 106px);animation:pqs-zip 1.2s linear infinite}
+#pre.pq-sprint::after{inset:0;background:#ffdd4b;clip-path:polygon(55% 0,68% 0,54% 37%,65% 37%,34% 100%,45% 55%,35% 55%);opacity:.11;animation:none}
+.pq-sprint #prelabel{font-size:clamp(27px,min(7.7vw,12vh),112px);font-style:italic;letter-spacing:-.04em;text-shadow:0 .07em #8d32a9;animation:pqs-in .42s cubic-bezier(.18,1.3,.4,1)}
+.pq-sprint #sprintRule{font-size:clamp(18px,min(4.5vw,7.8vh),64px);margin-top:.7em;border-radius:.32em;padding:.35em .62em;background:#ffdf60;color:#231137;box-shadow:0 .13em #ef8a36;animation:pqs-in .4s .13s backwards}
+.pq-sprint #digit{font-size:clamp(72px,min(42vmin,40vh),340px);line-height:1.15;color:#fff4ab}
+.pq-fast .stake{color:#ffdc6a}
+@keyframes pqs-zip{to{transform:translateX(-119px)}}
+@keyframes pqs-in{from{transform:translateX(-35vw) skewX(-14deg);opacity:0}}
+@media(max-width:430px){.pq-fast .qbar:not(:has(.pql-toggle)) .category{display:none}}

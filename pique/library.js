@@ -43,7 +43,7 @@
     content.innerHTML='<div class="lib-summary">'+bank.length+' preguntas · '+Math.floor(duration/60)+' min '+duration%60+' s de respuesta en total</div>'+
       bank.map((q,i)=>`<details class="lib-q"${i===0?' open':''}>
         <summary><span>${i+1}.</span><strong>${esc(q.q)}</strong><small>${esc(d.times[i])} s</small></summary>
-        <div class="lib-q-body"><div class="lib-meta">${esc(q.cat)} · ${esc(q.stake??100)} puntos</div>
+        <div class="lib-q-body"><div class="lib-meta">${esc(q.cat)} · ${esc(q.stake??100)} puntos${q.rapid?' · ⚡ +50 al primer acierto':''}</div>
         ${q.visual?'<div class="pq-figure">'+(window.piqueVisual?.(q.visual)||'')+'</div>':''}
         <ol type="A">${q.a.map((opt,j)=>'<li'+(j===Number(q.correct)?' class="lib-good"':'')+'>'+esc(opt)+(j===Number(q.correct)?' <b>✓ Correcta</b>':'')+'</li>').join('')}</ol>
         <p>${esc(q.why)}</p></div></details>`).join('');
@@ -101,7 +101,7 @@
     const active=d=>rooms.some(r=>r.quiz===d.id&&r.phase!=='end');
     let inTrash=false,pending=false,cards=[],lastMove=0;
     const saved=[null,null];
-    const priority=d=>d.id===focus?-1:edition.indexOf(d.id)<0?edition.length:edition.indexOf(d.id);
+    const priority=d=>d.id===focus?-2:d.id==='seguro-segurisimo'?-1:edition.indexOf(d.id)<0?edition.length:edition.indexOf(d.id);
     decks.sort((a,b)=>priority(a)-priority(b));
     const filters=[['course','Nivel'],['subject','Materia'],['unit','Unidad'],['book','Libro']];
     const box=document.createElement('div');
