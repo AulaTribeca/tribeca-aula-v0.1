@@ -11,7 +11,26 @@ let errorCount=0,attempt=0,clearPodium;
 const now=()=>performance.now()+offset;
 const music=piqueMusic($('music'),toast);
 const live=piqueLive({project,call,esc,now});
-function toast(message){clearTimeout(toastId);$('alert').textContent=message;$('alert').hidden=false;toastId=setTimeout(()=>$('alert').hidden=true,4400)}
+const confirmed=new Set();
+function teacherLobby(s){return !project&&s?.host===true&&s.phase==='lobby'}
+function checkReady(s,old){
+ if(!teacherLobby(s)){
+  if(teacherLobby(old)){confirmed.clear();FX.clearReady();if($('alert').classList.contains('ready-note'))$('alert').hidden=true}
+  return
+ }
+ const entering=!teacherLobby(old)||old.id!==s.id;
+ if(entering){confirmed.clear();FX.clearReady()}
+ const added=[];
+ for(const p of s.players){
+  if(!p.ready||confirmed.has(p.tag))continue;
+  confirmed.add(p.tag);
+  if(!entering)added.push(p.nick)
+ }
+ if(!added.length)return;
+ if(FX.isOn())FX.notifyReady(added.length);
+ toast(added.length===1?added[0]+' ha pulsado «Listo».':added.length<=4?added.join(', ')+' han pulsado «Listo».':added.length+' participantes han pulsado «Listo».',true)
+}
+function toast(message,ready=false){clearTimeout(toastId);$('alert').classList.toggle('ready-note',ready);$('alert').textContent=message;$('alert').hidden=false;toastId=setTimeout(()=>$('alert').hidden=true,ready?2700:4400)}
 function pressed(el,value){el.setAttribute('aria-pressed',String(value))}
 $('motion').onclick=()=>{const q=document.body.classList.toggle('quiet');pressed($('motion'),!q);$('motion').title=q?'Animar los focos':'Pausar los focos'};
 $('sound').onclick=()=>pressed($('sound'),FX.toggle());
@@ -23,7 +42,7 @@ async function fullscreen(){
 $('full').onclick=fullscreen;
 async function wake(){if(state&&state.phase!=='end'&&!document.hidden&&navigator.wakeLock&&!awake)try{awake=await navigator.wakeLock.request('screen');awake.onrelease=()=>awake=null}catch{}}
 function expand(){if(!document.fullscreenElement&&document.fullscreenEnabled)fullscreen();wake()}
-function onExit(){live.reset();if(awake)awake.release().catch(()=>{});music.stop()}
+function onExit(){live.reset();FX.clearReady();if(awake)awake.release().catch(()=>{});music.stop()}
 window.addEventListener('pagehide',onExit);
 // Switching to a projector URL in the same tab must discard all teacher controls.
 window.addEventListener('hashchange',()=>{
@@ -184,7 +203,8 @@ async function switchTo(next){
 function writeRecord(){if($('record'))$('record').textContent=record?'Récord · '+record.nick+' · '+record.points+' pts':'Clasificación histórica'}
 function schedule(delay){
  clearTimeout(polling);if(!state||state.phase==='end')return;
- polling=setTimeout(poll,delay??(document.hidden?4200:state.phase==='open'?950:state.phase==='lobby'?1250:1050))
+ const slow=document.hidden&&!teacherLobby(state);
+ polling=setTimeout(poll,delay??(slow?4200:state.phase==='open'?950:state.phase==='lobby'?1250:1050))
 }
 async function poll(){
  if(!state||busy||controller)return;
@@ -249,6 +269,7 @@ function accept(s,since,redraw=false){
   }
  }
  if($('counts'))$('counts').textContent=s.players.filter(p=>p.online).length+' en la sala';
+ checkReady(s,old);
  if(mode==='lobby')rosterView(s);
  if($('count'))$('count').textContent=s.players.filter(p=>p.answered).length+' de '+s.players.length+(s.host&&!project?'':s.players.length===1?' respuesta':' respuestas');
  live.update(s);
@@ -263,10 +284,11 @@ function panel(s,main){
 }
 function lobby(s){
  const pin=esc(s.pin);
+ const test=teacherLobby(s)?button('testReady','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 8H4c0-2 2-3 2-8M10 20q2 3 4 0M3 4 1 8m20-4 2 4"/></svg>Probar aviso','minor ready-bell','title="Sonará una vez por cada participante que pulse Listo"'):'';
  const qr=s.host&&!s.locked?'<button class="roomQR" data-do="qr" title="Ampliar código QR" aria-label="Ampliar código QR"><img width="144" height="144" src="pique/entrada.svg" alt="Abrir Pique"></button>':'';
  root.innerHTML='<div class="lobbyTop">'+qr+'<div><p class="kicker">'+(s.locked?'Acceso cerrado':'PIN de la sala')+'</p><div class="bigpin">'+pin.slice(0,3)+' '+pin.slice(3)+'</div></div>'+
  '<div class="intro"><h1>'+esc(s.title)+'</h1><p>'+s.total+' preguntas'+(s.quiz==='seguro-segurisimo'?' · 100, 150 o 200 puntos por acierto · ⚡ +50 al primer acierto en las rondas rápidas':s.bonus?' · +50 por cada 3 aciertos seguidos':' · 100 puntos por acierto')+'</p></div></div>'+
- '<div class="bar"><span id="total"></span>'+button('history','Clasificación histórica','record','id="record"')+'</div>'+
+ '<div class="bar">'+(test?'<div class="ready-tools"><span id="total"></span>'+test+'</div>':'<span id="total"></span>')+button('history','Clasificación histórica','record','id="record"')+'</div>'+
  '<div id="people" class="people"></div>'+
  (s.host?panel(s,button('launch','Empezar →','primary','id="begin"')):'<div class="panel"><span class="waitmsg">¡Listo! Tu profesora podrá revisar tus respuestas.</span>'+button('dress','Editar mi avatar')+'</div>');
  writeRecord()
@@ -288,7 +310,7 @@ function rosterView(s){
   const a=p.look.join();
   if(node.dataset.look!==a){
    node.dataset.look=a;node.innerHTML=av(p.look,'enter')+'<bdi></bdi><small></small>';
-   FX.play('choose');
+   if(!teacherLobby(s))FX.play('choose');
   }
   node.querySelector('bdi').textContent=p.nick+(p.me?' · tú':'');node.querySelector('small').textContent=!p.online?'Sin conexión':p.ready?'✓ Listo':'En el vestuario';
  }
@@ -411,6 +433,11 @@ document.addEventListener('click',async e=>{
  if(cmd==='qr'&&state.phase==='lobby'&&!state.locked)return popup('Escanea para abrir Pique','<div class="bigQR"><img src="pique/entrada.svg" alt="Acceso al juego desde Tribeca Aula"><strong>PIN · '+esc(state.pin)+'</strong><p>Inicia sesión en Tribeca Aula en este navegador e introduce el PIN.</p></div>','qr');
  if(cmd==='list')return popup('Resultados',state.players.map((p,i)=>'<p class="histrow">'+av(p.look,'still')+'<bdi>'+esc(p.nick)+'</bdi><b>'+p.points+' pts</b></p>').join(''));
  if(project)return;
+ if(cmd==='testReady'&&teacherLobby(state)){
+  if(!FX.isOn())return toast('Activa el altavoz de Pique para oír los avisos.',true);
+  if(!FX.notifyReady())return toast('El navegador no ha podido activar el aviso.',true);
+  return toast('Oirás este aviso con cada «Listo».',true)
+ }
  if(cmd==='dress'){draft=true;accept(state,performance.now(),true);return}
  if(cmd==='responses'&&state.host){live.toggle(state);return}
  if(cmd==='people'&&state.host){popup('Control docente · Privado','','people');updatePeople();return}

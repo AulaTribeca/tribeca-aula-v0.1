@@ -22,9 +22,44 @@ function unlock(){
  }catch{}
 }
 function toggle(){
- on=!on;if(on)unlock();
+ on=!on;if(on)unlock();else clearReady();
  if(ctx&&output)try{const p=output.gain;p.cancelScheduledValues(ctx.currentTime);p.setTargetAtTime(on?.45:0,ctx.currentTime,.005)}catch{}
  return on
+}
+// Use the audio clock so several confirmations in one poll stay distinct,
+// even when background tabs have throttled JavaScript timers.
+const chimes=new Set();
+let nextBell=0;
+function clearReady(){
+ nextBell=0;
+ for(const src of chimes)try{src.stop()}catch{}
+ chimes.clear()
+}
+function notifyReady(count=1){
+ if(!on||count<1)return false;
+ if(!ctx||ctx.state!=='running')unlock();
+ if(!ctx||ctx.state==='closed')return false;
+ const strike=(when,hz,level,life)=>{
+  const src=ctx.createOscillator(),gain=ctx.createGain();
+  src.type='sine';src.frequency.value=hz;
+  gain.gain.setValueAtTime(0,when);
+  gain.gain.linearRampToValueAtTime(level,when+.009);
+  gain.gain.exponentialRampToValueAtTime(.0001,when+life);
+  src.connect(gain);gain.connect(output);chimes.add(src);
+  src.onended=()=>{chimes.delete(src);src.disconnect();gain.disconnect()};
+  src.start(when);src.stop(when+life+.01)
+ };
+ try{
+  nextBell=Math.max(nextBell,ctx.currentTime+.012);
+  for(let i=0;i<count;i++){
+   strike(nextBell,995,.72,.44);
+   strike(nextBell,2036,.16,.22);
+   strike(nextBell+.19,746,.78,.62);
+   strike(nextBell+.19,1533,.15,.29);
+   nextBell+=.87
+  }
+  return true
+ }catch{clearReady();return false}
 }
 function play(name){
  if(!on||!ctx||ctx.state!=='running'||document.hidden)return;
@@ -56,7 +91,7 @@ function play(name){
   }
  }catch{}
 }
-window.FX={play,toggle,unlock,isOn:()=>on};
+window.FX={play,toggle,unlock,notifyReady,clearReady,isOn:()=>on};
 window.addEventListener('pointerdown',unlock,{capture:true,passive:true});
 window.addEventListener('keydown',unlock,true);
 })();
