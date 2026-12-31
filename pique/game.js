@@ -297,12 +297,17 @@ function panel(s,main){
  (s.phase==='lobby'?button('lock',s.locked?'Abrir entradas':'Cerrar entradas'):'')+
  (s.n===s.total&&s.phase==='show'?'':button('stop',s.phase==='lobby'?'Cerrar sala':'Terminar','danger'))+main+'</div>'
 }
+function lobbyRules(s){
+ if(s.quiz==='english-u4-plot-twist')return ' · 100, 150 o 200 puntos por acierto · ⚡ Últimas 6 preguntas con +50 al primer acierto';
+ if(s.quiz==='seguro-segurisimo')return ' · 100, 150 o 200 puntos por acierto · ⚡ +50 al primer acierto en las rondas rápidas';
+ return s.bonus?' · +50 por cada 3 aciertos seguidos':' · 100 puntos por acierto'
+}
 function lobby(s){
  const pin=esc(s.pin);
  const test=teacherLobby(s)?button('testReady','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 8H4c0-2 2-3 2-8M10 20q2 3 4 0M3 4 1 8m20-4 2 4"/></svg>Probar aviso','minor ready-bell','title="Sonará una vez por cada participante que pulse Listo"'):'';
  const qr=s.host&&!s.locked?'<button class="roomQR" data-do="qr" title="Ampliar código QR" aria-label="Ampliar código QR"><img width="144" height="144" src="pique/entrada.svg" alt="Abrir Pique"></button>':'';
  root.innerHTML='<div class="lobbyTop">'+qr+'<div><p class="kicker">'+(s.locked?'Acceso cerrado':'PIN de la sala')+'</p><div class="bigpin">'+pin.slice(0,3)+' '+pin.slice(3)+'</div></div>'+
- '<div class="intro"><h1>'+esc(s.title)+'</h1><p>'+s.total+' preguntas'+(s.quiz==='seguro-segurisimo'?' · 100, 150 o 200 puntos por acierto · ⚡ +50 al primer acierto en las rondas rápidas':s.bonus?' · +50 por cada 3 aciertos seguidos':' · 100 puntos por acierto')+'</p></div></div>'+
+ '<div class="intro"><h1>'+esc(s.title)+'</h1><p>'+s.total+' preguntas'+esc(lobbyRules(s))+'</p></div></div>'+
  '<div class="bar">'+(test?'<div class="ready-tools"><span id="total"></span>'+test+'</div>':'<span id="total"></span>')+button('history','Clasificación histórica','record','id="record"')+'</div>'+
  '<div id="people" class="people"></div>'+
  (s.host?panel(s,button('launch','Empezar →','primary','id="begin"')):'<div class="panel"><span class="waitmsg">¡Listo! Tu profesora podrá revisar tus respuestas.</span>'+button('dress','Editar mi avatar')+'</div>');
