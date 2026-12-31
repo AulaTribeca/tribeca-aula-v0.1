@@ -39,16 +39,15 @@
     row.innerHTML = `<div class="pq-title"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 1 3 14h7.5L9 23 21 9h-8.5z"/></svg><span></span></div><div class="pq-join"></div>`;
     row.querySelector('span').textContent = 'Pique · ' + deck.title;
     const join = row.querySelector('.pq-join');
-    const url = './pique.html#quiz=' + encodeURIComponent(deck.id);
     if (teacher) {
       const a = document.createElement('a');
-      a.href = url;
+      a.href = './pique.html#quiz=' + encodeURIComponent(deck.id);
       a.textContent = 'Abrir en biblioteca →';
       a.setAttribute('aria-label', 'Abrir en la biblioteca de Pique · ' + deck.title);
       join.append(a);
     } else {
       // The classroom's global form handler must never store a PIN as a resource answer.
-      join.innerHTML = '<input data-sensitive data-tribeca-audit="off" type="text" inputmode="numeric" enterkeyhint="go" autocomplete="off" placeholder="PIN" pattern="[0-9]{6}" maxlength="6" required><button type="button">Entrar →</button>';
+      join.innerHTML = '<input data-sensitive data-tribeca-audit="off" type="text" inputmode="numeric" enterkeyhint="go" autocomplete="off" placeholder="PIN" pattern="[0-9]{6}" maxlength="16" title="Introduce las seis cifras del PIN" required><button type="button">Entrar →</button>';
       const input = join.querySelector('input');
       input.setAttribute('aria-label','PIN de seis cifras · ' + deck.title);
       const enter = () => {
@@ -56,9 +55,13 @@
         if (!input.reportValidity()) return;
         const pin = input.value;
         input.value = '';
-        location.assign(url + '&pin=' + pin);
+        location.assign('./pique.html#pin=' + pin);
       };
-      input.addEventListener('input', () => input.setCustomValidity(''));
+      input.addEventListener('input', () => {
+        const pin = input.value.replace(/\s+/g, '');
+        if (pin !== input.value) input.value = pin;
+        input.setCustomValidity('');
+      });
       input.addEventListener('keydown', event => {
         if (event.key === 'Enter' && !event.isComposing) {event.preventDefault(); enter();}
       });

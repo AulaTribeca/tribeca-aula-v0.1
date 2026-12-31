@@ -46,7 +46,9 @@ function onExit(){live.reset();FX.clearReady();if(awake)awake.release().catch(()
 window.addEventListener('pagehide',onExit);
 // Switching to a projector URL in the same tab must discard all teacher controls.
 window.addEventListener('hashchange',()=>{
- if(new URLSearchParams(location.hash.slice(1)).get('show')===screenId)return;
+ const nextRoute=new URLSearchParams(location.hash.slice(1));
+ const newPin=nextRoute.has('pin')&&!project&&!state&&!home?.host;
+ if(nextRoute.get('show')===screenId&&!newPin)return;
  document.querySelectorAll('dialog[open]').forEach(x=>x.close());
  invalidate();onExit();location.reload()
 });
@@ -126,8 +128,14 @@ async function start(initial=false){
  if(home.host){
  $('subtitle').textContent='Biblioteca docente';root.className='shelf';root.replaceChildren();drawLibrary(root,home,focus,api)
  }else{
+ // Only teachers use the quiz in a unit link. The PIN selects the student's room.
+ const code=initial?compactPin(route.get('pin')):'';
+ if(route.has('pin')||route.has('quiz')){
+  focus='';route.delete('quiz');route.delete('pin');
+  history.replaceState(null,'',location.pathname+location.search+(route.size?'#'+route.toString():''))
+ }
  joinView();
- if(initial&&route.get('pin')){let code=route.get('pin');route.delete('pin');history.replaceState(null,'',location.pathname+(focus?'#quiz='+encodeURIComponent(focus):''));$('code').value=code;await join(code)}
+ if(code){$('code').value=code;await join(code)}
  }
  }catch(e){if(run===epoch)fail(e.message)}
 }
@@ -146,21 +154,28 @@ async function myWardrobe(){
  },()=>start());
 }
 const scored=r=>r.phase==='end'&&r.complete===true;
+function compactPin(value){return String(value??'').replace(/\s+/g,'')}
 function joinView(){
- const deck=home.decks.find(d=>d.id===focus);
- $('subtitle').textContent=deck?.title||'Tribeca Aula';
- let linked=focus&&deck;
- root.innerHTML='<section class="center welcome"><div class="mascots">'+[PiqueLooks.presets[26],home.look||PiqueLooks.presets[24],PiqueLooks.presets[25]].map(l=>av(l,'idle')).join('')+'</div><div><h1 class="logo">PIQUE</h1><p class="kicker">'+(linked?esc(deck.title):'Tribeca Aula')+'</p></div>'+
- '<form id="enter"><label for="code">PIN de la partida</label><input id="code" required inputmode="numeric" autocomplete="off" placeholder="000000" pattern="[0-9]{6}" maxlength="6" aria-describedby="warn"><button class="primary">Entrar en la sala →</button><div id="warn" role="alert"></div></form>'+
+ $('subtitle').textContent='Tribeca Aula';
+ root.innerHTML='<section class="center welcome"><div class="mascots">'+[PiqueLooks.presets[26],home.look||PiqueLooks.presets[24],PiqueLooks.presets[25]].map(l=>av(l,'idle')).join('')+'</div><div><h1 class="logo">PIQUE</h1><p class="kicker">Tribeca Aula</p></div>'+
+ '<form id="enter"><label for="code">PIN de la partida</label><input id="code" required inputmode="numeric" autocomplete="off" placeholder="000000" pattern="[0-9]{6}" maxlength="16" title="Introduce las seis cifras del PIN" aria-describedby="warn"><button class="primary">Entrar en la sala →</button><div id="warn" role="alert"></div></form>'+
  '<div class="pq-entry-actions">'+(home.resume?button('resume','Volver a mi partida'):'')+button('wardrobe','Editar mi avatar','record')+
  (home.rooms.some(scored)?button('played','Mis resultados'):'')+'</div></section>';
- $('enter').onsubmit=e=>{e.preventDefault();expand();join($('code').value.trim())}
+ const input=$('code');
+ input.oninput=()=>{
+  const pin=compactPin(input.value);
+  if(pin!==input.value)input.value=pin;
+  $('warn').textContent=''
+ };
+ $('enter').onsubmit=e=>{e.preventDefault();expand();join(compactPin(input.value))}
 }
 async function join(pin){
- if(busy)return;busy=true;
+ if(busy)return;
+ if(!/^[0-9]{6}$/.test(pin)){$('warn').textContent='Introduce el PIN de seis cifras de la sala.';$('code').select();return}
+ busy=true;
  const no=epoch;
- try{const s=await call('join',{pin,quiz:focus});if(no===epoch)await enter(s)}
- catch(e){if($('warn'))$('warn').textContent=e.message}
+ try{const s=await call('join',{pin});if(no===epoch)await enter(s)}
+ catch(e){if(no===epoch&&$('warn')){$('warn').textContent=e.message;$('code').select()}}
  finally{busy=false}
 }
 function played(){

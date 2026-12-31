@@ -4,7 +4,7 @@ const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 window.piqueNext=async({s,call,popup,modal,esc,open})=>{
  const choose=s.host;
  const controls=choose?'<label>Buscar por título, nivel, materia o unidad<input class="pqn-search" type="search" autocomplete="off" placeholder="Buscar un Pique" autofocus></label><div class="pqn-games"></div>':
-  '<form class="pqn-form"><label for="new-pin">PIN de la siguiente partida</label><input id="new-pin" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" placeholder="000000" aria-describedby="pqn-note" autofocus><button class="primary" type="submit">Entrar en la sala →</button></form>';
+  '<form class="pqn-form"><label for="new-pin">PIN de la siguiente partida</label><input id="new-pin" required inputmode="numeric" pattern="[0-9]{6}" maxlength="16" title="Introduce las seis cifras del PIN" autocomplete="off" placeholder="000000" aria-describedby="pqn-note" autofocus><button class="primary" type="submit">Entrar en la sala →</button></form>';
  popup(choose?'Elegir otro Pique':'Introducir otro PIN','<div class="pqn-next">'+controls+'<p role="status" id="pqn-note"></p></div>','nextRoom');
  const box=modal.querySelector('.pqn-next'),message=box.querySelector('#pqn-note');
  const valid=()=>modal.open&&box.isConnected;
@@ -32,10 +32,16 @@ window.piqueNext=async({s,call,popup,modal,esc,open})=>{
   }
  }
  if(!choose){
+  const input=box.querySelector('#new-pin');
+  input.oninput=()=>{
+   const pin=input.value.replace(/\s+/g,'');
+   if(pin!==input.value)input.value=pin;
+   message.textContent=''
+  };
   box.querySelector('form').onsubmit=e=>{
    e.preventDefault();
    // This PIN is for a new contest, even if the previous one was opened from a unit.
-   go('join',{pin:box.querySelector('#new-pin').value.trim()})
+   go('join',{pin:input.value})
   };
   return
  }
